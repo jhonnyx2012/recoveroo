@@ -8,13 +8,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -33,6 +38,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.jhonnyb.recoveroo.domain.model.FeelingTag
 import com.jhonnyb.recoveroo.domain.model.RoutineOverview
@@ -77,30 +83,60 @@ fun PostSessionCheckInScreen(
     modifier: Modifier = Modifier,
 ) {
     val adaptiveLayout = LocalAdaptiveWindowLayout.current
-    val sideBySide = adaptiveLayout.useHorizontalHeroLayout
+    val landscape = adaptiveLayout.isMultiColumnSupported &&
+        adaptiveLayout.windowWidth > adaptiveLayout.windowHeight
 
-    ResponsiveScrollableColumn(
-        modifier = modifier.background(LocalAppPalette.current.canvas),
-        maxContentWidth = if (sideBySide) 840.dp else CompactFormMaxContentWidth,
-        applySafeDrawingInsets = true,
-        contentPadding = PaddingValues(
-            horizontal = if (adaptiveLayout.windowWidth < 360.dp) 12.dp else adaptiveLayout.horizontalScreenPadding,
-            vertical = adaptiveLayout.verticalScreenPadding,
-        ),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        if (sideBySide) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(32.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                CheckInCelebrationHeader(routineName, Modifier.weight(0.44f))
-                CheckInForm(state, onIntent, Modifier.weight(0.56f))
-            }
-        } else {
+    if (landscape) {
+        CheckInLandscape(routineName, state, onIntent, modifier)
+    } else {
+        ResponsiveScrollableColumn(
+            modifier = modifier.background(LocalAppPalette.current.canvas),
+            maxContentWidth = CompactFormMaxContentWidth,
+            applySafeDrawingInsets = true,
+            contentPadding = PaddingValues(
+                horizontal = if (adaptiveLayout.windowWidth < 360.dp) 12.dp else adaptiveLayout.horizontalScreenPadding,
+                vertical = adaptiveLayout.verticalScreenPadding,
+            ),
+            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             CheckInCelebrationHeader(routineName)
             CheckInForm(state, onIntent)
+        }
+    }
+}
+
+@Composable
+private fun CheckInLandscape(
+    routineName: String,
+    state: PostSessionCheckInState,
+    onIntent: (PostSessionCheckInIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val adaptiveLayout = LocalAdaptiveWindowLayout.current
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(LocalAppPalette.current.canvas)
+            .safeDrawingPadding()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            modifier = Modifier.widthIn(max = 840.dp).fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CheckInCelebrationHeader(
+                routineName = routineName,
+                modifier = Modifier.weight(0.40f).verticalScroll(rememberScrollState()),
+                mascotHeight = minOf(180.dp, adaptiveLayout.windowHeight * 0.40f),
+            )
+            CheckInForm(
+                state = state,
+                onIntent = onIntent,
+                modifier = Modifier.weight(0.60f).verticalScroll(rememberScrollState()),
+            )
         }
     }
 }
@@ -109,6 +145,7 @@ fun PostSessionCheckInScreen(
 private fun CheckInCelebrationHeader(
     routineName: String,
     modifier: Modifier = Modifier,
+    mascotHeight: Dp = 180.dp,
 ) {
     val palette = LocalAppPalette.current
 
@@ -119,7 +156,7 @@ private fun CheckInCelebrationHeader(
     ) {
         CompanionFigure(
             pose = CompanionPose.Celebration,
-            modifier = Modifier.size(width = 236.dp, height = 180.dp),
+            modifier = Modifier.size(width = 236.dp, height = mascotHeight),
         )
         Text(
             text = stringResource(Res.string.check_in_title),
