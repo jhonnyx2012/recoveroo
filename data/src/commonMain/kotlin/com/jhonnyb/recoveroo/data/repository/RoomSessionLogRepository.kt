@@ -4,6 +4,7 @@ import com.jhonnyb.recoveroo.data.local.dao.SessionLogDao
 import com.jhonnyb.recoveroo.data.mapper.toDomain
 import com.jhonnyb.recoveroo.data.mapper.toEntity
 import com.jhonnyb.recoveroo.domain.model.FeelingTag
+import com.jhonnyb.recoveroo.domain.model.ProgressSession
 import com.jhonnyb.recoveroo.domain.model.SessionExerciseLog
 import com.jhonnyb.recoveroo.domain.model.SessionLog
 import com.jhonnyb.recoveroo.domain.repository.SessionLogRepository
@@ -28,6 +29,11 @@ class RoomSessionLogRepository(
     override fun getSessionsSince(startEpochMilliseconds: Long): Flow<List<SessionLog>> =
         sessionLogDao.getSessionsSinceFlow(startEpochMilliseconds)
             .map { entities -> entities.map { it.toDomain() } }
+            .distinctUntilChanged()
+
+    override fun getProgressSessions(): Flow<List<ProgressSession>> =
+        sessionLogDao.getProgressSessionsFlow()
+            .map { rows -> rows.map { it.toDomain() } }
             .distinctUntilChanged()
 
     override suspend fun recordSession(

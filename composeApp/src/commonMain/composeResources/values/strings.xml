@@ -39,6 +39,18 @@
     <string name="weekday_friday_short">F</string>
     <string name="weekday_saturday_short">S</string>
     <string name="weekday_sunday_short">S</string>
+    <string name="weekday_monday">Monday</string>
+    <string name="weekday_tuesday">Tuesday</string>
+    <string name="weekday_wednesday">Wednesday</string>
+    <string name="weekday_thursday">Thursday</string>
+    <string name="weekday_friday">Friday</string>
+    <string name="weekday_saturday">Saturday</string>
+    <string name="weekday_sunday">Sunday</string>
+    <string name="weekday_completed">%1$s, session completed</string>
+    <string name="weekday_today">%1$s, today</string>
+    <string name="weekday_today_completed">%1$s, today, session completed</string>
+    <string name="weekday_today_open">%1$s, today, no session logged</string>
+    <string name="weekday_open">%1$s, no session logged</string>
 
     <!-- Safety & About Dialog -->
     <string name="safety_dialog_title">Safety &amp; About Recoveroo</string>
@@ -353,7 +365,46 @@
     <string name="routines_empty_subtitle">Add the exercises your practitioner prescribed to build your first recovery plan.</string>
     <string name="routines_empty_create_action">+ Create First Routine</string>
     <string name="progress_title">Progress</string>
-    <string name="progress_subtitle">Consistency calendar and 14-day pain trend (Week 3).</string>
+    <string name="progress_empty_title">No sessions logged yet</string>
+    <string name="progress_empty_body">Complete your first session to see your weekly activity here. Add a check-in to start your pain trend.</string>
+    <string name="progress_go_to_today">Go to Today</string>
+    <string name="progress_current_streak">Current streak</string>
+    <plurals name="progress_streak_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="progress_whole_number">%1$d</string>
+    <string name="progress_session_window">Sessions in %1$d days</string>
+    <string name="progress_current_week">This week</string>
+    <string name="progress_date_range">%1$s – %2$s</string>
+    <string name="progress_pain_trend">Pain trend</string>
+    <string name="progress_pain_window">Last %1$d days</string>
+    <string name="progress_pain_scale">%1$d = no pain · %2$d = high pain</string>
+    <string name="progress_pain_no_scores">No pain scores recorded.</string>
+    <string name="progress_pain_score_average">Average pain scores from %1$s to %2$s. Dates without a score are omitted. %3$s</string>
+    <string name="progress_pain_day_value">%1$s, %2$s out of %3$d.</string>
+    <string name="progress_pain_decimal">%1$d.%2$d</string>
+    <string name="progress_recent_sessions">Recent sessions</string>
+    <string name="progress_unnamed_routine">Recovery session</string>
+    <string name="progress_session_pain">Pain %1$d</string>
+    <string name="progress_session_timestamp">%1$s · %2$s</string>
+    <string name="progress_short_date">%1$s %2$d</string>
+    <string name="progress_date_with_year">%1$s %2$d, %3$d</string>
+    <string name="progress_month_jan">Jan</string>
+    <string name="progress_month_feb">Feb</string>
+    <string name="progress_month_mar">Mar</string>
+    <string name="progress_month_apr">Apr</string>
+    <string name="progress_month_may">May</string>
+    <string name="progress_month_jun">Jun</string>
+    <string name="progress_month_jul">Jul</string>
+    <string name="progress_month_aug">Aug</string>
+    <string name="progress_month_sep">Sep</string>
+    <string name="progress_month_oct">Oct</string>
+    <string name="progress_month_nov">Nov</string>
+    <string name="progress_month_dec">Dec</string>
+    <string name="progress_loading">Loading progress…</string>
+    <string name="progress_read_error">Couldn't load your progress.</string>
+    <string name="progress_retry">Try again</string>
     <string name="routine_editor_new_title">New Routine</string>
     <string name="routine_editor_edit_title">Edit Routine</string>
     <string name="routine_editor_save_action">Save</string>

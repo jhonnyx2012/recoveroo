@@ -138,7 +138,7 @@ private fun NavigationRailItemPill(
             .fillMaxWidth()
             .clip(RoundedCornerShape(RailActivePillCornerRadius))
             .clickable(onClick = onSelect)
-            .padding(vertical = 12.dp, horizontal = 6.dp),
+            .padding(vertical = 12.dp, horizontal = 3.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {

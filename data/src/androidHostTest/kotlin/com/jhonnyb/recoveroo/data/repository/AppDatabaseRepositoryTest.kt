@@ -8,12 +8,15 @@ import com.jhonnyb.recoveroo.domain.model.BodyArea
 import com.jhonnyb.recoveroo.domain.model.Exercise
 import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
 import com.jhonnyb.recoveroo.domain.model.FeelingTag
+import com.jhonnyb.recoveroo.domain.model.ProgressSession
 import com.jhonnyb.recoveroo.domain.model.Routine
 import com.jhonnyb.recoveroo.domain.model.RoutineExercise
 import com.jhonnyb.recoveroo.domain.model.SessionExerciseLog
 import com.jhonnyb.recoveroo.domain.model.SessionLog
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -253,6 +256,48 @@ class AppDatabaseRepositoryTest {
         }
 
         assertTrue(sessionLogRepository.getRecentSessions().first().isEmpty())
+    }
+
+    @Test
+    fun progressHistoryUpdatesOnCompletionAndCheckInAndKeepsArchivedRoutineNames() = runTest {
+        val routine = Routine(
+            id = "archived-routine",
+            name = "Evening recovery",
+            dailyTargetCount = 1,
+            breakDurationSeconds = 5,
+            createdAtEpochMilliseconds = 1_000L,
+        )
+        routineRepository.saveRoutine(routine, emptyList())
+        val older = SessionLog(
+            id = "first-completion",
+            routineId = routine.id,
+            startedAtEpochMilliseconds = 2_000L,
+            completedAtEpochMilliseconds = 12_000L,
+            totalDurationSeconds = 10,
+            completedExercises = 1,
+            totalExercises = 1,
+        )
+        val newer = older.copy(
+            id = "latest-completion",
+            startedAtEpochMilliseconds = 20_000L,
+            completedAtEpochMilliseconds = 30_000L,
+        )
+        sessionLogRepository.recordSession(older, emptyList())
+        routineRepository.archiveRoutine(routine.id)
+
+        val updates = Channel<List<ProgressSession>>(Channel.BUFFERED)
+        backgroundScope.launch {
+            sessionLogRepository.getProgressSessions().collect { updates.send(it) }
+        }
+        val olderRow = ProgressSession(older.id, routine.name, older.completedAtEpochMilliseconds, null, null)
+        val newerRow = ProgressSession(newer.id, routine.name, newer.completedAtEpochMilliseconds, null, null)
+        assertEquals(listOf(olderRow), updates.receive())
+
+        sessionLogRepository.recordSession(newer, emptyList())
+        assertEquals(listOf(newerRow, olderRow), updates.receive())
+
+        sessionLogRepository.updateCheckIn(newer.id, 3, FeelingTag.GOOD, notes = null)
+        assertEquals(listOf(newerRow.copy(painScore = 3, feelingTag = FeelingTag.GOOD), olderRow), updates.receive())
     }
 
     private suspend fun seedSampleExercises() {

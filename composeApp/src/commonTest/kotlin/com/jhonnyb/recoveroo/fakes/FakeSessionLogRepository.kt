@@ -1,6 +1,7 @@
 package com.jhonnyb.recoveroo.fakes
 
 import com.jhonnyb.recoveroo.domain.model.FeelingTag
+import com.jhonnyb.recoveroo.domain.model.ProgressSession
 import com.jhonnyb.recoveroo.domain.model.SessionExerciseLog
 import com.jhonnyb.recoveroo.domain.model.SessionLog
 import com.jhonnyb.recoveroo.domain.repository.SessionLogRepository
@@ -10,6 +11,7 @@ import kotlinx.coroutines.flow.map
 
 class FakeSessionLogRepository(
     initialSessions: List<SessionLog> = emptyList(),
+    private val routineNames: Map<String, String> = emptyMap(),
 ) : SessionLogRepository {
 
     private val sessionsFlow = MutableStateFlow(initialSessions)
@@ -42,6 +44,20 @@ class FakeSessionLogRepository(
             sessions
                 .filter { it.completedAtEpochMilliseconds >= startEpochMilliseconds }
                 .sortedByDescending { it.completedAtEpochMilliseconds }
+        }
+
+    override fun getProgressSessions(): Flow<List<ProgressSession>> =
+        sessionsFlow.map { sessions ->
+            sessions.sortedWith(compareByDescending<SessionLog> { it.completedAtEpochMilliseconds }.thenByDescending { it.id })
+                .map { session ->
+                    ProgressSession(
+                        id = session.id,
+                        routineName = routineNames[session.routineId],
+                        completedAtEpochMilliseconds = session.completedAtEpochMilliseconds,
+                        painScore = session.painScore,
+                        feelingTag = session.feelingTag,
+                    )
+                }
         }
 
     override suspend fun recordSession(

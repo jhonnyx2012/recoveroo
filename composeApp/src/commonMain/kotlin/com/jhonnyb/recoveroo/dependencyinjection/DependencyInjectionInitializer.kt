@@ -8,6 +8,7 @@ import com.jhonnyb.recoveroo.presentation.checkin.PostSessionCheckInViewModel
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorViewModel
 import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerViewModel
 import com.jhonnyb.recoveroo.presentation.player.GuidedSessionPlayerViewModel
+import com.jhonnyb.recoveroo.presentation.progress.ProgressViewModel
 import com.jhonnyb.recoveroo.presentation.routines.RoutinesViewModel
 import com.jhonnyb.recoveroo.presentation.shell.ApplicationShellViewModel
 import com.jhonnyb.recoveroo.presentation.today.TodayViewModel
@@ -23,6 +24,7 @@ val applicationModule = module {
     viewModel { ApplicationShellViewModel(get(), get()) }
     viewModel { TodayViewModel(routineRepository = get(), sessionLogRepository = get()) }
     viewModel { RoutinesViewModel(routineRepository = get()) }
+    viewModel { ProgressViewModel(sessionLogRepository = get()) }
     viewModel { parameters ->
         PostSessionCheckInViewModel(sessionLogId = parameters.get(), sessionLogRepository = get())
     }
