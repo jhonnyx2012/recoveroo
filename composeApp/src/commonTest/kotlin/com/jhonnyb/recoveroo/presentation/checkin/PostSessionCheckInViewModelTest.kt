@@ -87,7 +87,7 @@ class PostSessionCheckInViewModelTest {
         runCurrent()
 
         viewModel.onIntent(PostSessionCheckInIntent.Save)
-        viewModel.onIntent(PostSessionCheckInIntent.Skip)
+        viewModel.onIntent(PostSessionCheckInIntent.Dismiss)
         viewModel.onIntent(PostSessionCheckInIntent.SelectPainScore(2))
         assertEquals(Status.SAVING, viewModel.state.value.status)
         assertTrue(effects.isEmpty())
@@ -95,7 +95,7 @@ class PostSessionCheckInViewModelTest {
 
         writeGate.complete(Unit)
         runCurrent()
-        viewModel.onIntent(PostSessionCheckInIntent.Skip)
+        viewModel.onIntent(PostSessionCheckInIntent.Dismiss)
         viewModel.onIntent(PostSessionCheckInIntent.Save)
         runCurrent()
 
@@ -132,15 +132,15 @@ class PostSessionCheckInViewModelTest {
     }
 
     @Test
-    fun skippingDiscardsTheDraftAndLeavesTheCompletedSessionLogged() = runTest {
+    fun dismissingDiscardsTheDraftAndLeavesTheCompletedSessionLogged() = runTest {
         val repository = CheckInRepository()
         val viewModel = createViewModel(repository)
         val effects = collectEffects(viewModel)
 
         viewModel.onIntent(PostSessionCheckInIntent.SelectPainScore(5))
         viewModel.onIntent(PostSessionCheckInIntent.SelectFeeling(FeelingTag.MANAGEABLE))
-        viewModel.onIntent(PostSessionCheckInIntent.Skip)
-        viewModel.onIntent(PostSessionCheckInIntent.Skip)
+        viewModel.onIntent(PostSessionCheckInIntent.Dismiss)
+        viewModel.onIntent(PostSessionCheckInIntent.Dismiss)
         viewModel.onIntent(PostSessionCheckInIntent.Save)
         runCurrent()
 

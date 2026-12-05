@@ -31,7 +31,7 @@ sealed interface PostSessionCheckInIntent {
     data class SelectPainScore(val painScore: Int) : PostSessionCheckInIntent
     data class SelectFeeling(val feelingTag: FeelingTag?) : PostSessionCheckInIntent
     data object Save : PostSessionCheckInIntent
-    data object Skip : PostSessionCheckInIntent
+    data object Dismiss : PostSessionCheckInIntent
 }
 
 sealed interface PostSessionCheckInEffect {

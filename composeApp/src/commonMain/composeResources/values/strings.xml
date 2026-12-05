@@ -339,8 +339,7 @@
     <string name="check_in_feeling_good">Good</string>
     <string name="check_in_save">Save Check-In</string>
     <string name="check_in_saving">Saving check-in…</string>
-    <string name="check_in_save_error">Couldn't save your check-in. Try again or skip for now.</string>
-    <string name="check_in_skip">Skip for now</string>
+    <string name="check_in_save_error">Couldn't save your check-in. Try again.</string>
 
     <!-- Routines, Progress & Secondary Destinations -->
     <string name="routines_title">Routines</string>

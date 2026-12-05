@@ -44,7 +44,7 @@ class PostSessionCheckInViewModel(
             }
 
             PostSessionCheckInIntent.Save -> saveCheckIn()
-            PostSessionCheckInIntent.Skip -> skipCheckIn()
+            PostSessionCheckInIntent.Dismiss -> dismissCheckIn()
         }
     }
 
@@ -74,7 +74,7 @@ class PostSessionCheckInViewModel(
         }
     }
 
-    private fun skipCheckIn() {
+    private fun dismissCheckIn() {
         val previousState = mutableState.getAndUpdate { state ->
             if (state.canEdit) state.copy(status = Status.FINISHED) else state
         }

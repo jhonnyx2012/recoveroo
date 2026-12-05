@@ -415,7 +415,7 @@ private fun PostSessionCheckInRoute(
 
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
-        onBackCompleted = { viewModel.onIntent(PostSessionCheckInIntent.Skip) },
+        onBackCompleted = { viewModel.onIntent(PostSessionCheckInIntent.Dismiss) },
     )
     ElevatedModalLayer {
         PostSessionCheckInScreen(
