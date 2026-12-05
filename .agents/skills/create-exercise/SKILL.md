@@ -85,7 +85,7 @@ Recoveroo renders every exercise natively in `commonMain` via a **14-joint `Body
 
 ## 3. Step-by-Step Implementation Checklist
 
-1. **Prototype Complex Postures First (Optional but Recommended):** For unfamiliar 3D angles, side-lying postures, or new props, prototype the `restPose` → `peakPose` motion first (e.g., in an inline HTML canvas widget or by previewing `ExerciseAnimationStage`) before finalizing coordinates.
+1. **Prototype Complex Postures First (Optional but Recommended):** For unfamiliar 3D angles, side-lying postures, or new props, prototype the `restPose` → `peakPose` motion first (e.g., in a standalone or inline HTML canvas prototype, or by previewing `ExerciseAnimationStage`) before finalizing coordinates.
 2. **Add Animation Spec:**
    * Add a `const val` key in `ExerciseMediaKeys` inside `composeApp/src/commonMain/kotlin/com/jhonnyb/recoveroo/ui/animation/ExerciseChoreographyCatalog.kt`.
    * Add the `ExerciseAnimationSpec` entry to `ExerciseChoreographyCatalog.allSpecs`.

@@ -13,9 +13,9 @@ Use this procedure to take a roadmap ticket from Trello card to verified cross-p
 
 ## Phase 1: Pull Context & Verify Prerequisites
 1. **Load Live Project Context:**
-   - Read `.agents/skills/project-sync/SKILL.md` and `trello-use` before calling Trello tools.
+   - Read `.agents/skills/project-sync/SKILL.md` (and any Trello tool guide/skill available in your environment) before calling Trello tools.
    - Fetch the target card (full details, checklists, comments) from the live Trello board; never rely on cached or hardcoded statuses.
-   - **Design-First Gate (Hard Stop for UI):** If the ticket involves UI screens or design tokens, you **must** inspect the actual Penpot boards (both `MVP Screens - Warm Earth` Light and `Dark Mode - Soft Stone D3`, calling `await penpot.openPage(page)` before exporting PNGs or reading shapes) *before* authoring `implementation_plan.md`. If Penpot is disconnected or unreachable, stop and ask the user to connect it rather than guessing the layout from text alone.
+   - **Design-First Gate (Hard Stop for UI):** If the ticket involves UI screens or design tokens, you **must** inspect the actual Penpot boards (both `MVP Screens - Warm Earth` Light and `Dark Mode - Soft Stone D3`, calling `await penpot.openPage(page)` before exporting PNGs or reading shapes) *before* writing the implementation plan. If Penpot is disconnected or unreachable, stop and ask the user to connect it rather than guessing the layout from text alone.
    - Load any additional domain-relevant skills (e.g., `create-exercise` for rigged exercises).
 2. **Inspect the Codebase & Toolchain:**
    - Read `docs/ARCHITECTURE.md`, `gradle/libs.versions.toml`, and the relevant modules (`:domain`, `:data`, `:composeApp`, `:androidApp`, `iosApp`) to align with existing conventions and avoid duplicating work.
@@ -23,12 +23,12 @@ Use this procedure to take a roadmap ticket from Trello card to verified cross-p
 
 ## Phase 2: Author an Incremental Plan (Before Editing Code)
 1. **Scope Screen-by-Screen for Multi-Screen Tickets:** When a Trello card spans multiple screens or flows, plan and deliver **one screen (or tightly coupled screen + sheet pair) at a time** (typically 2–3 tasks per screen), committing and verifying CI between screens. Only move the Trello card to `✅ Done` once all screens on the card are shipped and green on CI.
-2. **Create `implementation_plan.md`** (`UserFacing = true`, `RequestFeedback = true`) and wait for explicit user approval before modifying repository files.
+2. **Present an Implementation Plan & Wait for Approval:** Share a structured implementation plan (via your environment's plan/artifact workflow or a concise Markdown plan in chat) and wait for explicit user approval before modifying repository files.
 3. **Surface Key Decisions Early:** Call out architectural choices, ambiguities, or scope trims upfront—such as:
    - Single-shot `suspend` queries vs. cold reactive `Flow`s (avoid unnecessary invalidation tracking for static data).
    - Avoiding pass-through UseCase boilerplate (`ViewModel`s inject `:domain` repositories directly when a single repository suffices; put pure domain calculations directly on `:domain` models).
    - Simplifying redundant UI controls (e.g., dropping duplicate add CTAs when a header `+ New` already exists) and dropping unused toggles, stubs, or dead properties rather than building speculative scaffolding—after confirming no dormant bridge is intentionally reserved for a planned milestone.
-   - **Interactive Prototype for Subjective UX:** When a ticket involves subjective sensory feel (audio/TTS palettes, timing, motion, or multi-step interactions), offer a quick interactive HTML preview (`generative_ui`) during planning so the user can audition and lock in choices before writing Kotlin.
+   - **Interactive Prototype for Subjective UX:** When a ticket involves subjective sensory feel (audio/TTS palettes, timing, motion, or multi-step interactions), offer a quick interactive HTML preview (inline widget or local HTML file) during planning so the user can audition and lock in choices before writing Kotlin.
    - Any schema, architecture, or rule documentation (`docs/ARCHITECTURE.md`, `AGENTS.md`, `.agents/rules/`) that should stay in sync with the change.
 4. **Split Into Sequential, Independently Verifiable Tasks:**
    - Break the active screen or ticket into **2–4 ordered tasks** (typically bottom-up by dependency layer: `:domain` helpers/contracts → `:data` persistence/sources → `:composeApp` MVI/DI/tests → decomposed Compose UI & navigation).
@@ -36,8 +36,8 @@ Use this procedure to take a roadmap ticket from Trello card to verified cross-p
 5. **Incorporate Review Feedback:** If the user comments on the plan, update the plan (and any harness docs they request) before starting Task 1.
 
 ## Phase 3: Execute & Verify One Task at a Time
-1. **Move Card to `🚧 In Progress`:** As soon as the user approves `implementation_plan.md` and Task 1 begins, move the active Trello card to `🚧 In Progress` (unless it is already there).
-2. **Track Progress Live:** Use `update_steps` to show the active task's sub-steps.
+1. **Move Card to `🚧 In Progress`:** As soon as the user approves the implementation plan and Task 1 begins, move the active Trello card to `🚧 In Progress` (unless it is already there).
+2. **Track Progress Live:** Keep a visible task checklist updated as you work through the active task's sub-steps (using your agent's built-in task/todo tracker if available, or concise status updates).
 3. **Enforce Engineering Invariants:**
    - Respect strict `:domain` → `:data` → `:composeApp` boundaries (never leak database entities, DataStore keys, or platform types outside their owning module).
    - Keep `:domain` models deeply immutable (`val` only, read-only collections).
@@ -49,7 +49,7 @@ Use this procedure to take a roadmap ticket from Trello card to verified cross-p
 5. **Checkpoint Between Tasks:** Report a concise summary of files changed and verification results after each task, and wait for the user's go-ahead before starting the next task (unless they asked to batch multiple tasks).
 
 ## Phase 4: Walkthrough, Push, Remote CI & Board Sync
-1. **Create/Update `walkthrough.md` & On-Device Checklist:** Once all tasks pass locally, document the completed changes, test suites, verification results, and a concise **"How to Verify on Device"** checklist (exact user actions and expected behavior) so the user can test manually before committing.
+1. **Write a Walkthrough & On-Device Checklist:** Once all tasks pass locally, provide a clear summary (via a walkthrough artifact or in chat) documenting the completed changes, test suites, verification results, and a concise **"How to Verify on Device"** checklist (exact user actions and expected behavior) so the user can test manually before committing.
 2. **Commit & Push (On User Confirmation):**
    - Review `git status` to ensure only intended files are included.
    - Commit with a clear conventional commit message (`feat(...)`, `fix(...)`, `refactor(...)`, etc.) and push to the target branch.
@@ -57,5 +57,5 @@ Use this procedure to take a roadmap ticket from Trello card to verified cross-p
    - Look up the triggered GitHub Actions run (`gh run list --limit 1 --json databaseId,headSha,status,url`) and watch it (`gh run watch <runId> --exit-status`) until both **Android** and **Apple Silicon iOS** jobs complete and pass.
    - If a remote job fails, diagnose, fix, re-verify locally, and re-push before updating Trello.
 4. **Update Trello Only After CI Passes:**
-   - Move the card to `✅ Done`, mark it complete (`mark_done`), and post a concise completion comment linking the commit SHA and passing CI run URL.
+   - Move the card to `✅ Done`, mark it complete, and post a concise completion comment linking the commit SHA and passing CI run URL.
    - If the ticket spawns any follow-up cards, confirm with the user whether each belongs in `📝 To Do (MVP)` or `📋 Backlog (V1.1+)` before creating it.

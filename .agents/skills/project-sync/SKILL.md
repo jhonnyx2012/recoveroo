@@ -11,7 +11,7 @@ description: >-
 Never hardcode ephemeral card statuses in repository files; always query live state from the tools below.
 
 ## 1. Trello Roadmap Board
-1. **Mandatory Prerequisite:** Always read the `trello-use` skill before calling any `trelloRead*`, `trelloWrite*`, or `trelloSearch` tools.
+1. **Tool Prerequisite:** If your environment provides a Trello skill or tool guide (such as `trello-use`), load it before calling Trello tools. Use the board and list identifiers below (or look them up by name if your Trello client uses standard Trello IDs rather than Atlassian ARI identifiers).
 2. **Board Coordinates:**
    - **Board Link:** `https://trello.com/b/1oQjELR2/rehabbit-mvp`
    - **Board Identifier:** `ari:cloud:trello::board/workspace/6b046c83d0de0fd5206a4470/6b04774a2db3c1934ace2aac`
@@ -22,7 +22,7 @@ Never hardcode ephemeral card statuses in repository files; always query live st
      - `🔍 Review / QA`: `ari:cloud:trello::list/workspace/6b046c83d0de0fd5206a4470/6b04779394c5bd37fcc74a78`
      - `✅ Done`: `ari:cloud:trello::list/workspace/6b046c83d0de0fd5206a4470/6b047795a4fe419aa304e2d9`
      - `📋 Backlog (V1.1+)`: `ari:cloud:trello::list/workspace/6b046c83d0de0fd5206a4470/6b04778d6b99e11608e24b8d`
-3. **Workflow:** Fetch current cards via `trelloReadCard` (`list_by_board`) before moving cards or posting completion links.
+3. **Workflow:** Always fetch current cards from the live board before moving cards, checking checklists, or posting completion links.
 
 ## 2. GitHub Repository & Remote Apple Silicon Verification
 - **Repository:** `https://github.com/jhonnyx2012/recoveroo`
