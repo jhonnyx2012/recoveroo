@@ -68,7 +68,7 @@ interface SessionLogDao {
         painScore: Int?,
         feelingTag: String?,
         notes: String?,
-    )
+    ): Int
 
     @Query("SELECT * FROM session_exercise_logs WHERE sessionLogId = :sessionLogId")
     suspend fun getExerciseLogsForSession(sessionLogId: String): List<SessionExerciseLogEntity>

@@ -220,10 +220,16 @@ class AppDatabaseRepositoryTest {
         )
         val updatedOlder = sessionLogRepository.getSessionsForRoutine(routine.id).first()
             .first { it.id == "session-1" }
-        assertEquals(4, updatedOlder.painScore)
-        assertEquals(FeelingTag.STIFF, updatedOlder.feelingTag)
-        assertEquals("Mild tightness on left side", updatedOlder.notes)
+        assertEquals(
+            olderSession.copy(painScore = 4, feelingTag = FeelingTag.STIFF, notes = "Mild tightness on left side"),
+            updatedOlder,
+        )
         assertTrue(updatedOlder.isHighPainCheckIn)
+        assertEquals(loggedExercises, database.sessionLogDao().getExerciseLogsForSession(olderSession.id))
+        assertEquals(
+            listOf(newerSession, updatedOlder),
+            sessionLogRepository.getRecentSessions().first(),
+        )
 
         assertFailsWith<IllegalArgumentException> {
             sessionLogRepository.updateCheckIn(
@@ -233,6 +239,20 @@ class AppDatabaseRepositoryTest {
                 notes = null,
             )
         }
+    }
+
+    @Test
+    fun updatingCheckInForMissingSessionFailsWithoutCreatingHistory() = runTest {
+        assertFailsWith<IllegalStateException> {
+            sessionLogRepository.updateCheckIn(
+                sessionLogId = "missing-session",
+                painScore = 3,
+                feelingTag = null,
+                notes = null,
+            )
+        }
+
+        assertTrue(sessionLogRepository.getRecentSessions().first().isEmpty())
     }
 
     private suspend fun seedSampleExercises() {

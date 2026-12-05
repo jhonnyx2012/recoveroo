@@ -51,11 +51,12 @@ class RoomSessionLogRepository(
                 "painScore must be between ${SessionLog.MINIMUM_PAIN_SCORE} and ${SessionLog.MAXIMUM_PAIN_SCORE}, was $painScore"
             }
         }
-        sessionLogDao.updateCheckIn(
+        val updatedRows = sessionLogDao.updateCheckIn(
             sessionLogId = sessionLogId,
             painScore = painScore,
             feelingTag = feelingTag?.name,
             notes = notes,
         )
+        check(updatedRows == 1) { "Session log was not found: $sessionLogId" }
     }
 }

@@ -14,6 +14,7 @@ import com.jhonnyb.recoveroo.fakes.FakeMediaAssetLocator
 import com.jhonnyb.recoveroo.fakes.FakeRoutineRepository
 import com.jhonnyb.recoveroo.fakes.FakeSessionLogRepository
 import com.jhonnyb.recoveroo.fakes.FakeUserPreferencesRepository
+import com.jhonnyb.recoveroo.presentation.checkin.PostSessionCheckInViewModel
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorViewModel
 import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerViewModel
 import com.jhonnyb.recoveroo.presentation.player.GuidedSessionPlayerViewModel
@@ -86,6 +87,11 @@ class DependencyInjectionGraphTest {
         assertNotNull(
             koin.get<GuidedSessionPlayerViewModel> {
                 parametersOf("routine-1")
+            },
+        )
+        assertNotNull(
+            koin.get<PostSessionCheckInViewModel> {
+                parametersOf("completed-session")
             },
         )
     }

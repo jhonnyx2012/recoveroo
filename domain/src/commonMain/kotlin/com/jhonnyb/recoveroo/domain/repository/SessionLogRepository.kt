@@ -17,6 +17,7 @@ interface SessionLogRepository {
         exerciseLogs: List<SessionExerciseLog>,
     )
 
+    /** Updates the check-in on an existing session. Throws if that session is missing. */
     suspend fun updateCheckIn(
         sessionLogId: String,
         painScore: Int?,

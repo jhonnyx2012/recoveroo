@@ -1,31 +1,62 @@
 package com.jhonnyb.recoveroo.ui.screens.checkin
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.jhonnyb.recoveroo.domain.model.FeelingTag
 import com.jhonnyb.recoveroo.domain.model.RoutineOverview
+import com.jhonnyb.recoveroo.domain.model.SessionLog
 import com.jhonnyb.recoveroo.generated.resources.Res
-import com.jhonnyb.recoveroo.generated.resources.check_in_back_to_today
-import com.jhonnyb.recoveroo.generated.resources.check_in_subtitle
+import com.jhonnyb.recoveroo.generated.resources.check_in_feeling_good
+import com.jhonnyb.recoveroo.generated.resources.check_in_feeling_manageable
+import com.jhonnyb.recoveroo.generated.resources.check_in_feeling_stiff
+import com.jhonnyb.recoveroo.generated.resources.check_in_feeling_title
+import com.jhonnyb.recoveroo.generated.resources.check_in_high_pain
+import com.jhonnyb.recoveroo.generated.resources.check_in_no_pain
+import com.jhonnyb.recoveroo.generated.resources.check_in_pain_score
+import com.jhonnyb.recoveroo.generated.resources.check_in_pain_score_label
+import com.jhonnyb.recoveroo.generated.resources.check_in_pain_title
+import com.jhonnyb.recoveroo.generated.resources.check_in_safety_body
+import com.jhonnyb.recoveroo.generated.resources.check_in_safety_title
+import com.jhonnyb.recoveroo.generated.resources.check_in_save
+import com.jhonnyb.recoveroo.generated.resources.check_in_save_error
+import com.jhonnyb.recoveroo.generated.resources.check_in_saving
+import com.jhonnyb.recoveroo.generated.resources.check_in_skip
 import com.jhonnyb.recoveroo.generated.resources.check_in_title
+import com.jhonnyb.recoveroo.presentation.checkin.PostSessionCheckInIntent
+import com.jhonnyb.recoveroo.presentation.checkin.PostSessionCheckInState
+import com.jhonnyb.recoveroo.presentation.checkin.PostSessionCheckInState.Status
 import com.jhonnyb.recoveroo.ui.components.CompactFormMaxContentWidth
 import com.jhonnyb.recoveroo.ui.components.CompanionFigure
 import com.jhonnyb.recoveroo.ui.components.CompanionPose
@@ -36,44 +67,40 @@ import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
 import com.jhonnyb.recoveroo.ui.theme.ProvideAdaptiveWindowLayout
 import org.jetbrains.compose.resources.stringResource
 
+private val PainTouchTargetSize = 56.dp
+
 @Composable
 fun PostSessionCheckInScreen(
     routineName: String,
-    onDone: () -> Unit,
+    state: PostSessionCheckInState,
+    onIntent: (PostSessionCheckInIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val adaptiveLayout = LocalAdaptiveWindowLayout.current
-    val palette = LocalAppPalette.current
+    val sideBySide = adaptiveLayout.useHorizontalHeroLayout
 
     ResponsiveScrollableColumn(
-        modifier = modifier.background(palette.canvas),
-        maxContentWidth = if (adaptiveLayout.useHorizontalHeroLayout) 840.dp else CompactFormMaxContentWidth,
+        modifier = modifier.background(LocalAppPalette.current.canvas),
+        maxContentWidth = if (sideBySide) 840.dp else CompactFormMaxContentWidth,
         applySafeDrawingInsets = true,
         contentPadding = PaddingValues(
-            horizontal = adaptiveLayout.horizontalScreenPadding,
+            horizontal = if (adaptiveLayout.windowWidth < 360.dp) 12.dp else adaptiveLayout.horizontalScreenPadding,
             vertical = adaptiveLayout.verticalScreenPadding,
         ),
-        verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (adaptiveLayout.useHorizontalHeroLayout) {
+        if (sideBySide) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(32.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                CheckInCelebrationHeader(
-                    routineName = routineName,
-                    modifier = Modifier.weight(0.55f),
-                )
-                CheckInPrimaryButton(
-                    onClick = onDone,
-                    modifier = Modifier.weight(0.45f),
-                )
+                CheckInCelebrationHeader(routineName, Modifier.weight(0.44f))
+                CheckInForm(state, onIntent, Modifier.weight(0.56f))
             }
         } else {
-            CheckInCelebrationHeader(routineName = routineName)
-            CheckInPrimaryButton(onClick = onDone)
+            CheckInCelebrationHeader(routineName)
+            CheckInForm(state, onIntent)
         }
     }
 }
@@ -87,22 +114,22 @@ private fun CheckInCelebrationHeader(
 
     Column(
         modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         CompanionFigure(
             pose = CompanionPose.Celebration,
-            modifier = Modifier.size(width = 216.dp, height = 174.dp),
+            modifier = Modifier.size(width = 236.dp, height = 180.dp),
         )
-        Spacer(Modifier.height(12.dp))
         Text(
             text = stringResource(Res.string.check_in_title),
+            modifier = Modifier.semantics { heading() },
             style = MaterialTheme.typography.headlineLarge,
             color = palette.textPrimary,
             textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(6.dp))
         Text(
-            text = stringResource(Res.string.check_in_subtitle, routineName),
+            text = routineName,
             style = MaterialTheme.typography.bodyLarge,
             color = palette.textMuted,
             textAlign = TextAlign.Center,
@@ -111,41 +138,218 @@ private fun CheckInCelebrationHeader(
 }
 
 @Composable
-private fun CheckInPrimaryButton(
-    onClick: () -> Unit,
+private fun CheckInForm(
+    state: PostSessionCheckInState,
+    onIntent: (PostSessionCheckInIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val palette = LocalAppPalette.current
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PainSelector(state.painScore, state.canEdit) { onIntent(PostSessionCheckInIntent.SelectPainScore(it)) }
+        if (state.isHighPain) {
+            CheckInSafetyNotice()
+        }
+        FeelingSelector(state.feelingTag, state.canEdit) { onIntent(PostSessionCheckInIntent.SelectFeeling(it)) }
+        CheckInActions(state, onIntent)
+    }
+}
 
-    Button(
-        onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = palette.primary,
-            contentColor = palette.onPrimary,
-        ),
-        modifier = modifier
-            .fillMaxWidth()
-            .height(56.dp),
+@Composable
+private fun PainSelector(
+    selectedScore: Int?,
+    enabled: Boolean,
+    onSelect: (Int) -> Unit,
+) {
+    val palette = LocalAppPalette.current
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = palette.surface,
+        shape = MaterialTheme.shapes.medium,
+    ) {
+        Column(modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                text = stringResource(Res.string.check_in_pain_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            FlowRow(
+                modifier = Modifier.fillMaxWidth().selectableGroup(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                for (score in SessionLog.MINIMUM_PAIN_SCORE..SessionLog.MAXIMUM_PAIN_SCORE) {
+                    PainChoice(score, selectedScore == score, enabled) { onSelect(score) }
+                }
+            }
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(
+                    text = stringResource(Res.string.check_in_no_pain),
+                    color = palette.textMuted,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                Text(
+                    text = stringResource(Res.string.check_in_high_pain),
+                    color = palette.textMuted,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PainChoice(
+    score: Int,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    val palette = LocalAppPalette.current
+    val shape = MaterialTheme.shapes.small
+    val elevated = selected && score >= SessionLog.HIGH_PAIN_THRESHOLD
+    val background = when {
+        elevated -> palette.secondarySoft
+        selected -> palette.primary
+        else -> palette.surfaceVariant
+    }
+    val foreground = if (selected && !elevated) palette.onPrimary else palette.textPrimary
+    val border = if (elevated) Modifier.border(2.dp, palette.secondary, shape) else Modifier
+    val label = stringResource(Res.string.check_in_pain_score_label, score, SessionLog.MAXIMUM_PAIN_SCORE)
+    Box(
+        modifier = Modifier
+            .width(PainTouchTargetSize)
+            .heightIn(min = PainTouchTargetSize)
+            .clip(shape)
+            .background(background)
+            .then(border)
+            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = stringResource(Res.string.check_in_back_to_today),
-            style = MaterialTheme.typography.labelLarge,
+            text = stringResource(Res.string.check_in_pain_score, score),
+            modifier = Modifier.clearAndSetSemantics { },
+            color = foreground,
+            style = MaterialTheme.typography.titleMedium,
         )
     }
 }
 
-@Preview(widthDp = 1024, heightDp = 768)
+@Composable
+private fun CheckInSafetyNotice() {
+    val palette = LocalAppPalette.current
+    Surface(
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
+            liveRegion = LiveRegionMode.Polite
+        },
+        color = palette.secondarySoft,
+        shape = MaterialTheme.shapes.medium,
+    ) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = stringResource(Res.string.check_in_safety_title),
+                color = palette.textPrimary,
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                text = stringResource(Res.string.check_in_safety_body),
+                color = palette.textPrimary,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+    }
+}
+
+@Composable
+private fun FeelingSelector(
+    selectedFeeling: FeelingTag?,
+    enabled: Boolean,
+    onSelect: (FeelingTag?) -> Unit,
+) {
+    val palette = LocalAppPalette.current
+    val shape = MaterialTheme.shapes.extraSmall
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = stringResource(Res.string.check_in_feeling_title),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        FlowRow(
+            modifier = Modifier.selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            FeelingTag.entries.forEach { feeling ->
+                val selected = feeling == selectedFeeling
+                val label = when (feeling) {
+                    FeelingTag.STIFF -> Res.string.check_in_feeling_stiff
+                    FeelingTag.MANAGEABLE -> Res.string.check_in_feeling_manageable
+                    FeelingTag.GOOD -> Res.string.check_in_feeling_good
+                }
+                Box(
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .clip(shape)
+                        .background(if (selected) palette.primary else palette.surfaceVariant)
+                        .selectable(selected = selected, enabled = enabled, role = Role.RadioButton) {
+                            onSelect(feeling.takeUnless { selected })
+                        }
+                        .padding(horizontal = 14.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = stringResource(label),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (selected) palette.onPrimary else palette.textPrimary,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CheckInActions(
+    state: PostSessionCheckInState,
+    onIntent: (PostSessionCheckInIntent) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        if (state.status == Status.SAVE_FAILED) {
+            Text(
+                text = stringResource(Res.string.check_in_save_error),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        Button(
+            onClick = { onIntent(PostSessionCheckInIntent.Save) },
+            enabled = state.canSave,
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        ) {
+            val label = if (state.status == Status.SAVING) Res.string.check_in_saving else Res.string.check_in_save
+            Text(text = stringResource(label), style = MaterialTheme.typography.labelLarge)
+        }
+        TextButton(onClick = { onIntent(PostSessionCheckInIntent.Skip) }, enabled = state.canEdit) {
+            Text(
+                text = stringResource(Res.string.check_in_skip),
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
+    }
+}
+
+@Preview(widthDp = 402, heightDp = 874)
 @Composable
 private fun PostSessionCheckInScreenPreview() {
-    AppTheme {
-        Surface(color = LocalAppPalette.current.canvas) {
-            ProvideAdaptiveWindowLayout {
-                PostSessionCheckInScreen(
-                    routineName = RoutineOverview.sampleLowerBackRecovery().name,
-                    onDone = {},
-                )
-            }
+    AppTheme(darkTheme = true) {
+        ProvideAdaptiveWindowLayout {
+            PostSessionCheckInScreen(
+                routineName = RoutineOverview.sampleLowerBackRecovery().name,
+                state = PostSessionCheckInState(painScore = 4, feelingTag = FeelingTag.MANAGEABLE),
+                onIntent = {},
+            )
         }
     }
 }

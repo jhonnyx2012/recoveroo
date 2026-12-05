@@ -34,12 +34,18 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.get
 import androidx.navigation.toRoute
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.jhonnyb.recoveroo.generated.resources.Res
 import com.jhonnyb.recoveroo.generated.resources.progress_subtitle
 import com.jhonnyb.recoveroo.generated.resources.progress_title
 import com.jhonnyb.recoveroo.platform.KeepScreenAwakeEffect
 import com.jhonnyb.recoveroo.platform.PreferLandscapeOrientationEffect
 import com.jhonnyb.recoveroo.platform.SystemBackHandlerEffect
+import com.jhonnyb.recoveroo.presentation.checkin.PostSessionCheckInEffect
+import com.jhonnyb.recoveroo.presentation.checkin.PostSessionCheckInIntent
+import com.jhonnyb.recoveroo.presentation.checkin.PostSessionCheckInViewModel
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorEffect
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorIntent
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorViewModel
@@ -380,19 +386,43 @@ fun AppNavigationHost(
                 },
             ) { backStackEntry ->
                 val destination = backStackEntry.toRoute<AppDestination.PostSessionCheckIn>()
-                ElevatedModalLayer {
-                    PostSessionCheckInScreen(
-                        routineName = destination.routineName,
-                        onDone = {
-                            onShellIntent(
-                                ApplicationShellIntent.SelectTopLevelDestination(TopLevelDestination.TODAY),
-                            )
-                            navigationController.popBackStackAnimated()
-                        },
-                    )
+                PostSessionCheckInRoute(destination = destination) {
+                    onShellIntent(ApplicationShellIntent.SelectTopLevelDestination(TopLevelDestination.TODAY))
+                    navigationController.popBackStackAnimated()
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun PostSessionCheckInRoute(
+    destination: AppDestination.PostSessionCheckIn,
+    onDone: () -> Unit,
+) {
+    val viewModel: PostSessionCheckInViewModel = koinViewModel(
+        parameters = { parametersOf(destination.sessionIdentifier) },
+    )
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(viewModel) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                PostSessionCheckInEffect.NavigateToToday -> onDone()
+            }
+        }
+    }
+
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        onBackCompleted = { viewModel.onIntent(PostSessionCheckInIntent.Skip) },
+    )
+    ElevatedModalLayer {
+        PostSessionCheckInScreen(
+            routineName = destination.routineName,
+            state = state,
+            onIntent = viewModel::onIntent,
+        )
     }
 }
 

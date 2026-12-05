@@ -325,9 +325,22 @@
     <string name="exercise_seated_glute_release_phase_return">Ease off</string>
 
     <!-- Post-Session Check-In -->
-    <string name="check_in_title">Session Complete</string>
-    <string name="check_in_subtitle">%1$s · Pain and feeling check-in arriving in Week 3.</string>
-    <string name="check_in_back_to_today">Back to Today</string>
+    <string name="check_in_title">Nice work today!</string>
+    <string name="check_in_pain_title">Pain level now</string>
+    <string name="check_in_pain_score">%1$d</string>
+    <string name="check_in_pain_score_label">Pain %1$d of %2$d</string>
+    <string name="check_in_no_pain">No pain</string>
+    <string name="check_in_high_pain">High pain</string>
+    <string name="check_in_safety_title">Listen to your body</string>
+    <string name="check_in_safety_body">Stop if you feel sharp or worsening pain. Consider resting and checking in with your practitioner.</string>
+    <string name="check_in_feeling_title">How did your body feel? (Optional)</string>
+    <string name="check_in_feeling_stiff">Stiff</string>
+    <string name="check_in_feeling_manageable">Manageable</string>
+    <string name="check_in_feeling_good">Good</string>
+    <string name="check_in_save">Save Check-In</string>
+    <string name="check_in_saving">Saving check-in…</string>
+    <string name="check_in_save_error">Couldn't save your check-in. Try again or skip for now.</string>
+    <string name="check_in_skip">Skip for now</string>
 
     <!-- Routines, Progress & Secondary Destinations -->
     <string name="routines_title">Routines</string>
