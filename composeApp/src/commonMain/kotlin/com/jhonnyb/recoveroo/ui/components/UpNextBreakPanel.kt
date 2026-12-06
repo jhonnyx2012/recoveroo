@@ -32,6 +32,9 @@ import com.jhonnyb.recoveroo.generated.resources.player_break_label
 import com.jhonnyb.recoveroo.generated.resources.player_break_meta_format
 import com.jhonnyb.recoveroo.generated.resources.player_break_meta_single_set_format
 import com.jhonnyb.recoveroo.generated.resources.player_break_skip_action
+import com.jhonnyb.recoveroo.generated.resources.player_pause_action
+import com.jhonnyb.recoveroo.generated.resources.player_paused_ring_label
+import com.jhonnyb.recoveroo.generated.resources.player_resume_action
 import com.jhonnyb.recoveroo.generated.resources.player_up_next_badge
 import com.jhonnyb.recoveroo.presentation.player.GuidedPlayerMode
 import com.jhonnyb.recoveroo.presentation.player.GuidedSessionPlayerIntent
@@ -77,8 +80,15 @@ fun UpNextBreakPanel(
                 totalDurationSeconds = state.totalBreakSeconds.toFloat(),
                 ringSize = adaptiveMetrics.upNextRingSize,
                 numberFontSize = adaptiveMetrics.upNextRingNumberFontSize,
-                label = stringResource(Res.string.player_break_label),
+                label = stringResource(
+                    if (state.isPaused) {
+                        Res.string.player_paused_ring_label
+                    } else {
+                        Res.string.player_break_label
+                    },
+                ),
                 labelFontSize = adaptiveMetrics.upNextRingLabelFontSize,
+                accentColor = if (state.isPaused) palette.secondary else palette.primary,
             )
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(
@@ -147,6 +157,32 @@ fun UpNextBreakPanel(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            OutlinedButton(
+                onClick = { onIntent(GuidedSessionPlayerIntent.TogglePause) },
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(
+                    1.dp,
+                    if (state.isPaused) palette.primary else palette.border,
+                ),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = if (state.isPaused) palette.primarySoft else palette.surface,
+                    contentColor = if (state.isPaused) palette.primary else palette.textPrimary,
+                ),
+                modifier = Modifier.height(adaptiveMetrics.upNextButtonHeight),
+            ) {
+                Text(
+                    text = stringResource(
+                        if (state.isPaused) {
+                            Res.string.player_resume_action
+                        } else {
+                            Res.string.player_pause_action
+                        },
+                    ),
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontSize = adaptiveMetrics.upNextButtonFontSize,
+                    ),
+                )
+            }
             OutlinedButton(
                 onClick = { onIntent(GuidedSessionPlayerIntent.AddBreakTime) },
                 shape = RoundedCornerShape(14.dp),

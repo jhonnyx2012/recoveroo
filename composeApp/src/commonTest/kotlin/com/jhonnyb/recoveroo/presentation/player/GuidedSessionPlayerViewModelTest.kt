@@ -939,6 +939,53 @@ class GuidedSessionPlayerViewModelTest {
         assertEquals(GuidedSessionPlayerEffect.NavigateBack, viewModel.effects.first())
     }
 
+    @Test
+    fun togglePausePausesAndResumesBreakAndSwitchSidesWithoutLosingRemainingSeconds() {
+        val fakeAudio = FakeAudioCueService()
+        val preferencesRepository = FakeUserPreferencesRepository(
+            UserPreferences(backgroundAudioMode = BackgroundAudioMode.BUILT_IN_CALM_AMBIENT),
+        )
+        val viewModel = createPlayerViewModel(
+            routineRepository = FakeRoutineRepository(listOf(samplePersistedRoutine())),
+            userPreferencesRepository = preferencesRepository,
+            audioCueService = fakeAudio,
+        )
+
+        // Pause during initial Up Next BREAK
+        assertEquals(GuidedPlayerMode.BREAK, viewModel.state.value.mode)
+        val initialBreakSeconds = viewModel.state.value.remainingBreakSeconds
+        viewModel.onIntent(GuidedSessionPlayerIntent.TogglePause)
+        assertTrue(viewModel.state.value.isPaused)
+        assertFalse(fakeAudio.isAmbientEnabled)
+
+        viewModel.onIntent(GuidedSessionPlayerIntent.TickTimerSecond)
+        assertEquals(initialBreakSeconds, viewModel.state.value.remainingBreakSeconds)
+
+        // Resume during Up Next BREAK
+        viewModel.onIntent(GuidedSessionPlayerIntent.TogglePause)
+        assertFalse(viewModel.state.value.isPaused)
+        assertTrue(fakeAudio.isAmbientEnabled)
+        viewModel.onIntent(GuidedSessionPlayerIntent.TickTimerSecond)
+        assertEquals(initialBreakSeconds - 1, viewModel.state.value.remainingBreakSeconds)
+
+        // Enter SWITCH_SIDES and pause/resume there too
+        viewModel.onIntent(GuidedSessionPlayerIntent.SkipBreak)
+        viewModel.onIntent(GuidedSessionPlayerIntent.CompleteRepetitionCycle)
+        viewModel.onIntent(GuidedSessionPlayerIntent.CompleteRepetitionCycle)
+        assertEquals(GuidedPlayerMode.SWITCH_SIDES, viewModel.state.value.mode)
+        val switchSeconds = viewModel.state.value.remainingSwitchSidesSeconds
+
+        viewModel.onIntent(GuidedSessionPlayerIntent.TogglePause)
+        assertTrue(viewModel.state.value.isPaused)
+        viewModel.onIntent(GuidedSessionPlayerIntent.TickTimerSecond)
+        assertEquals(switchSeconds, viewModel.state.value.remainingSwitchSidesSeconds)
+
+        viewModel.onIntent(GuidedSessionPlayerIntent.TogglePause)
+        assertFalse(viewModel.state.value.isPaused)
+        viewModel.onIntent(GuidedSessionPlayerIntent.TickTimerSecond)
+        assertEquals(switchSeconds - 1, viewModel.state.value.remainingSwitchSidesSeconds)
+    }
+
     private fun createStoredViewModel(
         store: ViewModelStore,
         factory: () -> GuidedSessionPlayerViewModel,

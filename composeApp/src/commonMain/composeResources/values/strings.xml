@@ -73,6 +73,8 @@
     <string name="player_reps_target_format">/ %1$d reps</string>
     <string name="player_hold_seconds_suffix"> · %1$ds</string>
     <string name="player_break_label">BREAK</string>
+    <string name="player_paused_ring_label">PAUSED</string>
+    <string name="player_transition_paused_subtitle">Paused — tap Resume whenever you’re ready</string>
     <string name="player_break_seconds_format">%1$ds</string>
     <string name="player_up_next_badge">UP NEXT · %1$d OF %2$d</string>
     <string name="player_between_sets_rest_title_format">Quick rest · Set %1$d of %2$d next</string>

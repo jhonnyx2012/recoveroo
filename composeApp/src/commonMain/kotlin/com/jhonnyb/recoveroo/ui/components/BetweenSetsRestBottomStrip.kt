@@ -34,10 +34,13 @@ import com.jhonnyb.recoveroo.generated.resources.player_between_sets_rest_title_
 import com.jhonnyb.recoveroo.generated.resources.player_between_sets_start_action_format
 import com.jhonnyb.recoveroo.generated.resources.player_break_add_five_seconds
 import com.jhonnyb.recoveroo.generated.resources.player_left_side
+import com.jhonnyb.recoveroo.generated.resources.player_pause_action
+import com.jhonnyb.recoveroo.generated.resources.player_resume_action
 import com.jhonnyb.recoveroo.generated.resources.player_right_side
 import com.jhonnyb.recoveroo.generated.resources.player_switch_sides_countdown
 import com.jhonnyb.recoveroo.generated.resources.player_switch_sides_heading
 import com.jhonnyb.recoveroo.generated.resources.player_switch_sides_start_action
+import com.jhonnyb.recoveroo.generated.resources.player_transition_paused_subtitle
 import com.jhonnyb.recoveroo.presentation.player.GuidedPlayerMode
 import com.jhonnyb.recoveroo.presentation.player.GuidedSessionPlayerIntent
 import com.jhonnyb.recoveroo.presentation.player.GuidedSessionPlayerState
@@ -59,16 +62,27 @@ fun BetweenSetsRestBottomStrip(
     PlayerTransitionBottomStrip(
         remainingSecondsProvider = remainingSecondsProvider,
         totalDurationSeconds = state.totalBreakSeconds.toFloat(),
-        accentColor = palette.primary,
+        accentColor = if (state.isPaused) palette.secondary else palette.primary,
         title = stringResource(
             Res.string.player_between_sets_rest_title_format,
             state.currentSet,
             state.currentExercise.sets,
         ),
-        subtitle = stringResource(Res.string.player_between_sets_rest_subtitle),
+        subtitle = stringResource(
+            if (state.isPaused) {
+                Res.string.player_transition_paused_subtitle
+            } else {
+                Res.string.player_between_sets_rest_subtitle
+            },
+        ),
         adaptiveMetrics = adaptiveMetrics,
         modifier = modifier,
     ) {
+        TransitionPauseToggleButton(
+            isPaused = state.isPaused,
+            adaptiveMetrics = adaptiveMetrics,
+            onTogglePause = { onIntent(GuidedSessionPlayerIntent.TogglePause) },
+        )
         OutlinedButton(
             onClick = { onIntent(GuidedSessionPlayerIntent.AddBreakTime) },
             shape = RoundedCornerShape(14.dp),
@@ -116,6 +130,7 @@ fun BetweenSetsRestBottomStrip(
 fun SwitchSidesBottomStrip(
     state: GuidedSessionPlayerState,
     onStartNextSide: () -> Unit,
+    onTogglePause: () -> Unit = {},
     remainingSecondsProvider: () -> Float = { state.remainingSwitchSidesSeconds.toFloat() },
     adaptiveMetrics: PlayerAdaptiveMetrics = PlayerAdaptiveMetrics.CompactDefault,
     modifier: Modifier = Modifier,
@@ -134,14 +149,23 @@ fun SwitchSidesBottomStrip(
         totalDurationSeconds = GuidedSessionPlayerState.SWITCH_SIDES_DURATION_SECONDS.toFloat(),
         accentColor = palette.secondary,
         title = stringResource(Res.string.player_switch_sides_heading, nextSideLabel),
-        subtitle = stringResource(
-            Res.string.player_switch_sides_countdown,
-            state.remainingSwitchSidesSeconds,
-            state.currentExercise.targetRepetitions,
-        ),
+        subtitle = if (state.isPaused) {
+            stringResource(Res.string.player_transition_paused_subtitle)
+        } else {
+            stringResource(
+                Res.string.player_switch_sides_countdown,
+                state.remainingSwitchSidesSeconds,
+                state.currentExercise.targetRepetitions,
+            )
+        },
         adaptiveMetrics = adaptiveMetrics,
         modifier = modifier,
     ) {
+        TransitionPauseToggleButton(
+            isPaused = state.isPaused,
+            adaptiveMetrics = adaptiveMetrics,
+            onTogglePause = onTogglePause,
+        )
         Button(
             onClick = onStartNextSide,
             shape = RoundedCornerShape(14.dp),
@@ -160,6 +184,36 @@ fun SwitchSidesBottomStrip(
                 ),
             )
         }
+    }
+}
+
+@Composable
+private fun TransitionPauseToggleButton(
+    isPaused: Boolean,
+    adaptiveMetrics: PlayerAdaptiveMetrics,
+    onTogglePause: () -> Unit,
+) {
+    val palette = LocalAppPalette.current
+    OutlinedButton(
+        onClick = onTogglePause,
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, if (isPaused) palette.primary else palette.border),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = if (isPaused) palette.primarySoft else palette.surface,
+            contentColor = if (isPaused) palette.primary else palette.textPrimary,
+        ),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
+        modifier = Modifier.height(adaptiveMetrics.bottomStripButtonHeight),
+    ) {
+        Text(
+            text = stringResource(
+                if (isPaused) Res.string.player_resume_action else Res.string.player_pause_action,
+            ),
+            style = MaterialTheme.typography.labelLarge.copy(
+                fontSize = adaptiveMetrics.bottomStripButtonFontSize,
+                fontWeight = FontWeight.Bold,
+            ),
+        )
     }
 }
 

@@ -444,6 +444,7 @@ fun GuidedSessionPlayerScreen(
                         state = state,
                         remainingSecondsProvider = { transitionRemainingSecondsState.floatValue },
                         onStartNextSide = { onIntent(GuidedSessionPlayerIntent.StartNextSide) },
+                        onTogglePause = { onIntent(GuidedSessionPlayerIntent.TogglePause) },
                         adaptiveMetrics = adaptiveMetrics,
                     )
                 }
