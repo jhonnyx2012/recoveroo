@@ -374,6 +374,8 @@
     <string name="routines_daily_frequency_badge">%1$d× / day</string>
     <string name="routines_edit_action">Edit</string>
     <string name="routines_exercise_preview_overflow">%1$s · +%2$d</string>
+    <string name="routine_exercise_numbered_format">%1$d. %2$s</string>
+    <string name="routine_exercises_overflow">+%1$d more exercises</string>
     <string name="routines_empty_exercises_note">No exercises added yet</string>
     <string name="routines_empty_title">No routines yet</string>
     <string name="routines_empty_subtitle">Add the exercises your practitioner prescribed to build your first recovery plan.</string>

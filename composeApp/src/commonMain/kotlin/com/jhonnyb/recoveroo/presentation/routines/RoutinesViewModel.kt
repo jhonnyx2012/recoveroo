@@ -2,6 +2,9 @@ package com.jhonnyb.recoveroo.presentation.routines
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
+import com.jhonnyb.recoveroo.domain.model.ExerciseSummary
+import com.jhonnyb.recoveroo.domain.model.RoutineExerciseDetail
 import com.jhonnyb.recoveroo.domain.model.RoutineWithExercises
 import com.jhonnyb.recoveroo.domain.repository.RoutineRepository
 import com.jhonnyb.recoveroo.ui.animation.ExerciseChoreographyCatalog
@@ -74,8 +77,37 @@ class RoutinesViewModel(
             breakDurationSeconds = routine.breakDurationSeconds,
             previewExerciseNames = previewExerciseNames(),
             hiddenExerciseCount = hiddenPreviewExerciseCount(),
+            exerciseSummaries = exercises.mapIndexed { index, detail ->
+                ExerciseSummary(
+                    orderNumber = index + 1,
+                    title = detail.exercise.name,
+                    targetDescription = formatTargetDescription(detail),
+                )
+            },
             requiredEquipment = ExerciseChoreographyCatalog.requiredEquipmentForMediaKeys(
                 exercises.map { it.exercise.mediaKey },
             ),
         )
+
+    private fun formatTargetDescription(detail: RoutineExerciseDetail): String {
+        val routineExercise = detail.routineExercise
+        val baseLabel = when (routineExercise.mode) {
+            ExerciseExecutionMode.TIMED_HOLD -> if (detail.exercise.isBilateral) {
+                "${routineExercise.holdSeconds}s / side"
+            } else {
+                "${routineExercise.holdSeconds} sec"
+            }
+
+            ExerciseExecutionMode.REPETITIONS -> if (detail.exercise.isBilateral) {
+                "${routineExercise.targetRepetitions} / side"
+            } else {
+                "${routineExercise.targetRepetitions} reps"
+            }
+        }
+        return if (routineExercise.sets > 1) {
+            "$baseLabel · ${routineExercise.sets} sets"
+        } else {
+            baseLabel
+        }
+    }
 }

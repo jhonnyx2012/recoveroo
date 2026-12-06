@@ -2,6 +2,7 @@ package com.jhonnyb.recoveroo.ui.screens.routines
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -34,8 +36,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.jhonnyb.recoveroo.domain.model.ExerciseSummary
 import com.jhonnyb.recoveroo.generated.resources.Res
 import com.jhonnyb.recoveroo.generated.resources.loading_routines
+import com.jhonnyb.recoveroo.generated.resources.routine_exercise_numbered_format
+import com.jhonnyb.recoveroo.generated.resources.routine_exercises_overflow
 import com.jhonnyb.recoveroo.generated.resources.routine_metadata_summary
 import com.jhonnyb.recoveroo.generated.resources.routine_metadata_summary_empty
 import com.jhonnyb.recoveroo.generated.resources.routine_metadata_summary_single
@@ -77,15 +82,17 @@ fun RoutinesScreen(
     modifier: Modifier = Modifier,
 ) {
     val adaptiveLayout = LocalAdaptiveWindowLayout.current
+    val effectiveColumns = if (state.routines.size <= 1) 1 else adaptiveLayout.routineCardColumns
+    val effectiveMaxWidth = if (state.routines.size <= 1) 680.dp else adaptiveLayout.routineListMaxWidth
 
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter,
     ) {
         LazyVerticalGrid(
-            columns = GridCells.Fixed(adaptiveLayout.routineCardColumns),
+            columns = GridCells.Fixed(effectiveColumns),
             modifier = Modifier
-                .widthIn(max = adaptiveLayout.routineListMaxWidth)
+                .widthIn(max = effectiveMaxWidth)
                 .fillMaxSize(),
             contentPadding = PaddingValues(
                 horizontal = adaptiveLayout.horizontalScreenPadding,
@@ -149,6 +156,7 @@ fun RoutinesScreen(
                 ) { routine ->
                     RoutinePlanCard(
                         routine = routine,
+                        useRichPresentation = state.useRichCardPresentation,
                         onEdit = { onIntent(RoutinesIntent.EditRoutine(routine.id)) },
                         onStartSession = { onIntent(RoutinesIntent.StartSession(routine.id)) },
                         modifier = Modifier.fillMaxWidth(),
@@ -209,6 +217,7 @@ private fun RoutinesHeader(
 @Composable
 private fun RoutinePlanCard(
     routine: RoutineListItemUiModel,
+    useRichPresentation: Boolean,
     onEdit: () -> Unit,
     onStartSession: () -> Unit,
     modifier: Modifier = Modifier,
@@ -222,8 +231,11 @@ private fun RoutinePlanCard(
         modifier = modifier,
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(
+                horizontal = 18.dp,
+                vertical = if (useRichPresentation) 20.dp else 16.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(if (useRichPresentation) 12.dp else 10.dp),
         ) {
             RoutinePlanCardTopRow(
                 name = routine.name,
@@ -234,14 +246,86 @@ private fun RoutinePlanCard(
                 equipment = routine.requiredEquipment,
                 modifier = Modifier.fillMaxWidth(),
             )
-            RoutineExercisePreviewLine(
-                previewExerciseNames = routine.previewExerciseNames,
-                hiddenExerciseCount = routine.hiddenExerciseCount,
-            )
+            if (useRichPresentation && routine.exerciseSummaries.isNotEmpty()) {
+                RoutineRichExerciseList(exercises = routine.exerciseSummaries)
+            } else {
+                RoutineExercisePreviewLine(
+                    previewExerciseNames = routine.previewExerciseNames,
+                    hiddenExerciseCount = routine.hiddenExerciseCount,
+                )
+            }
             RoutineCardActions(
                 canStartSession = routine.canStartSession,
                 onEdit = onEdit,
                 onStartSession = onStartSession,
+            )
+        }
+    }
+}
+
+private const val MAX_RICH_EXERCISES_SHOWN = 6
+
+@Composable
+private fun RoutineRichExerciseList(
+    exercises: List<ExerciseSummary>,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalAppPalette.current
+    val visible = exercises.take(MAX_RICH_EXERCISES_SHOWN)
+    val overflowCount = (exercises.size - visible.size).coerceAtLeast(0)
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(palette.canvas)
+            .border(1.dp, palette.border, RoundedCornerShape(12.dp)),
+    ) {
+        visible.forEachIndexed { index, summary ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 9.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(
+                        Res.string.routine_exercise_numbered_format,
+                        summary.orderNumber,
+                        summary.title,
+                    ),
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        fontFeatureSettings = "tnum",
+                    ),
+                    color = palette.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(end = 10.dp),
+                )
+                Text(
+                    text = summary.targetDescription,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontSize = 13.sp,
+                        fontFeatureSettings = "tnum",
+                    ),
+                    color = palette.textMuted,
+                    maxLines = 1,
+                )
+            }
+            if (index < visible.lastIndex || overflowCount > 0) {
+                HorizontalDivider(color = palette.border, thickness = 1.dp)
+            }
+        }
+        if (overflowCount > 0) {
+            Text(
+                text = stringResource(Res.string.routine_exercises_overflow, overflowCount),
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                color = palette.textMuted,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             )
         }
     }

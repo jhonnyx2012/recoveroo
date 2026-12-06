@@ -140,6 +140,28 @@ class RoutinesViewModelTest {
         collector.cancel()
     }
 
+    @Test
+    fun richCardPresentationEnablesForOneOrTwoRoutinesAndDisablesForZeroOrThreePlus() {
+        val repository = FakeRoutineRepository(initialRoutines = emptyList())
+        val viewModel = RoutinesViewModel(routineRepository = repository)
+
+        assertFalse(viewModel.state.value.useRichCardPresentation)
+
+        val r1 = sampleRoutineWithExercises("r1", "Lower Back", 2, 8, listOf("Cat-Cow", "Bird Dog"))
+        val r2 = sampleRoutineWithExercises("r2", "Hip Mobility", 1, 5, listOf("Clamshell"))
+        val r3 = sampleRoutineWithExercises("r3", "Calf Strength", 1, 5, listOf("Wall Slide"))
+
+        repository.setRoutines(listOf(r1))
+        assertTrue(viewModel.state.value.useRichCardPresentation)
+        assertEquals(2, viewModel.state.value.routines.single().exerciseSummaries.size)
+
+        repository.setRoutines(listOf(r1, r2))
+        assertTrue(viewModel.state.value.useRichCardPresentation)
+
+        repository.setRoutines(listOf(r1, r2, r3))
+        assertFalse(viewModel.state.value.useRichCardPresentation)
+    }
+
     private fun sampleRoutineWithExercises(
         id: String,
         name: String,
