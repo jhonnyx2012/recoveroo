@@ -65,6 +65,7 @@ import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorState
 import com.jhonnyb.recoveroo.ui.components.CalmLoadingPlaceholder
 import com.jhonnyb.recoveroo.ui.components.DefaultScreenMaxContentWidth
 import com.jhonnyb.recoveroo.ui.components.RoutineEditorExerciseRow
+import com.jhonnyb.recoveroo.ui.components.RoutineEquipmentRow
 import com.jhonnyb.recoveroo.ui.dialogs.DeleteRoutineConfirmationDialog
 import com.jhonnyb.recoveroo.ui.dialogs.EditExerciseBottomSheet
 import com.jhonnyb.recoveroo.ui.theme.AdaptiveWindowLayout
@@ -195,6 +196,7 @@ private fun RoutineEditorTwoPaneLayout(
                         },
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    RoutineEquipmentRow(equipment = state.requiredEquipment, modifier = Modifier.fillMaxWidth())
                     RoutineEditorFooter(
                         showDeleteAction = !state.isNewRoutine,
                         onAddExercises = { onIntent(RoutineEditorIntent.OpenExercisePicker) },

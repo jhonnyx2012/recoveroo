@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Recoveroo</string>
-    <string name="splash_slogan">Calm, guided daily recovery</string>
+    <string name="splash_slogan">Bounce back, one day at a time.</string>
 
     <!-- Bottom Navigation -->
     <string name="navigation_today">Today</string>
@@ -10,7 +10,7 @@
 
     <!-- Welcome & Safety Onboarding -->
     <string name="welcome_title">Welcome to Recoveroo</string>
-    <string name="welcome_subtitle">Your calm companion for staying consistent with the recovery plan your practitioner prescribed.</string>
+    <string name="welcome_subtitle">Your daily companion for bouncing back and staying consistent with your practitioner's plan.</string>
     <string name="welcome_disclaimer_heading">BEFORE YOU START</string>
     <string name="welcome_disclaimer_point_no_prescription">• Recoveroo doesn't prescribe exercises or replace your practitioner.</string>
     <string name="welcome_disclaimer_point_clinician_plan">• Add only the plan your physiotherapist, chiropractor, or clinician gave you.</string>
@@ -368,6 +368,12 @@
     <string name="routines_empty_title">No routines yet</string>
     <string name="routines_empty_subtitle">Add the exercises your practitioner prescribed to build your first recovery plan.</string>
     <string name="routines_empty_create_action">+ Create First Routine</string>
+    <string name="equipment_needs_label">Needs:</string>
+    <string name="equipment_floor_mat">Floor Mat</string>
+    <string name="equipment_chair_or_bench">Chair / Bench</string>
+    <string name="equipment_wall">Wall</string>
+    <string name="equipment_mobility_ball">Mobility Ball</string>
+    <string name="equipment_dumbbells">Dumbbells</string>
     <string name="progress_title">Progress</string>
     <string name="progress_empty_title">No sessions logged yet</string>
     <string name="progress_empty_body">Complete your first session to see your weekly activity here. Add a check-in to start your pain trend.</string>
@@ -524,7 +530,7 @@
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
-    <string name="settings_subtitle">Calm defaults for your guided sessions</string>
+    <string name="settings_subtitle">Personalize your guided recovery sessions</string>
     <string name="settings_loading">Loading settings…</string>
     <string name="settings_appearance_heading">APPEARANCE</string>
     <string name="settings_appearance_subtitle">Choose how Recoveroo looks across your device.</string>
@@ -535,7 +541,7 @@
     <string name="settings_background_audio_subtitle">Choose what plays alongside voice cues during a session.</string>
     <string name="settings_audio_external_title">My Own Music / Silence</string>
     <string name="settings_audio_external_subtitle">Gently ducks Spotify, podcasts, or silence during cues.</string>
-    <string name="settings_audio_ambient_title">Recoveroo Calm Ambient</string>
+    <string name="settings_audio_ambient_title">Recoveroo Soft Ambient</string>
     <string name="settings_audio_ambient_subtitle">Soft built-in lo-fi rain loop with zero external apps needed.</string>
     <string name="settings_voice_heading">VOICE GUIDANCE</string>
     <string name="settings_voice_subtitle">Tap to choose the voice that announces exercises and rest cues.</string>

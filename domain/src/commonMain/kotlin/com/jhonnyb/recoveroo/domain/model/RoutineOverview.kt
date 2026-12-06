@@ -8,6 +8,7 @@ data class RoutineOverview(
     val completedSessionsToday: Int,
     val dailyTargetSessions: Int,
     val exercises: List<ExerciseSummary>,
+    val requiredEquipment: List<ExerciseEquipment> = emptyList(),
 ) {
     val visibleExercises: List<ExerciseSummary>
         get() = exercises.take(MAXIMUM_VISIBLE_EXERCISES)

@@ -1,9 +1,11 @@
 package com.jhonnyb.recoveroo.ui.animation
 
 import com.jhonnyb.recoveroo.domain.model.ExerciseAnimationSpec
+import com.jhonnyb.recoveroo.domain.model.ExerciseEquipment
 import com.jhonnyb.recoveroo.domain.model.ExerciseScaleGroup
 import com.jhonnyb.recoveroo.domain.model.GuidedExerciseItem
 import com.jhonnyb.recoveroo.domain.model.StageBoundingBox
+import com.jhonnyb.recoveroo.domain.model.resolveRequiredEquipment
 import com.jhonnyb.recoveroo.domain.usecase.ExercisePoseEvaluator
 
 object ExerciseMediaKeys {
@@ -56,6 +58,9 @@ object ExerciseChoreographyCatalog {
     fun resolveBounds(mediaKey: String): StageBoundingBox =
         sampledBoundsByMediaKey[mediaKey]
             ?: sampledBoundsByMediaKey.getValue(ExerciseMediaKeys.BIRD_DOG)
+
+    fun requiredEquipmentForMediaKeys(mediaKeys: Iterable<String>): List<ExerciseEquipment> =
+        resolveRequiredEquipment(mediaKeys) { mediaKey -> specsByMediaKey[mediaKey]?.stageProp }
 
     fun sampleLowerBackSessionExercises(): List<GuidedExerciseItem> = listOf(
         GuidedExerciseItem(

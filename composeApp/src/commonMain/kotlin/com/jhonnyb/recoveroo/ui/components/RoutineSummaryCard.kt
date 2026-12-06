@@ -56,6 +56,10 @@ fun RoutineSummaryCard(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             RoutineCardHeader(routine = routine)
+            RoutineEquipmentRow(
+                equipment = routine.requiredEquipment,
+                modifier = Modifier.fillMaxWidth(),
+            )
             RoutineExercisePreviewList(
                 visibleExercises = routine.visibleExercises,
                 hiddenExerciseCount = routine.hiddenExerciseCount,

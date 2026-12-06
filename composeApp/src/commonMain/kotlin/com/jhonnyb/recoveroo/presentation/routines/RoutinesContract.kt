@@ -1,6 +1,7 @@
 package com.jhonnyb.recoveroo.presentation.routines
 
 import androidx.compose.runtime.Immutable
+import com.jhonnyb.recoveroo.domain.model.ExerciseEquipment
 
 @Immutable
 data class RoutineListItemUiModel(
@@ -12,6 +13,7 @@ data class RoutineListItemUiModel(
     val breakDurationSeconds: Int,
     val previewExerciseNames: List<String>,
     val hiddenExerciseCount: Int,
+    val requiredEquipment: List<ExerciseEquipment> = emptyList(),
 ) {
     val canStartSession: Boolean
         get() = exerciseCount > 0

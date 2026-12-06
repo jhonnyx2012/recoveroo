@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jhonnyb.recoveroo.domain.model.RoutineWithExercises
 import com.jhonnyb.recoveroo.domain.repository.RoutineRepository
+import com.jhonnyb.recoveroo.ui.animation.ExerciseChoreographyCatalog
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -73,5 +74,8 @@ class RoutinesViewModel(
             breakDurationSeconds = routine.breakDurationSeconds,
             previewExerciseNames = previewExerciseNames(),
             hiddenExerciseCount = hiddenPreviewExerciseCount(),
+            requiredEquipment = ExerciseChoreographyCatalog.requiredEquipmentForMediaKeys(
+                exercises.map { it.exercise.mediaKey },
+            ),
         )
 }

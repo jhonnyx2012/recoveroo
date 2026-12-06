@@ -353,6 +353,7 @@ class RoutineEditorViewModel(
                     RoutineEditorState.MAX_REPETITION_PACE_SECONDS,
                 ),
             practitionerNote = routineExercise.practitionerNote.orEmpty(),
+            mediaKey = exercise.mediaKey,
         )
 
     private fun Exercise.toNewEditableUiModel(): EditableRoutineExerciseUiModel {
@@ -373,6 +374,7 @@ class RoutineEditorViewModel(
                     RoutineEditorState.MIN_REPETITION_PACE_SECONDS,
                     RoutineEditorState.MAX_REPETITION_PACE_SECONDS,
                 ),
+            mediaKey = mediaKey,
         )
     }
 }

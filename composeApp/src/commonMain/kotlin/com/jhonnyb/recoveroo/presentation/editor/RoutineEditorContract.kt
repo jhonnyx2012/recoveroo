@@ -2,7 +2,9 @@ package com.jhonnyb.recoveroo.presentation.editor
 
 import androidx.compose.runtime.Immutable
 import com.jhonnyb.recoveroo.domain.model.BodyArea
+import com.jhonnyb.recoveroo.domain.model.ExerciseEquipment
 import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
+import com.jhonnyb.recoveroo.ui.animation.ExerciseChoreographyCatalog
 
 @Immutable
 data class EditableRoutineExerciseUiModel(
@@ -17,6 +19,7 @@ data class EditableRoutineExerciseUiModel(
     val holdSeconds: Int,
     val repetitionPaceSeconds: Int,
     val practitionerNote: String = "",
+    val mediaKey: String = "",
 )
 
 @Immutable
@@ -48,6 +51,11 @@ data class RoutineEditorState(
 ) {
     val canSave: Boolean
         get() = routineName.isNotBlank() && !isSaving
+
+    val requiredEquipment: List<ExerciseEquipment>
+        get() = ExerciseChoreographyCatalog.requiredEquipmentForMediaKeys(
+            exercises.map { it.mediaKey },
+        )
 
     companion object {
         const val DEFAULT_DAILY_TARGET_COUNT: Int = 2

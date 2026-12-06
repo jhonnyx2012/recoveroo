@@ -59,6 +59,7 @@ import com.jhonnyb.recoveroo.ui.components.CompanionFigure
 import com.jhonnyb.recoveroo.ui.components.CompanionPose
 import com.jhonnyb.recoveroo.ui.components.DefaultScreenMaxContentWidth
 import com.jhonnyb.recoveroo.ui.components.MainNavigationScaffold
+import com.jhonnyb.recoveroo.ui.components.RoutineEquipmentRow
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAdaptiveWindowLayout
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
@@ -229,6 +230,10 @@ private fun RoutinePlanCard(
                 dailyTargetCount = routine.dailyTargetCount,
             )
             RoutineMetadataLine(routine = routine)
+            RoutineEquipmentRow(
+                equipment = routine.requiredEquipment,
+                modifier = Modifier.fillMaxWidth(),
+            )
             RoutineExercisePreviewLine(
                 previewExerciseNames = routine.previewExerciseNames,
                 hiddenExerciseCount = routine.hiddenExerciseCount,
