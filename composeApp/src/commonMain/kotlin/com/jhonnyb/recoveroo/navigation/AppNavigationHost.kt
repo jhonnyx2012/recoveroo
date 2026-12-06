@@ -28,18 +28,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.ComposeNavigator
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.get
 import androidx.navigation.toRoute
-import com.jhonnyb.recoveroo.generated.resources.Res
-import com.jhonnyb.recoveroo.generated.resources.progress_subtitle
-import com.jhonnyb.recoveroo.generated.resources.progress_title
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.jhonnyb.recoveroo.platform.KeepScreenAwakeEffect
 import com.jhonnyb.recoveroo.platform.PreferLandscapeOrientationEffect
 import com.jhonnyb.recoveroo.platform.SystemBackHandlerEffect
+import com.jhonnyb.recoveroo.presentation.checkin.PostSessionCheckInEffect
+import com.jhonnyb.recoveroo.presentation.checkin.PostSessionCheckInIntent
+import com.jhonnyb.recoveroo.presentation.checkin.PostSessionCheckInViewModel
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorEffect
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorIntent
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorViewModel
@@ -47,8 +52,13 @@ import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerEffect
 import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerViewModel
 import com.jhonnyb.recoveroo.presentation.player.GuidedSessionPlayerEffect
 import com.jhonnyb.recoveroo.presentation.player.GuidedSessionPlayerViewModel
+import com.jhonnyb.recoveroo.presentation.progress.ProgressEffect
+import com.jhonnyb.recoveroo.presentation.progress.ProgressIntent
+import com.jhonnyb.recoveroo.presentation.progress.ProgressViewModel
 import com.jhonnyb.recoveroo.presentation.routines.RoutinesEffect
 import com.jhonnyb.recoveroo.presentation.routines.RoutinesViewModel
+import com.jhonnyb.recoveroo.presentation.settings.SettingsEffect
+import com.jhonnyb.recoveroo.presentation.settings.SettingsViewModel
 import com.jhonnyb.recoveroo.presentation.shell.ApplicationShellIntent
 import com.jhonnyb.recoveroo.presentation.shell.ApplicationShellState
 import com.jhonnyb.recoveroo.presentation.today.TodayEffect
@@ -57,14 +67,14 @@ import com.jhonnyb.recoveroo.ui.components.MainNavigationScaffold
 import com.jhonnyb.recoveroo.ui.screens.checkin.PostSessionCheckInScreen
 import com.jhonnyb.recoveroo.ui.screens.editor.RoutineEditorScreen
 import com.jhonnyb.recoveroo.ui.screens.picker.ExerciseLibraryPickerScreen
-import com.jhonnyb.recoveroo.ui.screens.placeholder.UpcomingTabScreen
 import com.jhonnyb.recoveroo.ui.screens.player.GuidedSessionPlayerScreen
+import com.jhonnyb.recoveroo.ui.screens.progress.ProgressScreen
 import com.jhonnyb.recoveroo.ui.screens.routines.RoutinesScreen
+import com.jhonnyb.recoveroo.ui.screens.settings.SettingsScreen
 import com.jhonnyb.recoveroo.ui.screens.today.TodayHomeScreen
 import com.jhonnyb.recoveroo.ui.screens.welcome.WelcomeDisclaimerScreen
 import com.jhonnyb.recoveroo.ui.theme.LocalAdaptiveWindowLayout
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
-import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -380,19 +390,43 @@ fun AppNavigationHost(
                 },
             ) { backStackEntry ->
                 val destination = backStackEntry.toRoute<AppDestination.PostSessionCheckIn>()
-                ElevatedModalLayer {
-                    PostSessionCheckInScreen(
-                        routineName = destination.routineName,
-                        onDone = {
-                            onShellIntent(
-                                ApplicationShellIntent.SelectTopLevelDestination(TopLevelDestination.TODAY),
-                            )
-                            navigationController.popBackStackAnimated()
-                        },
-                    )
+                PostSessionCheckInRoute(destination = destination) {
+                    onShellIntent(ApplicationShellIntent.SelectTopLevelDestination(TopLevelDestination.TODAY))
+                    navigationController.popBackStackAnimated()
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun PostSessionCheckInRoute(
+    destination: AppDestination.PostSessionCheckIn,
+    onDone: () -> Unit,
+) {
+    val viewModel: PostSessionCheckInViewModel = koinViewModel(
+        parameters = { parametersOf(destination.sessionIdentifier) },
+    )
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(viewModel) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                PostSessionCheckInEffect.NavigateToToday -> onDone()
+            }
+        }
+    }
+
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        onBackCompleted = { viewModel.onIntent(PostSessionCheckInIntent.Dismiss) },
+    )
+    ElevatedModalLayer {
+        PostSessionCheckInScreen(
+            routineName = destination.routineName,
+            state = state,
+            onIntent = viewModel::onIntent,
+        )
     }
 }
 
@@ -548,11 +582,47 @@ private fun MainTabsRoute(
                     onIntent = routinesViewModel::onIntent,
                 )
 
-                TopLevelDestination.PROGRESS -> UpcomingTabScreen(
-                    title = stringResource(Res.string.progress_title),
-                    subtitle = stringResource(Res.string.progress_subtitle),
+                TopLevelDestination.PROGRESS -> ProgressRoute(
+                    onGoToToday = {
+                        onShellIntent(ApplicationShellIntent.SelectTopLevelDestination(TopLevelDestination.TODAY))
+                    },
+                )
+
+                TopLevelDestination.SETTINGS -> SettingsRoute(
+                    onOpenSafetyNotice = {
+                        onShellIntent(ApplicationShellIntent.OpenSafetyDialog)
+                    },
                 )
             }
         }
     }
+}
+
+@Composable
+private fun SettingsRoute(onOpenSafetyNotice: () -> Unit) {
+    val viewModel: SettingsViewModel = koinViewModel()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(viewModel) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                SettingsEffect.OpenSafetyNotice -> onOpenSafetyNotice()
+            }
+        }
+    }
+    SettingsScreen(state = state, onIntent = viewModel::onIntent)
+}
+
+@Composable
+private fun ProgressRoute(onGoToToday: () -> Unit) {
+    val viewModel: ProgressViewModel = koinViewModel()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onIntent(ProgressIntent.Refresh) }
+    LaunchedEffect(viewModel) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                ProgressEffect.NavigateToToday -> onGoToToday()
+            }
+        }
+    }
+    ProgressScreen(state = state, onIntent = viewModel::onIntent)
 }

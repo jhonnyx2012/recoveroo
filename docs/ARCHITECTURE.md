@@ -151,6 +151,7 @@ stateDiagram-v2
     PlayingExercise --> BreakTransition: Exercise done or Skip (more remaining)
     BreakTransition --> PlayingExercise: 5-10s ends or Skip Break
     PlayingExercise --> SessionComplete: Last exercise done
-    SessionComplete --> CheckInSaved: Submit or Skip Check-In
+    SessionComplete --> CheckInSaved: Save feedback on the logged session
+    SessionComplete --> [*]: Dismiss Check-In with system Back and keep the session log
     CheckInSaved --> [*]
 ```

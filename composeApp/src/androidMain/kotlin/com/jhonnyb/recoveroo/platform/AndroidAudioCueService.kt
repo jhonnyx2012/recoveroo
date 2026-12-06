@@ -18,6 +18,8 @@ import com.jhonnyb.recoveroo.domain.service.AudioCueKeys
 import com.jhonnyb.recoveroo.domain.service.AudioCueService
 import com.jhonnyb.recoveroo.domain.service.AudioCueSpeech
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
 import java.util.concurrent.Executors
@@ -212,30 +214,62 @@ class AndroidAudioCueService(
         val ready = ensureTextToSpeechInitialized()
         if (!ready) return emptyList()
 
-        val tts = synchronized(ttsLock) { textToSpeech } ?: return emptyList()
-        val rawVoices = runCatching { tts.voices?.toList().orEmpty() }.getOrDefault(emptyList())
-        if (rawVoices.isEmpty()) return emptyList()
+        return withContext(Dispatchers.Default) {
+            val tts = synchronized(ttsLock) { textToSpeech } ?: return@withContext emptyList()
+            val rawVoices = runCatching { tts.voices?.toList().orEmpty() }.getOrDefault(emptyList())
+            if (rawVoices.isEmpty()) return@withContext emptyList()
 
-        val offlineVoices = rawVoices.filter { !it.isNetworkConnectionRequired }
-        val candidates = if (offlineVoices.isNotEmpty()) offlineVoices else rawVoices
-        val defaultLanguage = Locale.getDefault().language
+            val currentLocale = Locale.getDefault()
+            val currentLanguage = currentLocale.language
+            val currentLanguageTag = currentLocale.toLanguageTag()
 
-        return candidates
-            .distinctBy { it.name }
-            .sortedWith(
-                compareByDescending<Voice> { it.locale?.language == defaultLanguage }
-                    .thenByDescending { it.quality }
-                    .thenBy { it.locale?.toLanguageTag().orEmpty() }
-                    .thenBy { it.name },
-            )
-            .map { voice ->
+            val languageVoices = rawVoices.filter { voice ->
+                voice.locale?.language.equals(currentLanguage, ignoreCase = true)
+            }
+            if (languageVoices.isEmpty()) return@withContext emptyList()
+
+            val offlineVoices = languageVoices.filter { !it.isNetworkConnectionRequired }
+            val localCandidates = if (offlineVoices.isNotEmpty()) offlineVoices else languageVoices
+            val highQualityVoices = localCandidates.filter { it.quality >= Voice.QUALITY_HIGH }
+            val qualityFiltered = if (highQualityVoices.isNotEmpty()) highQualityVoices else localCandidates
+
+            // Keep only the single highest-quality variant per logical voice.
+            val bestPerVoice = qualityFiltered
+                .groupBy { voiceDeduplicationKey(it) }
+                .values
+                .mapNotNull { group -> group.maxByOrNull { it.quality } }
+
+            val sortedVoices = bestPerVoice
+                .sortedWith(
+                    compareByDescending<Voice> { it.quality }
+                        .thenByDescending {
+                            it.locale?.toLanguageTag().equals(currentLanguageTag, ignoreCase = true)
+                        }
+                        .thenBy { it.locale?.toLanguageTag().orEmpty() }
+                        .thenBy { it.name },
+                )
+
+            val localeVoiceCounters = mutableMapOf<String, Int>()
+            sortedVoices.map { voice ->
+                val localeTag = voice.locale?.toLanguageTag().orEmpty()
+                val voiceNumber = (localeVoiceCounters[localeTag] ?: 0) + 1
+                localeVoiceCounters[localeTag] = voiceNumber
                 VoiceOption(
                     id = voice.name,
-                    displayName = formatVoiceDisplayName(voice),
-                    localeTag = voice.locale?.toLanguageTag().orEmpty(),
+                    displayName = formatVoiceDisplayName(voice, voiceNumber),
+                    localeTag = localeTag,
                     isEnhancedQuality = voice.quality >= Voice.QUALITY_HIGH,
                 )
             }
+        }
+    }
+
+    private fun voiceDeduplicationKey(voice: Voice): String {
+        val normalizedLocale = voice.locale?.toLanguageTag().orEmpty().lowercase(Locale.ROOT)
+        val normalizedBaseName = voice.name
+            .lowercase(Locale.ROOT)
+            .replace(Regex("-(local|network)$"), "")
+        return "$normalizedLocale|$normalizedBaseName"
     }
 
     override fun setAmbientPlaybackEnabled(enabled: Boolean) {
@@ -632,20 +666,38 @@ class AndroidAudioCueService(
         }
     }
 
-    private fun formatVoiceDisplayName(voice: Voice): String {
+    private fun formatVoiceDisplayName(
+        voice: Voice,
+        localeVoiceNumber: Int,
+    ): String {
         val locale = voice.locale
-        val languageName = locale?.getDisplayLanguage(Locale.getDefault()).orEmpty()
-            .replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
-        val countryName = locale?.getDisplayCountry(Locale.getDefault()).orEmpty()
-        val shortCode = voice.name
-            .substringAfterLast('-')
-            .ifBlank { voice.name }
-            .uppercase(Locale.getDefault())
+        val displayLocale = Locale.getDefault()
+        val languageName = locale?.getDisplayLanguage(displayLocale).orEmpty()
+            .replaceFirstChar { if (it.isLowerCase()) it.titlecase(displayLocale) else it.toString() }
+        val countryName = locale?.getDisplayCountry(displayLocale).orEmpty()
+        val extractedNickname = extractHumanVoiceNickname(voice.name)
+        val voiceLabel = extractedNickname ?: "Voice $localeVoiceNumber"
         return when {
-            languageName.isNotEmpty() && countryName.isNotEmpty() -> "$languageName ($countryName) · $shortCode"
-            languageName.isNotEmpty() -> "$languageName · $shortCode"
-            else -> voice.name
+            extractedNickname != null && countryName.isNotEmpty() -> "$extractedNickname · $countryName"
+            languageName.isNotEmpty() && countryName.isNotEmpty() -> "$languageName ($countryName) · $voiceLabel"
+            languageName.isNotEmpty() -> "$languageName · $voiceLabel"
+            else -> voiceLabel
         }
+    }
+
+    private fun extractHumanVoiceNickname(rawVoiceName: String): String? {
+        val stripped = rawVoiceName
+            .replace(Regex("-(local|network)$", RegexOption.IGNORE_CASE), "")
+            .substringBefore('#')
+        val candidate = stripped.substringAfterLast('-').trim()
+        // Google TTS uses 3-letter opaque codes (e.g. tpf, sfg, iob) or numeric codes (SMTl01).
+        val looksLikeHumanName = candidate.length >= 4 &&
+            candidate.all { it.isLetter() } &&
+            candidate.any { it.lowercaseChar() in "aeiouy" }
+        if (!looksLikeHumanName) return null
+        val displayLocale = Locale.getDefault()
+        return candidate.lowercase(displayLocale)
+            .replaceFirstChar { if (it.isLowerCase()) it.titlecase(displayLocale) else it.toString() }
     }
 
     private fun resolveBundledAudioAssetPath(normalizedKey: String): String? {

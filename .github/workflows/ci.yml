@@ -34,7 +34,7 @@ jobs:
         run: ./gradlew :domain:verifyDomainImmutability :domain:jvmTest :data:testAndroidHostTest :composeApp:verifyUiArchitecture :composeApp:testAndroidHostTest :androidApp:assembleDebug --no-daemon
 
   ios:
-    name: iOS Simulator Framework & App Build
+    name: iOS Device Framework & Simulator App Build
     runs-on: macos-latest
     steps:
       - name: Checkout
@@ -54,6 +54,9 @@ jobs:
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
+
+      - name: Build iOS Device Framework
+        run: ./gradlew :composeApp:linkDebugFrameworkIosArm64 --no-daemon
 
       - name: Build iOS Simulator Framework & Xcode App
         run: |

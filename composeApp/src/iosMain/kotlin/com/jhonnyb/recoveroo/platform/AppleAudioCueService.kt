@@ -8,6 +8,8 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCSignatureOverride
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import platform.AVFAudio.AVAudioPlayer
 import platform.AVFAudio.AVAudioPlayerDelegateProtocol
 import platform.AVFAudio.AVAudioSession
@@ -201,30 +203,46 @@ class AppleAudioCueService : AudioCueService {
         }
     }
 
-    override suspend fun getAvailableVoices(): List<VoiceOption> {
-        val defaultLanguage = AVSpeechSynthesisVoice.currentLanguageCode()
+    override suspend fun getAvailableVoices(): List<VoiceOption> = withContext(Dispatchers.Default) {
+        val currentLanguageTag = AVSpeechSynthesisVoice.currentLanguageCode()
+        val defaultLanguage = currentLanguageTag
             .substringBefore('-')
             .substringBefore('_')
             .ifBlank { NSLocale.currentLocale.languageCode }
-        val voices = AVSpeechSynthesisVoice.speechVoices()
+
+        val languageVoices = AVSpeechSynthesisVoice.speechVoices()
             .filterIsInstance<AVSpeechSynthesisVoice>()
             .filterNot { isNoveltyOrRoboticVoice(it) }
+            .filter { voice ->
+                voice.language
+                    .substringBefore('-')
+                    .substringBefore('_')
+                    .equals(defaultLanguage, ignoreCase = true)
+            }
 
-        return voices
-            .distinctBy { it.identifier }
+        if (languageVoices.isEmpty()) return@withContext emptyList()
+
+        val highQualityVoices = languageVoices.filter { it.quality >= AVSpeechSynthesisVoiceQualityEnhanced }
+        val qualityFiltered = if (highQualityVoices.isNotEmpty()) highQualityVoices else languageVoices
+
+        // Keep only the single highest-quality tier (Premium > Enhanced) per voice name + locale.
+        val bestPerVoice = qualityFiltered
+            .groupBy { voice -> "${voice.name.trim().lowercase()}|${voice.language.lowercase()}" }
+            .values
+            .mapNotNull { group -> group.maxByOrNull { it.quality } }
+
+        bestPerVoice
             .sortedWith(
-                compareByDescending<AVSpeechSynthesisVoice> {
-                    it.language.startsWith(defaultLanguage, ignoreCase = true)
-                }
-                    .thenByDescending { it.quality }
+                compareByDescending<AVSpeechSynthesisVoice> { it.quality }
+                    .thenByDescending { it.language.equals(currentLanguageTag, ignoreCase = true) }
                     .thenByDescending { it.identifier.contains("siri", ignoreCase = true) }
-                    .thenBy { it.language }
-                    .thenBy { it.name },
+                    .thenBy { it.name }
+                    .thenBy { it.language },
             )
             .map { voice ->
                 VoiceOption(
                     id = voice.identifier,
-                    displayName = "${voice.name} (${voice.language})",
+                    displayName = voice.name,
                     localeTag = voice.language,
                     isEnhancedQuality = voice.quality >= AVSpeechSynthesisVoiceQualityEnhanced,
                 )

@@ -4,10 +4,13 @@ import com.jhonnyb.recoveroo.data.seed.ExerciseCatalogJsonSource
 import com.jhonnyb.recoveroo.domain.service.SessionAudioCueScriptResolver
 import com.jhonnyb.recoveroo.platform.ComposeResourceAudioCueScriptResolver
 import com.jhonnyb.recoveroo.platform.ComposeResourceExerciseCatalogJsonSource
+import com.jhonnyb.recoveroo.presentation.checkin.PostSessionCheckInViewModel
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorViewModel
 import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerViewModel
 import com.jhonnyb.recoveroo.presentation.player.GuidedSessionPlayerViewModel
+import com.jhonnyb.recoveroo.presentation.progress.ProgressViewModel
 import com.jhonnyb.recoveroo.presentation.routines.RoutinesViewModel
+import com.jhonnyb.recoveroo.presentation.settings.SettingsViewModel
 import com.jhonnyb.recoveroo.presentation.shell.ApplicationShellViewModel
 import com.jhonnyb.recoveroo.presentation.today.TodayViewModel
 import org.koin.core.KoinApplication
@@ -22,6 +25,11 @@ val applicationModule = module {
     viewModel { ApplicationShellViewModel(get(), get()) }
     viewModel { TodayViewModel(routineRepository = get(), sessionLogRepository = get()) }
     viewModel { RoutinesViewModel(routineRepository = get()) }
+    viewModel { ProgressViewModel(sessionLogRepository = get()) }
+    viewModel { SettingsViewModel(userPreferencesRepository = get(), audioCueService = get()) }
+    viewModel { parameters ->
+        PostSessionCheckInViewModel(sessionLogId = parameters.get(), sessionLogRepository = get())
+    }
     viewModel { parameters ->
         RoutineEditorViewModel(
             routineRepository = get(),

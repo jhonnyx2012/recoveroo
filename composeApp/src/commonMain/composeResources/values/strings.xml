@@ -5,6 +5,7 @@
     <string name="navigation_today">Today</string>
     <string name="navigation_routines">Routines</string>
     <string name="navigation_progress">Progress</string>
+    <string name="navigation_settings">Settings</string>
 
     <!-- Welcome & Safety Onboarding -->
     <string name="welcome_title">Welcome to Recoveroo</string>
@@ -39,6 +40,18 @@
     <string name="weekday_friday_short">F</string>
     <string name="weekday_saturday_short">S</string>
     <string name="weekday_sunday_short">S</string>
+    <string name="weekday_monday">Monday</string>
+    <string name="weekday_tuesday">Tuesday</string>
+    <string name="weekday_wednesday">Wednesday</string>
+    <string name="weekday_thursday">Thursday</string>
+    <string name="weekday_friday">Friday</string>
+    <string name="weekday_saturday">Saturday</string>
+    <string name="weekday_sunday">Sunday</string>
+    <string name="weekday_completed">%1$s, session completed</string>
+    <string name="weekday_today">%1$s, today</string>
+    <string name="weekday_today_completed">%1$s, today, session completed</string>
+    <string name="weekday_today_open">%1$s, today, no session logged</string>
+    <string name="weekday_open">%1$s, no session logged</string>
 
     <!-- Safety & About Dialog -->
     <string name="safety_dialog_title">Safety &amp; About Recoveroo</string>
@@ -325,9 +338,21 @@
     <string name="exercise_seated_glute_release_phase_return">Ease off</string>
 
     <!-- Post-Session Check-In -->
-    <string name="check_in_title">Session Complete</string>
-    <string name="check_in_subtitle">%1$s · Pain and feeling check-in arriving in Week 3.</string>
-    <string name="check_in_back_to_today">Back to Today</string>
+    <string name="check_in_title">Nice work today!</string>
+    <string name="check_in_pain_title">Pain level now</string>
+    <string name="check_in_pain_score">%1$d</string>
+    <string name="check_in_pain_score_label">Pain %1$d of %2$d</string>
+    <string name="check_in_no_pain">No pain</string>
+    <string name="check_in_high_pain">High pain</string>
+    <string name="check_in_safety_title">Listen to your body</string>
+    <string name="check_in_safety_body">Stop if you feel sharp or worsening pain. Consider resting and checking in with your practitioner.</string>
+    <string name="check_in_feeling_title">How did your body feel? (Optional)</string>
+    <string name="check_in_feeling_stiff">Stiff</string>
+    <string name="check_in_feeling_manageable">Manageable</string>
+    <string name="check_in_feeling_good">Good</string>
+    <string name="check_in_save">Save Check-In</string>
+    <string name="check_in_saving">Saving check-in…</string>
+    <string name="check_in_save_error">Couldn't save your check-in. Try again.</string>
 
     <!-- Routines, Progress & Secondary Destinations -->
     <string name="routines_title">Routines</string>
@@ -341,7 +366,46 @@
     <string name="routines_empty_subtitle">Add the exercises your practitioner prescribed to build your first recovery plan.</string>
     <string name="routines_empty_create_action">+ Create First Routine</string>
     <string name="progress_title">Progress</string>
-    <string name="progress_subtitle">Consistency calendar and 14-day pain trend (Week 3).</string>
+    <string name="progress_empty_title">No sessions logged yet</string>
+    <string name="progress_empty_body">Complete your first session to see your weekly activity here. Add a check-in to start your pain trend.</string>
+    <string name="progress_go_to_today">Go to Today</string>
+    <string name="progress_current_streak">Current streak</string>
+    <plurals name="progress_streak_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="progress_whole_number">%1$d</string>
+    <string name="progress_session_window">Sessions in %1$d days</string>
+    <string name="progress_current_week">This week</string>
+    <string name="progress_date_range">%1$s – %2$s</string>
+    <string name="progress_pain_trend">Pain trend</string>
+    <string name="progress_pain_window">Last %1$d days</string>
+    <string name="progress_pain_scale">%1$d = no pain · %2$d = high pain</string>
+    <string name="progress_pain_no_scores">No pain scores recorded.</string>
+    <string name="progress_pain_score_average">Average pain scores from %1$s to %2$s. Dates without a score are omitted. %3$s</string>
+    <string name="progress_pain_day_value">%1$s, %2$s out of %3$d.</string>
+    <string name="progress_pain_decimal">%1$d.%2$d</string>
+    <string name="progress_recent_sessions">Recent sessions</string>
+    <string name="progress_unnamed_routine">Recovery session</string>
+    <string name="progress_session_pain">Pain %1$d</string>
+    <string name="progress_session_timestamp">%1$s · %2$s</string>
+    <string name="progress_short_date">%1$s %2$d</string>
+    <string name="progress_date_with_year">%1$s %2$d, %3$d</string>
+    <string name="progress_month_jan">Jan</string>
+    <string name="progress_month_feb">Feb</string>
+    <string name="progress_month_mar">Mar</string>
+    <string name="progress_month_apr">Apr</string>
+    <string name="progress_month_may">May</string>
+    <string name="progress_month_jun">Jun</string>
+    <string name="progress_month_jul">Jul</string>
+    <string name="progress_month_aug">Aug</string>
+    <string name="progress_month_sep">Sep</string>
+    <string name="progress_month_oct">Oct</string>
+    <string name="progress_month_nov">Nov</string>
+    <string name="progress_month_dec">Dec</string>
+    <string name="progress_loading">Loading progress…</string>
+    <string name="progress_read_error">Couldn't load your progress.</string>
+    <string name="progress_retry">Try again</string>
     <string name="routine_editor_new_title">New Routine</string>
     <string name="routine_editor_edit_title">Edit Routine</string>
     <string name="routine_editor_save_action">Save</string>
@@ -450,4 +514,39 @@
     <string name="player_ambient_short_on">Ambient</string>
     <string name="player_ambient_short_off">Muted</string>
     <string name="player_exit_session_description">Exit session</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_subtitle">Calm defaults for your guided sessions</string>
+    <string name="settings_loading">Loading settings…</string>
+    <string name="settings_appearance_heading">APPEARANCE</string>
+    <string name="settings_appearance_subtitle">Choose how Recoveroo looks across your device.</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_background_audio_heading">BACKGROUND AUDIO</string>
+    <string name="settings_background_audio_subtitle">Choose what plays alongside voice cues during a session.</string>
+    <string name="settings_audio_external_title">My Own Music / Silence</string>
+    <string name="settings_audio_external_subtitle">Gently ducks Spotify, podcasts, or silence during cues.</string>
+    <string name="settings_audio_ambient_title">Recoveroo Calm Ambient</string>
+    <string name="settings_audio_ambient_subtitle">Soft built-in lo-fi rain loop with zero external apps needed.</string>
+    <string name="settings_voice_heading">VOICE GUIDANCE</string>
+    <string name="settings_voice_subtitle">Tap to choose the voice that announces exercises and rest cues.</string>
+    <string name="settings_voice_change_action">Change</string>
+    <string name="settings_voice_sheet_title">Voice Guidance</string>
+    <string name="settings_voice_sheet_subtitle">Showing top-quality voices for your language.</string>
+    <string name="settings_voice_sheet_close">×</string>
+    <string name="settings_voice_system_default_title">System Default</string>
+    <string name="settings_voice_system_default_subtitle">Uses your device's default speech voice</string>
+    <string name="settings_voice_enhanced_badge">Enhanced</string>
+    <string name="settings_voice_preview_action">Preview</string>
+    <string name="settings_voice_preview_sample">Take a gentle breath and begin when ready.</string>
+    <string name="settings_voice_loading">Loading voices…</string>
+    <string name="settings_voice_no_extras_note">Additional enhanced or premium voices can be downloaded in your device speech settings.</string>
+    <string name="settings_safety_heading">SAFETY &amp; ABOUT</string>
+    <string name="settings_safety_title">Practitioner Plan &amp; Safety Notice</string>
+    <string name="settings_safety_subtitle">Review safety guidance and non-prescription disclaimer.</string>
+    <string name="settings_safety_open_action">View</string>
+    <string name="settings_local_privacy_note">All routines, sessions, and preferences stay private on your device.</string>
+    <string name="settings_selected_indicator">✓</string>
 </resources>

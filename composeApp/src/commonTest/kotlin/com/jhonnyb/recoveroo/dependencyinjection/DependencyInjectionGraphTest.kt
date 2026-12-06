@@ -1,5 +1,6 @@
 package com.jhonnyb.recoveroo.dependencyinjection
 
+import androidx.lifecycle.viewModelScope
 import com.jhonnyb.recoveroo.data.seed.ExerciseCatalogJsonSource
 import com.jhonnyb.recoveroo.domain.repository.ExerciseCatalogRepository
 import com.jhonnyb.recoveroo.domain.repository.RoutineRepository
@@ -14,14 +15,18 @@ import com.jhonnyb.recoveroo.fakes.FakeMediaAssetLocator
 import com.jhonnyb.recoveroo.fakes.FakeRoutineRepository
 import com.jhonnyb.recoveroo.fakes.FakeSessionLogRepository
 import com.jhonnyb.recoveroo.fakes.FakeUserPreferencesRepository
+import com.jhonnyb.recoveroo.presentation.checkin.PostSessionCheckInViewModel
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorViewModel
 import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerViewModel
 import com.jhonnyb.recoveroo.presentation.player.GuidedSessionPlayerViewModel
+import com.jhonnyb.recoveroo.presentation.progress.ProgressViewModel
 import com.jhonnyb.recoveroo.presentation.routines.RoutinesViewModel
+import com.jhonnyb.recoveroo.presentation.settings.SettingsViewModel
 import com.jhonnyb.recoveroo.presentation.shell.ApplicationShellViewModel
 import com.jhonnyb.recoveroo.presentation.today.TodayViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -73,6 +78,8 @@ class DependencyInjectionGraphTest {
         assertNotNull(koin.get<ApplicationShellViewModel>())
         assertNotNull(koin.get<TodayViewModel>())
         assertNotNull(koin.get<RoutinesViewModel>())
+        assertNotNull(koin.get<ProgressViewModel>()).viewModelScope.cancel()
+        assertNotNull(koin.get<SettingsViewModel>()).viewModelScope.cancel()
         assertNotNull(
             koin.get<RoutineEditorViewModel> {
                 parametersOf(null)
@@ -86,6 +93,11 @@ class DependencyInjectionGraphTest {
         assertNotNull(
             koin.get<GuidedSessionPlayerViewModel> {
                 parametersOf("routine-1")
+            },
+        )
+        assertNotNull(
+            koin.get<PostSessionCheckInViewModel> {
+                parametersOf("completed-session")
             },
         )
     }
