@@ -18,12 +18,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +44,7 @@ import com.jhonnyb.recoveroo.generated.resources.settings_voice_sheet_title
 import com.jhonnyb.recoveroo.generated.resources.settings_voice_system_default_subtitle
 import com.jhonnyb.recoveroo.generated.resources.settings_voice_system_default_title
 import com.jhonnyb.recoveroo.ui.components.CompactFormMaxContentWidth
+import com.jhonnyb.recoveroo.ui.components.RecoverooModalBottomSheet
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
 import org.jetbrains.compose.resources.stringResource
@@ -54,7 +52,6 @@ import org.jetbrains.compose.resources.stringResource
 private const val SYSTEM_DEFAULT_VOICE_KEY = "voice-system-default"
 private const val EMPTY_VOICES_NOTE_KEY = "voice-empty-note"
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VoicePickerBottomSheet(
     selectedVoiceId: String?,
@@ -64,31 +61,16 @@ fun VoicePickerBottomSheet(
     onPreviewVoice: (String?) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val palette = LocalAppPalette.current
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-
-    ModalBottomSheet(
+    RecoverooModalBottomSheet(
         onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp),
-        containerColor = palette.canvas,
-        dragHandle = {
-            Box(
-                modifier = Modifier
-                    .padding(top = 12.dp, bottom = 6.dp)
-                    .size(width = 40.dp, height = 4.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(palette.border),
-            )
-        },
-    ) {
+    ) { dismissAnimated ->
         VoicePickerSheetContent(
             selectedVoiceId = selectedVoiceId,
             availableVoices = availableVoices,
             isLoadingVoices = isLoadingVoices,
             onSelectVoice = onSelectVoice,
             onPreviewVoice = onPreviewVoice,
-            onDismiss = onDismiss,
+            onDismiss = { dismissAnimated(onDismiss) },
         )
     }
 }

@@ -20,13 +20,10 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,38 +65,26 @@ import com.jhonnyb.recoveroo.presentation.editor.ExerciseEditDraft
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorIntent
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorState
 import com.jhonnyb.recoveroo.ui.components.CompactFormMaxContentWidth
+import com.jhonnyb.recoveroo.ui.components.RecoverooModalBottomSheet
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
 import com.jhonnyb.recoveroo.ui.theme.labelResource
 import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditExerciseBottomSheet(
     draft: ExerciseEditDraft,
     onIntent: (RoutineEditorIntent) -> Unit,
 ) {
-    val palette = LocalAppPalette.current
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-
-    ModalBottomSheet(
+    RecoverooModalBottomSheet(
         onDismissRequest = { onIntent(RoutineEditorIntent.DismissExerciseEditor) },
-        sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp),
-        containerColor = palette.canvas,
-        dragHandle = {
-            Box(
-                modifier = Modifier
-                    .padding(top = 12.dp, bottom = 6.dp)
-                    .size(width = 40.dp, height = 4.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(palette.border),
-            )
-        },
-    ) {
+    ) { dismissAnimated ->
         EditExerciseSheetContent(
             draft = draft,
             onIntent = onIntent,
+            onDismiss = { dismissAnimated { onIntent(RoutineEditorIntent.DismissExerciseEditor) } },
+            onSave = { dismissAnimated { onIntent(RoutineEditorIntent.SaveExerciseDraft) } },
+            onRemove = { dismissAnimated { onIntent(RoutineEditorIntent.RemoveEditingExercise) } },
         )
     }
 }
@@ -108,6 +93,9 @@ fun EditExerciseBottomSheet(
 internal fun EditExerciseSheetContent(
     draft: ExerciseEditDraft,
     onIntent: (RoutineEditorIntent) -> Unit,
+    onDismiss: () -> Unit = { onIntent(RoutineEditorIntent.DismissExerciseEditor) },
+    onSave: () -> Unit = { onIntent(RoutineEditorIntent.SaveExerciseDraft) },
+    onRemove: () -> Unit = { onIntent(RoutineEditorIntent.RemoveEditingExercise) },
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -124,7 +112,7 @@ internal fun EditExerciseSheetContent(
         ) {
             EditExerciseSheetHeader(
                 draft = draft,
-                onDismiss = { onIntent(RoutineEditorIntent.DismissExerciseEditor) },
+                onDismiss = onDismiss,
             )
             EditExerciseStepperList(
                 draft = draft,
@@ -137,8 +125,8 @@ internal fun EditExerciseSheetContent(
                 },
             )
             EditExerciseSheetActions(
-                onSave = { onIntent(RoutineEditorIntent.SaveExerciseDraft) },
-                onRemove = { onIntent(RoutineEditorIntent.RemoveEditingExercise) },
+                onSave = onSave,
+                onRemove = onRemove,
             )
         }
     }
