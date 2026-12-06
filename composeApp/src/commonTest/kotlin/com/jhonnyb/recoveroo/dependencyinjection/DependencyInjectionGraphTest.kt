@@ -21,6 +21,7 @@ import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerViewModel
 import com.jhonnyb.recoveroo.presentation.player.GuidedSessionPlayerViewModel
 import com.jhonnyb.recoveroo.presentation.progress.ProgressViewModel
 import com.jhonnyb.recoveroo.presentation.routines.RoutinesViewModel
+import com.jhonnyb.recoveroo.presentation.settings.SettingsViewModel
 import com.jhonnyb.recoveroo.presentation.shell.ApplicationShellViewModel
 import com.jhonnyb.recoveroo.presentation.today.TodayViewModel
 import kotlinx.coroutines.Dispatchers
@@ -78,6 +79,7 @@ class DependencyInjectionGraphTest {
         assertNotNull(koin.get<TodayViewModel>())
         assertNotNull(koin.get<RoutinesViewModel>())
         assertNotNull(koin.get<ProgressViewModel>()).viewModelScope.cancel()
+        assertNotNull(koin.get<SettingsViewModel>()).viewModelScope.cancel()
         assertNotNull(
             koin.get<RoutineEditorViewModel> {
                 parametersOf(null)

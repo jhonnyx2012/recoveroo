@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -182,11 +183,21 @@ private fun RowScope.NavigationTabItemPill(
             text = stringResource(destination.labelResource),
             style = MaterialTheme.typography.labelMedium,
             color = contentColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
 
 private val RoutineRowVerticalFractions = floatArrayOf(0.27f, 0.50f, 0.73f)
+private val GearToothDirections = listOf(
+    1.0f to 0.0f,
+    0.5f to 0.8660254f,
+    -0.5f to 0.8660254f,
+    -1.0f to 0.0f,
+    -0.5f to -0.8660254f,
+    0.5f to -0.8660254f,
+)
 
 @Composable
 internal fun DestinationVectorIcon(
@@ -231,6 +242,42 @@ internal fun DestinationVectorIcon(
                 drawRoundRect(tint, Offset(iconWidth * 0.18f, iconHeight * 0.54f), Size(barWidth, iconHeight * 0.30f), CornerRadius(3f, 3f), style = iconStroke)
                 drawRoundRect(tint, Offset(iconWidth * 0.42f, iconHeight * 0.36f), Size(barWidth, iconHeight * 0.48f), CornerRadius(3f, 3f), style = iconStroke)
                 drawRoundRect(tint, Offset(iconWidth * 0.66f, iconHeight * 0.20f), Size(barWidth, iconHeight * 0.64f), CornerRadius(3f, 3f), style = iconStroke)
+            }
+
+            TopLevelDestination.SETTINGS -> {
+                val centerX = iconWidth * 0.50f
+                val centerY = iconHeight * 0.50f
+                val outerRadius = iconWidth * 0.27f
+                val innerRadius = iconWidth * 0.12f
+                val toothStartRadius = iconWidth * 0.28f
+                val toothEndRadius = iconWidth * 0.39f
+                drawCircle(
+                    color = tint,
+                    radius = outerRadius,
+                    center = Offset(centerX, centerY),
+                    style = iconStroke,
+                )
+                drawCircle(
+                    color = tint,
+                    radius = innerRadius,
+                    center = Offset(centerX, centerY),
+                    style = iconStroke,
+                )
+                GearToothDirections.forEach { (directionX, directionY) ->
+                    drawLine(
+                        color = tint,
+                        start = Offset(
+                            x = centerX + directionX * toothStartRadius,
+                            y = centerY + directionY * toothStartRadius,
+                        ),
+                        end = Offset(
+                            x = centerX + directionX * toothEndRadius,
+                            y = centerY + directionY * toothEndRadius,
+                        ),
+                        strokeWidth = strokeWidth,
+                        cap = StrokeCap.Round,
+                    )
+                }
             }
         }
     }

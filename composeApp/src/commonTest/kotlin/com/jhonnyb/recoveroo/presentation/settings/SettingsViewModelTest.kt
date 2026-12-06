@@ -1,0 +1,189 @@
+package com.jhonnyb.recoveroo.presentation.settings
+
+import com.jhonnyb.recoveroo.domain.model.BackgroundAudioMode
+import com.jhonnyb.recoveroo.domain.model.ThemePreference
+import com.jhonnyb.recoveroo.domain.model.UserPreferences
+import com.jhonnyb.recoveroo.domain.model.VoiceOption
+import com.jhonnyb.recoveroo.domain.service.AudioCueService
+import com.jhonnyb.recoveroo.fakes.FakeAudioCueService
+import com.jhonnyb.recoveroo.fakes.FakeUserPreferencesRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class SettingsViewModelTest {
+
+    private val sampleVoices = listOf(
+        VoiceOption(
+            id = "en-us-calm",
+            displayName = "Samantha",
+            localeTag = "en-US",
+            isEnhancedQuality = true,
+        ),
+        VoiceOption(
+            id = "en-gb-warm",
+            displayName = "Daniel",
+            localeTag = "en-GB",
+            isEnhancedQuality = true,
+        ),
+    )
+
+    @BeforeTest
+    fun setUp() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+    }
+
+    @AfterTest
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun hydratesPersistedPreferencesAndResolvesSelectedVoiceOptionOnInit() = runTest {
+        val preferencesRepository = FakeUserPreferencesRepository(
+            initialPreferences = UserPreferences(
+                hasAcceptedDisclaimer = true,
+                themePreference = ThemePreference.DARK,
+                selectedVoiceId = "en-us-calm",
+                backgroundAudioMode = BackgroundAudioMode.BUILT_IN_CALM_AMBIENT,
+            ),
+        )
+        val audioCueService = FakeAudioCueService(availableVoices = sampleVoices)
+
+        val viewModel = SettingsViewModel(
+            userPreferencesRepository = preferencesRepository,
+            audioCueService = audioCueService,
+        )
+
+        val state = viewModel.state.value
+        assertTrue(state.isLoaded)
+        assertFalse(state.isLoadingVoices)
+        assertFalse(state.isVoicePickerVisible)
+        assertEquals(ThemePreference.DARK, state.themePreference)
+        assertEquals(BackgroundAudioMode.BUILT_IN_CALM_AMBIENT, state.backgroundAudioMode)
+        assertEquals("en-us-calm", state.selectedVoiceId)
+        assertEquals(sampleVoices.first(), state.selectedVoiceOption)
+        assertEquals(sampleVoices, state.availableVoices)
+    }
+
+    @Test
+    fun voiceLoadingFailureFallsBackToEmptyListSoSystemDefaultRemainsUsable() = runTest {
+        val failingAudioService = object : AudioCueService {
+            override fun playCue(cueKey: String, spokenText: String?, voiceId: String?) = Unit
+            override fun previewVoice(voiceId: String?, sampleText: String) = Unit
+            override suspend fun getAvailableVoices(): List<VoiceOption> = error("TTS unavailable")
+            override fun setAmbientPlaybackEnabled(enabled: Boolean) = Unit
+            override fun release() = Unit
+        }
+        val viewModel = SettingsViewModel(
+            userPreferencesRepository = FakeUserPreferencesRepository(),
+            audioCueService = failingAudioService,
+        )
+
+        val state = viewModel.state.value
+        assertFalse(state.isLoadingVoices)
+        assertTrue(state.availableVoices.isEmpty())
+        assertNull(state.selectedVoiceId)
+        assertNull(state.selectedVoiceOption)
+    }
+
+    @Test
+    fun selectingPreferencesPersistsValuesAndVoiceSelectionClosesPicker() = runTest {
+        val preferencesRepository = FakeUserPreferencesRepository()
+        val viewModel = SettingsViewModel(
+            userPreferencesRepository = preferencesRepository,
+            audioCueService = FakeAudioCueService(availableVoices = sampleVoices),
+        )
+
+        viewModel.onIntent(SettingsIntent.SelectTheme(ThemePreference.LIGHT))
+        viewModel.onIntent(SettingsIntent.SelectBackgroundAudioMode(BackgroundAudioMode.BUILT_IN_CALM_AMBIENT))
+        viewModel.onIntent(SettingsIntent.OpenVoicePicker)
+        assertTrue(viewModel.state.value.isVoicePickerVisible)
+
+        viewModel.onIntent(SettingsIntent.SelectVoice("  en-gb-warm  "))
+
+        val updatedState = viewModel.state.value
+        assertEquals(ThemePreference.LIGHT, updatedState.themePreference)
+        assertEquals(BackgroundAudioMode.BUILT_IN_CALM_AMBIENT, updatedState.backgroundAudioMode)
+        assertEquals("en-gb-warm", updatedState.selectedVoiceId)
+        assertEquals(sampleVoices[1], updatedState.selectedVoiceOption)
+        assertFalse(updatedState.isVoicePickerVisible)
+
+        assertEquals(ThemePreference.LIGHT, preferencesRepository.currentPreferences.themePreference)
+        assertEquals(
+            BackgroundAudioMode.BUILT_IN_CALM_AMBIENT,
+            preferencesRepository.currentPreferences.backgroundAudioMode,
+        )
+        assertEquals("en-gb-warm", preferencesRepository.currentPreferences.selectedVoiceId)
+
+        viewModel.onIntent(SettingsIntent.OpenVoicePicker)
+        viewModel.onIntent(SettingsIntent.DismissVoicePicker)
+        assertFalse(viewModel.state.value.isVoicePickerVisible)
+
+        viewModel.onIntent(SettingsIntent.SelectVoice("   "))
+        assertNull(viewModel.state.value.selectedVoiceId)
+        assertNull(preferencesRepository.currentPreferences.selectedVoiceId)
+    }
+
+    @Test
+    fun previewVoiceDelegatesNormalizedVoiceAndIgnoresBlankSampleText() = runTest {
+        val audioCueService = FakeAudioCueService(availableVoices = sampleVoices)
+        val viewModel = SettingsViewModel(
+            userPreferencesRepository = FakeUserPreferencesRepository(),
+            audioCueService = audioCueService,
+        )
+
+        viewModel.onIntent(SettingsIntent.PreviewVoice(voiceId = "en-us-calm", sampleText = "   "))
+        assertTrue(audioCueService.previewedVoices.isEmpty())
+
+        viewModel.onIntent(
+            SettingsIntent.PreviewVoice(
+                voiceId = "  en-us-calm  ",
+                sampleText = "  Take a gentle breath and begin.  ",
+            ),
+        )
+        viewModel.onIntent(
+            SettingsIntent.PreviewVoice(
+                voiceId = "  ",
+                sampleText = "System default preview.",
+            ),
+        )
+
+        assertEquals(
+            listOf(
+                "en-us-calm" to "Take a gentle breath and begin.",
+                null to "System default preview.",
+            ),
+            audioCueService.previewedVoices,
+        )
+    }
+
+    @Test
+    fun openSafetyNoticeEmitsOneOffEffect() = runTest {
+        val viewModel = SettingsViewModel(
+            userPreferencesRepository = FakeUserPreferencesRepository(),
+            audioCueService = FakeAudioCueService(),
+        )
+        val emittedEffects = mutableListOf<SettingsEffect>()
+        val collector = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.effects.collect { emittedEffects += it }
+        }
+
+        viewModel.onIntent(SettingsIntent.OpenSafetyNotice)
+
+        assertEquals<List<SettingsEffect>>(listOf(SettingsEffect.OpenSafetyNotice), emittedEffects)
+        collector.cancel()
+    }
+}
