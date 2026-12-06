@@ -118,4 +118,21 @@ class ExerciseChoreographyCatalogTest {
         assertTrue(peakPose.farFoot.x < peakPose.farAnkle.x - 8f)
         assertTrue(abs(peakPose.farFoot.y - peakPose.farAnkle.y) < 3f)
     }
+
+    @Test
+    fun sampleSessionUsesConservativeStarterDefaults() {
+        val sampleSession = ExerciseChoreographyCatalog.sampleLowerBackSessionExercises()
+
+        sampleSession.forEach { item ->
+            assertEquals(1, item.sets, "Expected 1 starter set for ${item.identifier}")
+            assertTrue(
+                item.targetRepetitions in 1..8,
+                "Expected conservative reps (1..8) for ${item.identifier}, got ${item.targetRepetitions}",
+            )
+            assertTrue(
+                item.repetitionPaceSeconds <= 24.0f,
+                "Expected conservative hold/pace (<=24s) for ${item.identifier}, got ${item.repetitionPaceSeconds}",
+            )
+        }
+    }
 }

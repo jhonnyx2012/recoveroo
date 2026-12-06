@@ -63,6 +63,8 @@ import com.jhonnyb.recoveroo.generated.resources.exercise_picker_meta_reps_hold
 import com.jhonnyb.recoveroo.generated.resources.exercise_picker_meta_timed_hold
 import com.jhonnyb.recoveroo.generated.resources.exercise_picker_preview_hint
 import com.jhonnyb.recoveroo.generated.resources.exercise_picker_search_placeholder
+import com.jhonnyb.recoveroo.generated.resources.exercise_picker_sets_plural
+import com.jhonnyb.recoveroo.generated.resources.exercise_picker_sets_singular
 import com.jhonnyb.recoveroo.generated.resources.exercise_picker_subtitle
 import com.jhonnyb.recoveroo.generated.resources.exercise_picker_title
 import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerIntent
@@ -580,20 +582,25 @@ private fun EmptySearchStateCard(
 @Composable
 private fun exerciseMetadataLabel(exercise: ExercisePickerItemUiModel): String {
     val areaLabel = stringResource(exercise.bodyArea.labelResource())
+    val setsLabel = if (exercise.defaultSets == 1) {
+        stringResource(Res.string.exercise_picker_sets_singular)
+    } else {
+        stringResource(Res.string.exercise_picker_sets_plural, exercise.defaultSets)
+    }
     return when (exercise.defaultMode) {
         ExerciseExecutionMode.TIMED_HOLD -> if (exercise.isBilateral) {
             stringResource(
                 Res.string.exercise_picker_meta_bilateral_timed_hold,
                 areaLabel,
                 exercise.defaultHoldSeconds,
-                exercise.defaultSets,
+                setsLabel,
             )
         } else {
             stringResource(
                 Res.string.exercise_picker_meta_timed_hold,
                 areaLabel,
                 exercise.defaultHoldSeconds,
-                exercise.defaultSets,
+                setsLabel,
             )
         }
 
@@ -602,7 +609,7 @@ private fun exerciseMetadataLabel(exercise: ExercisePickerItemUiModel): String {
                 Res.string.exercise_picker_meta_bilateral_reps_hold,
                 areaLabel,
                 exercise.defaultRepetitions,
-                exercise.defaultSets,
+                setsLabel,
                 exercise.defaultHoldSeconds,
             )
 
@@ -610,14 +617,14 @@ private fun exerciseMetadataLabel(exercise: ExercisePickerItemUiModel): String {
                 Res.string.exercise_picker_meta_bilateral_reps,
                 areaLabel,
                 exercise.defaultRepetitions,
-                exercise.defaultSets,
+                setsLabel,
             )
 
             exercise.defaultHoldSeconds > 0 -> stringResource(
                 Res.string.exercise_picker_meta_reps_hold,
                 areaLabel,
                 exercise.defaultRepetitions,
-                exercise.defaultSets,
+                setsLabel,
                 exercise.defaultHoldSeconds,
             )
 
@@ -625,7 +632,7 @@ private fun exerciseMetadataLabel(exercise: ExercisePickerItemUiModel): String {
                 Res.string.exercise_picker_meta_reps,
                 areaLabel,
                 exercise.defaultRepetitions,
-                exercise.defaultSets,
+                setsLabel,
             )
         }
     }
