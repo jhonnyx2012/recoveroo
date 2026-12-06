@@ -70,7 +70,6 @@ import com.jhonnyb.recoveroo.generated.resources.settings_voice_system_default_t
 import com.jhonnyb.recoveroo.navigation.TopLevelDestination
 import com.jhonnyb.recoveroo.presentation.settings.SettingsIntent
 import com.jhonnyb.recoveroo.presentation.settings.SettingsState
-import com.jhonnyb.recoveroo.ui.components.DefaultScreenMaxContentWidth
 import com.jhonnyb.recoveroo.ui.components.MainNavigationScaffold
 import com.jhonnyb.recoveroo.ui.components.ResponsiveScrollableColumn
 import com.jhonnyb.recoveroo.ui.dialogs.VoicePickerBottomSheet
@@ -109,7 +108,7 @@ fun SettingsScreen(
 
     ResponsiveScrollableColumn(
         modifier = modifier.fillMaxSize(),
-        maxContentWidth = DefaultScreenMaxContentWidth,
+        maxContentWidth = adaptiveLayout.contentMaxWidth,
         contentPadding = PaddingValues(
             horizontal = adaptiveLayout.horizontalScreenPadding,
             vertical = adaptiveLayout.verticalScreenPadding,
@@ -120,6 +119,13 @@ fun SettingsScreen(
 
         if (!state.isLoaded) {
             SettingsLoadingCard()
+        } else if (adaptiveLayout.isMultiColumnSupported) {
+            SettingsTwoColumnSections(
+                state = state,
+                previewSampleText = previewSampleText,
+                onIntent = onIntent,
+            )
+            SettingsPrivacyFooter()
         } else {
             ThemePreferenceSection(
                 selectedTheme = state.themePreference,
@@ -151,6 +157,55 @@ fun SettingsScreen(
             )
 
             SettingsPrivacyFooter()
+        }
+    }
+}
+
+@Composable
+private fun SettingsTwoColumnSections(
+    state: SettingsState,
+    previewSampleText: String,
+    onIntent: (SettingsIntent) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            ThemePreferenceSection(
+                selectedTheme = state.themePreference,
+                onSelectTheme = { theme -> onIntent(SettingsIntent.SelectTheme(theme)) },
+            )
+            SafetyAndAboutSection(
+                onOpenSafetyNotice = { onIntent(SettingsIntent.OpenSafetyNotice) },
+            )
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            BackgroundAudioSection(
+                selectedMode = state.backgroundAudioMode,
+                onSelectMode = { mode -> onIntent(SettingsIntent.SelectBackgroundAudioMode(mode)) },
+            )
+            VoiceGuidanceSummarySection(
+                selectedVoiceId = state.selectedVoiceId,
+                selectedVoiceOption = state.selectedVoiceOption,
+                isLoadingVoices = state.isLoadingVoices,
+                onOpenVoicePicker = { onIntent(SettingsIntent.OpenVoicePicker) },
+                onPreviewSelectedVoice = {
+                    onIntent(
+                        SettingsIntent.PreviewVoice(
+                            voiceId = state.selectedVoiceId,
+                            sampleText = previewSampleText,
+                        ),
+                    )
+                },
+            )
         }
     }
 }
@@ -571,7 +626,7 @@ private fun SelectionIndicatorDot(isSelected: Boolean) {
     }
 }
 
-@Preview(widthDp = 412, heightDp = 915)
+@Preview(widthDp = 1194, heightDp = 834)
 @Composable
 private fun SettingsScreenPreview() {
     AppTheme {
