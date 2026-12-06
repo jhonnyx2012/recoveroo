@@ -11,13 +11,18 @@ import com.jhonnyb.recoveroo.domain.model.RoutineExercise
 import com.jhonnyb.recoveroo.domain.model.RoutineExerciseDetail
 import com.jhonnyb.recoveroo.domain.model.RoutineWithExercises
 import com.jhonnyb.recoveroo.domain.repository.RoutineRepository
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.withContext
 
 class RoomRoutineRepository(
     private val routineDao: RoutineDao,
     private val exerciseDao: ExerciseDao,
+    private val backgroundDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : RoutineRepository {
 
     override fun getActiveRoutines(): Flow<List<RoutineWithExercises>> = combine(
@@ -38,7 +43,7 @@ class RoomRoutineRepository(
                 exerciseMap = exerciseMap,
             )
         }
-    }.distinctUntilChanged()
+    }.distinctUntilChanged().flowOn(backgroundDispatcher)
 
     override fun getRoutineByIdFlow(routineId: String): Flow<RoutineWithExercises?> = combine(
         routineDao.getRoutineByIdFlow(routineId),
@@ -53,19 +58,20 @@ class RoomRoutineRepository(
             }
             buildRoutineWithExercises(entity, routineExerciseEntities, exerciseMap)
         }
-    }.distinctUntilChanged()
+    }.distinctUntilChanged().flowOn(backgroundDispatcher)
 
-    override suspend fun getRoutineById(routineId: String): RoutineWithExercises? {
-        val routineEntity = routineDao.getRoutineById(routineId) ?: return null
-        val routineExerciseEntities = routineDao.getRoutineExercises(routineId)
-        val exerciseIds = routineExerciseEntities.map { it.exerciseId }.distinct()
-        val exerciseMap = if (exerciseIds.isEmpty()) {
-            emptyMap()
-        } else {
-            exerciseDao.getByIds(exerciseIds).associate { it.id to it.toDomain() }
+    override suspend fun getRoutineById(routineId: String): RoutineWithExercises? =
+        withContext(backgroundDispatcher) {
+            val routineEntity = routineDao.getRoutineById(routineId) ?: return@withContext null
+            val routineExerciseEntities = routineDao.getRoutineExercises(routineId)
+            val exerciseIds = routineExerciseEntities.map { it.exerciseId }.distinct()
+            val exerciseMap = if (exerciseIds.isEmpty()) {
+                emptyMap()
+            } else {
+                exerciseDao.getByIds(exerciseIds).associate { it.id to it.toDomain() }
+            }
+            buildRoutineWithExercises(routineEntity, routineExerciseEntities, exerciseMap)
         }
-        return buildRoutineWithExercises(routineEntity, routineExerciseEntities, exerciseMap)
-    }
 
     override suspend fun saveRoutine(
         routine: Routine,

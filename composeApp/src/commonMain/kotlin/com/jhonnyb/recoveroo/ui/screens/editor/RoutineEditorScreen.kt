@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import com.jhonnyb.recoveroo.domain.model.BodyArea
 import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
 import com.jhonnyb.recoveroo.generated.resources.Res
+import com.jhonnyb.recoveroo.generated.resources.loading_routine_editor
 import com.jhonnyb.recoveroo.generated.resources.navigation_back_action
 import com.jhonnyb.recoveroo.generated.resources.routine_editor_add_exercises_action
 import com.jhonnyb.recoveroo.generated.resources.routine_editor_break_label
@@ -61,6 +62,7 @@ import com.jhonnyb.recoveroo.generated.resources.routine_editor_save_action
 import com.jhonnyb.recoveroo.presentation.editor.EditableRoutineExerciseUiModel
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorIntent
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorState
+import com.jhonnyb.recoveroo.ui.components.CalmLoadingPlaceholder
 import com.jhonnyb.recoveroo.ui.components.DefaultScreenMaxContentWidth
 import com.jhonnyb.recoveroo.ui.components.RoutineEditorExerciseRow
 import com.jhonnyb.recoveroo.ui.dialogs.DeleteRoutineConfirmationDialog
@@ -107,7 +109,20 @@ fun RoutineEditorScreen(
         modifier = modifier.fillMaxSize(),
         color = palette.canvas,
     ) {
-        if (adaptiveLayout.useTwoPaneLayout) {
+        if (state.isLoading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .safeDrawingPadding()
+                    .padding(horizontal = adaptiveLayout.horizontalScreenPadding),
+                contentAlignment = Alignment.Center,
+            ) {
+                CalmLoadingPlaceholder(
+                    label = stringResource(Res.string.loading_routine_editor),
+                    modifier = Modifier.widthIn(max = adaptiveLayout.contentMaxWidth),
+                )
+            }
+        } else if (adaptiveLayout.useTwoPaneLayout) {
             RoutineEditorTwoPaneLayout(
                 state = state,
                 adaptiveLayout = adaptiveLayout,

@@ -15,7 +15,7 @@ import org.koin.core.module.Module
 import org.koin.dsl.module
 
 actual fun platformDataModule(): Module = module {
-    single<AudioCueService>(createdAtStart = true) { AppleAudioCueService() }
+    single<AudioCueService> { AppleAudioCueService() }
     single<MediaAssetLocator> { AppleMediaAssetLocator() }
     single<UserPreferencesRepository> {
         createIosUserPreferencesRepository()

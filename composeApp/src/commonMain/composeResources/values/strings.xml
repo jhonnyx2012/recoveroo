@@ -406,6 +406,10 @@
     <string name="progress_month_nov">Nov</string>
     <string name="progress_month_dec">Dec</string>
     <string name="progress_loading">Loading progress…</string>
+    <string name="loading_today_routines">Loading your plan…</string>
+    <string name="loading_routines">Loading routines…</string>
+    <string name="loading_routine_editor">Loading routine…</string>
+    <string name="loading_exercise_library">Loading exercises…</string>
     <string name="progress_read_error">Couldn't load your progress.</string>
     <string name="progress_retry">Try again</string>
     <string name="routine_editor_new_title">New Routine</string>

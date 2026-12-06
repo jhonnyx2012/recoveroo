@@ -16,7 +16,7 @@ import org.koin.core.module.Module
 import org.koin.dsl.module
 
 actual fun platformDataModule(): Module = module {
-    single<AudioCueService>(createdAtStart = true) {
+    single<AudioCueService> {
         AndroidAudioCueService(context = androidContext())
     }
     single<MediaAssetLocator> {

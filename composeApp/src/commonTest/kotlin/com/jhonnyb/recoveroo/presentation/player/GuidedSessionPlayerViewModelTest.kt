@@ -70,6 +70,7 @@ class GuidedSessionPlayerViewModelTest {
         mediaAssetLocator = mediaAssetLocator,
         routineIdentifier = routineIdentifier,
         currentTimeMillisProvider = currentTimeMillisProvider,
+        ioDispatcher = Dispatchers.Main,
     )
 
     private fun bilateralFirstDetail(

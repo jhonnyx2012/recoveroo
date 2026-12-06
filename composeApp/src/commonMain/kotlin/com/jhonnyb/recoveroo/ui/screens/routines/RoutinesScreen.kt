@@ -35,6 +35,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jhonnyb.recoveroo.generated.resources.Res
+import com.jhonnyb.recoveroo.generated.resources.loading_routines
 import com.jhonnyb.recoveroo.generated.resources.routine_metadata_summary
 import com.jhonnyb.recoveroo.generated.resources.routine_metadata_summary_empty
 import com.jhonnyb.recoveroo.generated.resources.routine_metadata_summary_single
@@ -53,6 +54,7 @@ import com.jhonnyb.recoveroo.navigation.TopLevelDestination
 import com.jhonnyb.recoveroo.presentation.routines.RoutineListItemUiModel
 import com.jhonnyb.recoveroo.presentation.routines.RoutinesIntent
 import com.jhonnyb.recoveroo.presentation.routines.RoutinesState
+import com.jhonnyb.recoveroo.ui.components.CalmLoadingPlaceholder
 import com.jhonnyb.recoveroo.ui.components.CompanionFigure
 import com.jhonnyb.recoveroo.ui.components.CompanionPose
 import com.jhonnyb.recoveroo.ui.components.DefaultScreenMaxContentWidth
@@ -102,7 +104,25 @@ fun RoutinesScreen(
                 )
             }
 
-            if (!state.isLoading && state.routines.isEmpty()) {
+            if (state.isLoading) {
+                item(
+                    key = "routines-loading",
+                    span = { GridItemSpan(maxLineSpan) },
+                    contentType = "loading",
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.TopCenter,
+                    ) {
+                        CalmLoadingPlaceholder(
+                            label = stringResource(Res.string.loading_routines),
+                            modifier = Modifier
+                                .widthIn(max = DefaultScreenMaxContentWidth)
+                                .fillMaxWidth(),
+                        )
+                    }
+                }
+            } else if (state.routines.isEmpty()) {
                 item(
                     key = ROUTINES_EMPTY_KEY,
                     span = { GridItemSpan(maxLineSpan) },

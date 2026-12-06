@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import com.jhonnyb.recoveroo.domain.model.RoutineOverview
 import com.jhonnyb.recoveroo.domain.model.WeekDayStatus
 import com.jhonnyb.recoveroo.generated.resources.Res
+import com.jhonnyb.recoveroo.generated.resources.loading_today_routines
 import com.jhonnyb.recoveroo.generated.resources.app_name
 import com.jhonnyb.recoveroo.generated.resources.today_empty_build_action
 import com.jhonnyb.recoveroo.generated.resources.today_empty_subtitle
@@ -53,6 +54,7 @@ import com.jhonnyb.recoveroo.navigation.TopLevelDestination
 import com.jhonnyb.recoveroo.presentation.today.TodayIntent
 import com.jhonnyb.recoveroo.presentation.today.TodayScreenPhase
 import com.jhonnyb.recoveroo.presentation.today.TodayState
+import com.jhonnyb.recoveroo.ui.components.CalmLoadingPlaceholder
 import com.jhonnyb.recoveroo.ui.components.CompanionFigure
 import com.jhonnyb.recoveroo.ui.components.CompanionPose
 import com.jhonnyb.recoveroo.ui.components.CompanionStreakCard
@@ -207,7 +209,25 @@ private fun TodayStackedAdaptiveLayout(
             }
 
             when (state.phase) {
-                TodayScreenPhase.LOADING -> Unit
+                TodayScreenPhase.LOADING -> {
+                    item(
+                        key = "today-loading",
+                        span = { GridItemSpan(maxLineSpan) },
+                        contentType = "loading",
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.TopCenter,
+                        ) {
+                            CalmLoadingPlaceholder(
+                                label = stringResource(Res.string.loading_today_routines),
+                                modifier = Modifier
+                                    .widthIn(max = DefaultScreenMaxContentWidth)
+                                    .fillMaxWidth(),
+                            )
+                        }
+                    }
+                }
 
                 TodayScreenPhase.EMPTY_DAY_ONE -> {
                     item(

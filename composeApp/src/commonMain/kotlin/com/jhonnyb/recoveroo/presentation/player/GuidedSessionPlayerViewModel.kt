@@ -17,6 +17,9 @@ import com.jhonnyb.recoveroo.domain.service.AudioCueSpeech
 import com.jhonnyb.recoveroo.domain.service.MediaAssetLocator
 import com.jhonnyb.recoveroo.domain.service.SessionAudioCueScriptResolver
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +29,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 
 class GuidedSessionPlayerViewModel(
@@ -39,6 +43,7 @@ class GuidedSessionPlayerViewModel(
     private val currentTimeMillisProvider: () -> Long = {
         Clock.System.now().toEpochMilliseconds()
     },
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(
@@ -158,12 +163,14 @@ class GuidedSessionPlayerViewModel(
             }
 
             val guidedExercises = routineWithExercises.exercises.map { it.toGuidedExerciseItem() }
-            val resolvedVideoPaths = buildMap {
-                guidedExercises.forEach { item ->
-                    if (!containsKey(item.mediaKey)) {
-                        mediaAssetLocator.resolveLocalVideoPath(item.mediaKey)
-                            ?.takeIf { it.isNotBlank() }
-                            ?.let { path -> put(item.mediaKey, path) }
+            val resolvedVideoPaths = withContext(ioDispatcher) {
+                buildMap {
+                    guidedExercises.forEach { item ->
+                        if (!containsKey(item.mediaKey)) {
+                            mediaAssetLocator.resolveLocalVideoPath(item.mediaKey)
+                                ?.takeIf { it.isNotBlank() }
+                                ?.let { path -> put(item.mediaKey, path) }
+                        }
                     }
                 }
             }

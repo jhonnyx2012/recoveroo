@@ -46,6 +46,7 @@ import com.jhonnyb.recoveroo.domain.model.BodyArea
 import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
 import com.jhonnyb.recoveroo.generated.resources.Res
 import com.jhonnyb.recoveroo.generated.resources.exercise_picker_add_action
+import com.jhonnyb.recoveroo.generated.resources.loading_exercise_library
 import com.jhonnyb.recoveroo.generated.resources.exercise_picker_added_action
 import com.jhonnyb.recoveroo.generated.resources.exercise_picker_clear_filters
 import com.jhonnyb.recoveroo.generated.resources.exercise_picker_clear_search
@@ -66,6 +67,7 @@ import com.jhonnyb.recoveroo.generated.resources.exercise_picker_title
 import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerIntent
 import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerState
 import com.jhonnyb.recoveroo.presentation.picker.ExercisePickerItemUiModel
+import com.jhonnyb.recoveroo.ui.components.CalmLoadingPlaceholder
 import com.jhonnyb.recoveroo.ui.components.DefaultScreenMaxContentWidth
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAdaptiveWindowLayout
@@ -156,7 +158,25 @@ fun ExerciseLibraryPickerScreen(
                 )
             }
 
-            if (!state.isLoading && state.exercises.isEmpty()) {
+            if (state.isLoading) {
+                item(
+                    key = "picker-loading",
+                    span = { GridItemSpan(maxLineSpan) },
+                    contentType = "loading",
+                ) {
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.TopCenter,
+                    ) {
+                        CalmLoadingPlaceholder(
+                            label = stringResource(Res.string.loading_exercise_library),
+                            modifier = Modifier
+                                .widthIn(max = DefaultScreenMaxContentWidth)
+                                .fillMaxWidth(),
+                        )
+                    }
+                }
+            } else if (state.exercises.isEmpty()) {
                 item(
                     key = PICKER_EMPTY_KEY,
                     span = { GridItemSpan(maxLineSpan) },
