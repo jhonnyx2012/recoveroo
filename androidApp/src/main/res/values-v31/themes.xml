@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.App" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/recoveroo_splash_canvas</item>
+        <item name="android:windowSplashScreenBackground">@color/recoveroo_splash_canvas</item>
+    </style>
+</resources>

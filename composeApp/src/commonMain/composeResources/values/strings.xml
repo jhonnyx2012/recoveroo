@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">Recoveroo</string>
+    <string name="splash_slogan">Calm, guided daily recovery</string>
 
     <!-- Bottom Navigation -->
     <string name="navigation_today">Today</string>

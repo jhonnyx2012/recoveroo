@@ -1,11 +1,18 @@
 package com.jhonnyb.recoveroo
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -16,11 +23,17 @@ import com.jhonnyb.recoveroo.navigation.AppNavigationHost
 import com.jhonnyb.recoveroo.presentation.shell.ApplicationShellEffect
 import com.jhonnyb.recoveroo.presentation.shell.ApplicationShellIntent
 import com.jhonnyb.recoveroo.presentation.shell.ApplicationShellViewModel
+import com.jhonnyb.recoveroo.ui.components.ColdBootSplashOverlay
+import com.jhonnyb.recoveroo.ui.components.ColdBootSplashTracker
 import com.jhonnyb.recoveroo.ui.dialogs.SafetyNoticeDialog
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
 import com.jhonnyb.recoveroo.ui.theme.ProvideAdaptiveWindowLayout
+import kotlinx.coroutines.delay
 import org.koin.compose.viewmodel.koinViewModel
+
+private const val COLD_BOOT_SPLASH_MINIMUM_DURATION_MS = 650L
+private const val COLD_BOOT_SPLASH_FADE_OUT_MS = 220
 
 @Composable
 fun AppRoot() {
@@ -49,17 +62,47 @@ fun AppRoot() {
             )
         }
 
+        var isColdBootSplashVisible by remember {
+            mutableStateOf(ColdBootSplashTracker.shouldShowColdBootSplash())
+        }
+        var hasMinimumSplashElapsed by remember {
+            mutableStateOf(!isColdBootSplashVisible)
+        }
+
+        LaunchedEffect(isColdBootSplashVisible) {
+            if (isColdBootSplashVisible && !hasMinimumSplashElapsed) {
+                delay(COLD_BOOT_SPLASH_MINIMUM_DURATION_MS)
+                hasMinimumSplashElapsed = true
+            }
+        }
+
+        LaunchedEffect(shellState.isPreferencesLoaded, hasMinimumSplashElapsed) {
+            if (isColdBootSplashVisible && shellState.isPreferencesLoaded && hasMinimumSplashElapsed) {
+                ColdBootSplashTracker.markCompleted()
+                isColdBootSplashVisible = false
+            }
+        }
+
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = palette.canvas,
         ) {
-            ProvideAdaptiveWindowLayout {
-                if (shellState.isPreferencesLoaded) {
-                    AppNavigationHost(
-                        navigationController = navigationController,
-                        shellState = shellState,
-                        onShellIntent = shellViewModel::onIntent,
-                    )
+            Box(modifier = Modifier.fillMaxSize()) {
+                ProvideAdaptiveWindowLayout {
+                    if (shellState.isPreferencesLoaded) {
+                        AppNavigationHost(
+                            navigationController = navigationController,
+                            shellState = shellState,
+                            onShellIntent = shellViewModel::onIntent,
+                        )
+                    }
+                }
+
+                AnimatedVisibility(
+                    visible = isColdBootSplashVisible,
+                    exit = fadeOut(animationSpec = tween(durationMillis = COLD_BOOT_SPLASH_FADE_OUT_MS)),
+                ) {
+                    ColdBootSplashOverlay()
                 }
             }
         }
