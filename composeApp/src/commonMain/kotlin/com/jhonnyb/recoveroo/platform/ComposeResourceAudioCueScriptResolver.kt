@@ -40,6 +40,8 @@ class ComposeResourceAudioCueScriptResolver : SessionAudioCueScriptResolver {
 
         is AudioCueSpeech.UpNext -> resolveUpNext(speech.exercise)
 
+        is AudioCueSpeech.ExerciseInstruction -> resolveExerciseInstruction(speech.exercise)
+
         AudioCueSpeech.ExerciseStartSkip -> getString(Res.string.audio_cue_exercise_start_skip)
 
         AudioCueSpeech.SwitchSides -> getString(Res.string.audio_cue_switch_sides)
@@ -93,5 +95,19 @@ class ComposeResourceAudioCueScriptResolver : SessionAudioCueScriptResolver {
         return localizedFromCatalog
             ?: exercise.exerciseName.trim().takeIf { it.isNotEmpty() }
             ?: exercise.mediaKey
+    }
+
+    private suspend fun resolveExerciseInstruction(exercise: GuidedExerciseItem): String {
+        val copy = ExerciseCopyCatalog.resolve(exercise.mediaKey)
+        val setup = runCatching { getString(copy.setupInstruction) }
+            .getOrNull()
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+        if (setup != null) return setup
+
+        return runCatching { getString(copy.steadyFormCue) }
+            .getOrNull()
+            ?.trim()
+            .orEmpty()
     }
 }

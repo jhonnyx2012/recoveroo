@@ -5,6 +5,7 @@ import com.jhonnyb.recoveroo.domain.model.GuidedExerciseItem
 sealed interface AudioCueSpeech {
     data class StartSession(val routineName: String) : AudioCueSpeech
     data class UpNext(val exercise: GuidedExerciseItem) : AudioCueSpeech
+    data class ExerciseInstruction(val exercise: GuidedExerciseItem) : AudioCueSpeech
     data object ExerciseStartSkip : AudioCueSpeech
     data object SwitchSides : AudioCueSpeech
     data class BetweenSetsRest(val nextSetNumber: Int) : AudioCueSpeech

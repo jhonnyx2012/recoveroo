@@ -86,6 +86,20 @@ class AudioCueSynthesizerTest {
     }
 
     @Test
+    fun subtleRepCompleteCueSynthesizesGentleZeroClickBufferQuieterThanCountdownTick() {
+        val repPcm = AudioCueSynthesizer.synthesizePcm16(AudioCueKeys.REP_COMPLETE)
+        val tickPcm = AudioCueSynthesizer.synthesizePcm16(AudioCueKeys.COUNTDOWN_TICK)
+
+        assertTrue(repPcm.isNotEmpty())
+        val repPeak = AudioCueSynthesizer.peakAbsoluteAmplitude(repPcm)
+        val tickPeak = AudioCueSynthesizer.peakAbsoluteAmplitude(tickPcm)
+        assertTrue(repPeak in 8_000..14_000, "Expected subtle rep cue peak, got $repPeak")
+        assertTrue(repPeak < tickPeak, "Expected rep cue ($repPeak) to be gentler than countdown tick ($tickPeak)")
+        assertTrue(abs(repPcm.first().toInt()) <= 2)
+        assertTrue(abs(repPcm.last().toInt()) <= 2)
+    }
+
+    @Test
     fun wavEncodingProducesValidRiffWaveHeaderAndMatchingPayloadLength() {
         val pcm = AudioCueSynthesizer.synthesizePcm16(AudioCueKeys.COUNTDOWN_GO)
         val wav = AudioCueSynthesizer.encodeWav(pcm)

@@ -18,6 +18,8 @@ object AudioCueSynthesizer {
     private const val PEAK_AMPLITUDE_RATIO: Double = 0.48
     private const val COUNTDOWN_TICK_PEAK_RATIO: Double = 0.60
     private const val COUNTDOWN_GO_PEAK_RATIO: Double = 0.40
+    private const val REP_COMPLETE_PEAK_RATIO: Double = 0.34
+    private const val REP_COMPLETE_DURATION_MILLISECONDS: Int = 95
     private const val SECOND_HARMONIC_WEIGHT: Double = 0.18
     private const val ENVELOPE_EDGE_RATIO: Double = 0.22
     private const val MAX_PCM_16_VALUE: Double = 32_767.0
@@ -60,6 +62,8 @@ object AudioCueSynthesizer {
                 durationMilliseconds = COUNTDOWN_GO_DURATION_MILLISECONDS,
                 isSustainedGo = true,
             )
+
+            AudioCueKeys.REP_COMPLETE -> synthesizeSubtleRepPulse()
 
             AudioCueKeys.AMBIENT_CALM -> synthesizeAmbientLoopPcm16()
 
@@ -450,6 +454,58 @@ object AudioCueSynthesizer {
 
         return ShortArray(totalSamples) { index ->
             (mixed[index] * scale)
+                .roundToInt()
+                .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
+                .toShort()
+        }
+    }
+
+    private fun synthesizeSubtleRepPulse(): ShortArray {
+        val drySamples = sampleCountForMilliseconds(REP_COMPLETE_DURATION_MILLISECONDS)
+        val tailSamples = sampleCountForMilliseconds(65)
+        val totalSamples = drySamples + tailSamples
+        if (drySamples <= 0) return ShortArray(0)
+
+        val attackSamples = sampleCountForMilliseconds(8).coerceAtLeast(1)
+        val endFadeSamples = sampleCountForMilliseconds(22).coerceAtMost(totalSamples / 4).coerceAtLeast(1)
+        val harmonicWeight = 0.24
+        val normalization = 1.0 / (1.0 + harmonicWeight)
+
+        val raw = DoubleArray(totalSamples)
+        var maxObserved = 0.0
+        for (index in 0 until totalSamples) {
+            val timeSeconds = index.toDouble() / SAMPLE_RATE_HZ.toDouble()
+            val fundamental = sin(2.0 * PI * NOTE_C5_HZ * timeSeconds)
+            val harmonic = sin(2.0 * PI * NOTE_C5_HZ * 2.0 * timeSeconds) *
+                harmonicWeight * exp(-timeSeconds / 0.032)
+
+            val attack = if (index < attackSamples) {
+                0.5 * (1.0 - cos(PI * index.toDouble() / attackSamples.toDouble()))
+            } else {
+                1.0
+            }
+            val decay = exp(-timeSeconds / 0.055)
+            val endFade = if (index >= totalSamples - endFadeSamples) {
+                val remaining = (totalSamples - 1 - index).coerceAtLeast(0)
+                0.5 * (1.0 - cos(PI * remaining.toDouble() / endFadeSamples.toDouble()))
+            } else {
+                1.0
+            }
+
+            val sample = (fundamental + harmonic) * normalization * attack * decay * endFade
+            raw[index] = sample
+            val magnitude = abs(sample)
+            if (magnitude > maxObserved) maxObserved = magnitude
+        }
+
+        val scale = if (maxObserved > 0.0) {
+            (REP_COMPLETE_PEAK_RATIO * MAX_PCM_16_VALUE) / maxObserved
+        } else {
+            0.0
+        }
+
+        return ShortArray(totalSamples) { index ->
+            (raw[index] * scale)
                 .roundToInt()
                 .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
                 .toShort()

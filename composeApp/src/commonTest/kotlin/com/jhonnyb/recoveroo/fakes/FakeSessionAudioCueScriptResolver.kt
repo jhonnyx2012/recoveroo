@@ -36,6 +36,11 @@ class FakeSessionAudioCueScriptResolver : SessionAudioCueScriptResolver {
             "Up next: $title. $prescription."
         }
 
+        is AudioCueSpeech.ExerciseInstruction -> {
+            val title = speech.exercise.exerciseName.trim().ifEmpty { speech.exercise.mediaKey }
+            "Perform $title with steady control."
+        }
+
         AudioCueSpeech.ExerciseStartSkip -> "Let's go."
 
         AudioCueSpeech.SwitchSides -> "Switch sides."

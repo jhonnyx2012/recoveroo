@@ -54,8 +54,12 @@ class GuidedSessionPlayerViewModel(
     private val effectChannel = Channel<GuidedSessionPlayerEffect>(capacity = Channel.BUFFERED)
     val effects: Flow<GuidedSessionPlayerEffect> = effectChannel.receiveAsFlow()
 
+    private val audioCoordinator = GuidedSessionAudioCoordinator(
+        audioCueService = audioCueService,
+        audioCueScriptResolver = audioCueScriptResolver,
+        scope = viewModelScope,
+    )
     private var loadedRoutineId: String? = null
-    private var selectedVoiceId: String? = null
     private var lastActiveCountdownBeepSecond: Int = 0
     private var sessionStartedAtEpochMilliseconds: Long = 0L
     private var hasFinishedSession: Boolean = false
@@ -107,7 +111,7 @@ class GuidedSessionPlayerViewModel(
     private fun observeAudioPreferences() {
         viewModelScope.launch {
             userPreferencesRepository.preferences.collect { preferences ->
-                selectedVoiceId = preferences.selectedVoiceId
+                audioCoordinator.selectedVoiceId = preferences.selectedVoiceId
                 mutableState.update {
                     it.copy(isBuiltInAmbientEnabled = preferences.isBuiltInAmbientEnabled)
                 }
@@ -130,7 +134,7 @@ class GuidedSessionPlayerViewModel(
 
         viewModelScope.launch {
             val initialPreferences = userPreferencesRepository.preferences.first()
-            selectedVoiceId = initialPreferences.selectedVoiceId
+            audioCoordinator.selectedVoiceId = initialPreferences.selectedVoiceId
             val routineWithExercises = routineRepository.getRoutineById(targetRoutineId)
             if (routineWithExercises == null) {
                 mutableState.update {
@@ -186,7 +190,7 @@ class GuidedSessionPlayerViewModel(
                 )
             }
             syncAmbientPlayback()
-            playStartSessionIntroCue(
+            audioCoordinator.playStartSessionIntroCue(
                 routineName = routineWithExercises.routine.name,
                 firstExercise = guidedExercises.first(),
             )
@@ -380,10 +384,19 @@ class GuidedSessionPlayerViewModel(
         }
     }
 
-    private fun handleStartActiveExercise(playSkipVoiceCue: Boolean) {
-        if (playSkipVoiceCue) {
-            playSpokenCue(AudioCueSpeech.ExerciseStartSkip)
-        }
+    private fun handleStartActiveExercise(
+        playSkipVoiceCue: Boolean,
+        playGoChime: Boolean = false,
+    ) {
+        val currentState = mutableState.value
+        audioCoordinator.playExerciseStartCue(
+            exercise = currentState.currentExerciseOrNull,
+            exerciseIndex = currentState.currentExerciseIndex,
+            currentSet = currentState.currentSet,
+            currentSide = currentState.currentSide,
+            playSkipVoiceCue = playSkipVoiceCue,
+            playGoChime = playGoChime,
+        )
         resetPhaseThrottle()
         lastActiveCountdownBeepSecond = 0
         mutableState.update {
@@ -405,6 +418,11 @@ class GuidedSessionPlayerViewModel(
         if (currentState.mode != GuidedPlayerMode.ACTIVE) return
         val activeExercise = currentState.currentExercise
         if (currentState.currentRepetition < activeExercise.targetRepetitions) {
+            if (activeExercise.mode == ExerciseExecutionMode.REPETITIONS &&
+                lastActiveCountdownBeepSecond == 0
+            ) {
+                audioCueService.playCue(cueKey = AudioCueKeys.REP_COMPLETE)
+            }
             mutableState.update { it.copy(currentRepetition = it.currentRepetition + 1) }
             return
         }
@@ -489,8 +507,7 @@ class GuidedSessionPlayerViewModel(
             GuidedPlayerMode.SWITCH_SIDES -> {
                 val nextRemaining = currentState.remainingSwitchSidesSeconds - 1
                 if (nextRemaining <= 0) {
-                    audioCueService.playCue(cueKey = AudioCueKeys.COUNTDOWN_GO)
-                    handleStartActiveExercise(playSkipVoiceCue = false)
+                    handleStartActiveExercise(playSkipVoiceCue = false, playGoChime = true)
                 } else {
                     if (nextRemaining in COUNTDOWN_BEEP_RANGE) {
                         audioCueService.playCue(cueKey = AudioCueKeys.COUNTDOWN_TICK)
@@ -502,8 +519,7 @@ class GuidedSessionPlayerViewModel(
             GuidedPlayerMode.BREAK -> {
                 val nextRemaining = currentState.remainingBreakSeconds - 1
                 if (nextRemaining <= 0) {
-                    audioCueService.playCue(cueKey = AudioCueKeys.COUNTDOWN_GO)
-                    handleStartActiveExercise(playSkipVoiceCue = false)
+                    handleStartActiveExercise(playSkipVoiceCue = false, playGoChime = true)
                 } else {
                     if (nextRemaining in COUNTDOWN_BEEP_RANGE) {
                         audioCueService.playCue(cueKey = AudioCueKeys.COUNTDOWN_TICK)
@@ -625,35 +641,11 @@ class GuidedSessionPlayerViewModel(
         }
     }
 
-    private fun playStartSessionIntroCue(
-        routineName: String,
-        firstExercise: com.jhonnyb.recoveroo.domain.model.GuidedExerciseItem,
-    ) {
-        val activeVoiceId = selectedVoiceId
-        viewModelScope.launch {
-            val startLine = audioCueScriptResolver.resolve(AudioCueSpeech.StartSession(routineName))
-            val firstUpNextLine = audioCueScriptResolver.resolve(AudioCueSpeech.UpNext(firstExercise))
-            audioCueService.playCue(
-                cueKey = "",
-                spokenText = "$startLine $firstUpNextLine",
-                voiceId = activeVoiceId,
-            )
-        }
-    }
-
     private fun playSpokenCue(
         speech: AudioCueSpeech,
         cueKey: String = "",
     ) {
-        val activeVoiceId = selectedVoiceId
-        viewModelScope.launch {
-            val spokenText = audioCueScriptResolver.resolve(speech)
-            audioCueService.playCue(
-                cueKey = cueKey,
-                spokenText = spokenText,
-                voiceId = activeVoiceId,
-            )
-        }
+        audioCoordinator.playSpokenCue(speech = speech, cueKey = cueKey)
     }
 
     private fun syncAmbientPlayback() {
@@ -661,12 +653,12 @@ class GuidedSessionPlayerViewModel(
         val shouldPlayAmbient = isSessionReady() &&
             !currentState.isPaused &&
             currentState.isBuiltInAmbientEnabled
-        audioCueService.setAmbientPlaybackEnabled(shouldPlayAmbient)
+        audioCoordinator.setAmbientPlaybackEnabled(shouldPlayAmbient)
     }
 
     override fun onCleared() {
         if (!hasFinishedSession) {
-            audioCueService.release()
+            audioCoordinator.release()
         }
         super.onCleared()
     }

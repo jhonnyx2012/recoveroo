@@ -6,6 +6,7 @@ object AudioCueKeys {
     const val UP_NEXT: String = "up_next"
     const val COUNTDOWN_TICK: String = "countdown_tick"
     const val COUNTDOWN_GO: String = "countdown_go"
+    const val REP_COMPLETE: String = "rep_complete"
     const val EXERCISE_START_SKIP: String = "exercise_start_skip"
     const val SWITCH_SIDES: String = "switch_sides"
     const val BREAK_START: String = "break_start"

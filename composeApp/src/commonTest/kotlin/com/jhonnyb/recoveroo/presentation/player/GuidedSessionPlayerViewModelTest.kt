@@ -313,14 +313,16 @@ class GuidedSessionPlayerViewModelTest {
                     "Starting Lower Back Recovery routine. Get into position. Up next: Bird Dog. 2 reps per side.",
                     null,
                 ),
-                RecordedAudioCue("", "Let's go.", null),
+                RecordedAudioCue("", "Let's go. Perform Bird Dog with steady control.", null),
+                RecordedAudioCue(AudioCueKeys.REP_COMPLETE, null, null),
                 RecordedAudioCue(AudioCueKeys.COUNTDOWN_GO, "Switch sides.", null),
                 RecordedAudioCue(AudioCueKeys.COUNTDOWN_TICK, null, null),
                 RecordedAudioCue(AudioCueKeys.COUNTDOWN_TICK, null, null),
                 RecordedAudioCue(AudioCueKeys.COUNTDOWN_TICK, null, null),
                 RecordedAudioCue(AudioCueKeys.COUNTDOWN_GO, null, null),
+                RecordedAudioCue(AudioCueKeys.REP_COMPLETE, null, null),
                 RecordedAudioCue(AudioCueKeys.COUNTDOWN_GO, "Up next: Glute Bridge. 1 rep.", null),
-                RecordedAudioCue("", "Let's go.", null),
+                RecordedAudioCue("", "Let's go. Perform Glute Bridge with steady control.", null),
                 RecordedAudioCue(AudioCueKeys.COUNTDOWN_GO, "Session complete. Great job taking care of yourself.", null),
             ),
             fakeAudio.playedCues,
@@ -384,7 +386,11 @@ class GuidedSessionPlayerViewModelTest {
                 RecordedAudioCue(AudioCueKeys.COUNTDOWN_TICK, spokenText = null, voiceId = null),
                 RecordedAudioCue(AudioCueKeys.COUNTDOWN_TICK, spokenText = null, voiceId = null),
                 RecordedAudioCue(AudioCueKeys.COUNTDOWN_TICK, spokenText = null, voiceId = null),
-                RecordedAudioCue(AudioCueKeys.COUNTDOWN_GO, spokenText = null, voiceId = null),
+                RecordedAudioCue(
+                    AudioCueKeys.COUNTDOWN_GO,
+                    spokenText = "Perform Glute Bridge with steady control.",
+                    voiceId = "en-us-calm-voice",
+                ),
             ),
             countdownCues,
         )
@@ -984,6 +990,76 @@ class GuidedSessionPlayerViewModelTest {
         assertFalse(viewModel.state.value.isPaused)
         viewModel.onIntent(GuidedSessionPlayerIntent.TickTimerSecond)
         assertEquals(switchSeconds - 1, viewModel.state.value.remainingSwitchSidesSeconds)
+    }
+
+    @Test
+    fun exerciseInstructionIsSpokenAfterLetsGoOnFirstStartOnlyAndNotRepeatedOnRightSideOrNextSet() {
+        val fakeAudio = FakeAudioCueService()
+        val twoSetBilateralRoutine = samplePersistedRoutine(
+            exercises = listOf(bilateralFirstDetail(targetRepetitions = 2, sets = 2)),
+        )
+        val viewModel = createPlayerViewModel(
+            routineRepository = FakeRoutineRepository(listOf(twoSetBilateralRoutine)),
+            audioCueService = fakeAudio,
+        )
+
+        // First start via SkipBreak: "Let's go." followed by exercise instruction
+        viewModel.onIntent(GuidedSessionPlayerIntent.SkipBreak)
+        assertEquals(
+            RecordedAudioCue(
+                cueKey = "",
+                spokenText = "Let's go. Perform Bird Dog with steady control.",
+                voiceId = null,
+            ),
+            fakeAudio.playedCues.last(),
+        )
+
+        // Rep 1 -> Rep 2 emits subtle REP_COMPLETE chime
+        viewModel.onIntent(GuidedSessionPlayerIntent.CompleteRepetitionCycle)
+        assertEquals(
+            RecordedAudioCue(cueKey = AudioCueKeys.REP_COMPLETE, spokenText = null, voiceId = null),
+            fakeAudio.playedCues.last(),
+        )
+
+        // Complete Left side -> SWITCH_SIDES -> StartNextSide (Right side): NO instruction repeat
+        viewModel.onIntent(GuidedSessionPlayerIntent.CompleteRepetitionCycle)
+        assertEquals(GuidedPlayerMode.SWITCH_SIDES, viewModel.state.value.mode)
+        viewModel.onIntent(GuidedSessionPlayerIntent.StartNextSide)
+        assertEquals(
+            RecordedAudioCue(cueKey = "", spokenText = "Let's go.", voiceId = null),
+            fakeAudio.playedCues.last(),
+        )
+
+        // Complete Right side -> Between-Sets Rest -> Set 2 SkipBreak: NO instruction repeat
+        viewModel.onIntent(GuidedSessionPlayerIntent.CompleteRepetitionCycle)
+        viewModel.onIntent(GuidedSessionPlayerIntent.CompleteRepetitionCycle)
+        assertEquals(GuidedPlayerMode.BREAK, viewModel.state.value.mode)
+        assertTrue(viewModel.state.value.isBetweenSetsRest)
+        viewModel.onIntent(GuidedSessionPlayerIntent.SkipBreak)
+        assertEquals(
+            RecordedAudioCue(cueKey = "", spokenText = "Let's go.", voiceId = null),
+            fakeAudio.playedCues.last(),
+        )
+    }
+
+    @Test
+    fun repCompleteCueIsSuppressedDuringFinalThreeSecondCountdown() {
+        val fakeAudio = FakeAudioCueService()
+        val routine = samplePersistedRoutine(
+            exercises = listOf(unilateralSecondDetail(targetRepetitions = 3, sets = 1)),
+        )
+        val viewModel = createPlayerViewModel(
+            routineRepository = FakeRoutineRepository(listOf(routine)),
+            audioCueService = fakeAudio,
+        )
+
+        viewModel.onIntent(GuidedSessionPlayerIntent.SkipBreak)
+        // Trigger final 3-2-1 countdown beep
+        viewModel.onIntent(GuidedSessionPlayerIntent.ActiveCountdownSecond(3))
+        val cuesBeforeRep = fakeAudio.playedCues.size
+
+        viewModel.onIntent(GuidedSessionPlayerIntent.CompleteRepetitionCycle)
+        assertEquals(cuesBeforeRep, fakeAudio.playedCues.size)
     }
 
     private fun createStoredViewModel(
