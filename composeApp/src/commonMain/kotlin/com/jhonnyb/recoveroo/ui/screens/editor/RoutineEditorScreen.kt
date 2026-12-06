@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
@@ -88,9 +89,11 @@ fun RoutineEditorScreen(
     state: RoutineEditorState,
     onIntent: (RoutineEditorIntent) -> Unit,
     modifier: Modifier = Modifier,
+    inModalSheet: Boolean = false,
 ) {
     val adaptiveLayout = LocalAdaptiveWindowLayout.current
     val palette = LocalAppPalette.current
+    val insetModifier = if (inModalSheet) Modifier.navigationBarsPadding() else Modifier.safeDrawingPadding()
 
     state.editingExerciseDraft?.let { draft ->
         EditExerciseBottomSheet(
@@ -115,7 +118,7 @@ fun RoutineEditorScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .safeDrawingPadding()
+                    .then(insetModifier)
                     .padding(horizontal = adaptiveLayout.horizontalScreenPadding),
                 contentAlignment = Alignment.Center,
             ) {
@@ -129,12 +132,14 @@ fun RoutineEditorScreen(
                 state = state,
                 adaptiveLayout = adaptiveLayout,
                 onIntent = onIntent,
+                modifier = insetModifier,
             )
         } else {
             RoutineEditorSingleColumnLayout(
                 state = state,
                 adaptiveLayout = adaptiveLayout,
                 onIntent = onIntent,
+                modifier = insetModifier,
             )
         }
     }
@@ -148,9 +153,7 @@ private fun RoutineEditorTwoPaneLayout(
     modifier: Modifier = Modifier,
 ) {
     Box(
-        modifier = modifier
-            .fillMaxSize()
-            .safeDrawingPadding(),
+        modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
@@ -258,9 +261,7 @@ private fun RoutineEditorSingleColumnLayout(
     val maxColumnWidth = if (adaptiveLayout.isMultiColumnSupported) 720.dp else DefaultScreenMaxContentWidth
 
     LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .safeDrawingPadding(),
+        modifier = modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         contentPadding = PaddingValues(
             horizontal = adaptiveLayout.horizontalScreenPadding,

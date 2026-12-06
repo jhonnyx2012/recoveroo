@@ -16,9 +16,12 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -35,6 +39,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.ComposeNavigator
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.dialog
 import androidx.navigation.get
 import androidx.navigation.toRoute
 import androidx.navigationevent.NavigationEventInfo
@@ -67,6 +72,7 @@ import com.jhonnyb.recoveroo.presentation.today.TodayEffect
 import com.jhonnyb.recoveroo.presentation.today.TodayIntent
 import com.jhonnyb.recoveroo.presentation.today.TodayViewModel
 import com.jhonnyb.recoveroo.ui.components.MainNavigationScaffold
+import com.jhonnyb.recoveroo.ui.components.RecoverooModalBottomSheet
 import com.jhonnyb.recoveroo.ui.screens.checkin.PostSessionCheckInScreen
 import com.jhonnyb.recoveroo.ui.screens.editor.RoutineEditorScreen
 import com.jhonnyb.recoveroo.ui.screens.picker.ExerciseLibraryPickerScreen
@@ -92,6 +98,7 @@ private val EmphasizedDecelerateEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 private val DarkTransitionBackdrop = Color(0xFF0A0F10)
 private val LightTransitionBackdrop = Color(0xFFD5DDD8)
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppNavigationHost(
     navigationController: NavHostController,
@@ -200,48 +207,10 @@ fun AppNavigationHost(
                 )
             }
 
-            composable<AppDestination.RoutineEditor>(
-                enterTransition = {
-                    slideInVertically(
-                        animationSpec = tween(
-                            durationMillis = MODAL_SLIDE_IN_DURATION_MS,
-                            easing = EmphasizedDecelerateEasing,
-                        ),
-                    ) { fullHeight -> fullHeight }
-                },
-                exitTransition = {
-                    scaleOut(
-                        targetScale = 0.95f,
-                        animationSpec = tween(
-                            durationMillis = MODAL_SLIDE_IN_DURATION_MS,
-                            easing = EmphasizedDecelerateEasing,
-                        ),
-                    ) + fadeOut(
-                        targetAlpha = 0.5f,
-                        animationSpec = tween(durationMillis = MODAL_SLIDE_IN_DURATION_MS),
-                    )
-                },
-                popEnterTransition = {
-                    scaleIn(
-                        initialScale = 0.95f,
-                        animationSpec = tween(
-                            durationMillis = MODAL_SLIDE_OUT_DURATION_MS,
-                            easing = EmphasizedDecelerateEasing,
-                        ),
-                    ) + fadeIn(
-                        initialAlpha = 0.5f,
-                        animationSpec = tween(durationMillis = MODAL_SLIDE_OUT_DURATION_MS),
-                    )
-                },
-                popExitTransition = {
-                    slideOutVertically(
-                        animationSpec = tween(
-                            durationMillis = MODAL_SLIDE_OUT_DURATION_MS,
-                            easing = EmphasizedDecelerateEasing,
-                        ),
-                    ) { fullHeight -> fullHeight }
-                },
+            dialog<AppDestination.RoutineEditor>(
+                dialogProperties = DialogProperties(usePlatformDefaultWidth = false),
             ) { backStackEntry ->
+                val adaptiveLayout = LocalAdaptiveWindowLayout.current
                 val destination = backStackEntry.toRoute<AppDestination.RoutineEditor>()
                 val editorViewModel: RoutineEditorViewModel = koinViewModel(
                     parameters = { parametersOf(destination.routineIdentifier) },
@@ -257,73 +226,71 @@ fun AppNavigationHost(
                     backStackEntry.savedStateHandle.remove<List<String>>(SELECTED_EXERCISE_IDS_RESULT_KEY)
                 }
 
-                LaunchedEffect(editorViewModel) {
-                    editorViewModel.effects.collect { effect ->
-                        when (effect) {
-                            is RoutineEditorEffect.OpenExerciseLibraryPicker -> {
-                                navigationController.navigate(
-                                    AppDestination.ExerciseLibraryPicker(
-                                        selectedExerciseIds = effect.selectedExerciseIds,
-                                    ),
-                                )
-                            }
+                RecoverooModalBottomSheet(
+                    onDismissRequest = { navigationController.popBackStackAnimated() },
+                    scrimColor = Color.Transparent,
+                    sheetMaxWidth = if (adaptiveLayout.useTwoPaneLayout) 760.dp else BottomSheetDefaults.SheetMaxWidth,
+                    modifier = Modifier.fillMaxHeight(if (adaptiveLayout.useTwoPaneLayout) 0.88f else 0.92f),
+                ) { dismissAnimated ->
+                    LaunchedEffect(editorViewModel) {
+                        editorViewModel.effects.collect { effect ->
+                            when (effect) {
+                                is RoutineEditorEffect.OpenExerciseLibraryPicker -> {
+                                    navigationController.navigate(
+                                        AppDestination.ExerciseLibraryPicker(
+                                            selectedExerciseIds = effect.selectedExerciseIds,
+                                        ),
+                                    )
+                                }
 
-                            RoutineEditorEffect.NavigateBack -> {
-                                navigationController.popBackStackAnimated()
+                                RoutineEditorEffect.NavigateBack -> {
+                                    dismissAnimated { navigationController.popBackStackAnimated() }
+                                }
                             }
                         }
                     }
-                }
 
-                ElevatedModalLayer {
                     RoutineEditorScreen(
                         state = editorState,
                         onIntent = editorViewModel::onIntent,
+                        inModalSheet = true,
                     )
                 }
             }
 
-            composable<AppDestination.ExerciseLibraryPicker>(
-                enterTransition = {
-                    slideInVertically(
-                        animationSpec = tween(
-                            durationMillis = MODAL_SLIDE_IN_DURATION_MS,
-                            easing = EmphasizedDecelerateEasing,
-                        ),
-                    ) { fullHeight -> fullHeight }
-                },
-                popExitTransition = {
-                    slideOutVertically(
-                        animationSpec = tween(
-                            durationMillis = MODAL_SLIDE_OUT_DURATION_MS,
-                            easing = EmphasizedDecelerateEasing,
-                        ),
-                    ) { fullHeight -> fullHeight }
-                },
+            dialog<AppDestination.ExerciseLibraryPicker>(
+                dialogProperties = DialogProperties(usePlatformDefaultWidth = false),
             ) { backStackEntry ->
+                val adaptiveLayout = LocalAdaptiveWindowLayout.current
                 val destination = backStackEntry.toRoute<AppDestination.ExerciseLibraryPicker>()
                 val pickerViewModel: ExerciseLibraryPickerViewModel = koinViewModel(
                     parameters = { parametersOf(destination.selectedExerciseIds) },
                 )
                 val pickerState by pickerViewModel.state.collectAsStateWithLifecycle()
 
-                LaunchedEffect(pickerViewModel) {
-                    pickerViewModel.effects.collect { effect ->
-                        when (effect) {
-                            is ExerciseLibraryPickerEffect.ReturnSelection -> {
-                                navigationController.previousBackStackEntry
-                                    ?.savedStateHandle
-                                    ?.set(SELECTED_EXERCISE_IDS_RESULT_KEY, effect.selectedExerciseIds)
-                                navigationController.popBackStackAnimated()
+                RecoverooModalBottomSheet(
+                    onDismissRequest = { navigationController.popBackStackAnimated() },
+                    scrimColor = Color.Transparent,
+                    sheetMaxWidth = if (adaptiveLayout.useTwoPaneLayout) 760.dp else BottomSheetDefaults.SheetMaxWidth,
+                    modifier = Modifier.fillMaxHeight(if (adaptiveLayout.useTwoPaneLayout) 0.88f else 0.92f),
+                ) { dismissAnimated ->
+                    LaunchedEffect(pickerViewModel) {
+                        pickerViewModel.effects.collect { effect ->
+                            when (effect) {
+                                is ExerciseLibraryPickerEffect.ReturnSelection -> {
+                                    navigationController.previousBackStackEntry
+                                        ?.savedStateHandle
+                                        ?.set(SELECTED_EXERCISE_IDS_RESULT_KEY, effect.selectedExerciseIds)
+                                    dismissAnimated { navigationController.popBackStackAnimated() }
+                                }
                             }
                         }
                     }
-                }
 
-                ElevatedModalLayer {
                     ExerciseLibraryPickerScreen(
                         state = pickerState,
                         onIntent = pickerViewModel::onIntent,
+                        inModalSheet = true,
                     )
                 }
             }

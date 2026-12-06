@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -92,15 +93,17 @@ fun ExerciseLibraryPickerScreen(
     state: ExerciseLibraryPickerState,
     onIntent: (ExerciseLibraryPickerIntent) -> Unit,
     modifier: Modifier = Modifier,
+    inModalSheet: Boolean = false,
 ) {
     val adaptiveLayout = LocalAdaptiveWindowLayout.current
     val palette = LocalAppPalette.current
+    val insetModifier = if (inModalSheet) Modifier.navigationBarsPadding() else Modifier.safeDrawingPadding()
 
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(palette.canvas)
-            .safeDrawingPadding(),
+            .then(insetModifier),
         contentAlignment = Alignment.TopCenter,
     ) {
         LazyVerticalGrid(

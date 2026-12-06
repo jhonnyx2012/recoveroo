@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -28,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -37,6 +39,7 @@ import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import com.jhonnyb.recoveroo.generated.resources.Res
@@ -88,18 +91,24 @@ internal fun shouldDismissBottomSheetOnRelease(
 fun RecoverooModalBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    scrimColor: Color = BottomSheetDefaults.ScrimColor,
+    sheetMaxWidth: Dp = BottomSheetDefaults.SheetMaxWidth,
     content: @Composable ColumnScope.(dismissAnimated: (afterDismiss: () -> Unit) -> Unit) -> Unit,
 ) {
     if (useReleaseGatedBottomSheetDrag) {
         ReleaseGatedModalBottomSheet(
             onDismissRequest = onDismissRequest,
             modifier = modifier,
+            scrimColor = scrimColor,
+            sheetMaxWidth = sheetMaxWidth,
             content = content,
         )
     } else {
         StandardModalBottomSheet(
             onDismissRequest = onDismissRequest,
             modifier = modifier,
+            scrimColor = scrimColor,
+            sheetMaxWidth = sheetMaxWidth,
             content = content,
         )
     }
@@ -110,6 +119,8 @@ fun RecoverooModalBottomSheet(
 private fun StandardModalBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    scrimColor: Color = BottomSheetDefaults.ScrimColor,
+    sheetMaxWidth: Dp = BottomSheetDefaults.SheetMaxWidth,
     content: @Composable ColumnScope.(dismissAnimated: (afterDismiss: () -> Unit) -> Unit) -> Unit,
 ) {
     val palette = LocalAppPalette.current
@@ -138,8 +149,10 @@ private fun StandardModalBottomSheet(
             }
         },
         sheetState = sheetState,
+        sheetMaxWidth = sheetMaxWidth,
         shape = RoundedCornerShape(topStart = SheetCornerRadius, topEnd = SheetCornerRadius),
         containerColor = palette.canvas,
+        scrimColor = scrimColor,
         dragHandle = { SheetDragHandlePill() },
         modifier = modifier,
     ) {
@@ -152,6 +165,8 @@ private fun StandardModalBottomSheet(
 private fun ReleaseGatedModalBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
+    scrimColor: Color = BottomSheetDefaults.ScrimColor,
+    sheetMaxWidth: Dp = BottomSheetDefaults.SheetMaxWidth,
     content: @Composable ColumnScope.(dismissAnimated: (afterDismiss: () -> Unit) -> Unit) -> Unit,
 ) {
     val palette = LocalAppPalette.current
@@ -258,9 +273,11 @@ private fun ReleaseGatedModalBottomSheet(
             }
         },
         sheetState = sheetState,
+        sheetMaxWidth = sheetMaxWidth,
         sheetGesturesEnabled = false,
         shape = RoundedCornerShape(topStart = SheetCornerRadius, topEnd = SheetCornerRadius),
         containerColor = palette.canvas,
+        scrimColor = scrimColor,
         dragHandle = null,
         modifier = modifier.graphicsLayer {
             translationY = dragOffsetPx.value.coerceAtLeast(0f)
