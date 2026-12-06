@@ -16,6 +16,7 @@ import com.jhonnyb.recoveroo.domain.service.AudioCueService
 import com.jhonnyb.recoveroo.domain.service.AudioCueSpeech
 import com.jhonnyb.recoveroo.domain.service.MediaAssetLocator
 import com.jhonnyb.recoveroo.domain.service.SessionAudioCueScriptResolver
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -591,49 +592,36 @@ class GuidedSessionPlayerViewModel(
             cueKey = if (playFinishBeep) AudioCueKeys.COUNTDOWN_GO else "",
         )
 
-        val completedAt = currentTimeMillisProvider().coerceAtLeast(sessionStartedAtEpochMilliseconds)
-        val totalDurationSeconds = ((completedAt - sessionStartedAtEpochMilliseconds) / 1_000L)
-            .toInt()
-            .coerceAtLeast(0)
-        val sessionLogId = "session-$routineId-$completedAt"
-
-        val exerciseLogs = currentState.exercises.mapIndexed { index, item ->
-            val record = exerciseRecordsByIndex[index] ?: ExerciseCompletionRecord(
-                completedSets = 0,
-                completedRepetitionsOrSeconds = 0,
-                skipped = true,
-            )
-            SessionExerciseLog(
-                id = "$sessionLogId-ex-$index",
-                sessionLogId = sessionLogId,
-                exerciseId = item.exerciseId,
-                completedSets = record.completedSets,
-                completedRepetitionsOrSeconds = record.completedRepetitionsOrSeconds,
-                skipped = record.skipped,
-            )
-        }
-
-        val sessionLog = SessionLog(
-            id = sessionLogId,
+        val payload = buildSessionLogPayload(
             routineId = routineId,
+            exercises = currentState.exercises,
+            exerciseRecordsByIndex = exerciseRecordsByIndex,
             startedAtEpochMilliseconds = sessionStartedAtEpochMilliseconds,
-            completedAtEpochMilliseconds = completedAt,
-            totalDurationSeconds = totalDurationSeconds,
-            completedExercises = exerciseLogs.count { !it.skipped },
-            totalExercises = currentState.exercises.size,
+            completedAtEpochMilliseconds = currentTimeMillisProvider(),
         )
 
         viewModelScope.launch {
-            sessionLogRepository.recordSession(
-                sessionLog = sessionLog,
-                exerciseLogs = exerciseLogs,
-            )
-            effectChannel.trySend(
-                GuidedSessionPlayerEffect.NavigateToPostSessionCheckIn(
-                    sessionLogId = sessionLogId,
-                    routineName = currentState.routineName,
-                ),
-            )
+            val recorded = try {
+                sessionLogRepository.recordSession(
+                    sessionLog = payload.sessionLog,
+                    exerciseLogs = payload.exerciseLogs,
+                )
+                true
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Exception) {
+                false
+            }
+            if (recorded) {
+                effectChannel.trySend(
+                    GuidedSessionPlayerEffect.NavigateToPostSessionCheckIn(
+                        sessionLogId = payload.sessionLog.id,
+                        routineName = currentState.routineName,
+                    ),
+                )
+            } else {
+                effectChannel.trySend(GuidedSessionPlayerEffect.NavigateBack)
+            }
         }
     }
 
@@ -686,12 +674,6 @@ class GuidedSessionPlayerViewModel(
     private fun resetPhaseThrottle() {
         lastPhaseChangeMilliseconds = -GuidedSessionPlayerState.MINIMUM_PHASE_CHANGE_INTERVAL_MILLISECONDS
     }
-
-    private data class ExerciseCompletionRecord(
-        val completedSets: Int,
-        val completedRepetitionsOrSeconds: Int,
-        val skipped: Boolean,
-    )
 
     private companion object {
         val COUNTDOWN_BEEP_RANGE: IntRange = 1..3

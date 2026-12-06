@@ -9,6 +9,7 @@ import com.jhonnyb.recoveroo.domain.model.RoutineExercise
 import com.jhonnyb.recoveroo.domain.model.RoutineExerciseDetail
 import com.jhonnyb.recoveroo.domain.repository.ExerciseCatalogRepository
 import com.jhonnyb.recoveroo.domain.repository.RoutineRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -293,9 +294,18 @@ class RoutineEditorViewModel(
 
         mutableState.update { it.copy(isSaving = true) }
         viewModelScope.launch {
-            routineRepository.saveRoutine(routine = routine, exercises = routineExercises)
+            val saved = try {
+                routineRepository.saveRoutine(routine = routine, exercises = routineExercises)
+                true
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Exception) {
+                false
+            }
             mutableState.update { it.copy(isSaving = false) }
-            effectChannel.trySend(RoutineEditorEffect.NavigateBack)
+            if (saved) {
+                effectChannel.trySend(RoutineEditorEffect.NavigateBack)
+            }
         }
     }
 
@@ -303,9 +313,18 @@ class RoutineEditorViewModel(
         val targetRoutineId = routineId ?: return
         mutableState.update { it.copy(isDeleteConfirmationVisible = false, isSaving = true) }
         viewModelScope.launch {
-            routineRepository.deleteRoutine(targetRoutineId)
+            val deleted = try {
+                routineRepository.deleteRoutine(targetRoutineId)
+                true
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (_: Exception) {
+                false
+            }
             mutableState.update { it.copy(isSaving = false) }
-            effectChannel.trySend(RoutineEditorEffect.NavigateBack)
+            if (deleted) {
+                effectChannel.trySend(RoutineEditorEffect.NavigateBack)
+            }
         }
     }
 

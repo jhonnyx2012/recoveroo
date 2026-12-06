@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.map
 class FakeRoutineRepository(
     initialRoutines: List<RoutineWithExercises> = emptyList(),
     private val exercisesById: Map<String, Exercise> = emptyMap(),
+    private val shouldFailOnWrite: Boolean = false,
 ) : RoutineRepository {
 
     private val routinesFlow = MutableStateFlow(initialRoutines)
@@ -34,6 +35,9 @@ class FakeRoutineRepository(
         routine: Routine,
         exercises: List<RoutineExercise>,
     ) {
+        if (shouldFailOnWrite) {
+            error("Simulated routine save failure")
+        }
         val existingDetailsByExerciseId = routinesFlow.value
             .flatMap { it.exercises }
             .associate { it.exercise.id to it.exercise }
@@ -62,6 +66,9 @@ class FakeRoutineRepository(
     }
 
     override suspend fun deleteRoutine(routineId: String) {
+        if (shouldFailOnWrite) {
+            error("Simulated routine delete failure")
+        }
         routinesFlow.value = routinesFlow.value.filterNot { it.routine.id == routineId }
     }
 }

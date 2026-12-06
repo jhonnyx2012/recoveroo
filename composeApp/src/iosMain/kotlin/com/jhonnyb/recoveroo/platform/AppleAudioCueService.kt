@@ -8,7 +8,11 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCSignatureOverride
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import platform.AVFAudio.AVAudioPlayer
 import platform.AVFAudio.AVAudioPlayerDelegateProtocol
@@ -56,17 +60,9 @@ class AppleAudioCueService : AudioCueService {
 
     private val speechSynthesizer: AVSpeechSynthesizer = AVSpeechSynthesizer()
     private var speechDelegate: SpeechCompletionDelegate? = null
-
-    private val cachedAmbientWavData: NSData? by lazy {
-        val wavBytes = AudioCueSynthesizer.synthesizeAmbientLoopWavBytes()
-        if (wavBytes.isEmpty()) return@lazy null
-        wavBytes.usePinned { pinned ->
-            NSData.dataWithBytes(
-                bytes = pinned.addressOf(0),
-                length = wavBytes.size.toULong(),
-            )
-        }
-    }
+    private val backgroundScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var ambientSynthesisJob: Job? = null
+    private var cachedAmbientWavData: NSData? = null
 
     override fun playCue(
         cueKey: String,
@@ -203,50 +199,55 @@ class AppleAudioCueService : AudioCueService {
         }
     }
 
-    override suspend fun getAvailableVoices(): List<VoiceOption> = withContext(Dispatchers.Default) {
-        val currentLanguageTag = AVSpeechSynthesisVoice.currentLanguageCode()
-        val defaultLanguage = currentLanguageTag
-            .substringBefore('-')
-            .substringBefore('_')
-            .ifBlank { NSLocale.currentLocale.languageCode }
+    override suspend fun getAvailableVoices(): List<VoiceOption> {
+        val (currentLanguageTag, allVoices) = withContext(Dispatchers.Main) {
+            AVSpeechSynthesisVoice.currentLanguageCode() to AVSpeechSynthesisVoice.speechVoices()
+                .filterIsInstance<AVSpeechSynthesisVoice>()
+        }
 
-        val languageVoices = AVSpeechSynthesisVoice.speechVoices()
-            .filterIsInstance<AVSpeechSynthesisVoice>()
-            .filterNot { isNoveltyOrRoboticVoice(it) }
-            .filter { voice ->
-                voice.language
-                    .substringBefore('-')
-                    .substringBefore('_')
-                    .equals(defaultLanguage, ignoreCase = true)
-            }
+        return withContext(Dispatchers.Default) {
+            val defaultLanguage = currentLanguageTag
+                .substringBefore('-')
+                .substringBefore('_')
+                .ifBlank { NSLocale.currentLocale.languageCode }
 
-        if (languageVoices.isEmpty()) return@withContext emptyList()
+            val languageVoices = allVoices
+                .filterNot { isNoveltyOrRoboticVoice(it) }
+                .filter { voice ->
+                    voice.language
+                        .substringBefore('-')
+                        .substringBefore('_')
+                        .equals(defaultLanguage, ignoreCase = true)
+                }
 
-        val highQualityVoices = languageVoices.filter { it.quality >= AVSpeechSynthesisVoiceQualityEnhanced }
-        val qualityFiltered = if (highQualityVoices.isNotEmpty()) highQualityVoices else languageVoices
+            if (languageVoices.isEmpty()) return@withContext emptyList()
 
-        // Keep only the single highest-quality tier (Premium > Enhanced) per voice name + locale.
-        val bestPerVoice = qualityFiltered
-            .groupBy { voice -> "${voice.name.trim().lowercase()}|${voice.language.lowercase()}" }
-            .values
-            .mapNotNull { group -> group.maxByOrNull { it.quality } }
+            val highQualityVoices = languageVoices.filter { it.quality >= AVSpeechSynthesisVoiceQualityEnhanced }
+            val qualityFiltered = if (highQualityVoices.isNotEmpty()) highQualityVoices else languageVoices
 
-        bestPerVoice
-            .sortedWith(
-                compareByDescending<AVSpeechSynthesisVoice> { it.quality }
-                    .thenByDescending { it.language.equals(currentLanguageTag, ignoreCase = true) }
-                    .thenByDescending { it.identifier.contains("siri", ignoreCase = true) }
-                    .thenBy { it.name }
-                    .thenBy { it.language },
-            )
-            .map { voice ->
-                VoiceOption(
-                    id = voice.identifier,
-                    displayName = voice.name,
-                    localeTag = voice.language,
-                    isEnhancedQuality = voice.quality >= AVSpeechSynthesisVoiceQualityEnhanced,
+            // Keep only the single highest-quality tier (Premium > Enhanced) per voice name + locale.
+            val bestPerVoice = qualityFiltered
+                .groupBy { voice -> "${voice.name.trim().lowercase()}|${voice.language.lowercase()}" }
+                .values
+                .mapNotNull { group -> group.maxByOrNull { it.quality } }
+
+            bestPerVoice
+                .sortedWith(
+                    compareByDescending<AVSpeechSynthesisVoice> { it.quality }
+                        .thenByDescending { it.language.equals(currentLanguageTag, ignoreCase = true) }
+                        .thenByDescending { it.identifier.contains("siri", ignoreCase = true) }
+                        .thenBy { it.name }
+                        .thenBy { it.language },
                 )
-            }
+                .map { voice ->
+                    VoiceOption(
+                        id = voice.identifier,
+                        displayName = voice.name,
+                        localeTag = voice.language,
+                        isEnhancedQuality = voice.quality >= AVSpeechSynthesisVoiceQualityEnhanced,
+                    )
+                }
+        }
     }
 
     override fun setAmbientPlaybackEnabled(enabled: Boolean) {
@@ -269,10 +270,40 @@ class AppleAudioCueService : AudioCueService {
         }
 
         configureAmbientSession()
-        val player = createPlayerForBundledAsset(AudioCueKeys.AMBIENT_CALM)
-            ?: cachedAmbientWavData?.let { AVAudioPlayer(data = it, error = null) }
-            ?: return
+        val bundledPlayer = createPlayerForBundledAsset(AudioCueKeys.AMBIENT_CALM)
+        if (bundledPlayer != null) {
+            startAmbientPlayerOnMainQueue(bundledPlayer)
+            return
+        }
 
+        val cachedData = cachedAmbientWavData
+        if (cachedData != null) {
+            val synthesizedPlayer = AVAudioPlayer(data = cachedData, error = null) ?: return
+            startAmbientPlayerOnMainQueue(synthesizedPlayer)
+            return
+        }
+
+        if (ambientSynthesisJob?.isActive == true) return
+        ambientSynthesisJob = backgroundScope.launch {
+            val wavBytes = AudioCueSynthesizer.synthesizeAmbientLoopWavBytes()
+            if (wavBytes.isEmpty()) return@launch
+            val data = wavBytes.usePinned { pinned ->
+                NSData.dataWithBytes(
+                    bytes = pinned.addressOf(0),
+                    length = wavBytes.size.toULong(),
+                )
+            }
+            runOnMainQueue {
+                cachedAmbientWavData = data
+                if (!isAmbientRequested) return@runOnMainQueue
+                configureAmbientSession()
+                val synthesizedPlayer = AVAudioPlayer(data = data, error = null) ?: return@runOnMainQueue
+                startAmbientPlayerOnMainQueue(synthesizedPlayer)
+            }
+        }
+    }
+
+    private fun startAmbientPlayerOnMainQueue(player: AVAudioPlayer) {
         stopAmbientPlayer()
         player.numberOfLoops = -1
         player.volume = if (activePlayer != null || speechSynthesizer.speaking) {
@@ -292,6 +323,8 @@ class AppleAudioCueService : AudioCueService {
             ++speechGeneration
             pendingSpeech = null
             isAmbientRequested = false
+            ambientSynthesisJob?.cancel()
+            ambientSynthesisJob = null
             stopActiveChimeOnly()
             stopActiveSpeechOnly()
             stopAmbientPlayer()

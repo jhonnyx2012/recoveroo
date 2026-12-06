@@ -229,6 +229,60 @@ class RoutineEditorViewModelTest {
         collector.cancel()
     }
 
+    @Test
+    fun saveAndDeleteWriteFailureResetsIsSavingWithoutNavigatingOrCrashing() = runTest {
+        val exercise = sampleExercise(id = "ex-1", name = "Cat-Cow", bodyArea = BodyArea.LOWER_BACK)
+        val existingRoutine = RoutineWithExercises(
+            routine = Routine(
+                id = "routine-fail",
+                name = "Morning Flow",
+                dailyTargetCount = 2,
+                breakDurationSeconds = 8,
+                createdAtEpochMilliseconds = 1_000L,
+            ),
+            exercises = listOf(
+                RoutineExerciseDetail(
+                    routineExercise = RoutineExercise(
+                        id = "re-1",
+                        routineId = "routine-fail",
+                        exerciseId = exercise.id,
+                        orderIndex = 0,
+                        mode = ExerciseExecutionMode.REPETITIONS,
+                        targetRepetitions = 6,
+                        holdSeconds = 2,
+                        sets = 2,
+                    ),
+                    exercise = exercise,
+                ),
+            ),
+        )
+        val failingRepository = FakeRoutineRepository(
+            initialRoutines = listOf(existingRoutine),
+            exercisesById = mapOf(exercise.id to exercise),
+            shouldFailOnWrite = true,
+        )
+        val viewModel = RoutineEditorViewModel(
+            routineRepository = failingRepository,
+            exerciseCatalogRepository = FakeExerciseCatalogRepository(listOf(exercise)),
+            routineId = "routine-fail",
+        )
+        val emittedEffects = mutableListOf<RoutineEditorEffect>()
+        val collector = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.effects.collect { emittedEffects += it }
+        }
+
+        viewModel.onIntent(RoutineEditorIntent.SaveRoutine)
+        assertFalse(viewModel.state.value.isSaving)
+        assertTrue(emittedEffects.isEmpty())
+
+        viewModel.onIntent(RoutineEditorIntent.RequestDeleteRoutine)
+        viewModel.onIntent(RoutineEditorIntent.ConfirmDeleteRoutine)
+        assertFalse(viewModel.state.value.isSaving)
+        assertFalse(viewModel.state.value.isDeleteConfirmationVisible)
+        assertTrue(emittedEffects.isEmpty())
+        collector.cancel()
+    }
+
     private fun sampleExercise(
         id: String,
         name: String,

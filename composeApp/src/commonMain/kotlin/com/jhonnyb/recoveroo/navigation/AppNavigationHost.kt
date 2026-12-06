@@ -23,6 +23,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -98,6 +99,13 @@ fun AppNavigationHost(
 ) {
     val palette = LocalAppPalette.current
     val transitionBackdrop = if (palette.isDark) DarkTransitionBackdrop else LightTransitionBackdrop
+    val initialDestination = remember {
+        if (shellState.hasAcceptedDisclaimer) {
+            AppDestination.MainTabs
+        } else {
+            AppDestination.Welcome
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -106,11 +114,7 @@ fun AppNavigationHost(
     ) {
         NavHost(
             navController = navigationController,
-            startDestination = if (shellState.hasAcceptedDisclaimer) {
-                AppDestination.MainTabs
-            } else {
-                AppDestination.Welcome
-            },
+            startDestination = initialDestination,
             enterTransition = { fadeIn(tween(FADE_TRANSITION_DURATION_MS)) },
             exitTransition = { fadeOut(tween(FADE_TRANSITION_DURATION_MS)) },
             popEnterTransition = { fadeIn(tween(FADE_TRANSITION_DURATION_MS)) },
@@ -482,19 +486,21 @@ private fun ElevatedModalLayer(
 private const val COMPOSE_NAVIGATOR_NAME = "composable"
 
 private fun NavHostController.popBackStackAnimated(): Boolean {
-    val composeNavigator = runCatching {
-        navigatorProvider.get<ComposeNavigator>(COMPOSE_NAVIGATOR_NAME)
-    }.getOrNull()
-    val backStack = composeNavigator?.backStack?.value
-    if (composeNavigator != null && backStack != null && backStack.size >= 2) {
-        val currentEntry = backStack.last()
-        val previousEntry = backStack[backStack.lastIndex - 1]
-        composeNavigator.prepareForTransition(currentEntry)
-        composeNavigator.prepareForTransition(previousEntry)
-        composeNavigator.popBackStack(currentEntry, savedState = false)
-        return true
-    }
-    return popBackStack()
+    val poppedAnimated = runCatching {
+        val composeNavigator = navigatorProvider.get<ComposeNavigator>(COMPOSE_NAVIGATOR_NAME)
+        val backStack = composeNavigator.backStack.value
+        if (backStack.size >= 2) {
+            val currentEntry = backStack.last()
+            val previousEntry = backStack[backStack.lastIndex - 1]
+            composeNavigator.prepareForTransition(currentEntry)
+            composeNavigator.prepareForTransition(previousEntry)
+            composeNavigator.popBackStack(currentEntry, savedState = false)
+            true
+        } else {
+            false
+        }
+    }.getOrDefault(false)
+    return if (poppedAnimated) true else popBackStack()
 }
 
 @Composable

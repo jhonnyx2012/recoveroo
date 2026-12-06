@@ -35,6 +35,17 @@ struct ContentView: View {
         ComposeView()
             .ignoresSafeArea(.all)
             .statusBarHidden(immersiveMode.isStatusBarHidden)
-            .persistentSystemOverlays(immersiveMode.isStatusBarHidden ? .hidden : .automatic)
+            .applyPersistentSystemOverlays(hidden: immersiveMode.isStatusBarHidden)
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func applyPersistentSystemOverlays(hidden: Bool) -> some View {
+        if #available(iOS 16.0, *) {
+            persistentSystemOverlays(hidden ? .hidden : .automatic)
+        } else {
+            self
+        }
     }
 }

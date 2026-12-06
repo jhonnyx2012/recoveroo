@@ -922,6 +922,23 @@ class GuidedSessionPlayerViewModelTest {
         assertFalse(viewModel.state.value.isPaused)
     }
 
+    @Test
+    fun recordSessionFailureOnFinishFallsBackToNavigateBackWithoutCrashing() = runTest {
+        val failingSessionLogRepository = FakeSessionLogRepository(shouldFailOnRecord = true)
+        val singleExerciseRoutine = samplePersistedRoutine(
+            exercises = listOf(unilateralSecondDetail(targetRepetitions = 1, sets = 1)),
+        )
+        val viewModel = createPlayerViewModel(
+            routineRepository = FakeRoutineRepository(listOf(singleExerciseRoutine)),
+            sessionLogRepository = failingSessionLogRepository,
+        )
+
+        viewModel.onIntent(GuidedSessionPlayerIntent.SkipBreak)
+        viewModel.onIntent(GuidedSessionPlayerIntent.CompleteRepetitionCycle)
+
+        assertEquals(GuidedSessionPlayerEffect.NavigateBack, viewModel.effects.first())
+    }
+
     private fun createStoredViewModel(
         store: ViewModelStore,
         factory: () -> GuidedSessionPlayerViewModel,

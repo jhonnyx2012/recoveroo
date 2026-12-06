@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.map
 class FakeSessionLogRepository(
     initialSessions: List<SessionLog> = emptyList(),
     private val routineNames: Map<String, String> = emptyMap(),
+    private val shouldFailOnRecord: Boolean = false,
 ) : SessionLogRepository {
 
     private val sessionsFlow = MutableStateFlow(initialSessions)
@@ -64,6 +65,9 @@ class FakeSessionLogRepository(
         sessionLog: SessionLog,
         exerciseLogs: List<SessionExerciseLog>,
     ) {
+        if (shouldFailOnRecord) {
+            error("Simulated session log write failure")
+        }
         sessionsFlow.value = sessionsFlow.value + sessionLog
         exerciseLogsBySessionId[sessionLog.id] = exerciseLogs
     }

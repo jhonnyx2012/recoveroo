@@ -14,7 +14,7 @@ fun createIosUserPreferencesRepository(): UserPreferencesRepository {
                 directory = NSDocumentDirectory,
                 inDomain = NSUserDomainMask,
                 appropriateForURL = null,
-                create = false,
+                create = true,
                 error = null,
             )
             val basePath = requireNotNull(documentsDirectory?.path) {

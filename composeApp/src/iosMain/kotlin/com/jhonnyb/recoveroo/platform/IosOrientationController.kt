@@ -1,6 +1,7 @@
 package com.jhonnyb.recoveroo.platform
 
 import platform.UIKit.UIApplication
+import platform.UIKit.UIDevice
 import platform.UIKit.UIInterfaceOrientationMask
 import platform.UIKit.UIInterfaceOrientationMaskAll
 import platform.UIKit.UIInterfaceOrientationMaskLandscape
@@ -32,11 +33,16 @@ object IosOrientationController {
                 val window = windowObject as? UIWindow ?: continue
                 window.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
             }
-            val preferences = UIWindowSceneGeometryPreferencesIOS(interfaceOrientations = mask)
-            windowScene.requestGeometryUpdateWithPreferences(
-                geometryPreferences = preferences,
-                errorHandler = null,
-            )
+            val majorOsVersion = UIDevice.currentDevice.systemVersion
+                .substringBefore('.')
+                .toIntOrNull() ?: 16
+            if (majorOsVersion >= 16) {
+                val preferences = UIWindowSceneGeometryPreferencesIOS(interfaceOrientations = mask)
+                windowScene.requestGeometryUpdateWithPreferences(
+                    geometryPreferences = preferences,
+                    errorHandler = null,
+                )
+            }
         }
     }
 }
