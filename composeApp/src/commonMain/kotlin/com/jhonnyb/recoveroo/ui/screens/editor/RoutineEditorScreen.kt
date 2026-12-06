@@ -65,6 +65,10 @@ import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorIntent
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorState
 import com.jhonnyb.recoveroo.ui.components.CalmLoadingPlaceholder
 import com.jhonnyb.recoveroo.ui.components.DefaultScreenMaxContentWidth
+import com.jhonnyb.recoveroo.ui.components.RecoverooDestructiveButton
+import com.jhonnyb.recoveroo.ui.components.RecoverooGhostButton
+import com.jhonnyb.recoveroo.ui.components.RecoverooSecondaryButton
+import com.jhonnyb.recoveroo.ui.components.RecoverooTopBarActionButton
 import com.jhonnyb.recoveroo.ui.components.RoutineEditorExerciseRow
 import com.jhonnyb.recoveroo.ui.components.RoutineEquipmentRow
 import com.jhonnyb.recoveroo.ui.components.RoutineNameCard
@@ -373,14 +377,10 @@ private fun RoutineEditorTopBar(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
+        RecoverooGhostButton(
             text = stringResource(Res.string.navigation_back_action),
-            style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp),
-            color = if (palette.isDark) palette.primary else palette.textMuted,
-            modifier = Modifier
-                .clip(RoundedCornerShape(9.dp))
-                .clickable(onClick = onBack)
-                .padding(vertical = 6.dp, horizontal = 4.dp),
+            onClick = onBack,
+            contentColor = if (palette.isDark) palette.primary else palette.textMuted,
         )
         Text(
             text = stringResource(
@@ -393,15 +393,10 @@ private fun RoutineEditorTopBar(
             style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp),
             color = palette.textPrimary,
         )
-        Text(
+        RecoverooTopBarActionButton(
             text = stringResource(Res.string.routine_editor_save_action),
-            style = MaterialTheme.typography.labelLarge.copy(fontSize = 16.sp),
-            color = palette.primary,
-            modifier = Modifier
-                .alpha(if (canSave) 1f else 0.4f)
-                .clip(RoundedCornerShape(9.dp))
-                .clickable(enabled = canSave, onClick = onSave)
-                .padding(vertical = 6.dp, horizontal = 4.dp),
+            onClick = onSave,
+            enabled = canSave,
         )
     }
 }
@@ -560,42 +555,23 @@ private fun RoutineEditorFooter(
     onRequestDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val palette = LocalAppPalette.current
-
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        OutlinedButton(
+        RecoverooSecondaryButton(
+            text = stringResource(Res.string.routine_editor_add_exercises_action),
             onClick = onAddExercises,
-            shape = RoundedCornerShape(14.dp),
-            border = BorderStroke(
-                width = 1.dp,
-                color = if (palette.isDark) palette.primary else palette.border,
-            ),
-            colors = ButtonDefaults.outlinedButtonColors(
-                containerColor = if (palette.isDark) palette.primarySoft else palette.surfaceVariant,
-                contentColor = palette.primary,
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp),
-        ) {
-            Text(
-                text = stringResource(Res.string.routine_editor_add_exercises_action),
-                style = MaterialTheme.typography.labelLarge,
-            )
-        }
+            modifier = Modifier.fillMaxWidth(),
+        )
 
         if (showDeleteAction) {
-            TextButton(onClick = onRequestDelete) {
-                Text(
-                    text = stringResource(Res.string.routine_editor_delete_action),
-                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp),
-                    color = palette.secondary,
-                )
-            }
+            RecoverooDestructiveButton(
+                text = stringResource(Res.string.routine_editor_delete_action),
+                onClick = onRequestDelete,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

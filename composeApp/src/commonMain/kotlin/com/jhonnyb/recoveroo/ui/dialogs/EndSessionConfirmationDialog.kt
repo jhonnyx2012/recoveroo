@@ -45,6 +45,8 @@ import com.jhonnyb.recoveroo.generated.resources.player_exit_dialog_end_session
 import com.jhonnyb.recoveroo.generated.resources.player_exit_dialog_keep_going
 import com.jhonnyb.recoveroo.generated.resources.player_exit_dialog_title
 import com.jhonnyb.recoveroo.ui.components.PlayerAdaptiveMetrics
+import com.jhonnyb.recoveroo.ui.components.RecoverooDestructiveButton
+import com.jhonnyb.recoveroo.ui.components.RecoverooPrimaryButton
 import com.jhonnyb.recoveroo.ui.components.playerOverlayVignette
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
@@ -142,45 +144,18 @@ fun EndSessionConfirmationDialog(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Button(
+                RecoverooPrimaryButton(
+                    text = stringResource(Res.string.player_exit_dialog_keep_going),
                     onClick = onKeepGoing,
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = palette.primary,
-                        contentColor = palette.onPrimary,
-                    ),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(adaptiveMetrics.infoResumeButtonHeight),
-                ) {
-                    Text(
-                        text = stringResource(Res.string.player_exit_dialog_keep_going),
-                        style = MaterialTheme.typography.labelLarge.copy(
-                            fontSize = adaptiveMetrics.infoResumeButtonFontSize,
-                            fontWeight = FontWeight.Bold,
-                        ),
-                    )
-                }
-                OutlinedButton(
+                    height = adaptiveMetrics.infoResumeButtonHeight,
+                    modifier = Modifier.weight(1f),
+                )
+                RecoverooDestructiveButton(
+                    text = stringResource(Res.string.player_exit_dialog_end_session),
                     onClick = onConfirmEndSession,
-                    shape = RoundedCornerShape(14.dp),
-                    border = BorderStroke(1.dp, palette.border),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = palette.surfaceVariant,
-                        contentColor = palette.secondary,
-                    ),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(adaptiveMetrics.infoResumeButtonHeight),
-                ) {
-                    Text(
-                        text = stringResource(Res.string.player_exit_dialog_end_session),
-                        style = MaterialTheme.typography.labelLarge.copy(
-                            fontSize = adaptiveMetrics.infoResumeButtonFontSize,
-                            fontWeight = FontWeight.Bold,
-                        ),
-                    )
-                }
+                    height = adaptiveMetrics.infoResumeButtonHeight,
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }

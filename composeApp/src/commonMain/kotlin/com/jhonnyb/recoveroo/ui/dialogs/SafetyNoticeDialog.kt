@@ -17,6 +17,7 @@ import com.jhonnyb.recoveroo.generated.resources.safety_dialog_point_follow_plan
 import com.jhonnyb.recoveroo.generated.resources.safety_dialog_point_no_prescription
 import com.jhonnyb.recoveroo.generated.resources.safety_dialog_point_stop_on_pain
 import com.jhonnyb.recoveroo.generated.resources.safety_dialog_title
+import com.jhonnyb.recoveroo.ui.components.RecoverooTopBarActionButton
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
 import org.jetbrains.compose.resources.stringResource
@@ -58,19 +59,10 @@ fun SafetyNoticeDialog(
             }
         },
         confirmButton = {
-            Button(
+            RecoverooTopBarActionButton(
+                text = stringResource(Res.string.safety_dialog_confirm),
                 onClick = onDismiss,
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = palette.primary,
-                    contentColor = palette.onPrimary,
-                ),
-            ) {
-                Text(
-                    text = stringResource(Res.string.safety_dialog_confirm),
-                    style = MaterialTheme.typography.labelMedium,
-                )
-            }
+            )
         },
     )
 }

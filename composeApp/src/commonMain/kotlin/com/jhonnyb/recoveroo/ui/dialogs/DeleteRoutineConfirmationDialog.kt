@@ -2,11 +2,8 @@ package com.jhonnyb.recoveroo.ui.dialogs
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -15,6 +12,9 @@ import com.jhonnyb.recoveroo.generated.resources.routine_editor_delete_dialog_bo
 import com.jhonnyb.recoveroo.generated.resources.routine_editor_delete_dialog_cancel
 import com.jhonnyb.recoveroo.generated.resources.routine_editor_delete_dialog_confirm
 import com.jhonnyb.recoveroo.generated.resources.routine_editor_delete_dialog_title
+import com.jhonnyb.recoveroo.ui.components.RecoverooDestructiveButton
+import com.jhonnyb.recoveroo.ui.components.RecoverooGhostButton
+import com.jhonnyb.recoveroo.ui.components.TopBarActionButtonHeight
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
 import org.jetbrains.compose.resources.stringResource
@@ -46,28 +46,18 @@ fun DeleteRoutineConfirmationDialog(
             )
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(
-                    text = stringResource(Res.string.routine_editor_delete_dialog_cancel),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = palette.textMuted,
-                )
-            }
+            RecoverooGhostButton(
+                text = stringResource(Res.string.routine_editor_delete_dialog_cancel),
+                onClick = onDismiss,
+            )
         },
         confirmButton = {
-            Button(
+            RecoverooDestructiveButton(
+                text = stringResource(Res.string.routine_editor_delete_dialog_confirm),
                 onClick = onConfirm,
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = palette.secondary,
-                    contentColor = palette.onPrimary,
-                ),
-            ) {
-                Text(
-                    text = stringResource(Res.string.routine_editor_delete_dialog_confirm),
-                    style = MaterialTheme.typography.labelMedium,
-                )
-            }
+                filled = true,
+                height = TopBarActionButtonHeight,
+            )
         },
     )
 }

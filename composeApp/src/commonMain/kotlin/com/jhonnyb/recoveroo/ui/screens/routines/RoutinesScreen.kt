@@ -64,6 +64,7 @@ import com.jhonnyb.recoveroo.ui.components.CompanionFigure
 import com.jhonnyb.recoveroo.ui.components.CompanionPose
 import com.jhonnyb.recoveroo.ui.components.DefaultScreenMaxContentWidth
 import com.jhonnyb.recoveroo.ui.components.MainNavigationScaffold
+import com.jhonnyb.recoveroo.ui.components.RecoverooTopBarActionButton
 import com.jhonnyb.recoveroo.ui.components.RoutineEquipmentRow
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAdaptiveWindowLayout
@@ -196,21 +197,10 @@ private fun RoutinesHeader(
                 color = palette.textMuted,
             )
         }
-        Button(
+        RecoverooTopBarActionButton(
+            text = stringResource(Res.string.routines_new_action),
             onClick = onCreateRoutine,
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = palette.primary,
-                contentColor = palette.onPrimary,
-            ),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
-            modifier = Modifier.height(40.dp),
-        ) {
-            Text(
-                text = stringResource(Res.string.routines_new_action),
-                style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp),
-            )
-        }
+        )
     }
 }
 

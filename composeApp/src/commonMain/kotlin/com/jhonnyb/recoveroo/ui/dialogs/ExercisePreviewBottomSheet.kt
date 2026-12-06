@@ -55,6 +55,8 @@ import com.jhonnyb.recoveroo.ui.animation.ExerciseMediaKeys
 import com.jhonnyb.recoveroo.ui.components.CompactFormMaxContentWidth
 import com.jhonnyb.recoveroo.ui.components.ExerciseAnimationStage
 import com.jhonnyb.recoveroo.ui.components.RecoverooModalBottomSheet
+import com.jhonnyb.recoveroo.ui.components.RecoverooPrimaryButton
+import com.jhonnyb.recoveroo.ui.components.RecoverooSecondaryButton
 import com.jhonnyb.recoveroo.ui.components.RoutineEquipmentRow
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
@@ -292,39 +294,18 @@ private fun ExercisePreviewActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val palette = LocalAppPalette.current
-
     if (isSelected) {
-        OutlinedButton(
+        RecoverooSecondaryButton(
+            text = stringResource(Res.string.exercise_preview_remove_action),
             onClick = onClick,
-            shape = RoundedCornerShape(14.dp),
-            border = BorderStroke(1.dp, palette.border),
-            colors = ButtonDefaults.outlinedButtonColors(
-                containerColor = palette.surfaceVariant,
-                contentColor = palette.textPrimary,
-            ),
-            modifier = modifier.height(48.dp),
-        ) {
-            Text(
-                text = stringResource(Res.string.exercise_preview_remove_action),
-                style = MaterialTheme.typography.labelLarge,
-            )
-        }
+            modifier = modifier,
+        )
     } else {
-        Button(
+        RecoverooPrimaryButton(
+            text = stringResource(Res.string.exercise_preview_add_action),
             onClick = onClick,
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = palette.primary,
-                contentColor = palette.onPrimary,
-            ),
-            modifier = modifier.height(48.dp),
-        ) {
-            Text(
-                text = stringResource(Res.string.exercise_preview_add_action),
-                style = MaterialTheme.typography.labelLarge,
-            )
-        }
+            modifier = modifier,
+        )
     }
 }
 

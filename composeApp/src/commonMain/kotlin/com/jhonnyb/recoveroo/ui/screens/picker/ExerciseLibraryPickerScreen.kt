@@ -74,6 +74,8 @@ import com.jhonnyb.recoveroo.presentation.picker.ExercisePickerItemUiModel
 import com.jhonnyb.recoveroo.ui.animation.ExerciseMediaKeys
 import com.jhonnyb.recoveroo.ui.components.CalmLoadingPlaceholder
 import com.jhonnyb.recoveroo.ui.components.DefaultScreenMaxContentWidth
+import com.jhonnyb.recoveroo.ui.components.RecoverooSecondaryButton
+import com.jhonnyb.recoveroo.ui.components.RecoverooTopBarActionButton
 import com.jhonnyb.recoveroo.ui.dialogs.ExercisePreviewBottomSheet
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAdaptiveWindowLayout
@@ -267,22 +269,10 @@ private fun ExercisePickerTopBar(
                 .weight(1f)
                 .padding(end = 12.dp),
         )
-        Button(
+        RecoverooTopBarActionButton(
+            text = doneLabel,
             onClick = onConfirm,
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = palette.primary,
-                contentColor = palette.onPrimary,
-            ),
-            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 8.dp),
-            modifier = Modifier.height(40.dp),
-        ) {
-            Text(
-                text = doneLabel,
-                style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp),
-                maxLines = 1,
-            )
-        }
+        )
     }
 }
 
@@ -563,20 +553,10 @@ private fun EmptySearchStateCard(
                 textAlign = TextAlign.Center,
             )
             if (hasActiveFilters) {
-                OutlinedButton(
+                RecoverooSecondaryButton(
+                    text = stringResource(Res.string.exercise_picker_clear_filters),
                     onClick = onClearFilters,
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, palette.border),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = palette.surfaceVariant,
-                        contentColor = palette.textPrimary,
-                    ),
-                ) {
-                    Text(
-                        text = stringResource(Res.string.exercise_picker_clear_filters),
-                        style = MaterialTheme.typography.labelMedium,
-                    )
-                }
+                )
             }
         }
     }

@@ -65,7 +65,9 @@ import com.jhonnyb.recoveroo.presentation.editor.ExerciseEditDraft
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorIntent
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorState
 import com.jhonnyb.recoveroo.ui.components.CompactFormMaxContentWidth
+import com.jhonnyb.recoveroo.ui.components.RecoverooDestructiveButton
 import com.jhonnyb.recoveroo.ui.components.RecoverooModalBottomSheet
+import com.jhonnyb.recoveroo.ui.components.RecoverooPrimaryButton
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
 import com.jhonnyb.recoveroo.ui.theme.labelResource
@@ -443,38 +445,23 @@ private fun EditExerciseSheetActions(
     onSave: () -> Unit,
     onRemove: () -> Unit,
 ) {
-    val palette = LocalAppPalette.current
-
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 4.dp, bottom = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Button(
+        RecoverooPrimaryButton(
+            text = stringResource(Res.string.edit_exercise_save_changes),
             onClick = onSave,
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = palette.primary,
-                contentColor = palette.onPrimary,
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp),
-        ) {
-            Text(
-                text = stringResource(Res.string.edit_exercise_save_changes),
-                style = MaterialTheme.typography.labelLarge,
-            )
-        }
-        TextButton(onClick = onRemove) {
-            Text(
-                text = stringResource(Res.string.edit_exercise_remove_action),
-                style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp),
-                color = palette.secondary,
-            )
-        }
+            modifier = Modifier.fillMaxWidth(),
+        )
+        RecoverooDestructiveButton(
+            text = stringResource(Res.string.edit_exercise_remove_action),
+            onClick = onRemove,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
