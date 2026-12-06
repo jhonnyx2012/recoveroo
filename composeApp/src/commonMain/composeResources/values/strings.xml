@@ -503,6 +503,11 @@
     <string name="body_area_neck">Neck</string>
     <string name="exercise_picker_add_action">+ Add</string>
     <string name="exercise_picker_added_action">✓ Added</string>
+    <string name="exercise_picker_preview_hint">Tap to preview</string>
+    <string name="exercise_preview_setup_label">How to set up</string>
+    <string name="exercise_preview_breathing_label">Breathing</string>
+    <string name="exercise_preview_add_action">Add to Routine</string>
+    <string name="exercise_preview_remove_action">Remove from Routine</string>
     <string name="exercise_picker_meta_reps">%1$s · %2$d reps · %3$d sets</string>
     <string name="exercise_picker_meta_reps_hold">%1$s · %2$d reps · %3$d sets · %4$ds hold</string>
     <string name="exercise_picker_meta_bilateral_reps">%1$s · %2$d / side · %3$d sets</string>

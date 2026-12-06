@@ -135,6 +135,30 @@ class ExerciseLibraryPickerViewModelTest {
         collector.cancel()
     }
 
+    @Test
+    fun openingExercisePreviewSyncsSelectionStateAndDismissesCleanly() = runTest {
+        val viewModel = ExerciseLibraryPickerViewModel(
+            exerciseCatalogRepository = FakeExerciseCatalogRepository(catalog),
+            initialSelectedExerciseIds = listOf("ex-cat-cow"),
+        )
+
+        viewModel.onIntent(ExerciseLibraryPickerIntent.OpenExercisePreview("unknown-id"))
+        assertNull(viewModel.state.value.previewingExercise)
+
+        viewModel.onIntent(ExerciseLibraryPickerIntent.OpenExercisePreview("ex-bird-dog"))
+        val openedPreview = viewModel.state.value.previewingExercise
+        assertEquals("ex-bird-dog", openedPreview?.id)
+        assertEquals("cat_cow", openedPreview?.mediaKey)
+        assertFalse(openedPreview?.isSelected ?: true)
+
+        viewModel.onIntent(ExerciseLibraryPickerIntent.ToggleExerciseSelection("ex-bird-dog"))
+        assertTrue(viewModel.state.value.previewingExercise?.isSelected == true)
+        assertTrue("ex-bird-dog" in viewModel.state.value.selectedExerciseIds)
+
+        viewModel.onIntent(ExerciseLibraryPickerIntent.DismissExercisePreview)
+        assertNull(viewModel.state.value.previewingExercise)
+    }
+
     private fun sampleExercise(
         id: String,
         name: String,

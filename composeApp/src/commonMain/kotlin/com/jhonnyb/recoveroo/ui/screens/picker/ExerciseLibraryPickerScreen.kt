@@ -61,14 +61,17 @@ import com.jhonnyb.recoveroo.generated.resources.exercise_picker_meta_bilateral_
 import com.jhonnyb.recoveroo.generated.resources.exercise_picker_meta_reps
 import com.jhonnyb.recoveroo.generated.resources.exercise_picker_meta_reps_hold
 import com.jhonnyb.recoveroo.generated.resources.exercise_picker_meta_timed_hold
+import com.jhonnyb.recoveroo.generated.resources.exercise_picker_preview_hint
 import com.jhonnyb.recoveroo.generated.resources.exercise_picker_search_placeholder
 import com.jhonnyb.recoveroo.generated.resources.exercise_picker_subtitle
 import com.jhonnyb.recoveroo.generated.resources.exercise_picker_title
 import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerIntent
 import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerState
 import com.jhonnyb.recoveroo.presentation.picker.ExercisePickerItemUiModel
+import com.jhonnyb.recoveroo.ui.animation.ExerciseMediaKeys
 import com.jhonnyb.recoveroo.ui.components.CalmLoadingPlaceholder
 import com.jhonnyb.recoveroo.ui.components.DefaultScreenMaxContentWidth
+import com.jhonnyb.recoveroo.ui.dialogs.ExercisePreviewBottomSheet
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAdaptiveWindowLayout
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
@@ -203,6 +206,9 @@ fun ExerciseLibraryPickerScreen(
                 ) { exercise ->
                     ExerciseCatalogRow(
                         exercise = exercise,
+                        onPreview = {
+                            onIntent(ExerciseLibraryPickerIntent.OpenExercisePreview(exercise.id))
+                        },
                         onToggle = {
                             onIntent(ExerciseLibraryPickerIntent.ToggleExerciseSelection(exercise.id))
                         },
@@ -211,6 +217,19 @@ fun ExerciseLibraryPickerScreen(
                 }
             }
         }
+    }
+
+    state.previewingExercise?.let { previewingExercise ->
+        ExercisePreviewBottomSheet(
+            exercise = previewingExercise,
+            metadataLabel = exerciseMetadataLabel(exercise = previewingExercise),
+            onToggleSelection = {
+                onIntent(ExerciseLibraryPickerIntent.ToggleExerciseSelection(previewingExercise.id))
+            },
+            onDismiss = {
+                onIntent(ExerciseLibraryPickerIntent.DismissExercisePreview)
+            },
+        )
     }
 }
 
@@ -404,6 +423,7 @@ private fun FilterChipPill(
 @Composable
 private fun ExerciseCatalogRow(
     exercise: ExercisePickerItemUiModel,
+    onPreview: () -> Unit,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -415,7 +435,7 @@ private fun ExerciseCatalogRow(
         border = BorderStroke(1.dp, palette.border),
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onToggle),
+            .clickable(onClick = onPreview),
     ) {
         Row(
             modifier = Modifier
@@ -444,14 +464,26 @@ private fun ExerciseCatalogRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                Text(
+                    text = stringResource(Res.string.exercise_picker_preview_hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = palette.primary,
+                    maxLines = 1,
+                )
             }
-            SelectionTogglePill(isSelected = exercise.isSelected)
+            SelectionTogglePill(
+                isSelected = exercise.isSelected,
+                onClick = onToggle,
+            )
         }
     }
 }
 
 @Composable
-private fun SelectionTogglePill(isSelected: Boolean) {
+private fun SelectionTogglePill(
+    isSelected: Boolean,
+    onClick: () -> Unit,
+) {
     val palette = LocalAppPalette.current
     val backgroundColor = when {
         isSelected && palette.isDark -> palette.primarySoft
@@ -470,6 +502,7 @@ private fun SelectionTogglePill(isSelected: Boolean) {
         modifier = Modifier
             .clip(RoundedCornerShape(14.dp))
             .background(backgroundColor)
+            .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -614,6 +647,7 @@ private fun ExerciseLibraryPickerScreenPreview() {
                             id = "ex-cat-cow",
                             name = "Cat-Cow",
                             bodyArea = BodyArea.LOWER_BACK,
+                            mediaKey = ExerciseMediaKeys.CAT_COW,
                             isBilateral = false,
                             defaultMode = ExerciseExecutionMode.REPETITIONS,
                             defaultRepetitions = 5,
@@ -625,6 +659,7 @@ private fun ExerciseLibraryPickerScreenPreview() {
                             id = "ex-bird-dog",
                             name = "Bird Dog",
                             bodyArea = BodyArea.CORE,
+                            mediaKey = ExerciseMediaKeys.BIRD_DOG,
                             isBilateral = true,
                             defaultMode = ExerciseExecutionMode.REPETITIONS,
                             defaultRepetitions = 8,
@@ -636,23 +671,13 @@ private fun ExerciseLibraryPickerScreenPreview() {
                             id = "ex-pelvic-tilt",
                             name = "Pelvic Tilt",
                             bodyArea = BodyArea.LOWER_BACK,
+                            mediaKey = ExerciseMediaKeys.PELVIC_TILT,
                             isBilateral = false,
                             defaultMode = ExerciseExecutionMode.REPETITIONS,
                             defaultRepetitions = 12,
                             defaultSets = 2,
                             defaultHoldSeconds = 0,
                             isSelected = false,
-                        ),
-                        ExercisePickerItemUiModel(
-                            id = "ex-childs-pose",
-                            name = "Child's Pose",
-                            bodyArea = BodyArea.LOWER_BACK,
-                            isBilateral = false,
-                            defaultMode = ExerciseExecutionMode.TIMED_HOLD,
-                            defaultRepetitions = 1,
-                            defaultSets = 2,
-                            defaultHoldSeconds = 30,
-                            isSelected = true,
                         ),
                     ),
                 ),

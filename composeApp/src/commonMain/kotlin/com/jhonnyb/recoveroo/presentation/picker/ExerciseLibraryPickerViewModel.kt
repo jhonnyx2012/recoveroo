@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.jhonnyb.recoveroo.domain.model.BodyArea
 import com.jhonnyb.recoveroo.domain.model.Exercise
 import com.jhonnyb.recoveroo.domain.repository.ExerciseCatalogRepository
+import com.jhonnyb.recoveroo.ui.animation.ExerciseChoreographyCatalog
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -71,6 +72,14 @@ class ExerciseLibraryPickerViewModel(
                 handleToggleSelection(intent.exerciseId)
             }
 
+            is ExerciseLibraryPickerIntent.OpenExercisePreview -> {
+                handleOpenPreview(intent.exerciseId)
+            }
+
+            ExerciseLibraryPickerIntent.DismissExercisePreview -> {
+                mutableState.update { it.copy(previewingExercise = null) }
+            }
+
             ExerciseLibraryPickerIntent.ClearFilters -> {
                 updateFilters(searchQuery = "", selectedBodyArea = null)
             }
@@ -110,12 +119,31 @@ class ExerciseLibraryPickerViewModel(
             } else {
                 currentState.selectedExerciseIds + exerciseId
             }
+            val updatedPreview = currentState.previewingExercise?.let { preview ->
+                if (preview.id == exerciseId) {
+                    preview.copy(isSelected = exerciseId in updatedSelection)
+                } else {
+                    preview
+                }
+            }
             currentState.copy(
                 selectedExerciseIds = updatedSelection,
+                previewingExercise = updatedPreview,
                 exercises = buildVisibleExercises(
                     searchQuery = currentState.searchQuery,
                     selectedBodyArea = currentState.selectedBodyArea,
                     selectedExerciseIds = updatedSelection,
+                ),
+            )
+        }
+    }
+
+    private fun handleOpenPreview(exerciseId: String) {
+        val targetExercise = allExercises.firstOrNull { it.id == exerciseId } ?: return
+        mutableState.update { currentState ->
+            currentState.copy(
+                previewingExercise = targetExercise.toPickerItemUiModel(
+                    isSelected = exerciseId in currentState.selectedExerciseIds,
                 ),
             )
         }
@@ -139,20 +167,26 @@ class ExerciseLibraryPickerViewModel(
                     exercise.bodyArea.searchableLabel().contains(normalizedQuery, ignoreCase = true)
             }
             .map { exercise ->
-                ExercisePickerItemUiModel(
-                    id = exercise.id,
-                    name = exercise.name,
-                    bodyArea = exercise.bodyArea,
-                    isBilateral = exercise.isBilateral,
-                    defaultMode = exercise.defaultMode,
-                    defaultRepetitions = exercise.defaultRepetitions,
-                    defaultSets = exercise.defaultSets,
-                    defaultHoldSeconds = exercise.defaultHoldSeconds,
-                    isSelected = exercise.id in selectedIdSet,
-                )
+                exercise.toPickerItemUiModel(isSelected = exercise.id in selectedIdSet)
             }
             .toList()
     }
+
+    private fun Exercise.toPickerItemUiModel(isSelected: Boolean): ExercisePickerItemUiModel =
+        ExercisePickerItemUiModel(
+            id = id,
+            name = name,
+            bodyArea = bodyArea,
+            mediaKey = mediaKey,
+            isBilateral = isBilateral,
+            defaultMode = defaultMode,
+            defaultRepetitions = defaultRepetitions,
+            defaultSets = defaultSets,
+            defaultHoldSeconds = defaultHoldSeconds,
+            defaultRepetitionPaceSeconds = defaultRepetitionPaceSeconds,
+            requiredEquipment = ExerciseChoreographyCatalog.requiredEquipmentForMediaKeys(listOf(mediaKey)),
+            isSelected = isSelected,
+        )
 
     private fun BodyArea.searchableLabel(): String = when (this) {
         BodyArea.LOWER_BACK -> "lower back"
