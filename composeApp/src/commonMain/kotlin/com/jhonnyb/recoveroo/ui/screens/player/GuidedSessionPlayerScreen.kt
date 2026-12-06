@@ -71,7 +71,6 @@ import com.jhonnyb.recoveroo.generated.resources.player_error_go_back_action
 import com.jhonnyb.recoveroo.generated.resources.player_error_not_found_body
 import com.jhonnyb.recoveroo.generated.resources.player_error_not_found_title
 import com.jhonnyb.recoveroo.platform.LoopingExerciseVideo
-import com.jhonnyb.recoveroo.platform.SystemBackHandlerEffect
 import com.jhonnyb.recoveroo.presentation.player.GuidedPlayerMode
 import com.jhonnyb.recoveroo.presentation.player.GuidedSessionLoadError
 import com.jhonnyb.recoveroo.presentation.player.GuidedSessionPlayerIntent
@@ -140,14 +139,6 @@ fun GuidedSessionPlayerScreen(
         GuidedPlayerMode.ACTIVE -> 0
     }
 
-    SystemBackHandlerEffect(enabled = true) {
-        when {
-            state.isInfoSheetVisible -> onIntent(GuidedSessionPlayerIntent.DismissInfoSheet)
-            state.isExitConfirmationVisible -> onIntent(GuidedSessionPlayerIntent.DismissExitConfirmation)
-            else -> onIntent(GuidedSessionPlayerIntent.RequestExitSession)
-        }
-    }
-
     LaunchedEffect(state.currentExerciseIndex, state.currentSide, state.currentSet, state.mode) {
         cycleProgressState.floatValue = 0f
         activeSideRemainingSecondsState.floatValue = activeExercise.singleSideDurationSeconds.toFloat()
@@ -163,8 +154,9 @@ fun GuidedSessionPlayerScreen(
         state.isExitConfirmationVisible,
     ) {
         val isModalOpen = state.isInfoSheetVisible || state.isExitConfirmationVisible
-        val shouldAnimate = (state.mode == GuidedPlayerMode.ACTIVE && !state.isPaused && !isModalOpen) ||
-            (state.mode == GuidedPlayerMode.BREAK && !isModalOpen)
+        val shouldAnimate = (state.mode == GuidedPlayerMode.ACTIVE || state.mode == GuidedPlayerMode.BREAK) &&
+            !state.isPaused &&
+            !isModalOpen
         if (!shouldAnimate) return@LaunchedEffect
 
         var previousFrameNanos = withFrameNanos { it }
@@ -265,10 +257,12 @@ fun GuidedSessionPlayerScreen(
         state.currentExerciseIndex,
         state.currentSet,
         state.isBetweenSetsBreak,
+        state.isPaused,
         state.isInfoSheetVisible,
         state.isExitConfirmationVisible,
     ) {
         if ((state.mode == GuidedPlayerMode.BREAK || state.mode == GuidedPlayerMode.SWITCH_SIDES) &&
+            !state.isPaused &&
             !state.isInfoSheetVisible &&
             !state.isExitConfirmationVisible
         ) {
@@ -313,8 +307,9 @@ fun GuidedSessionPlayerScreen(
         state.isControlsVisible &&
         !isModalOverlayOpen
 
-    val isVisualPlaying = (state.mode == GuidedPlayerMode.ACTIVE && !state.isPaused && !isModalOverlayOpen) ||
-        (state.mode == GuidedPlayerMode.BREAK && !isModalOverlayOpen)
+    val isVisualPlaying = (state.mode == GuidedPlayerMode.ACTIVE || state.mode == GuidedPlayerMode.BREAK) &&
+        !state.isPaused &&
+        !isModalOverlayOpen
 
     val outerBackdropColor by animateColorAsState(
         targetValue = if (state.isUpNextBreak) palette.canvas else palette.surfaceVariant,

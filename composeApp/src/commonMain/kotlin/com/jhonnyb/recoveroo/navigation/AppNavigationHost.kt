@@ -51,6 +51,7 @@ import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorViewModel
 import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerEffect
 import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerViewModel
 import com.jhonnyb.recoveroo.presentation.player.GuidedSessionPlayerEffect
+import com.jhonnyb.recoveroo.presentation.player.GuidedSessionPlayerIntent
 import com.jhonnyb.recoveroo.presentation.player.GuidedSessionPlayerViewModel
 import com.jhonnyb.recoveroo.presentation.progress.ProgressEffect
 import com.jhonnyb.recoveroo.presentation.progress.ProgressIntent
@@ -348,6 +349,30 @@ fun AppNavigationHost(
                 )
                 val playerState by playerViewModel.state.collectAsStateWithLifecycle()
                 KeepScreenAwakeEffect(enabled = playerState.loadError == null)
+
+                LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
+                    playerViewModel.onIntent(GuidedSessionPlayerIntent.PauseForBackground)
+                }
+
+                NavigationBackHandler(
+                    state = rememberNavigationEventState(NavigationEventInfo.None),
+                    isBackEnabled = true,
+                    onBackCompleted = {
+                        when {
+                            playerState.isInfoSheetVisible -> {
+                                playerViewModel.onIntent(GuidedSessionPlayerIntent.DismissInfoSheet)
+                            }
+
+                            playerState.isExitConfirmationVisible -> {
+                                playerViewModel.onIntent(GuidedSessionPlayerIntent.DismissExitConfirmation)
+                            }
+
+                            else -> {
+                                playerViewModel.onIntent(GuidedSessionPlayerIntent.RequestExitSession)
+                            }
+                        }
+                    },
+                )
 
                 LaunchedEffect(playerViewModel) {
                     playerViewModel.effects.collect { effect ->

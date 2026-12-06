@@ -187,6 +187,7 @@ data class GuidedSessionPlayerState(
 
 sealed interface GuidedSessionPlayerIntent {
     data object TogglePause : GuidedSessionPlayerIntent
+    data object PauseForBackground : GuidedSessionPlayerIntent
     data object PreviousExercise : GuidedSessionPlayerIntent
     data object NextExercise : GuidedSessionPlayerIntent
     data object ToggleControls : GuidedSessionPlayerIntent

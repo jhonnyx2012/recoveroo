@@ -82,6 +82,7 @@ class GuidedSessionPlayerViewModel(
 
         when (intent) {
             GuidedSessionPlayerIntent.TogglePause -> handleTogglePause()
+            GuidedSessionPlayerIntent.PauseForBackground -> handlePauseForBackground()
             GuidedSessionPlayerIntent.PreviousExercise -> handlePreviousExercise()
             GuidedSessionPlayerIntent.NextExercise -> handleNextExercise()
             GuidedSessionPlayerIntent.ToggleControls -> handleToggleControls()
@@ -205,6 +206,18 @@ class GuidedSessionPlayerViewModel(
             currentState.copy(
                 isPaused = nextPaused,
                 isControlsVisible = nextPaused,
+            )
+        }
+        syncAmbientPlayback()
+    }
+
+    private fun handlePauseForBackground() {
+        val currentState = mutableState.value
+        if (currentState.isPaused) return
+        mutableState.update { state ->
+            state.copy(
+                isPaused = true,
+                isControlsVisible = state.mode == GuidedPlayerMode.ACTIVE || state.isControlsVisible,
             )
         }
         syncAmbientPlayback()
@@ -377,11 +390,13 @@ class GuidedSessionPlayerViewModel(
                 mode = GuidedPlayerMode.ACTIVE,
                 currentRepetition = 1,
                 isBetweenSetsBreak = false,
+                isPaused = false,
                 currentPhase = ExercisePhase.EXTEND,
                 remainingHoldSeconds = 0,
                 isControlsVisible = false,
             )
         }
+        syncAmbientPlayback()
     }
 
     private fun handleCompleteRepetitionCycle() {
@@ -463,7 +478,12 @@ class GuidedSessionPlayerViewModel(
 
     private fun handleTickTimerSecond() {
         val currentState = mutableState.value
-        if (currentState.isExitConfirmationVisible || currentState.isInfoSheetVisible) return
+        if (currentState.isPaused ||
+            currentState.isExitConfirmationVisible ||
+            currentState.isInfoSheetVisible
+        ) {
+            return
+        }
         when (currentState.mode) {
             GuidedPlayerMode.SWITCH_SIDES -> {
                 val nextRemaining = currentState.remainingSwitchSidesSeconds - 1

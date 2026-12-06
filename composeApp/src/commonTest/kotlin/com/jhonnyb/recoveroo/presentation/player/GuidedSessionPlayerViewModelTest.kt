@@ -839,6 +839,89 @@ class GuidedSessionPlayerViewModelTest {
         assertFalse(fakeAudio.isReleased)
     }
 
+    @Test
+    fun pauseForBackgroundPausesActiveSessionShowsControlsAndStopsAmbient() {
+        val fakeAudio = FakeAudioCueService()
+        val preferencesRepository = FakeUserPreferencesRepository(
+            UserPreferences(backgroundAudioMode = BackgroundAudioMode.BUILT_IN_CALM_AMBIENT),
+        )
+        val viewModel = createPlayerViewModel(
+            routineRepository = FakeRoutineRepository(listOf(samplePersistedRoutine())),
+            userPreferencesRepository = preferencesRepository,
+            audioCueService = fakeAudio,
+        )
+
+        viewModel.onIntent(GuidedSessionPlayerIntent.SkipBreak)
+        assertEquals(GuidedPlayerMode.ACTIVE, viewModel.state.value.mode)
+        assertFalse(viewModel.state.value.isPaused)
+        assertFalse(viewModel.state.value.isControlsVisible)
+        assertTrue(fakeAudio.isAmbientEnabled)
+
+        viewModel.onIntent(GuidedSessionPlayerIntent.PauseForBackground)
+        assertTrue(viewModel.state.value.isPaused)
+        assertTrue(viewModel.state.value.isControlsVisible)
+        assertFalse(fakeAudio.isAmbientEnabled)
+
+        // Calling PauseForBackground again while already paused is a no-op
+        viewModel.onIntent(GuidedSessionPlayerIntent.PauseForBackground)
+        assertTrue(viewModel.state.value.isPaused)
+        assertTrue(viewModel.state.value.isControlsVisible)
+    }
+
+    @Test
+    fun pauseForBackgroundFreezesBreakCountdownAndSkipBreakResumesUnpaused() {
+        val fakeAudio = FakeAudioCueService()
+        val preferencesRepository = FakeUserPreferencesRepository(
+            UserPreferences(backgroundAudioMode = BackgroundAudioMode.BUILT_IN_CALM_AMBIENT),
+        )
+        val viewModel = createPlayerViewModel(
+            routineRepository = FakeRoutineRepository(listOf(samplePersistedRoutine())),
+            userPreferencesRepository = preferencesRepository,
+            audioCueService = fakeAudio,
+        )
+
+        assertEquals(GuidedPlayerMode.BREAK, viewModel.state.value.mode)
+        val remainingBeforePause = viewModel.state.value.remainingBreakSeconds
+
+        viewModel.onIntent(GuidedSessionPlayerIntent.PauseForBackground)
+        assertTrue(viewModel.state.value.isPaused)
+        assertFalse(fakeAudio.isAmbientEnabled)
+
+        // Ticking while paused must not advance the break countdown
+        viewModel.onIntent(GuidedSessionPlayerIntent.TickTimerSecond)
+        assertEquals(remainingBeforePause, viewModel.state.value.remainingBreakSeconds)
+
+        // Tapping Start Now (SkipBreak) clears paused state and resumes ambient playback
+        viewModel.onIntent(GuidedSessionPlayerIntent.SkipBreak)
+        assertEquals(GuidedPlayerMode.ACTIVE, viewModel.state.value.mode)
+        assertFalse(viewModel.state.value.isPaused)
+        assertTrue(fakeAudio.isAmbientEnabled)
+    }
+
+    @Test
+    fun pauseForBackgroundFreezesSwitchSidesCountdown() {
+        val viewModel = createPlayerViewModel(
+            routineRepository = FakeRoutineRepository(listOf(samplePersistedRoutine())),
+        )
+
+        viewModel.onIntent(GuidedSessionPlayerIntent.SkipBreak)
+        // Complete 2 reps on LEFT side of bilateral exercise to enter SWITCH_SIDES
+        viewModel.onIntent(GuidedSessionPlayerIntent.CompleteRepetitionCycle)
+        viewModel.onIntent(GuidedSessionPlayerIntent.CompleteRepetitionCycle)
+        assertEquals(GuidedPlayerMode.SWITCH_SIDES, viewModel.state.value.mode)
+        val remainingBeforePause = viewModel.state.value.remainingSwitchSidesSeconds
+
+        viewModel.onIntent(GuidedSessionPlayerIntent.PauseForBackground)
+        assertTrue(viewModel.state.value.isPaused)
+
+        viewModel.onIntent(GuidedSessionPlayerIntent.TickTimerSecond)
+        assertEquals(remainingBeforePause, viewModel.state.value.remainingSwitchSidesSeconds)
+
+        viewModel.onIntent(GuidedSessionPlayerIntent.StartNextSide)
+        assertEquals(GuidedPlayerMode.ACTIVE, viewModel.state.value.mode)
+        assertFalse(viewModel.state.value.isPaused)
+    }
+
     private fun createStoredViewModel(
         store: ViewModelStore,
         factory: () -> GuidedSessionPlayerViewModel,
