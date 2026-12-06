@@ -66,6 +66,7 @@ import com.jhonnyb.recoveroo.ui.components.CalmLoadingPlaceholder
 import com.jhonnyb.recoveroo.ui.components.DefaultScreenMaxContentWidth
 import com.jhonnyb.recoveroo.ui.components.RoutineEditorExerciseRow
 import com.jhonnyb.recoveroo.ui.components.RoutineEquipmentRow
+import com.jhonnyb.recoveroo.ui.components.RoutineNameCard
 import com.jhonnyb.recoveroo.ui.dialogs.DeleteRoutineConfirmationDialog
 import com.jhonnyb.recoveroo.ui.dialogs.EditExerciseBottomSheet
 import com.jhonnyb.recoveroo.ui.theme.AdaptiveWindowLayout
@@ -401,56 +402,6 @@ private fun RoutineEditorTopBar(
                 .clickable(enabled = canSave, onClick = onSave)
                 .padding(vertical = 6.dp, horizontal = 4.dp),
         )
-    }
-}
-
-@Composable
-private fun RoutineNameCard(
-    name: String,
-    onNameChange: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val palette = LocalAppPalette.current
-
-    Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = palette.surface,
-        border = BorderStroke(1.dp, palette.border),
-        modifier = modifier,
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Text(
-                text = stringResource(Res.string.routine_editor_name_label),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                ),
-                color = palette.textMuted,
-            )
-            Box(modifier = Modifier.fillMaxWidth()) {
-                if (name.isEmpty()) {
-                    Text(
-                        text = stringResource(Res.string.routine_editor_name_placeholder),
-                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
-                        color = palette.textMuted,
-                    )
-                }
-                BasicTextField(
-                    value = name,
-                    onValueChange = onNameChange,
-                    singleLine = true,
-                    textStyle = MaterialTheme.typography.titleMedium.copy(
-                        fontSize = 18.sp,
-                        color = palette.textPrimary,
-                    ),
-                    cursorBrush = SolidColor(palette.primary),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        }
     }
 }
 

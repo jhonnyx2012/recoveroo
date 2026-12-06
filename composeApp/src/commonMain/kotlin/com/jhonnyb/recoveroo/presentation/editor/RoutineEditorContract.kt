@@ -58,10 +58,32 @@ data class RoutineEditorState(
         )
 
     companion object {
+        const val MAX_ROUTINE_NAME_LENGTH: Int = 40
         const val DEFAULT_DAILY_TARGET_COUNT: Int = 2
         const val DEFAULT_BREAK_DURATION_SECONDS: Int = 8
         val DAILY_GOAL_OPTIONS: List<Int> = listOf(1, 2, 3)
         val BREAK_DURATION_OPTIONS: List<Int> = listOf(5, 8, 10)
+
+        fun formatRoutineName(rawName: String): String {
+            val clamped = rawName.take(MAX_ROUTINE_NAME_LENGTH)
+            if (clamped.isEmpty()) return clamped
+            val builder = StringBuilder(clamped.length)
+            var capitalizeNext = true
+            for (character in clamped) {
+                if (capitalizeNext && character.isLetter()) {
+                    builder.append(character.uppercaseChar())
+                    capitalizeNext = false
+                } else {
+                    builder.append(character)
+                    if (character == ' ' || character == '-' || character == '/') {
+                        capitalizeNext = true
+                    } else if (character.isLetterOrDigit()) {
+                        capitalizeNext = false
+                    }
+                }
+            }
+            return builder.toString()
+        }
 
         const val MIN_REPETITIONS: Int = 1
         const val MAX_REPETITIONS: Int = 50

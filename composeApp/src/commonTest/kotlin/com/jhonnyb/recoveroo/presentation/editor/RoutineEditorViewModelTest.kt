@@ -283,6 +283,23 @@ class RoutineEditorViewModelTest {
         collector.cancel()
     }
 
+    @Test
+    fun routineNameAutoCapitalizesWordsAndClampsToMaxLength() {
+        val viewModel = RoutineEditorViewModel(
+            routineRepository = FakeRoutineRepository(),
+            exerciseCatalogRepository = FakeExerciseCatalogRepository(emptyList()),
+            routineId = null,
+        )
+
+        viewModel.onIntent(RoutineEditorIntent.UpdateName("morning lower-back/hip recovery"))
+        assertEquals("Morning Lower-Back/Hip Recovery", viewModel.state.value.routineName)
+
+        val overlyLongInput = "this routine name is intentionally way longer than forty characters total"
+        viewModel.onIntent(RoutineEditorIntent.UpdateName(overlyLongInput))
+        assertEquals(RoutineEditorState.MAX_ROUTINE_NAME_LENGTH, viewModel.state.value.routineName.length)
+        assertTrue(viewModel.state.value.routineName.startsWith("This Routine Name Is"))
+    }
+
     private fun sampleExercise(
         id: String,
         name: String,

@@ -53,7 +53,8 @@ class RoutineEditorViewModel(
     fun onIntent(intent: RoutineEditorIntent) {
         when (intent) {
             is RoutineEditorIntent.UpdateName -> {
-                mutableState.update { it.copy(routineName = intent.name) }
+                val formattedName = RoutineEditorState.formatRoutineName(intent.name)
+                mutableState.update { it.copy(routineName = formattedName) }
             }
 
             is RoutineEditorIntent.SelectDailyGoal -> {
