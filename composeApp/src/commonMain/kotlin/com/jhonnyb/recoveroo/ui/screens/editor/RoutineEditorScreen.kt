@@ -63,6 +63,7 @@ import com.jhonnyb.recoveroo.generated.resources.routine_editor_save_action
 import com.jhonnyb.recoveroo.presentation.editor.EditableRoutineExerciseUiModel
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorIntent
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorState
+import com.jhonnyb.recoveroo.ui.components.AnimatedSelectionChip
 import com.jhonnyb.recoveroo.ui.components.CalmLoadingPlaceholder
 import com.jhonnyb.recoveroo.ui.components.DefaultScreenMaxContentWidth
 import com.jhonnyb.recoveroo.ui.components.RecoverooDestructiveButton
@@ -435,7 +436,7 @@ private fun RoutineScheduleRow(
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     RoutineEditorState.DAILY_GOAL_OPTIONS.forEach { option ->
-                        ScheduleOptionPill(
+                        AnimatedSelectionChip(
                             label = stringResource(Res.string.routine_editor_daily_goal_pill, option),
                             selected = dailyTargetCount == option,
                             onClick = { onSelectDailyGoal(option) },
@@ -466,7 +467,7 @@ private fun RoutineScheduleRow(
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     RoutineEditorState.BREAK_DURATION_OPTIONS.forEach { option ->
-                        ScheduleOptionPill(
+                        AnimatedSelectionChip(
                             label = stringResource(Res.string.routine_editor_break_pill, option),
                             selected = breakDurationSeconds == option,
                             onClick = { onSelectBreakDuration(option) },
@@ -476,42 +477,6 @@ private fun RoutineScheduleRow(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun ScheduleOptionPill(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val palette = LocalAppPalette.current
-    val backgroundColor = if (selected) palette.primary else palette.surfaceVariant
-    val contentColor = if (selected) palette.onPrimary else palette.textPrimary
-
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(backgroundColor)
-            .border(
-                width = 1.dp,
-                color = if (selected) palette.primary else palette.border,
-                shape = RoundedCornerShape(10.dp),
-            )
-            .clickable(onClick = onClick)
-            .padding(vertical = 7.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium.copy(
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-            ),
-            color = contentColor,
-            maxLines = 1,
-        )
     }
 }
 

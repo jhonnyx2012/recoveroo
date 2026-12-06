@@ -72,6 +72,7 @@ import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerIntent
 import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerState
 import com.jhonnyb.recoveroo.presentation.picker.ExercisePickerItemUiModel
 import com.jhonnyb.recoveroo.ui.animation.ExerciseMediaKeys
+import com.jhonnyb.recoveroo.ui.components.AnimatedSelectionChip
 import com.jhonnyb.recoveroo.ui.components.CalmLoadingPlaceholder
 import com.jhonnyb.recoveroo.ui.components.DefaultScreenMaxContentWidth
 import com.jhonnyb.recoveroo.ui.components.RecoverooSecondaryButton
@@ -390,29 +391,14 @@ private fun FilterChipPill(
     isSelected: Boolean,
     onClick: () -> Unit,
 ) {
-    val palette = LocalAppPalette.current
-    val backgroundColor = if (isSelected) palette.primary else palette.surface
-    val contentColor = if (isSelected) palette.onPrimary else palette.textMuted
-    val borderColor = if (isSelected) palette.primary else palette.border
-
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(14.dp))
-            .background(backgroundColor)
-            .border(1.dp, borderColor, RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium.copy(
-                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            ),
-            color = contentColor,
-            maxLines = 1,
-        )
-    }
+    AnimatedSelectionChip(
+        label = label,
+        selected = isSelected,
+        onClick = onClick,
+        cornerRadius = 14.dp,
+        horizontalPadding = 14.dp,
+        verticalPadding = 8.dp,
+    )
 }
 
 @Composable

@@ -70,6 +70,7 @@ import com.jhonnyb.recoveroo.generated.resources.settings_voice_system_default_t
 import com.jhonnyb.recoveroo.navigation.TopLevelDestination
 import com.jhonnyb.recoveroo.presentation.settings.SettingsIntent
 import com.jhonnyb.recoveroo.presentation.settings.SettingsState
+import com.jhonnyb.recoveroo.ui.components.AnimatedSegmentedControl
 import com.jhonnyb.recoveroo.ui.components.MainNavigationScaffold
 import com.jhonnyb.recoveroo.ui.components.ResponsiveScrollableColumn
 import com.jhonnyb.recoveroo.ui.dialogs.VoicePickerBottomSheet
@@ -303,30 +304,27 @@ private fun ThemePreferenceSection(
     selectedTheme: ThemePreference,
     onSelectTheme: (ThemePreference) -> Unit,
 ) {
+    val themeOptions = listOf(
+        ThemePreference.SYSTEM,
+        ThemePreference.LIGHT,
+        ThemePreference.DARK,
+    )
+    val themeLabels = listOf(
+        stringResource(Res.string.settings_theme_system),
+        stringResource(Res.string.settings_theme_light),
+        stringResource(Res.string.settings_theme_dark),
+    )
+
     SettingsSectionCard(
         heading = stringResource(Res.string.settings_appearance_heading),
         subtitle = stringResource(Res.string.settings_appearance_subtitle),
     ) {
-        Row(
+        AnimatedSegmentedControl(
+            options = themeLabels,
+            selectedIndex = themeOptions.indexOf(selectedTheme).coerceAtLeast(0),
+            onSelect = { index -> onSelectTheme(themeOptions[index]) },
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            SegmentedOptionPill(
-                label = stringResource(Res.string.settings_theme_system),
-                isSelected = selectedTheme == ThemePreference.SYSTEM,
-                onClick = { onSelectTheme(ThemePreference.SYSTEM) },
-            )
-            SegmentedOptionPill(
-                label = stringResource(Res.string.settings_theme_light),
-                isSelected = selectedTheme == ThemePreference.LIGHT,
-                onClick = { onSelectTheme(ThemePreference.LIGHT) },
-            )
-            SegmentedOptionPill(
-                label = stringResource(Res.string.settings_theme_dark),
-                isSelected = selectedTheme == ThemePreference.DARK,
-                onClick = { onSelectTheme(ThemePreference.DARK) },
-            )
-        }
+        )
     }
 }
 
@@ -522,39 +520,6 @@ private fun SettingsPrivacyFooter() {
             .fillMaxWidth()
             .padding(vertical = 4.dp),
     )
-}
-
-@Composable
-private fun RowScope.SegmentedOptionPill(
-    label: String,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-) {
-    val palette = LocalAppPalette.current
-    val containerColor = if (isSelected) palette.primary else palette.canvas
-    val contentColor = if (isSelected) palette.onPrimary else palette.textPrimary
-    val borderColor = if (isSelected) palette.primary else palette.border
-
-    Box(
-        modifier = Modifier
-            .weight(1f)
-            .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(containerColor)
-            .border(1.dp, borderColor, RoundedCornerShape(12.dp))
-            .semantics { selected = isSelected }
-            .clickable(role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 12.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = contentColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
 }
 
 @Composable
