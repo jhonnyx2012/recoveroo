@@ -64,6 +64,7 @@ import com.jhonnyb.recoveroo.presentation.settings.SettingsViewModel
 import com.jhonnyb.recoveroo.presentation.shell.ApplicationShellIntent
 import com.jhonnyb.recoveroo.presentation.shell.ApplicationShellState
 import com.jhonnyb.recoveroo.presentation.today.TodayEffect
+import com.jhonnyb.recoveroo.presentation.today.TodayIntent
 import com.jhonnyb.recoveroo.presentation.today.TodayViewModel
 import com.jhonnyb.recoveroo.ui.components.MainNavigationScaffold
 import com.jhonnyb.recoveroo.ui.screens.checkin.PostSessionCheckInScreen
@@ -518,6 +519,10 @@ private fun MainTabsRoute(
         onShellIntent(ApplicationShellIntent.SelectTopLevelDestination(TopLevelDestination.TODAY))
     }
 
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        todayViewModel.onIntent(TodayIntent.RefreshTimeOfDay)
+    }
+
     LaunchedEffect(todayViewModel) {
         todayViewModel.effects.collect { effect ->
             when (effect) {
@@ -535,6 +540,12 @@ private fun MainTabsRoute(
 
                 TodayEffect.OpenSafetyNotice -> {
                     onShellIntent(ApplicationShellIntent.OpenSafetyDialog)
+                }
+
+                TodayEffect.NavigateToProgress -> {
+                    onShellIntent(
+                        ApplicationShellIntent.SelectTopLevelDestination(TopLevelDestination.PROGRESS),
+                    )
                 }
             }
         }

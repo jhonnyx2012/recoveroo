@@ -42,8 +42,13 @@ import androidx.compose.ui.unit.sp
 import com.jhonnyb.recoveroo.domain.model.RoutineOverview
 import com.jhonnyb.recoveroo.domain.model.WeekDayStatus
 import com.jhonnyb.recoveroo.generated.resources.Res
-import com.jhonnyb.recoveroo.generated.resources.loading_today_routines
 import com.jhonnyb.recoveroo.generated.resources.app_name
+import com.jhonnyb.recoveroo.generated.resources.loading_today_routines
+import com.jhonnyb.recoveroo.generated.resources.today_greeting
+import com.jhonnyb.recoveroo.generated.resources.today_greeting_afternoon
+import com.jhonnyb.recoveroo.generated.resources.today_greeting_evening
+import com.jhonnyb.recoveroo.generated.resources.today_practitioner_reminder_body
+import com.jhonnyb.recoveroo.generated.resources.today_practitioner_reminder_title
 import com.jhonnyb.recoveroo.generated.resources.today_empty_build_action
 import com.jhonnyb.recoveroo.generated.resources.today_empty_subtitle
 import com.jhonnyb.recoveroo.generated.resources.today_empty_title
@@ -51,6 +56,7 @@ import com.jhonnyb.recoveroo.generated.resources.today_greeting
 import com.jhonnyb.recoveroo.generated.resources.today_safety_button_label
 import com.jhonnyb.recoveroo.generated.resources.today_streak_badge
 import com.jhonnyb.recoveroo.navigation.TopLevelDestination
+import com.jhonnyb.recoveroo.presentation.today.TimeOfDayGreeting
 import com.jhonnyb.recoveroo.presentation.today.TodayIntent
 import com.jhonnyb.recoveroo.presentation.today.TodayScreenPhase
 import com.jhonnyb.recoveroo.presentation.today.TodayState
@@ -61,6 +67,7 @@ import com.jhonnyb.recoveroo.ui.components.CompanionStreakCard
 import com.jhonnyb.recoveroo.ui.components.DefaultScreenMaxContentWidth
 import com.jhonnyb.recoveroo.ui.components.MainNavigationScaffold
 import com.jhonnyb.recoveroo.ui.components.RoutineSummaryCard
+import com.jhonnyb.recoveroo.ui.components.TodayRecoverySnapshotCard
 import com.jhonnyb.recoveroo.ui.theme.AdaptiveWindowLayout
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAdaptiveWindowLayout
@@ -121,6 +128,7 @@ private fun TodayExpandedTwoPaneLayout(
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             TodayHeaderRow(
+                greeting = state.greeting,
                 streakDayCount = state.streakDayCount,
                 onOpenSafetyNotice = { onIntent(TodayIntent.OpenSafetyNotice) },
                 modifier = Modifier.fillMaxWidth(),
@@ -136,6 +144,7 @@ private fun TodayExpandedTwoPaneLayout(
                         .weight(0.38f)
                         .fillMaxHeight()
                         .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     CompanionStreakCard(
                         remainingSessionsToday = state.remainingSessionsToday,
@@ -144,6 +153,12 @@ private fun TodayExpandedTwoPaneLayout(
                         isExpandedSidePanel = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    state.recoverySnapshot?.let { snapshot ->
+                        TodayRecoverySnapshotCard(
+                            snapshot = snapshot,
+                            onOpenProgress = { onIntent(TodayIntent.OpenProgress) },
+                        )
+                    }
                 }
                 LazyColumn(
                     modifier = Modifier
@@ -164,6 +179,9 @@ private fun TodayExpandedTwoPaneLayout(
                             },
                             modifier = Modifier.fillMaxWidth(),
                         )
+                    }
+                    item(key = "today-practitioner-reminder", contentType = "reminder") {
+                        TodayPractitionerReminderFooter(modifier = Modifier.fillMaxWidth())
                     }
                 }
             }
@@ -202,6 +220,7 @@ private fun TodayStackedAdaptiveLayout(
                 contentType = "header",
             ) {
                 TodayHeaderRow(
+                    greeting = state.greeting,
                     streakDayCount = state.streakDayCount,
                     onOpenSafetyNotice = { onIntent(TodayIntent.OpenSafetyNotice) },
                     modifier = Modifier.fillMaxWidth(),
@@ -278,6 +297,28 @@ private fun TodayStackedAdaptiveLayout(
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
+
+                    state.recoverySnapshot?.let { snapshot ->
+                        item(
+                            key = "today-recovery-snapshot",
+                            span = { GridItemSpan(maxLineSpan) },
+                            contentType = "snapshot",
+                        ) {
+                            TodayRecoverySnapshotCard(
+                                snapshot = snapshot,
+                                onOpenProgress = { onIntent(TodayIntent.OpenProgress) },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+
+                    item(
+                        key = "today-practitioner-reminder",
+                        span = { GridItemSpan(maxLineSpan) },
+                        contentType = "reminder",
+                    ) {
+                        TodayPractitionerReminderFooter(modifier = Modifier.fillMaxWidth())
+                    }
                 }
             }
         }
@@ -285,7 +326,36 @@ private fun TodayStackedAdaptiveLayout(
 }
 
 @Composable
+private fun TodayPractitionerReminderFooter(modifier: Modifier = Modifier) {
+    val palette = LocalAppPalette.current
+
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = palette.surface,
+        border = BorderStroke(1.dp, palette.border),
+        modifier = modifier,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            Text(
+                text = stringResource(Res.string.today_practitioner_reminder_title),
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
+                color = palette.textPrimary,
+            )
+            Text(
+                text = stringResource(Res.string.today_practitioner_reminder_body),
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
+                color = palette.textMuted,
+            )
+        }
+    }
+}
+
+@Composable
 private fun TodayHeaderRow(
+    greeting: TimeOfDayGreeting,
     streakDayCount: Int,
     onOpenSafetyNotice: () -> Unit,
     modifier: Modifier = Modifier,
@@ -295,7 +365,7 @@ private fun TodayHeaderRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        TodayGreetingTitleBlock()
+        TodayGreetingTitleBlock(greeting = greeting)
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -309,12 +379,17 @@ private fun TodayHeaderRow(
 }
 
 @Composable
-private fun TodayGreetingTitleBlock() {
+private fun TodayGreetingTitleBlock(greeting: TimeOfDayGreeting) {
     val palette = LocalAppPalette.current
+    val greetingResource = when (greeting) {
+        TimeOfDayGreeting.MORNING -> Res.string.today_greeting
+        TimeOfDayGreeting.AFTERNOON -> Res.string.today_greeting_afternoon
+        TimeOfDayGreeting.EVENING -> Res.string.today_greeting_evening
+    }
 
     Column {
         Text(
-            text = stringResource(Res.string.today_greeting),
+            text = stringResource(greetingResource),
             style = MaterialTheme.typography.bodyMedium,
             color = palette.textMuted,
         )

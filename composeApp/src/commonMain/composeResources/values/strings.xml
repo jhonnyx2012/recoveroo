@@ -20,6 +20,16 @@
 
     <!-- Today Home -->
     <string name="today_greeting">Good morning</string>
+    <string name="today_greeting_afternoon">Good afternoon</string>
+    <string name="today_greeting_evening">Good evening</string>
+    <string name="today_progress_snapshot_label">THIS WEEK'S RECOVERY</string>
+    <string name="today_progress_snapshot_sessions_pain">%1$d sessions · Avg pain %2$s/10</string>
+    <string name="today_progress_snapshot_single_session_pain">1 session · Pain %1$s/10</string>
+    <string name="today_progress_snapshot_sessions_only">%1$d sessions this week</string>
+    <string name="today_progress_snapshot_single_session">1 session this week</string>
+    <string name="today_progress_snapshot_cta">View full progress →</string>
+    <string name="today_practitioner_reminder_title">Practitioner-guided plan</string>
+    <string name="today_practitioner_reminder_body">Follow only the exercises prescribed by your clinician, and stop immediately if you feel sharp or worsening pain.</string>
     <string name="today_streak_badge">%1$d-day streak</string>
     <string name="today_safety_button_label">i</string>
     <string name="today_companion_title">1 more session for today</string>

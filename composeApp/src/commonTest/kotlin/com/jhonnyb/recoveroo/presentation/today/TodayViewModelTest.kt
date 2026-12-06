@@ -13,6 +13,7 @@ import com.jhonnyb.recoveroo.fakes.FakeRoutineRepository
 import com.jhonnyb.recoveroo.fakes.FakeSessionLogRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -220,4 +221,44 @@ class TodayViewModelTest {
         completedExercises = 4,
         totalExercises = 4,
     )
+
+    @Test
+    fun greetingResolvesMorningAfternoonAndEveningBoundariesCorrectly() {
+        assertEquals(TimeOfDayGreeting.EVENING, TimeOfDayGreeting.fromLocalHour(4))
+        assertEquals(TimeOfDayGreeting.MORNING, TimeOfDayGreeting.fromLocalHour(5))
+        assertEquals(TimeOfDayGreeting.MORNING, TimeOfDayGreeting.fromLocalHour(11))
+        assertEquals(TimeOfDayGreeting.AFTERNOON, TimeOfDayGreeting.fromLocalHour(12))
+        assertEquals(TimeOfDayGreeting.AFTERNOON, TimeOfDayGreeting.fromLocalHour(16))
+        assertEquals(TimeOfDayGreeting.EVENING, TimeOfDayGreeting.fromLocalHour(17))
+        assertEquals(TimeOfDayGreeting.EVENING, TimeOfDayGreeting.fromLocalHour(0))
+    }
+
+    @Test
+    fun refreshTimeOfDayUpdatesGreetingAndOpenProgressEmitsNavigationEffect() = runTest {
+        var currentTimeMillis = 1_704_103_200_000L // 2024-01-01T10:00:00Z (morning)
+        val viewModel = TodayViewModel(
+            routineRepository = FakeRoutineRepository(
+                listOf(sampleRoutineWithExercises(id = "routine-1", name = "Lower Back", dailyTarget = 2)),
+            ),
+            sessionLogRepository = FakeSessionLogRepository(
+                listOf(
+                    sampleSessionLog(id = "s1", routineId = "routine-1", completedAt = currentTimeMillis)
+                        .copy(painScore = 3),
+                ),
+            ),
+            currentTimeMillisProvider = { currentTimeMillis },
+            timeZone = kotlinx.datetime.TimeZone.UTC,
+        )
+
+        assertEquals(TimeOfDayGreeting.MORNING, viewModel.state.value.greeting)
+        assertEquals(1, viewModel.state.value.recoverySnapshot?.sessionsLastSevenDays)
+        assertEquals(30, viewModel.state.value.recoverySnapshot?.averagePainScoreTenths)
+
+        currentTimeMillis += 9 * 3_600_000L // 19:00 UTC (evening)
+        viewModel.onIntent(TodayIntent.RefreshTimeOfDay)
+        assertEquals(TimeOfDayGreeting.EVENING, viewModel.state.value.greeting)
+
+        viewModel.onIntent(TodayIntent.OpenProgress)
+        assertEquals(TodayEffect.NavigateToProgress, viewModel.effects.first())
+    }
 }

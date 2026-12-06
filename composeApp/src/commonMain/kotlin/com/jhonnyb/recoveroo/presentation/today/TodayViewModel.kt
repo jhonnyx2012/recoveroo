@@ -74,6 +74,19 @@ class TodayViewModel(
             TodayIntent.OpenSafetyNotice -> {
                 effectChannel.trySend(TodayEffect.OpenSafetyNotice)
             }
+
+            TodayIntent.OpenProgress -> {
+                effectChannel.trySend(TodayEffect.NavigateToProgress)
+            }
+
+            TodayIntent.RefreshTimeOfDay -> {
+                val updatedGreeting = TimeOfDayGreeting.fromLocalHour(
+                    Instant.fromEpochMilliseconds(currentTimeMillisProvider())
+                        .toLocalDateTime(timeZone)
+                        .hour,
+                )
+                mutableState.update { it.copy(greeting = updatedGreeting) }
+            }
         }
     }
 
@@ -81,9 +94,9 @@ class TodayViewModel(
         activeRoutines: List<RoutineWithExercises>,
         recentSessions: List<SessionLog>,
     ): TodayState {
-        val todayDate = Instant.fromEpochMilliseconds(currentTimeMillisProvider())
+        val nowLocalDateTime = Instant.fromEpochMilliseconds(currentTimeMillisProvider())
             .toLocalDateTime(timeZone)
-            .date
+        val todayDate = nowLocalDateTime.date
         val todayEpochDay = todayDate.toEpochDays()
         val todayDayOfWeekIndex = todayDate.dayOfWeek.isoDayNumber - 1
 
@@ -107,8 +120,14 @@ class TodayViewModel(
             else -> TodayScreenPhase.ACTIVE_ROUTINES
         }
 
+        val recoverySnapshot = buildRecoverySnapshot(
+            recentSessions = recentSessions,
+            todayEpochDay = todayEpochDay,
+        )
+
         return TodayState(
             phase = phase,
+            greeting = TimeOfDayGreeting.fromLocalHour(nowLocalDateTime.hour),
             streakDayCount = SessionLog.calculateCurrentStreakDays(
                 completedEpochDays = completedEpochDays,
                 todayEpochDay = todayEpochDay,
@@ -120,6 +139,30 @@ class TodayViewModel(
                 todayDayOfWeekIndex = todayDayOfWeekIndex,
             ),
             routines = overviews,
+            recoverySnapshot = recoverySnapshot,
+        )
+    }
+
+    private fun buildRecoverySnapshot(
+        recentSessions: List<SessionLog>,
+        todayEpochDay: Long,
+    ): TodayRecoverySnapshot? {
+        val windowStartEpochDay = todayEpochDay - (RECOVERY_SNAPSHOT_WINDOW_DAYS - 1)
+        val weekSessions = recentSessions
+            .filter { session -> session.completedAtEpochMilliseconds.toLocalEpochDay() >= windowStartEpochDay }
+            .sortedBy { it.completedAtEpochMilliseconds }
+        if (weekSessions.isEmpty()) return null
+
+        val painScores = weekSessions.mapNotNull { it.painScore }
+        val averageTenths = if (painScores.isNotEmpty()) {
+            ((painScores.sum() * 10) + (painScores.size / 2)) / painScores.size
+        } else {
+            null
+        }
+        return TodayRecoverySnapshot(
+            sessionsLastSevenDays = weekSessions.size,
+            averagePainScoreTenths = averageTenths,
+            recentPainScores = painScores.takeLast(MAX_SNAPSHOT_BARS),
         )
     }
 
@@ -174,5 +217,7 @@ class TodayViewModel(
 
     companion object {
         private const val RECENT_SESSIONS_LIMIT: Int = 90
+        private const val RECOVERY_SNAPSHOT_WINDOW_DAYS: Long = 7L
+        private const val MAX_SNAPSHOT_BARS: Int = 7
     }
 }
