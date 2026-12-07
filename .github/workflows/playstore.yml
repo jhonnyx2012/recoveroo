@@ -1,0 +1,132 @@
+name: Deploy Android to Google Play
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Marketing version (versionName)"
+        required: false
+        default: "0.1.0"
+        type: string
+      version_code:
+        description: "Optional explicit versionCode override (defaults to github.run_number)"
+        required: false
+        default: ""
+        type: string
+      track:
+        description: "Google Play release track"
+        required: true
+        default: "internal"
+        type: choice
+        options:
+          - internal
+          - alpha
+          - beta
+          - production
+      release_status:
+        description: "Release status (use 'draft' while the app is still in Draft state in Play Console)"
+        required: true
+        default: "completed"
+        type: choice
+        options:
+          - completed
+          - draft
+
+jobs:
+  playstore:
+    name: Build, Sign & Upload Recoveroo to Google Play
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Accept Android SDK Licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Verify Multi-Module Architecture & Run Unit Tests
+        run: ./gradlew :domain:verifyDomainImmutability :domain:jvmTest :data:testAndroidHostTest :composeApp:verifyUiArchitecture :composeApp:testAndroidHostTest --no-daemon
+
+      - name: Decode Android Upload Keystore & Play Service Account
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          PLAY_SERVICE_ACCOUNT_JSON_BASE64: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON_BASE64 }}
+          INPUT_VERSION_NAME: ${{ inputs.version_name }}
+          INPUT_VERSION_CODE: ${{ inputs.version_code }}
+        run: |
+          set -euo pipefail
+
+          for secret_name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD PLAY_SERVICE_ACCOUNT_JSON_BASE64; do
+            if [ -z "${!secret_name:-}" ]; then
+              echo "::error::Required GitHub secret $secret_name is missing or empty."
+              exit 1
+            fi
+          done
+
+          KEYSTORE_PATH="$RUNNER_TEMP/upload-keystore.jks"
+          SERVICE_ACCOUNT_PATH="$RUNNER_TEMP/play-service-account.json"
+
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n' | base64 --decode > "$KEYSTORE_PATH"
+          printf '%s' "$PLAY_SERVICE_ACCOUNT_JSON_BASE64" | tr -d '\r\n' | base64 --decode > "$SERVICE_ACCOUNT_PATH"
+
+          VERSION_NAME="${INPUT_VERSION_NAME:-0.1.0}"
+          VERSION_CODE="${INPUT_VERSION_CODE:-$GITHUB_RUN_NUMBER}"
+
+          echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+          echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          echo "Prepared release metadata: versionName=$VERSION_NAME, versionCode=$VERSION_CODE"
+
+      - name: Build Signed Release AAB
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          ./gradlew :androidApp:bundleRelease \
+            -PversionName="$VERSION_NAME" \
+            -PversionCode="$VERSION_CODE" \
+            --no-daemon
+
+          AAB_PATH="androidApp/build/outputs/bundle/release/androidApp-release.aab"
+          MAPPING_PATH="androidApp/build/outputs/mapping/release/mapping.txt"
+          if [ ! -f "$AAB_PATH" ]; then
+            echo "::error::Expected release AAB not found at $AAB_PATH"
+            exit 1
+          fi
+          if [ ! -f "$MAPPING_PATH" ]; then
+            echo "::error::Expected R8 mapping file not found at $MAPPING_PATH"
+            exit 1
+          fi
+          ls -lh "$AAB_PATH" "$MAPPING_PATH"
+
+      - name: Upload AAB & Mapping File to Google Play
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJson: ${{ runner.temp }}/play-service-account.json
+          packageName: com.jhonnyb.recoveroo
+          releaseFiles: androidApp/build/outputs/bundle/release/androidApp-release.aab
+          track: ${{ inputs.track }}
+          status: ${{ inputs.release_status }}
+          mappingFile: androidApp/build/outputs/mapping/release/mapping.txt
+          releaseName: ${{ env.VERSION_NAME }} (${{ env.VERSION_CODE }})
+
+      - name: Clean Up Signing & API Credentials
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/upload-keystore.jks" "$RUNNER_TEMP/play-service-account.json"

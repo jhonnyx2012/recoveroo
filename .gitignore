@@ -14,3 +14,10 @@ iosApp/*.xcworkspace/xcuserdata/
 iosApp/*.xcodeproj/xcuserdata/
 iosApp/*.xcodeproj/project.xcworkspace/xcuserdata/
 iosApp/DerivedData/
+
+# Release signing, local release exports & store credentials
+*.jks
+*.keystore
+keystore.properties
+play-service-account.json
+androidApp/release/
