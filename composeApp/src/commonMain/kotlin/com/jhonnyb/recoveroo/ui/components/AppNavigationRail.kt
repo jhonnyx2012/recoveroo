@@ -57,6 +57,7 @@ fun AppNavigationRail(
     onSelectDestination: (TopLevelDestination) -> Unit,
     railWidth: Dp = 88.dp,
     modifier: Modifier = Modifier,
+    pageOffsetProvider: (() -> Float)? = null,
 ) {
     val palette = LocalAppPalette.current
     val tabCount = TopLevelDestination.entries.size
@@ -94,7 +95,8 @@ fun AppNavigationRail(
                             if (tabCount <= 0) return@drawBehind
                             val spacingPx = RailItemSpacing.toPx()
                             val pillHeight = (size.height - spacingPx * (tabCount - 1)) / tabCount
-                            val pillTop = animatedSelectedIndex.value * (pillHeight + spacingPx)
+                            val currentIndex = pageOffsetProvider?.invoke() ?: animatedSelectedIndex.value
+                            val pillTop = currentIndex * (pillHeight + spacingPx)
                             val cornerRadiusPx = RailActivePillCornerRadius.toPx()
                             drawRoundRect(
                                 color = palette.primary,

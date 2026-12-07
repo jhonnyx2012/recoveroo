@@ -25,6 +25,7 @@ import com.jhonnyb.recoveroo.ui.theme.ProvideAdaptiveWindowLayout
 fun MainNavigationScaffold(
     selectedDestination: TopLevelDestination,
     onSelectDestination: (TopLevelDestination) -> Unit,
+    pageOffsetProvider: (() -> Float)? = null,
     content: @Composable () -> Unit,
 ) {
     val adaptiveLayout = LocalAdaptiveWindowLayout.current
@@ -34,12 +35,14 @@ fun MainNavigationScaffold(
             selectedDestination = selectedDestination,
             onSelectDestination = onSelectDestination,
             railWidth = adaptiveLayout.navigationRailWidth,
+            pageOffsetProvider = pageOffsetProvider,
             content = content,
         )
     } else {
         BottomBarNavigationScaffold(
             selectedDestination = selectedDestination,
             onSelectDestination = onSelectDestination,
+            pageOffsetProvider = pageOffsetProvider,
             content = content,
         )
     }
@@ -50,6 +53,7 @@ private fun NavigationRailScaffold(
     selectedDestination: TopLevelDestination,
     onSelectDestination: (TopLevelDestination) -> Unit,
     railWidth: Dp,
+    pageOffsetProvider: (() -> Float)?,
     content: @Composable () -> Unit,
 ) {
     val palette = LocalAppPalette.current
@@ -63,6 +67,7 @@ private fun NavigationRailScaffold(
             selectedDestination = selectedDestination,
             onSelectDestination = onSelectDestination,
             railWidth = railWidth,
+            pageOffsetProvider = pageOffsetProvider,
         )
         Box(
             modifier = Modifier
@@ -85,6 +90,7 @@ private fun NavigationRailScaffold(
 private fun BottomBarNavigationScaffold(
     selectedDestination: TopLevelDestination,
     onSelectDestination: (TopLevelDestination) -> Unit,
+    pageOffsetProvider: (() -> Float)?,
     content: @Composable () -> Unit,
 ) {
     val palette = LocalAppPalette.current
@@ -96,6 +102,7 @@ private fun BottomBarNavigationScaffold(
             AppBottomNavigationBar(
                 selectedDestination = selectedDestination,
                 onSelectDestination = onSelectDestination,
+                pageOffsetProvider = pageOffsetProvider,
             )
         },
     ) { innerPadding ->

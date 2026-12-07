@@ -56,6 +56,7 @@ fun AppBottomNavigationBar(
     selectedDestination: TopLevelDestination,
     onSelectDestination: (TopLevelDestination) -> Unit,
     modifier: Modifier = Modifier,
+    pageOffsetProvider: (() -> Float)? = null,
 ) {
     val palette = LocalAppPalette.current
 
@@ -79,6 +80,7 @@ fun AppBottomNavigationBar(
                 NavigationTabRow(
                     selectedDestination = selectedDestination,
                     onSelectDestination = onSelectDestination,
+                    pageOffsetProvider = pageOffsetProvider,
                     modifier = Modifier.widthIn(max = CompactFormMaxContentWidth),
                 )
             }
@@ -104,6 +106,7 @@ private const val TAB_CONTENT_COLOR_DURATION_MS = 220
 private fun NavigationTabRow(
     selectedDestination: TopLevelDestination,
     onSelectDestination: (TopLevelDestination) -> Unit,
+    pageOffsetProvider: (() -> Float)?,
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalAppPalette.current
@@ -125,10 +128,11 @@ private fun NavigationTabRow(
                 if (tabCount <= 0) return@drawBehind
                 val spacingPx = BottomBarTabSpacing.toPx()
                 val pillWidth = (size.width - spacingPx * (tabCount - 1)) / tabCount
+                val rawIndex = pageOffsetProvider?.invoke() ?: animatedSelectedIndex.value
                 val visualIndex = if (layoutDirection == LayoutDirection.Rtl) {
-                    (tabCount - 1) - animatedSelectedIndex.value
+                    (tabCount - 1) - rawIndex
                 } else {
-                    animatedSelectedIndex.value
+                    rawIndex
                 }
                 val pillLeft = visualIndex * (pillWidth + spacingPx)
                 val cornerRadiusPx = ActivePillCornerRadius.toPx()

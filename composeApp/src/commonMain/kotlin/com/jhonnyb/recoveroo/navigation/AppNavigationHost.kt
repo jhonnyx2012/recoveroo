@@ -16,10 +16,11 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Surface
@@ -27,6 +28,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -84,6 +87,7 @@ import com.jhonnyb.recoveroo.ui.screens.today.TodayHomeScreen
 import com.jhonnyb.recoveroo.ui.screens.welcome.WelcomeDisclaimerScreen
 import com.jhonnyb.recoveroo.ui.theme.LocalAdaptiveWindowLayout
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
+import kotlinx.coroutines.flow.distinctUntilChanged
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -542,45 +546,49 @@ private fun MainTabsRoute(
         }
     }
 
-    val useVerticalTabTransition = LocalAdaptiveWindowLayout.current.useNavigationRail
+    val destinations = TopLevelDestination.entries
+    val pagerState = rememberPagerState(
+        initialPage = selectedDestination.ordinal,
+        pageCount = { destinations.size },
+    )
+    val latestSelectedDestination by rememberUpdatedState(selectedDestination)
+
+    LaunchedEffect(selectedDestination) {
+        val targetPage = selectedDestination.ordinal
+        if (pagerState.currentPage != targetPage) {
+            pagerState.animateScrollToPage(targetPage)
+        }
+    }
+
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.settledPage }
+            .distinctUntilChanged()
+            .collect { settledPage ->
+                val settledDestination = destinations[settledPage]
+                if (settledDestination != latestSelectedDestination) {
+                    onShellIntent(
+                        ApplicationShellIntent.SelectTopLevelDestination(settledDestination),
+                    )
+                }
+            }
+    }
 
     MainNavigationScaffold(
         selectedDestination = selectedDestination,
         onSelectDestination = { destination ->
             onShellIntent(ApplicationShellIntent.SelectTopLevelDestination(destination))
         },
+        pageOffsetProvider = {
+            (pagerState.currentPage + pagerState.currentPageOffsetFraction)
+                .coerceIn(0f, destinations.lastIndex.toFloat())
+        },
     ) {
-        AnimatedContent(
-            targetState = selectedDestination,
-            transitionSpec = {
-                val isMovingForward = targetState.ordinal > initialState.ordinal
-                val slideSpec = tween<androidx.compose.ui.unit.IntOffset>(
-                    durationMillis = TAB_SLIDE_DURATION_MS,
-                    easing = FastOutSlowInEasing,
-                )
-                val enterTransition = if (useVerticalTabTransition) {
-                    slideInVertically(animationSpec = slideSpec) { fullHeight ->
-                        if (isMovingForward) fullHeight else -fullHeight
-                    } + fadeIn(animationSpec = tween(durationMillis = TAB_FADE_IN_DURATION_MS))
-                } else {
-                    slideInHorizontally(animationSpec = slideSpec) { fullWidth ->
-                        if (isMovingForward) fullWidth else -fullWidth
-                    } + fadeIn(animationSpec = tween(durationMillis = TAB_FADE_IN_DURATION_MS))
-                }
-                val exitTransition = if (useVerticalTabTransition) {
-                    slideOutVertically(animationSpec = slideSpec) { fullHeight ->
-                        if (isMovingForward) -fullHeight else fullHeight
-                    } + fadeOut(animationSpec = tween(durationMillis = TAB_FADE_OUT_DURATION_MS))
-                } else {
-                    slideOutHorizontally(animationSpec = slideSpec) { fullWidth ->
-                        if (isMovingForward) -fullWidth else fullWidth
-                    } + fadeOut(animationSpec = tween(durationMillis = TAB_FADE_OUT_DURATION_MS))
-                }
-                (enterTransition togetherWith exitTransition) using SizeTransform(clip = true)
-            },
-            label = "MainTabsTransition",
-        ) { destination ->
-            when (destination) {
+        HorizontalPager(
+            state = pagerState,
+            beyondViewportPageCount = 1,
+            modifier = Modifier.fillMaxSize(),
+        ) { pageIndex ->
+            when (destinations[pageIndex]) {
                 TopLevelDestination.TODAY -> TodayHomeScreen(
                     state = todayState,
                     onIntent = todayViewModel::onIntent,
