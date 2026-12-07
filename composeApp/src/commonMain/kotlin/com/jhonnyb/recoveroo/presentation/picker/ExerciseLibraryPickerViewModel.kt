@@ -4,7 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jhonnyb.recoveroo.domain.model.BodyArea
 import com.jhonnyb.recoveroo.domain.model.Exercise
+import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
 import com.jhonnyb.recoveroo.domain.repository.ExerciseCatalogRepository
+import com.jhonnyb.recoveroo.presentation.editor.ExerciseEditDraft
+import com.jhonnyb.recoveroo.presentation.editor.PickedExerciseConfiguration
+import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorState
 import com.jhonnyb.recoveroo.ui.animation.ExerciseChoreographyCatalog
 import com.jhonnyb.recoveroo.ui.animation.ExerciseCopyCatalog
 import kotlinx.coroutines.channels.Channel
@@ -16,10 +20,12 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
+import kotlin.math.roundToInt
 
 class ExerciseLibraryPickerViewModel(
     private val exerciseCatalogRepository: ExerciseCatalogRepository,
     initialSelectedExerciseIds: List<String> = emptyList(),
+    initialConfigurations: List<PickedExerciseConfiguration> = emptyList(),
     private val localizedTitleResolver: suspend (String) -> String? = { mediaKey ->
         ExerciseCopyCatalog.resolveOrNull(mediaKey)?.let { copy ->
             runCatching { getString(copy.title) }.getOrNull()
@@ -29,6 +35,8 @@ class ExerciseLibraryPickerViewModel(
 
     private var allExercises: List<Exercise> = emptyList()
     private var localizedTitlesByExerciseId: Map<String, String> = emptyMap()
+    private val configurationsByExerciseId: MutableMap<String, PickedExerciseConfiguration> =
+        initialConfigurations.associateBy { it.exerciseId }.toMutableMap()
 
     private val mutableState = MutableStateFlow(
         ExerciseLibraryPickerState(
@@ -91,17 +99,82 @@ class ExerciseLibraryPickerViewModel(
             }
 
             ExerciseLibraryPickerIntent.DismissExercisePreview -> {
-                mutableState.update { it.copy(previewingExercise = null) }
+                mutableState.update {
+                    it.copy(
+                        previewingExerciseDraft = null,
+                        isPreviewingExerciseSelected = false,
+                    )
+                }
             }
+
+            is ExerciseLibraryPickerIntent.AdjustPreviewRepetitions -> {
+                updatePreviewDraft { draft ->
+                    draft.copy(
+                        targetRepetitions = (draft.targetRepetitions + intent.delta).coerceIn(
+                            RoutineEditorState.MIN_REPETITIONS,
+                            RoutineEditorState.MAX_REPETITIONS,
+                        ),
+                    )
+                }
+            }
+
+            is ExerciseLibraryPickerIntent.AdjustPreviewSets -> {
+                updatePreviewDraft { draft ->
+                    draft.copy(
+                        sets = (draft.sets + intent.delta).coerceIn(
+                            RoutineEditorState.MIN_SETS,
+                            RoutineEditorState.MAX_SETS,
+                        ),
+                    )
+                }
+            }
+
+            is ExerciseLibraryPickerIntent.AdjustPreviewHoldSeconds -> {
+                updatePreviewDraft { draft ->
+                    val minHold = if (draft.mode == ExerciseExecutionMode.TIMED_HOLD) {
+                        RoutineEditorState.MIN_TIMED_HOLD_SECONDS
+                    } else {
+                        RoutineEditorState.MIN_PEAK_HOLD_SECONDS
+                    }
+                    val maxHold = if (draft.mode == ExerciseExecutionMode.TIMED_HOLD) {
+                        RoutineEditorState.MAX_TIMED_HOLD_SECONDS
+                    } else {
+                        RoutineEditorState.MAX_PEAK_HOLD_SECONDS
+                    }
+                    draft.copy(holdSeconds = (draft.holdSeconds + intent.delta).coerceIn(minHold, maxHold))
+                }
+            }
+
+            is ExerciseLibraryPickerIntent.AdjustPreviewRepetitionPaceSeconds -> {
+                updatePreviewDraft { draft ->
+                    draft.copy(
+                        repetitionPaceSeconds = (draft.repetitionPaceSeconds + intent.delta).coerceIn(
+                            RoutineEditorState.MIN_REPETITION_PACE_SECONDS,
+                            RoutineEditorState.MAX_REPETITION_PACE_SECONDS,
+                        ),
+                    )
+                }
+            }
+
+            is ExerciseLibraryPickerIntent.UpdatePreviewPractitionerNote -> {
+                updatePreviewDraft { draft -> draft.copy(practitionerNote = intent.note) }
+            }
+
+            ExerciseLibraryPickerIntent.SavePreviewDraft -> handleSavePreviewDraft()
+
+            ExerciseLibraryPickerIntent.RemovePreviewExercise -> handleRemovePreviewExercise()
 
             ExerciseLibraryPickerIntent.ClearFilters -> {
                 updateFilters(searchQuery = "", selectedBodyArea = null)
             }
 
             ExerciseLibraryPickerIntent.ConfirmSelection -> {
+                val selectedIds = mutableState.value.selectedExerciseIds
+                val configurations = selectedIds.mapNotNull { configurationsByExerciseId[it] }
                 effectChannel.trySend(
                     ExerciseLibraryPickerEffect.ReturnSelection(
-                        selectedExerciseIds = mutableState.value.selectedExerciseIds,
+                        selectedExerciseIds = selectedIds,
+                        configurations = configurations,
                     ),
                 )
             }
@@ -128,21 +201,21 @@ class ExerciseLibraryPickerViewModel(
     private fun handleToggleSelection(exerciseId: String) {
         if (allExercises.none { it.id == exerciseId }) return
         mutableState.update { currentState ->
-            val updatedSelection = if (exerciseId in currentState.selectedExerciseIds) {
+            val wasSelected = exerciseId in currentState.selectedExerciseIds
+            val updatedSelection = if (wasSelected) {
+                configurationsByExerciseId.remove(exerciseId)
                 currentState.selectedExerciseIds.filterNot { it == exerciseId }
             } else {
                 currentState.selectedExerciseIds + exerciseId
             }
-            val updatedPreview = currentState.previewingExercise?.let { preview ->
-                if (preview.id == exerciseId) {
-                    preview.copy(isSelected = exerciseId in updatedSelection)
-                } else {
-                    preview
-                }
+            val updatedPreviewSelected = if (currentState.previewingExerciseDraft?.exerciseId == exerciseId) {
+                !wasSelected
+            } else {
+                currentState.isPreviewingExerciseSelected
             }
             currentState.copy(
                 selectedExerciseIds = updatedSelection,
-                previewingExercise = updatedPreview,
+                isPreviewingExerciseSelected = updatedPreviewSelected,
                 exercises = buildVisibleExercises(
                     searchQuery = currentState.searchQuery,
                     selectedBodyArea = currentState.selectedBodyArea,
@@ -154,12 +227,85 @@ class ExerciseLibraryPickerViewModel(
 
     private fun handleOpenPreview(exerciseId: String) {
         val targetExercise = allExercises.firstOrNull { it.id == exerciseId } ?: return
+        val existingConfig = configurationsByExerciseId[exerciseId]
+        val defaultPace = targetExercise.defaultRepetitionPaceSeconds
+            .roundToInt()
+            .coerceIn(
+                RoutineEditorState.MIN_REPETITION_PACE_SECONDS,
+                RoutineEditorState.MAX_REPETITION_PACE_SECONDS,
+            )
         mutableState.update { currentState ->
             currentState.copy(
-                previewingExercise = targetExercise.toPickerItemUiModel(
-                    isSelected = exerciseId in currentState.selectedExerciseIds,
+                previewingExerciseDraft = ExerciseEditDraft(
+                    itemId = targetExercise.id,
+                    exerciseId = targetExercise.id,
+                    name = targetExercise.name,
+                    bodyArea = targetExercise.bodyArea,
+                    isBilateral = targetExercise.isBilateral,
+                    mode = targetExercise.defaultMode,
+                    targetRepetitions = existingConfig?.targetRepetitions ?: targetExercise.defaultRepetitions,
+                    sets = existingConfig?.sets ?: targetExercise.defaultSets,
+                    holdSeconds = existingConfig?.holdSeconds ?: targetExercise.defaultHoldSeconds,
+                    repetitionPaceSeconds = existingConfig?.repetitionPaceSeconds ?: defaultPace,
+                    practitionerNote = existingConfig?.practitionerNote.orEmpty(),
+                    mediaKey = targetExercise.mediaKey,
+                ),
+                isPreviewingExerciseSelected = exerciseId in currentState.selectedExerciseIds,
+            )
+        }
+    }
+
+    private fun handleSavePreviewDraft() {
+        val draft = mutableState.value.previewingExerciseDraft ?: return
+        configurationsByExerciseId[draft.exerciseId] = PickedExerciseConfiguration(
+            exerciseId = draft.exerciseId,
+            targetRepetitions = draft.targetRepetitions,
+            sets = draft.sets,
+            holdSeconds = draft.holdSeconds,
+            repetitionPaceSeconds = draft.repetitionPaceSeconds,
+            practitionerNote = draft.practitionerNote.trim(),
+        )
+        mutableState.update { currentState ->
+            val updatedSelection = if (draft.exerciseId in currentState.selectedExerciseIds) {
+                currentState.selectedExerciseIds
+            } else {
+                currentState.selectedExerciseIds + draft.exerciseId
+            }
+            currentState.copy(
+                selectedExerciseIds = updatedSelection,
+                previewingExerciseDraft = null,
+                isPreviewingExerciseSelected = false,
+                exercises = buildVisibleExercises(
+                    searchQuery = currentState.searchQuery,
+                    selectedBodyArea = currentState.selectedBodyArea,
+                    selectedExerciseIds = updatedSelection,
                 ),
             )
+        }
+    }
+
+    private fun handleRemovePreviewExercise() {
+        val draft = mutableState.value.previewingExerciseDraft ?: return
+        configurationsByExerciseId.remove(draft.exerciseId)
+        mutableState.update { currentState ->
+            val updatedSelection = currentState.selectedExerciseIds.filterNot { it == draft.exerciseId }
+            currentState.copy(
+                selectedExerciseIds = updatedSelection,
+                previewingExerciseDraft = null,
+                isPreviewingExerciseSelected = false,
+                exercises = buildVisibleExercises(
+                    searchQuery = currentState.searchQuery,
+                    selectedBodyArea = currentState.selectedBodyArea,
+                    selectedExerciseIds = updatedSelection,
+                ),
+            )
+        }
+    }
+
+    private fun updatePreviewDraft(transform: (ExerciseEditDraft) -> ExerciseEditDraft) {
+        mutableState.update { currentState ->
+            val currentDraft = currentState.previewingExerciseDraft ?: return@update currentState
+            currentState.copy(previewingExerciseDraft = transform(currentDraft))
         }
     }
 
@@ -188,21 +334,24 @@ class ExerciseLibraryPickerViewModel(
             .toList()
     }
 
-    private fun Exercise.toPickerItemUiModel(isSelected: Boolean): ExercisePickerItemUiModel =
-        ExercisePickerItemUiModel(
+    private fun Exercise.toPickerItemUiModel(isSelected: Boolean): ExercisePickerItemUiModel {
+        val customConfig = configurationsByExerciseId[id]
+        return ExercisePickerItemUiModel(
             id = id,
             name = name,
             bodyArea = bodyArea,
             mediaKey = mediaKey,
             isBilateral = isBilateral,
             defaultMode = defaultMode,
-            defaultRepetitions = defaultRepetitions,
-            defaultSets = defaultSets,
-            defaultHoldSeconds = defaultHoldSeconds,
-            defaultRepetitionPaceSeconds = defaultRepetitionPaceSeconds,
+            defaultRepetitions = customConfig?.targetRepetitions ?: defaultRepetitions,
+            defaultSets = customConfig?.sets ?: defaultSets,
+            defaultHoldSeconds = customConfig?.holdSeconds ?: defaultHoldSeconds,
+            defaultRepetitionPaceSeconds = customConfig?.repetitionPaceSeconds?.toFloat()
+                ?: defaultRepetitionPaceSeconds,
             requiredEquipment = ExerciseChoreographyCatalog.requiredEquipmentForMediaKeys(listOf(mediaKey)),
             isSelected = isSelected,
         )
+    }
 
     private fun BodyArea.searchableLabel(): String = when (this) {
         BodyArea.LOWER_BACK -> "lower back espalda baja lumbar"

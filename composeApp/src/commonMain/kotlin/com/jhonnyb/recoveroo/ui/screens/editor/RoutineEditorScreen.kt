@@ -105,7 +105,19 @@ fun RoutineEditorScreen(
     state.editingExerciseDraft?.let { draft ->
         EditExerciseBottomSheet(
             draft = draft,
-            onIntent = onIntent,
+            isAlreadyInRoutine = true,
+            onAdjustRepetitions = { delta -> onIntent(RoutineEditorIntent.AdjustDraftRepetitions(delta)) },
+            onAdjustSets = { delta -> onIntent(RoutineEditorIntent.AdjustDraftSets(delta)) },
+            onAdjustHoldSeconds = { delta -> onIntent(RoutineEditorIntent.AdjustDraftHoldSeconds(delta)) },
+            onAdjustRepetitionPaceSeconds = { delta ->
+                onIntent(RoutineEditorIntent.AdjustDraftRepetitionPaceSeconds(delta))
+            },
+            onUpdatePractitionerNote = { note ->
+                onIntent(RoutineEditorIntent.UpdateDraftPractitionerNote(note))
+            },
+            onSave = { onIntent(RoutineEditorIntent.SaveExerciseDraft) },
+            onRemove = { onIntent(RoutineEditorIntent.RemoveEditingExercise) },
+            onDismiss = { onIntent(RoutineEditorIntent.DismissExerciseEditor) },
         )
     }
 

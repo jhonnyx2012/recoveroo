@@ -4,6 +4,7 @@ import com.jhonnyb.recoveroo.domain.model.BodyArea
 import com.jhonnyb.recoveroo.domain.model.Exercise
 import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
 import com.jhonnyb.recoveroo.fakes.FakeExerciseCatalogRepository
+import com.jhonnyb.recoveroo.presentation.editor.PickedExerciseConfiguration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -162,27 +163,81 @@ class ExerciseLibraryPickerViewModelTest {
     }
 
     @Test
-    fun openingExercisePreviewSyncsSelectionStateAndDismissesCleanly() = runTest {
+    fun previewSheetLoadsDefaultsForNewExerciseSavesCustomOptionsAndAutoDismisses() = runTest {
         val viewModel = ExerciseLibraryPickerViewModel(
             exerciseCatalogRepository = FakeExerciseCatalogRepository(catalog),
             initialSelectedExerciseIds = listOf("ex-cat-cow"),
+            initialConfigurations = listOf(
+                PickedExerciseConfiguration(
+                    exerciseId = "ex-cat-cow",
+                    targetRepetitions = 12,
+                    sets = 3,
+                    holdSeconds = 6,
+                    repetitionPaceSeconds = 7,
+                    practitionerNote = "Slow exhale",
+                ),
+            ),
         )
+        val emittedEffects = mutableListOf<ExerciseLibraryPickerEffect>()
+        val collector = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.effects.collect { emittedEffects += it }
+        }
 
         viewModel.onIntent(ExerciseLibraryPickerIntent.OpenExercisePreview("unknown-id"))
-        assertNull(viewModel.state.value.previewingExercise)
+        assertNull(viewModel.state.value.previewingExerciseDraft)
 
-        viewModel.onIntent(ExerciseLibraryPickerIntent.OpenExercisePreview("ex-bird-dog"))
-        val openedPreview = viewModel.state.value.previewingExercise
-        assertEquals("ex-bird-dog", openedPreview?.id)
-        assertEquals("cat_cow", openedPreview?.mediaKey)
-        assertFalse(openedPreview?.isSelected ?: true)
-
-        viewModel.onIntent(ExerciseLibraryPickerIntent.ToggleExerciseSelection("ex-bird-dog"))
-        assertTrue(viewModel.state.value.previewingExercise?.isSelected == true)
-        assertTrue("ex-bird-dog" in viewModel.state.value.selectedExerciseIds)
-
+        // Existing selected exercise loads its customized options
+        viewModel.onIntent(ExerciseLibraryPickerIntent.OpenExercisePreview("ex-cat-cow"))
+        val existingDraft = viewModel.state.value.previewingExerciseDraft
+        assertTrue(viewModel.state.value.isPreviewingExerciseSelected)
+        assertEquals(12, existingDraft?.targetRepetitions)
+        assertEquals(3, existingDraft?.sets)
+        assertEquals(6, existingDraft?.holdSeconds)
+        assertEquals(7, existingDraft?.repetitionPaceSeconds)
+        assertEquals("Slow exhale", existingDraft?.practitionerNote)
         viewModel.onIntent(ExerciseLibraryPickerIntent.DismissExercisePreview)
-        assertNull(viewModel.state.value.previewingExercise)
+        assertNull(viewModel.state.value.previewingExerciseDraft)
+
+        // New exercise loads catalog defaults, edits cleanly, saves + auto-dismisses
+        viewModel.onIntent(ExerciseLibraryPickerIntent.OpenExercisePreview("ex-bird-dog"))
+        val newDraft = viewModel.state.value.previewingExerciseDraft
+        assertFalse(viewModel.state.value.isPreviewingExerciseSelected)
+        assertEquals("ex-bird-dog", newDraft?.exerciseId)
+        assertEquals(8, newDraft?.targetRepetitions)
+        assertEquals(2, newDraft?.sets)
+
+        viewModel.onIntent(ExerciseLibraryPickerIntent.AdjustPreviewRepetitions(2))
+        viewModel.onIntent(ExerciseLibraryPickerIntent.AdjustPreviewSets(1))
+        viewModel.onIntent(ExerciseLibraryPickerIntent.AdjustPreviewHoldSeconds(1))
+        viewModel.onIntent(ExerciseLibraryPickerIntent.AdjustPreviewRepetitionPaceSeconds(2))
+        viewModel.onIntent(ExerciseLibraryPickerIntent.UpdatePreviewPractitionerNote("  Keep hips level  "))
+        viewModel.onIntent(ExerciseLibraryPickerIntent.SavePreviewDraft)
+
+        assertNull(viewModel.state.value.previewingExerciseDraft)
+        assertTrue("ex-bird-dog" in viewModel.state.value.selectedExerciseIds)
+        val updatedRow = viewModel.state.value.exercises.first { it.id == "ex-bird-dog" }
+        assertEquals(10, updatedRow.defaultRepetitions)
+        assertEquals(3, updatedRow.defaultSets)
+        assertEquals(4, updatedRow.defaultHoldSeconds)
+
+        // Confirm emits both customized configurations
+        viewModel.onIntent(ExerciseLibraryPickerIntent.ConfirmSelection)
+        val returned = emittedEffects.single() as ExerciseLibraryPickerEffect.ReturnSelection
+        assertEquals(listOf("ex-cat-cow", "ex-bird-dog"), returned.selectedExerciseIds)
+        val birdDogConfig = returned.configurations.first { it.exerciseId == "ex-bird-dog" }
+        assertEquals(10, birdDogConfig.targetRepetitions)
+        assertEquals(3, birdDogConfig.sets)
+        assertEquals(4, birdDogConfig.holdSeconds)
+        assertEquals(7, birdDogConfig.repetitionPaceSeconds)
+        assertEquals("Keep hips level", birdDogConfig.practitionerNote)
+
+        // Removing from preview removes from selection and auto-dismisses
+        viewModel.onIntent(ExerciseLibraryPickerIntent.OpenExercisePreview("ex-bird-dog"))
+        assertTrue(viewModel.state.value.isPreviewingExerciseSelected)
+        viewModel.onIntent(ExerciseLibraryPickerIntent.RemovePreviewExercise)
+        assertNull(viewModel.state.value.previewingExerciseDraft)
+        assertFalse("ex-bird-dog" in viewModel.state.value.selectedExerciseIds)
+        collector.cancel()
     }
 
     private fun sampleExercise(

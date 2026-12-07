@@ -80,7 +80,7 @@ import com.jhonnyb.recoveroo.ui.components.RecoverooEmptyStateCard
 import com.jhonnyb.recoveroo.ui.components.RecoverooSecondaryButton
 import com.jhonnyb.recoveroo.ui.components.RecoverooSheetHeader
 import com.jhonnyb.recoveroo.ui.components.RecoverooTopBarActionButton
-import com.jhonnyb.recoveroo.ui.dialogs.ExercisePreviewBottomSheet
+import com.jhonnyb.recoveroo.ui.dialogs.EditExerciseBottomSheet
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAdaptiveWindowLayout
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
@@ -230,12 +230,30 @@ fun ExerciseLibraryPickerScreen(
         }
     }
 
-    state.previewingExercise?.let { previewingExercise ->
-        ExercisePreviewBottomSheet(
-            exercise = previewingExercise,
-            metadataLabel = exerciseMetadataLabel(exercise = previewingExercise),
-            onToggleSelection = {
-                onIntent(ExerciseLibraryPickerIntent.ToggleExerciseSelection(previewingExercise.id))
+    state.previewingExerciseDraft?.let { previewDraft ->
+        EditExerciseBottomSheet(
+            draft = previewDraft,
+            isAlreadyInRoutine = state.isPreviewingExerciseSelected,
+            onAdjustRepetitions = { delta ->
+                onIntent(ExerciseLibraryPickerIntent.AdjustPreviewRepetitions(delta))
+            },
+            onAdjustSets = { delta ->
+                onIntent(ExerciseLibraryPickerIntent.AdjustPreviewSets(delta))
+            },
+            onAdjustHoldSeconds = { delta ->
+                onIntent(ExerciseLibraryPickerIntent.AdjustPreviewHoldSeconds(delta))
+            },
+            onAdjustRepetitionPaceSeconds = { delta ->
+                onIntent(ExerciseLibraryPickerIntent.AdjustPreviewRepetitionPaceSeconds(delta))
+            },
+            onUpdatePractitionerNote = { note ->
+                onIntent(ExerciseLibraryPickerIntent.UpdatePreviewPractitionerNote(note))
+            },
+            onSave = {
+                onIntent(ExerciseLibraryPickerIntent.SavePreviewDraft)
+            },
+            onRemove = {
+                onIntent(ExerciseLibraryPickerIntent.RemovePreviewExercise)
             },
             onDismiss = {
                 onIntent(ExerciseLibraryPickerIntent.DismissExercisePreview)

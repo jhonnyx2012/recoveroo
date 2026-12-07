@@ -5,6 +5,49 @@ import com.jhonnyb.recoveroo.domain.model.BodyArea
 import com.jhonnyb.recoveroo.domain.model.ExerciseEquipment
 import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
 import com.jhonnyb.recoveroo.ui.animation.ExerciseChoreographyCatalog
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+@Immutable
+@Serializable
+data class PickedExerciseConfiguration(
+    val exerciseId: String,
+    val targetRepetitions: Int,
+    val sets: Int,
+    val holdSeconds: Int,
+    val repetitionPaceSeconds: Int,
+    val practitionerNote: String = "",
+)
+
+@Immutable
+@Serializable
+data class PickedExercisesResult(
+    val selectedExerciseIds: List<String> = emptyList(),
+    val configurations: List<PickedExerciseConfiguration> = emptyList(),
+)
+
+private val PickedExerciseJson = Json { ignoreUnknownKeys = true }
+
+fun encodePickedExerciseConfigurations(configurations: List<PickedExerciseConfiguration>): String =
+    if (configurations.isEmpty()) "" else PickedExerciseJson.encodeToString(configurations)
+
+fun decodePickedExerciseConfigurations(raw: String): List<PickedExerciseConfiguration> =
+    if (raw.isBlank()) {
+        emptyList()
+    } else {
+        runCatching { PickedExerciseJson.decodeFromString<List<PickedExerciseConfiguration>>(raw) }
+            .getOrDefault(emptyList())
+    }
+
+fun encodePickedExercisesResult(result: PickedExercisesResult): String =
+    PickedExerciseJson.encodeToString(result)
+
+fun decodePickedExercisesResult(raw: String): PickedExercisesResult? =
+    if (raw.isBlank()) {
+        null
+    } else {
+        runCatching { PickedExerciseJson.decodeFromString<PickedExercisesResult>(raw) }.getOrNull()
+    }
 
 @Immutable
 data class EditableRoutineExerciseUiModel(
@@ -129,7 +172,10 @@ sealed interface RoutineEditorIntent {
     data class SelectDailyGoal(val dailyTargetCount: Int) : RoutineEditorIntent
     data class SelectBreakDuration(val breakDurationSeconds: Int) : RoutineEditorIntent
     data object OpenExercisePicker : RoutineEditorIntent
-    data class ApplyPickedExerciseIds(val selectedExerciseIds: List<String>) : RoutineEditorIntent
+    data class ApplyPickedExercises(
+        val selectedExerciseIds: List<String>,
+        val configurations: List<PickedExerciseConfiguration> = emptyList(),
+    ) : RoutineEditorIntent
     data class OpenExerciseEditor(val itemId: String) : RoutineEditorIntent
     data object DismissExerciseEditor : RoutineEditorIntent
     data class AdjustDraftRepetitions(val delta: Int) : RoutineEditorIntent
@@ -149,6 +195,9 @@ sealed interface RoutineEditorIntent {
 }
 
 sealed interface RoutineEditorEffect {
-    data class OpenExerciseLibraryPicker(val selectedExerciseIds: List<String>) : RoutineEditorEffect
+    data class OpenExerciseLibraryPicker(
+        val selectedExerciseIds: List<String>,
+        val initialConfigurations: List<PickedExerciseConfiguration> = emptyList(),
+    ) : RoutineEditorEffect
     data object NavigateBack : RoutineEditorEffect
 }

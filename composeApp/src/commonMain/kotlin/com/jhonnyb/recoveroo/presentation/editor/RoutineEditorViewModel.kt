@@ -71,14 +71,31 @@ class RoutineEditorViewModel(
             }
 
             RoutineEditorIntent.OpenExercisePicker -> {
-                val selectedIds = mutableState.value.exercises.map { it.exerciseId }
+                val currentExercises = mutableState.value.exercises
+                val selectedIds = currentExercises.map { it.exerciseId }
+                val initialConfigurations = currentExercises.map { item ->
+                    PickedExerciseConfiguration(
+                        exerciseId = item.exerciseId,
+                        targetRepetitions = item.targetRepetitions,
+                        sets = item.sets,
+                        holdSeconds = item.holdSeconds,
+                        repetitionPaceSeconds = item.repetitionPaceSeconds,
+                        practitionerNote = item.practitionerNote,
+                    )
+                }
                 effectChannel.trySend(
-                    RoutineEditorEffect.OpenExerciseLibraryPicker(selectedExerciseIds = selectedIds),
+                    RoutineEditorEffect.OpenExerciseLibraryPicker(
+                        selectedExerciseIds = selectedIds,
+                        initialConfigurations = initialConfigurations,
+                    ),
                 )
             }
 
-            is RoutineEditorIntent.ApplyPickedExerciseIds -> {
-                handleApplyPickedExerciseIds(intent.selectedExerciseIds)
+            is RoutineEditorIntent.ApplyPickedExercises -> {
+                handleApplyPickedExercises(
+                    selectedExerciseIds = intent.selectedExerciseIds,
+                    configurations = intent.configurations,
+                )
             }
 
             is RoutineEditorIntent.OpenExerciseEditor -> {
@@ -187,13 +204,19 @@ class RoutineEditorViewModel(
         }
     }
 
-    private fun handleApplyPickedExerciseIds(selectedExerciseIds: List<String>) {
+    private fun handleApplyPickedExercises(
+        selectedExerciseIds: List<String>,
+        configurations: List<PickedExerciseConfiguration>,
+    ) {
         val distinctSelectedIds = selectedExerciseIds.distinct()
+        val configByExerciseId = configurations.associateBy { it.exerciseId }
         val existingByExerciseId = mutableState.value.exercises.associateBy { it.exerciseId }
         val missingIds = distinctSelectedIds.filterNot { it in existingByExerciseId }
 
         if (missingIds.isEmpty()) {
-            val reorderedExisting = distinctSelectedIds.mapNotNull { existingByExerciseId[it] }
+            val reorderedExisting = distinctSelectedIds.mapNotNull { exerciseId ->
+                existingByExerciseId[exerciseId]?.applyConfiguration(configByExerciseId[exerciseId])
+            }
             mutableState.update { it.copy(exercises = reorderedExisting) }
             return
         }
@@ -203,12 +226,46 @@ class RoutineEditorViewModel(
             mutableState.update { currentState ->
                 val currentByExerciseId = currentState.exercises.associateBy { it.exerciseId }
                 val updatedList = distinctSelectedIds.mapNotNull { exerciseId ->
-                    currentByExerciseId[exerciseId]
+                    val configuration = configByExerciseId[exerciseId]
+                    val baseModel = currentByExerciseId[exerciseId]
                         ?: catalogById[exerciseId]?.toNewEditableUiModel()
+                    baseModel?.applyConfiguration(configuration)
                 }
                 currentState.copy(exercises = updatedList)
             }
         }
+    }
+
+    private fun EditableRoutineExerciseUiModel.applyConfiguration(
+        configuration: PickedExerciseConfiguration?,
+    ): EditableRoutineExerciseUiModel {
+        if (configuration == null) return this
+        val minHold = if (mode == ExerciseExecutionMode.TIMED_HOLD) {
+            RoutineEditorState.MIN_TIMED_HOLD_SECONDS
+        } else {
+            RoutineEditorState.MIN_PEAK_HOLD_SECONDS
+        }
+        val maxHold = if (mode == ExerciseExecutionMode.TIMED_HOLD) {
+            RoutineEditorState.MAX_TIMED_HOLD_SECONDS
+        } else {
+            RoutineEditorState.MAX_PEAK_HOLD_SECONDS
+        }
+        return copy(
+            targetRepetitions = configuration.targetRepetitions.coerceIn(
+                RoutineEditorState.MIN_REPETITIONS,
+                RoutineEditorState.MAX_REPETITIONS,
+            ),
+            sets = configuration.sets.coerceIn(
+                RoutineEditorState.MIN_SETS,
+                RoutineEditorState.MAX_SETS,
+            ),
+            holdSeconds = configuration.holdSeconds.coerceIn(minHold, maxHold),
+            repetitionPaceSeconds = configuration.repetitionPaceSeconds.coerceIn(
+                RoutineEditorState.MIN_REPETITION_PACE_SECONDS,
+                RoutineEditorState.MAX_REPETITION_PACE_SECONDS,
+            ),
+            practitionerNote = configuration.practitionerNote.trim(),
+        )
     }
 
     private fun handleOpenExerciseEditor(itemId: String) {

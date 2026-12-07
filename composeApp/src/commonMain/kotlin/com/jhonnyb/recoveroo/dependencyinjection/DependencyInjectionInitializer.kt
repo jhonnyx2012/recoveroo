@@ -6,6 +6,7 @@ import com.jhonnyb.recoveroo.platform.ComposeResourceAudioCueScriptResolver
 import com.jhonnyb.recoveroo.platform.ComposeResourceExerciseCatalogJsonSource
 import com.jhonnyb.recoveroo.presentation.checkin.PostSessionCheckInViewModel
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorViewModel
+import com.jhonnyb.recoveroo.presentation.editor.decodePickedExerciseConfigurations
 import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerViewModel
 import com.jhonnyb.recoveroo.presentation.player.GuidedSessionPlayerViewModel
 import com.jhonnyb.recoveroo.presentation.progress.ProgressViewModel
@@ -44,9 +45,13 @@ val applicationModule = module {
         )
     }
     viewModel { parameters ->
+        val initialConfigurations = decodePickedExerciseConfigurations(
+            parameters.getOrNull<String>().orEmpty(),
+        )
         ExerciseLibraryPickerViewModel(
             exerciseCatalogRepository = get(),
             initialSelectedExerciseIds = parameters.getOrNull<List<String>>().orEmpty(),
+            initialConfigurations = initialConfigurations,
         )
     }
     viewModel { parameters ->

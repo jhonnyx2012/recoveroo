@@ -1,5 +1,11 @@
 package com.jhonnyb.recoveroo.ui.dialogs
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,13 +25,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -38,8 +43,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jhonnyb.recoveroo.domain.model.BodyArea
 import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
+import com.jhonnyb.recoveroo.domain.model.ExerciseSide
 import com.jhonnyb.recoveroo.generated.resources.Res
-import com.jhonnyb.recoveroo.generated.resources.edit_exercise_close_action
 import com.jhonnyb.recoveroo.generated.resources.edit_exercise_decrement_action
 import com.jhonnyb.recoveroo.generated.resources.edit_exercise_hold_duration_bilateral_subtitle
 import com.jhonnyb.recoveroo.generated.resources.edit_exercise_hold_duration_subtitle
@@ -62,34 +67,59 @@ import com.jhonnyb.recoveroo.generated.resources.edit_exercise_sets_subtitle
 import com.jhonnyb.recoveroo.generated.resources.edit_exercise_sets_title
 import com.jhonnyb.recoveroo.generated.resources.edit_exercise_subtitle_bilateral
 import com.jhonnyb.recoveroo.generated.resources.edit_exercise_subtitle_unilateral
+import com.jhonnyb.recoveroo.generated.resources.exercise_preview_add_action
+import com.jhonnyb.recoveroo.generated.resources.exercise_preview_breathing_label
+import com.jhonnyb.recoveroo.generated.resources.exercise_preview_setup_label
 import com.jhonnyb.recoveroo.presentation.editor.ExerciseEditDraft
-import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorIntent
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorState
+import com.jhonnyb.recoveroo.ui.animation.ExerciseChoreographyCatalog
+import com.jhonnyb.recoveroo.ui.animation.ExerciseCopyCatalog
+import com.jhonnyb.recoveroo.ui.animation.ExerciseMediaKeys
 import com.jhonnyb.recoveroo.ui.animation.localizedExerciseTitle
 import com.jhonnyb.recoveroo.ui.components.CompactFormMaxContentWidth
+import com.jhonnyb.recoveroo.ui.components.ExerciseAnimationStage
 import com.jhonnyb.recoveroo.ui.components.RecoverooDestructiveButton
 import com.jhonnyb.recoveroo.ui.components.RecoverooModalBottomSheet
 import com.jhonnyb.recoveroo.ui.components.RecoverooPrimaryButton
 import com.jhonnyb.recoveroo.ui.components.RecoverooSheetHeader
+import com.jhonnyb.recoveroo.ui.components.RoutineEquipmentRow
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
 import com.jhonnyb.recoveroo.ui.theme.labelResource
 import org.jetbrains.compose.resources.stringResource
 
+private const val TIMED_HOLD_PREVIEW_CYCLE_MS = 4_800
+private const val TIMED_HOLD_PREVIEW_PEAK_RATIO = 0.58f
+private const val MIN_PREVIEW_CYCLE_MS = 3_200
+private const val MAX_PREVIEW_CYCLE_MS = 6_500
+
 @Composable
 fun EditExerciseBottomSheet(
     draft: ExerciseEditDraft,
-    onIntent: (RoutineEditorIntent) -> Unit,
+    isAlreadyInRoutine: Boolean,
+    onAdjustRepetitions: (Int) -> Unit,
+    onAdjustSets: (Int) -> Unit,
+    onAdjustHoldSeconds: (Int) -> Unit,
+    onAdjustRepetitionPaceSeconds: (Int) -> Unit,
+    onUpdatePractitionerNote: (String) -> Unit,
+    onSave: () -> Unit,
+    onRemove: () -> Unit,
+    onDismiss: () -> Unit,
 ) {
     RecoverooModalBottomSheet(
-        onDismissRequest = { onIntent(RoutineEditorIntent.DismissExerciseEditor) },
+        onDismissRequest = onDismiss,
     ) { dismissAnimated ->
         EditExerciseSheetContent(
             draft = draft,
-            onIntent = onIntent,
-            onDismiss = { dismissAnimated { onIntent(RoutineEditorIntent.DismissExerciseEditor) } },
-            onSave = { dismissAnimated { onIntent(RoutineEditorIntent.SaveExerciseDraft) } },
-            onRemove = { dismissAnimated { onIntent(RoutineEditorIntent.RemoveEditingExercise) } },
+            isAlreadyInRoutine = isAlreadyInRoutine,
+            onAdjustRepetitions = onAdjustRepetitions,
+            onAdjustSets = onAdjustSets,
+            onAdjustHoldSeconds = onAdjustHoldSeconds,
+            onAdjustRepetitionPaceSeconds = onAdjustRepetitionPaceSeconds,
+            onUpdatePractitionerNote = onUpdatePractitionerNote,
+            onDismiss = { dismissAnimated(onDismiss) },
+            onSave = { dismissAnimated(onSave) },
+            onRemove = { dismissAnimated(onRemove) },
         )
     }
 }
@@ -97,12 +127,22 @@ fun EditExerciseBottomSheet(
 @Composable
 internal fun EditExerciseSheetContent(
     draft: ExerciseEditDraft,
-    onIntent: (RoutineEditorIntent) -> Unit,
-    onDismiss: () -> Unit = { onIntent(RoutineEditorIntent.DismissExerciseEditor) },
-    onSave: () -> Unit = { onIntent(RoutineEditorIntent.SaveExerciseDraft) },
-    onRemove: () -> Unit = { onIntent(RoutineEditorIntent.RemoveEditingExercise) },
+    isAlreadyInRoutine: Boolean = true,
+    onAdjustRepetitions: (Int) -> Unit = {},
+    onAdjustSets: (Int) -> Unit = {},
+    onAdjustHoldSeconds: (Int) -> Unit = {},
+    onAdjustRepetitionPaceSeconds: (Int) -> Unit = {},
+    onUpdatePractitionerNote: (String) -> Unit = {},
+    onDismiss: () -> Unit = {},
+    onSave: () -> Unit = {},
+    onRemove: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    val copy = remember(draft.mediaKey) { ExerciseCopyCatalog.resolveOrNull(draft.mediaKey) }
+    val requiredEquipment = remember(draft.mediaKey) {
+        ExerciseChoreographyCatalog.requiredEquipmentForMediaKeys(listOf(draft.mediaKey))
+    }
+
     Box(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.TopCenter,
@@ -120,20 +160,136 @@ internal fun EditExerciseSheetContent(
                 draft = draft,
                 onDismiss = onDismiss,
             )
+            if (draft.mediaKey.isNotBlank()) {
+                ExerciseAnimationPreviewCard(draft = draft)
+            }
+            if (requiredEquipment.isNotEmpty()) {
+                RoutineEquipmentRow(
+                    equipment = requiredEquipment,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             EditExerciseStepperList(
                 draft = draft,
-                onIntent = onIntent,
+                onAdjustRepetitions = onAdjustRepetitions,
+                onAdjustSets = onAdjustSets,
+                onAdjustHoldSeconds = onAdjustHoldSeconds,
+                onAdjustRepetitionPaceSeconds = onAdjustRepetitionPaceSeconds,
             )
             PractitionerNoteCard(
                 note = draft.practitionerNote,
-                onNoteChange = { note ->
-                    onIntent(RoutineEditorIntent.UpdateDraftPractitionerNote(note))
-                },
+                onNoteChange = onUpdatePractitionerNote,
             )
+            if (copy != null) {
+                ExerciseSetupGuidanceCard(
+                    setupText = stringResource(copy.setupInstruction),
+                    breathingText = stringResource(copy.breathingCue),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             EditExerciseSheetActions(
+                isAlreadyInRoutine = isAlreadyInRoutine,
                 onSave = onSave,
                 onRemove = onRemove,
             )
+        }
+    }
+}
+
+@Composable
+private fun ExerciseAnimationPreviewCard(
+    draft: ExerciseEditDraft,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalAppPalette.current
+    val cycleDurationMs = remember(draft.mode, draft.repetitionPaceSeconds) {
+        if (draft.mode == ExerciseExecutionMode.TIMED_HOLD) {
+            TIMED_HOLD_PREVIEW_CYCLE_MS
+        } else {
+            (draft.repetitionPaceSeconds * 1_000)
+                .coerceIn(MIN_PREVIEW_CYCLE_MS, MAX_PREVIEW_CYCLE_MS)
+        }
+    }
+    val peakHoldRatio = remember(draft.mode, draft.holdSeconds, draft.repetitionPaceSeconds) {
+        if (draft.mode == ExerciseExecutionMode.TIMED_HOLD) {
+            TIMED_HOLD_PREVIEW_PEAK_RATIO
+        } else {
+            val pace = draft.repetitionPaceSeconds.coerceAtLeast(1).toFloat()
+            (draft.holdSeconds.toFloat() / pace).coerceIn(0f, 0.65f)
+        }
+    }
+    val infiniteTransition = rememberInfiniteTransition(label = "exercisePreviewCycle")
+    val cycleProgress by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = cycleDurationMs, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "exercisePreviewProgress",
+    )
+
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = palette.surfaceVariant,
+        border = BorderStroke(1.dp, palette.border),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(204.dp),
+    ) {
+        ExerciseAnimationStage(
+            mediaKey = draft.mediaKey,
+            peakHoldRatio = peakHoldRatio,
+            activeSide = ExerciseSide.LEFT,
+            cycleProgressProvider = { cycleProgress },
+        )
+    }
+}
+
+@Composable
+private fun ExerciseSetupGuidanceCard(
+    setupText: String,
+    breathingText: String,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalAppPalette.current
+
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = palette.surfaceVariant,
+        border = BorderStroke(1.dp, palette.border),
+        modifier = modifier,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = stringResource(Res.string.exercise_preview_setup_label),
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                    color = palette.primary,
+                )
+                Text(
+                    text = setupText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.textPrimary,
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = stringResource(Res.string.exercise_preview_breathing_label),
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                    color = palette.textMuted,
+                )
+                Text(
+                    text = breathingText,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.textMuted,
+                )
+            }
         }
     }
 }
@@ -167,7 +323,10 @@ private fun EditExerciseSheetHeader(
 @Composable
 private fun EditExerciseStepperList(
     draft: ExerciseEditDraft,
-    onIntent: (RoutineEditorIntent) -> Unit,
+    onAdjustRepetitions: (Int) -> Unit,
+    onAdjustSets: (Int) -> Unit,
+    onAdjustHoldSeconds: (Int) -> Unit,
+    onAdjustRepetitionPaceSeconds: (Int) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (draft.mode == ExerciseExecutionMode.REPETITIONS) {
@@ -189,8 +348,8 @@ private fun EditExerciseStepperList(
                 valueLabel = draft.targetRepetitions.toString(),
                 canDecrement = draft.targetRepetitions > RoutineEditorState.MIN_REPETITIONS,
                 canIncrement = draft.targetRepetitions < RoutineEditorState.MAX_REPETITIONS,
-                onDecrement = { onIntent(RoutineEditorIntent.AdjustDraftRepetitions(-1)) },
-                onIncrement = { onIntent(RoutineEditorIntent.AdjustDraftRepetitions(1)) },
+                onDecrement = { onAdjustRepetitions(-1) },
+                onIncrement = { onAdjustRepetitions(1) },
             )
             NumericStepperRow(
                 title = stringResource(Res.string.edit_exercise_sets_title),
@@ -198,8 +357,8 @@ private fun EditExerciseStepperList(
                 valueLabel = draft.sets.toString(),
                 canDecrement = draft.sets > RoutineEditorState.MIN_SETS,
                 canIncrement = draft.sets < RoutineEditorState.MAX_SETS,
-                onDecrement = { onIntent(RoutineEditorIntent.AdjustDraftSets(-1)) },
-                onIncrement = { onIntent(RoutineEditorIntent.AdjustDraftSets(1)) },
+                onDecrement = { onAdjustSets(-1) },
+                onIncrement = { onAdjustSets(1) },
             )
             NumericStepperRow(
                 title = stringResource(Res.string.edit_exercise_hold_peak_title),
@@ -207,8 +366,8 @@ private fun EditExerciseStepperList(
                 valueLabel = stringResource(Res.string.edit_exercise_seconds_value, draft.holdSeconds),
                 canDecrement = draft.holdSeconds > RoutineEditorState.MIN_PEAK_HOLD_SECONDS,
                 canIncrement = draft.holdSeconds < RoutineEditorState.MAX_PEAK_HOLD_SECONDS,
-                onDecrement = { onIntent(RoutineEditorIntent.AdjustDraftHoldSeconds(-1)) },
-                onIncrement = { onIntent(RoutineEditorIntent.AdjustDraftHoldSeconds(1)) },
+                onDecrement = { onAdjustHoldSeconds(-1) },
+                onIncrement = { onAdjustHoldSeconds(1) },
             )
             NumericStepperRow(
                 title = stringResource(Res.string.edit_exercise_rep_pace_title),
@@ -219,8 +378,8 @@ private fun EditExerciseStepperList(
                 ),
                 canDecrement = draft.repetitionPaceSeconds > RoutineEditorState.MIN_REPETITION_PACE_SECONDS,
                 canIncrement = draft.repetitionPaceSeconds < RoutineEditorState.MAX_REPETITION_PACE_SECONDS,
-                onDecrement = { onIntent(RoutineEditorIntent.AdjustDraftRepetitionPaceSeconds(-1)) },
-                onIncrement = { onIntent(RoutineEditorIntent.AdjustDraftRepetitionPaceSeconds(1)) },
+                onDecrement = { onAdjustRepetitionPaceSeconds(-1) },
+                onIncrement = { onAdjustRepetitionPaceSeconds(1) },
             )
         } else {
             NumericStepperRow(
@@ -235,20 +394,8 @@ private fun EditExerciseStepperList(
                 valueLabel = stringResource(Res.string.edit_exercise_seconds_value, draft.holdSeconds),
                 canDecrement = draft.holdSeconds > RoutineEditorState.MIN_TIMED_HOLD_SECONDS,
                 canIncrement = draft.holdSeconds < RoutineEditorState.MAX_TIMED_HOLD_SECONDS,
-                onDecrement = {
-                    onIntent(
-                        RoutineEditorIntent.AdjustDraftHoldSeconds(
-                            -RoutineEditorState.TIMED_HOLD_STEP_SECONDS,
-                        ),
-                    )
-                },
-                onIncrement = {
-                    onIntent(
-                        RoutineEditorIntent.AdjustDraftHoldSeconds(
-                            RoutineEditorState.TIMED_HOLD_STEP_SECONDS,
-                        ),
-                    )
-                },
+                onDecrement = { onAdjustHoldSeconds(-RoutineEditorState.TIMED_HOLD_STEP_SECONDS) },
+                onIncrement = { onAdjustHoldSeconds(RoutineEditorState.TIMED_HOLD_STEP_SECONDS) },
             )
             NumericStepperRow(
                 title = stringResource(Res.string.edit_exercise_sets_title),
@@ -256,8 +403,8 @@ private fun EditExerciseStepperList(
                 valueLabel = draft.sets.toString(),
                 canDecrement = draft.sets > RoutineEditorState.MIN_SETS,
                 canIncrement = draft.sets < RoutineEditorState.MAX_SETS,
-                onDecrement = { onIntent(RoutineEditorIntent.AdjustDraftSets(-1)) },
-                onIncrement = { onIntent(RoutineEditorIntent.AdjustDraftSets(1)) },
+                onDecrement = { onAdjustSets(-1) },
+                onIncrement = { onAdjustSets(1) },
             )
         }
     }
@@ -412,6 +559,7 @@ private fun PractitionerNoteCard(
 
 @Composable
 private fun EditExerciseSheetActions(
+    isAlreadyInRoutine: Boolean,
     onSave: () -> Unit,
     onRemove: () -> Unit,
 ) {
@@ -423,19 +571,27 @@ private fun EditExerciseSheetActions(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         RecoverooPrimaryButton(
-            text = stringResource(Res.string.edit_exercise_save_changes),
+            text = stringResource(
+                if (isAlreadyInRoutine) {
+                    Res.string.edit_exercise_save_changes
+                } else {
+                    Res.string.exercise_preview_add_action
+                },
+            ),
             onClick = onSave,
             modifier = Modifier.fillMaxWidth(),
         )
-        RecoverooDestructiveButton(
-            text = stringResource(Res.string.edit_exercise_remove_action),
-            onClick = onRemove,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        if (isAlreadyInRoutine) {
+            RecoverooDestructiveButton(
+                text = stringResource(Res.string.edit_exercise_remove_action),
+                onClick = onRemove,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 
-@Preview(widthDp = 402, heightDp = 700)
+@Preview(widthDp = 402, heightDp = 820)
 @Composable
 private fun EditExerciseBottomSheetPreview() {
     AppTheme {
@@ -456,8 +612,9 @@ private fun EditExerciseBottomSheetPreview() {
                     holdSeconds = 3,
                     repetitionPaceSeconds = 4,
                     practitionerNote = "Keep hips level. Stop if lower back pinches.",
+                    mediaKey = ExerciseMediaKeys.BIRD_DOG,
                 ),
-                onIntent = {},
+                isAlreadyInRoutine = true,
             )
         }
     }

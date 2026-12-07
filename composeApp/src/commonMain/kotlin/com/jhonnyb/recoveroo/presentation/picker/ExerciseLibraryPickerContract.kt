@@ -4,6 +4,8 @@ import androidx.compose.runtime.Immutable
 import com.jhonnyb.recoveroo.domain.model.BodyArea
 import com.jhonnyb.recoveroo.domain.model.ExerciseEquipment
 import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
+import com.jhonnyb.recoveroo.presentation.editor.ExerciseEditDraft
+import com.jhonnyb.recoveroo.presentation.editor.PickedExerciseConfiguration
 
 @Immutable
 data class ExercisePickerItemUiModel(
@@ -28,7 +30,8 @@ data class ExerciseLibraryPickerState(
     val selectedBodyArea: BodyArea? = null,
     val exercises: List<ExercisePickerItemUiModel> = emptyList(),
     val selectedExerciseIds: List<String> = emptyList(),
-    val previewingExercise: ExercisePickerItemUiModel? = null,
+    val previewingExerciseDraft: ExerciseEditDraft? = null,
+    val isPreviewingExerciseSelected: Boolean = false,
 ) {
     val selectedCount: Int
         get() = selectedExerciseIds.size
@@ -43,10 +46,20 @@ sealed interface ExerciseLibraryPickerIntent {
     data class ToggleExerciseSelection(val exerciseId: String) : ExerciseLibraryPickerIntent
     data class OpenExercisePreview(val exerciseId: String) : ExerciseLibraryPickerIntent
     data object DismissExercisePreview : ExerciseLibraryPickerIntent
+    data class AdjustPreviewRepetitions(val delta: Int) : ExerciseLibraryPickerIntent
+    data class AdjustPreviewSets(val delta: Int) : ExerciseLibraryPickerIntent
+    data class AdjustPreviewHoldSeconds(val delta: Int) : ExerciseLibraryPickerIntent
+    data class AdjustPreviewRepetitionPaceSeconds(val delta: Int) : ExerciseLibraryPickerIntent
+    data class UpdatePreviewPractitionerNote(val note: String) : ExerciseLibraryPickerIntent
+    data object SavePreviewDraft : ExerciseLibraryPickerIntent
+    data object RemovePreviewExercise : ExerciseLibraryPickerIntent
     data object ClearFilters : ExerciseLibraryPickerIntent
     data object ConfirmSelection : ExerciseLibraryPickerIntent
 }
 
 sealed interface ExerciseLibraryPickerEffect {
-    data class ReturnSelection(val selectedExerciseIds: List<String>) : ExerciseLibraryPickerEffect
+    data class ReturnSelection(
+        val selectedExerciseIds: List<String>,
+        val configurations: List<PickedExerciseConfiguration> = emptyList(),
+    ) : ExerciseLibraryPickerEffect
 }

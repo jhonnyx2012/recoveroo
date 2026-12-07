@@ -56,9 +56,13 @@ import com.jhonnyb.recoveroo.platform.SystemBackHandlerEffect
 import com.jhonnyb.recoveroo.presentation.checkin.PostSessionCheckInEffect
 import com.jhonnyb.recoveroo.presentation.checkin.PostSessionCheckInIntent
 import com.jhonnyb.recoveroo.presentation.checkin.PostSessionCheckInViewModel
+import com.jhonnyb.recoveroo.presentation.editor.PickedExercisesResult
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorEffect
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorIntent
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorViewModel
+import com.jhonnyb.recoveroo.presentation.editor.decodePickedExercisesResult
+import com.jhonnyb.recoveroo.presentation.editor.encodePickedExerciseConfigurations
+import com.jhonnyb.recoveroo.presentation.editor.encodePickedExercisesResult
 import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerEffect
 import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerViewModel
 import com.jhonnyb.recoveroo.presentation.player.GuidedSessionPlayerEffect
@@ -93,7 +97,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-const val SELECTED_EXERCISE_IDS_RESULT_KEY: String = "selected_exercise_ids_result"
+const val SELECTED_EXERCISES_RESULT_KEY: String = "selected_exercises_result"
 private const val TAB_SLIDE_DURATION_MS = 280
 private const val TAB_FADE_IN_DURATION_MS = 200
 private const val TAB_FADE_OUT_DURATION_MS = 160
@@ -222,14 +226,22 @@ fun AppNavigationHost(
                     parameters = { parametersOf(destination.routineIdentifier) },
                 )
                 val editorState by editorViewModel.state.collectAsStateWithLifecycle()
-                val pickedExerciseIds by backStackEntry.savedStateHandle
-                    .getStateFlow<List<String>?>(SELECTED_EXERCISE_IDS_RESULT_KEY, null)
+                val pickedExercisesJson by backStackEntry.savedStateHandle
+                    .getStateFlow<String?>(SELECTED_EXERCISES_RESULT_KEY, null)
                     .collectAsStateWithLifecycle()
 
-                LaunchedEffect(pickedExerciseIds) {
-                    val selectedIds = pickedExerciseIds ?: return@LaunchedEffect
-                    editorViewModel.onIntent(RoutineEditorIntent.ApplyPickedExerciseIds(selectedIds))
-                    backStackEntry.savedStateHandle.remove<List<String>>(SELECTED_EXERCISE_IDS_RESULT_KEY)
+                LaunchedEffect(pickedExercisesJson) {
+                    val rawJson = pickedExercisesJson ?: return@LaunchedEffect
+                    val decoded = decodePickedExercisesResult(rawJson)
+                    if (decoded != null) {
+                        editorViewModel.onIntent(
+                            RoutineEditorIntent.ApplyPickedExercises(
+                                selectedExerciseIds = decoded.selectedExerciseIds,
+                                configurations = decoded.configurations,
+                            ),
+                        )
+                    }
+                    backStackEntry.savedStateHandle.remove<String>(SELECTED_EXERCISES_RESULT_KEY)
                 }
 
                 RecoverooModalBottomSheet(
@@ -245,6 +257,9 @@ fun AppNavigationHost(
                                     navigationController.navigate(
                                         AppDestination.ExerciseLibraryPicker(
                                             selectedExerciseIds = effect.selectedExerciseIds,
+                                            initialConfigurationsJson = encodePickedExerciseConfigurations(
+                                                effect.initialConfigurations,
+                                            ),
                                         ),
                                     )
                                 }
@@ -270,7 +285,12 @@ fun AppNavigationHost(
                 val adaptiveLayout = LocalAdaptiveWindowLayout.current
                 val destination = backStackEntry.toRoute<AppDestination.ExerciseLibraryPicker>()
                 val pickerViewModel: ExerciseLibraryPickerViewModel = koinViewModel(
-                    parameters = { parametersOf(destination.selectedExerciseIds) },
+                    parameters = {
+                        parametersOf(
+                            destination.selectedExerciseIds,
+                            destination.initialConfigurationsJson,
+                        )
+                    },
                 )
                 val pickerState by pickerViewModel.state.collectAsStateWithLifecycle()
 
@@ -284,9 +304,15 @@ fun AppNavigationHost(
                         pickerViewModel.effects.collect { effect ->
                             when (effect) {
                                 is ExerciseLibraryPickerEffect.ReturnSelection -> {
+                                    val encodedResult = encodePickedExercisesResult(
+                                        PickedExercisesResult(
+                                            selectedExerciseIds = effect.selectedExerciseIds,
+                                            configurations = effect.configurations,
+                                        ),
+                                    )
                                     navigationController.previousBackStackEntry
                                         ?.savedStateHandle
-                                        ?.set(SELECTED_EXERCISE_IDS_RESULT_KEY, effect.selectedExerciseIds)
+                                        ?.set(SELECTED_EXERCISES_RESULT_KEY, encodedResult)
                                     dismissAnimated { navigationController.popBackStackAnimated() }
                                 }
                             }

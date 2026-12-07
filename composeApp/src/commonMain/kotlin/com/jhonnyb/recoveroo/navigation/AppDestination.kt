@@ -16,6 +16,7 @@ sealed interface AppDestination {
     @Serializable
     data class ExerciseLibraryPicker(
         val selectedExerciseIds: List<String> = emptyList(),
+        val initialConfigurationsJson: String = "",
     ) : AppDestination
 
     @Serializable

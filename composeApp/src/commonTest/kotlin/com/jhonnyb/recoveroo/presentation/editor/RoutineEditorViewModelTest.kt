@@ -93,7 +93,7 @@ class RoutineEditorViewModelTest {
         viewModel.onIntent(RoutineEditorIntent.UpdateName("  lower back recovery  "))
         viewModel.onIntent(RoutineEditorIntent.SelectDailyGoal(3))
         viewModel.onIntent(RoutineEditorIntent.SelectBreakDuration(10))
-        viewModel.onIntent(RoutineEditorIntent.ApplyPickedExerciseIds(listOf("ex-bird-dog")))
+        viewModel.onIntent(RoutineEditorIntent.ApplyPickedExercises(listOf("ex-bird-dog")))
         viewModel.onIntent(RoutineEditorIntent.SaveRoutine())
 
         val saved = routineRepository.getRoutineById("routine-1700000000000")
@@ -146,7 +146,19 @@ class RoutineEditorViewModelTest {
         )
 
         viewModel.onIntent(
-            RoutineEditorIntent.ApplyPickedExerciseIds(listOf("ex-bird-dog", "ex-childs-pose")),
+            RoutineEditorIntent.ApplyPickedExercises(
+                selectedExerciseIds = listOf("ex-bird-dog", "ex-childs-pose"),
+                configurations = listOf(
+                    PickedExerciseConfiguration(
+                        exerciseId = "ex-childs-pose",
+                        targetRepetitions = 1,
+                        sets = 3,
+                        holdSeconds = 45,
+                        repetitionPaceSeconds = 30,
+                        practitionerNote = "Breathe deep",
+                    ),
+                ),
+            ),
         )
 
         val exercises = viewModel.state.value.exercises
@@ -155,7 +167,9 @@ class RoutineEditorViewModelTest {
         assertEquals(3, exercises[0].sets)
         assertEquals(7, exercises[0].repetitionPaceSeconds)
         assertEquals("Keep hips level", exercises[0].practitionerNote)
-        assertEquals(30, exercises[1].holdSeconds)
+        assertEquals(45, exercises[1].holdSeconds)
+        assertEquals(3, exercises[1].sets)
+        assertEquals("Breathe deep", exercises[1].practitionerNote)
         assertEquals(ExerciseExecutionMode.TIMED_HOLD, exercises[1].mode)
     }
 
@@ -167,7 +181,7 @@ class RoutineEditorViewModelTest {
             routineId = null,
             currentTimeMillisProvider = { 5_000L },
         )
-        viewModel.onIntent(RoutineEditorIntent.ApplyPickedExerciseIds(listOf("ex-cat-cow", "ex-bird-dog")))
+        viewModel.onIntent(RoutineEditorIntent.ApplyPickedExercises(listOf("ex-cat-cow", "ex-bird-dog")))
         val firstItemId = viewModel.state.value.exercises.first().id
 
         viewModel.onIntent(RoutineEditorIntent.OpenExerciseEditor(firstItemId))
