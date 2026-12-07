@@ -76,6 +76,7 @@ import com.jhonnyb.recoveroo.ui.components.CompanionPose
 import com.jhonnyb.recoveroo.ui.components.CompanionStreakCard
 import com.jhonnyb.recoveroo.ui.components.DefaultScreenMaxContentWidth
 import com.jhonnyb.recoveroo.ui.components.MainNavigationScaffold
+import com.jhonnyb.recoveroo.ui.components.RecoverooTabScreenScaffold
 import com.jhonnyb.recoveroo.ui.components.RoutineSummaryCard
 import com.jhonnyb.recoveroo.ui.components.TodayRecoverySnapshotCard
 import com.jhonnyb.recoveroo.ui.theme.AdaptiveWindowLayout
@@ -100,22 +101,34 @@ fun TodayHomeScreen(
     val useExpandedDashboard = adaptiveLayout.useTwoPaneLayout &&
         (state.phase == TodayScreenPhase.ACTIVE_ROUTINES || state.phase == TodayScreenPhase.ALL_DONE_TODAY)
 
-    if (useExpandedDashboard) {
-        TodayExpandedTwoPaneLayout(
-            state = state,
-            adaptiveLayout = adaptiveLayout,
-            onIntent = onIntent,
-            scrollToTopTrigger = scrollToTopTrigger,
-            modifier = modifier,
-        )
-    } else {
-        TodayStackedAdaptiveLayout(
-            state = state,
-            adaptiveLayout = adaptiveLayout,
-            onIntent = onIntent,
-            scrollToTopTrigger = scrollToTopTrigger,
-            modifier = modifier,
-        )
+    RecoverooTabScreenScaffold(
+        header = {
+            TodayHeaderRow(
+                greeting = state.greeting,
+                streakDayCount = state.streakDayCount,
+                onOpenSafetyNotice = { onIntent(TodayIntent.OpenSafetyNotice) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        modifier = modifier,
+    ) {
+        if (useExpandedDashboard) {
+            TodayExpandedTwoPaneLayout(
+                state = state,
+                adaptiveLayout = adaptiveLayout,
+                onIntent = onIntent,
+                scrollToTopTrigger = scrollToTopTrigger,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            TodayStackedAdaptiveLayout(
+                state = state,
+                adaptiveLayout = adaptiveLayout,
+                onIntent = onIntent,
+                scrollToTopTrigger = scrollToTopTrigger,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
     }
 }
 
@@ -145,17 +158,13 @@ private fun TodayExpandedTwoPaneLayout(
                 .widthIn(max = adaptiveLayout.contentMaxWidth)
                 .fillMaxSize()
                 .padding(
-                    horizontal = adaptiveLayout.horizontalScreenPadding,
-                    vertical = adaptiveLayout.verticalScreenPadding,
+                    start = adaptiveLayout.horizontalScreenPadding,
+                    end = adaptiveLayout.horizontalScreenPadding,
+                    top = 4.dp,
+                    bottom = adaptiveLayout.verticalScreenPadding,
                 ),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            TodayHeaderRow(
-                greeting = state.greeting,
-                streakDayCount = state.streakDayCount,
-                onOpenSafetyNotice = { onIntent(TodayIntent.OpenSafetyNotice) },
-                modifier = Modifier.fillMaxWidth(),
-            )
             Row(
                 modifier = Modifier
                     .weight(1f)
@@ -241,25 +250,14 @@ private fun TodayStackedAdaptiveLayout(
                 .widthIn(max = adaptiveLayout.contentMaxWidth)
                 .fillMaxSize(),
             contentPadding = PaddingValues(
-                horizontal = adaptiveLayout.horizontalScreenPadding,
-                vertical = adaptiveLayout.verticalScreenPadding,
+                start = adaptiveLayout.horizontalScreenPadding,
+                end = adaptiveLayout.horizontalScreenPadding,
+                top = 4.dp,
+                bottom = adaptiveLayout.verticalScreenPadding,
             ),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            item(
-                key = TODAY_HEADER_KEY,
-                span = { GridItemSpan(maxLineSpan) },
-                contentType = "header",
-            ) {
-                TodayHeaderRow(
-                    greeting = state.greeting,
-                    streakDayCount = state.streakDayCount,
-                    onOpenSafetyNotice = { onIntent(TodayIntent.OpenSafetyNotice) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-
             when (state.phase) {
                 TodayScreenPhase.LOADING -> {
                     item(

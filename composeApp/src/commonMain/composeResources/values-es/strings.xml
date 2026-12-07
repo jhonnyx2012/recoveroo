@@ -576,8 +576,8 @@
     <string name="settings_background_audio_subtitle">Elige qué suena junto con las indicaciones durante una sesión.</string>
     <string name="settings_audio_external_title">Mi música o silencio</string>
     <string name="settings_audio_external_subtitle">Baja suavemente tu música o podcasts durante las indicaciones, o mantiene el silencio.</string>
-    <string name="settings_audio_ambient_title">Lluvia suave</string>
-    <string name="settings_audio_ambient_subtitle">Suave sonido ambiental de lluvia integrado, sin necesidad de apps externas.</string>
+    <string name="settings_audio_ambient_title">Ambiente suave de Recoveroo</string>
+    <string name="settings_audio_ambient_subtitle">Música ambiental suave integrada, sin necesidad de apps externas.</string>
     <string name="settings_voice_heading">GUÍA DE VOZ</string>
     <string name="settings_voice_subtitle">Toca para elegir la voz que anuncia los ejercicios y descansos.</string>
     <string name="settings_voice_change_action">Cambiar</string>

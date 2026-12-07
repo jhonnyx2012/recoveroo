@@ -577,7 +577,7 @@
     <string name="settings_audio_external_title">My Own Music / Silence</string>
     <string name="settings_audio_external_subtitle">Gently lowers your music or podcasts during cues, or stays quiet between them.</string>
     <string name="settings_audio_ambient_title">Recoveroo Soft Ambient</string>
-    <string name="settings_audio_ambient_subtitle">Gentle built-in rain ambiance — no external music app needed.</string>
+    <string name="settings_audio_ambient_subtitle">Soft built-in ambient music — no external music app needed.</string>
     <string name="settings_voice_heading">VOICE GUIDANCE</string>
     <string name="settings_voice_subtitle">Tap to choose the voice that announces exercises and rest cues.</string>
     <string name="settings_voice_change_action">Change</string>

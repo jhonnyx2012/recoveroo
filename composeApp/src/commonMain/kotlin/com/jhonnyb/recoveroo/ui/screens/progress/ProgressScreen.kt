@@ -98,6 +98,7 @@ import com.jhonnyb.recoveroo.presentation.progress.ProgressState
 import com.jhonnyb.recoveroo.ui.components.DefaultScreenMaxContentWidth
 import com.jhonnyb.recoveroo.ui.components.ProgressEmptyCard
 import com.jhonnyb.recoveroo.ui.components.RecoverooScreenHeader
+import com.jhonnyb.recoveroo.ui.components.RecoverooTabScreenScaffold
 import com.jhonnyb.recoveroo.ui.components.WeekDayMarker
 import com.jhonnyb.recoveroo.ui.components.WeeklyActivityRow
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
@@ -134,17 +135,14 @@ fun ProgressScreen(
     scrollToTopTrigger: Int = 0,
 ) {
     val adaptiveLayout = LocalAdaptiveWindowLayout.current
-    Column(
-        modifier = modifier.fillMaxSize().padding(top = adaptiveLayout.verticalScreenPadding),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(ProgressSectionSpacing),
+    RecoverooTabScreenScaffold(
+        header = {
+            RecoverooScreenHeader(
+                title = stringResource(Res.string.progress_title),
+            )
+        },
+        modifier = modifier,
     ) {
-        RecoverooScreenHeader(
-            title = stringResource(Res.string.progress_title),
-            modifier = Modifier
-                .widthIn(max = adaptiveLayout.contentMaxWidth)
-                .padding(horizontal = adaptiveLayout.horizontalScreenPadding),
-        )
         when (state) {
             ProgressState.Empty -> {
                 Box(

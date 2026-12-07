@@ -208,6 +208,7 @@ class AndroidAudioCueService(
                 text = normalizedSpeech,
                 voiceId = voiceId,
                 token = speechToken,
+                forceApplyVoice = true,
             )
         }
     }
@@ -463,10 +464,11 @@ class AndroidAudioCueService(
         text: String,
         voiceId: String?,
         token: Long,
+        forceApplyVoice: Boolean = false,
     ) {
         val isReadyNow = synchronized(ttsLock) { isTtsInitialized && textToSpeech != null }
         if (isReadyNow) {
-            performSpeak(text = text, voiceId = voiceId, token = token)
+            performSpeak(text = text, voiceId = voiceId, token = token, forceApplyVoice = forceApplyVoice)
             return
         }
 
@@ -477,7 +479,7 @@ class AndroidAudioCueService(
                     finishSpeechIfCurrent(token)
                     return@execute
                 }
-                performSpeak(text = text, voiceId = voiceId, token = token)
+                performSpeak(text = text, voiceId = voiceId, token = token, forceApplyVoice = forceApplyVoice)
             }
         }
     }
@@ -486,6 +488,7 @@ class AndroidAudioCueService(
         text: String,
         voiceId: String?,
         token: Long,
+        forceApplyVoice: Boolean = false,
     ) {
         val tts = synchronized(ttsLock) { textToSpeech }
         if (tts == null || !isTtsInitialized) {
@@ -496,7 +499,9 @@ class AndroidAudioCueService(
         runCatching {
             tts.setAudioAttributes(speechAudioAttributes)
             tts.setSpeechRate(AudioCueSpeech.VOICE_SPEECH_RATE)
-            applyVoice(tts, voiceId)
+            synchronized(ttsLock) {
+                applyVoice(tts, voiceId, forceApply = forceApplyVoice)
+            }
 
             val utteranceId = "$UTTERANCE_PREFIX$token"
             synchronized(playbackLock) {
@@ -520,22 +525,36 @@ class AndroidAudioCueService(
         }
     }
 
-    private fun applyVoice(tts: TextToSpeech, voiceId: String?) {
+    private fun applyVoice(
+        tts: TextToSpeech,
+        voiceId: String?,
+        forceApply: Boolean = false,
+    ) {
         val normalizedId = voiceId?.trim()?.takeIf { it.isNotEmpty() }
-        if (normalizedId == lastAppliedVoiceId) return
+        if (!forceApply && normalizedId == lastAppliedVoiceId) return
 
         if (normalizedId != null) {
             val matchedVoice = runCatching {
                 tts.voices?.firstOrNull { it.name == normalizedId }
             }.getOrNull()
             if (matchedVoice != null) {
-                tts.voice = matchedVoice
-                lastAppliedVoiceId = normalizedId
-                return
+                val status = runCatching { tts.setVoice(matchedVoice) }.getOrDefault(TextToSpeech.ERROR)
+                if (status == TextToSpeech.SUCCESS) {
+                    lastAppliedVoiceId = normalizedId
+                    return
+                }
             }
         }
         runCatching {
             val activeLocale = resolveActiveLocale()
+            val defaultVoice = tts.defaultVoice
+            if (defaultVoice != null &&
+                defaultVoice.locale?.language.equals(activeLocale.language, ignoreCase = true) &&
+                tts.setVoice(defaultVoice) == TextToSpeech.SUCCESS
+            ) {
+                lastAppliedVoiceId = null
+                return
+            }
             val candidateLocales = buildList {
                 add(activeLocale)
                 if (activeLocale.language.equals("es", ignoreCase = true)) {
@@ -549,6 +568,13 @@ class AndroidAudioCueService(
                 if (result != TextToSpeech.LANG_MISSING_DATA &&
                     result != TextToSpeech.LANG_NOT_SUPPORTED
                 ) {
+                    val matchingDefault = tts.voices?.firstOrNull { voice ->
+                        !voice.isNetworkConnectionRequired &&
+                            voice.locale?.language.equals(candidate.language, ignoreCase = true)
+                    }
+                    if (matchingDefault != null) {
+                        tts.setVoice(matchingDefault)
+                    }
                     break
                 }
             }

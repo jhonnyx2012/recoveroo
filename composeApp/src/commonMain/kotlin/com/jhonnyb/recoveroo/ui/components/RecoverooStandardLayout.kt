@@ -6,7 +6,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -35,8 +37,46 @@ import com.jhonnyb.recoveroo.generated.resources.routines_new_action
 import com.jhonnyb.recoveroo.generated.resources.routines_subtitle
 import com.jhonnyb.recoveroo.generated.resources.routines_title
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
+import com.jhonnyb.recoveroo.ui.theme.LocalAdaptiveWindowLayout
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
 import org.jetbrains.compose.resources.stringResource
+
+/**
+ * Standardized top-level tab screen container used across Today, Routines, Progress, and Settings.
+ * Keeps the header anchored to the far-left edge on both phones and tablets while allowing
+ * each screen's body content to center within its own readable max width.
+ */
+@Composable
+fun RecoverooTabScreenScaffold(
+    header: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val adaptiveLayout = LocalAdaptiveWindowLayout.current
+
+    Column(
+        modifier = modifier.fillMaxSize(),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = adaptiveLayout.horizontalScreenPadding,
+                    end = adaptiveLayout.horizontalScreenPadding,
+                    top = adaptiveLayout.verticalScreenPadding,
+                    bottom = 12.dp,
+                ),
+        ) {
+            header()
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+            content = content,
+        )
+    }
+}
 
 /**
  * Standardized left-aligned header for all top-level screens (Today, Routines, Progress, Settings).

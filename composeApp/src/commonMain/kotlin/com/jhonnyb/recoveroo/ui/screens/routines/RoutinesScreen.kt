@@ -70,6 +70,7 @@ import com.jhonnyb.recoveroo.ui.components.CompanionPose
 import com.jhonnyb.recoveroo.ui.components.DefaultScreenMaxContentWidth
 import com.jhonnyb.recoveroo.ui.components.MainNavigationScaffold
 import com.jhonnyb.recoveroo.ui.components.RecoverooScreenHeader
+import com.jhonnyb.recoveroo.ui.components.RecoverooTabScreenScaffold
 import com.jhonnyb.recoveroo.ui.components.RecoverooTopBarActionButton
 import com.jhonnyb.recoveroo.ui.components.RoutineEquipmentRow
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
@@ -100,33 +101,34 @@ fun RoutinesScreen(
         }
     }
 
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.TopCenter,
+    RecoverooTabScreenScaffold(
+        header = {
+            RoutinesHeader(
+                onCreateRoutine = { onIntent(RoutinesIntent.CreateNewRoutine) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        modifier = modifier,
     ) {
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(effectiveColumns),
-            state = gridState,
-            modifier = Modifier
-                .widthIn(max = effectiveMaxWidth)
-                .fillMaxSize(),
-            contentPadding = PaddingValues(
-                horizontal = adaptiveLayout.horizontalScreenPadding,
-                vertical = adaptiveLayout.verticalScreenPadding,
-            ),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            item(
-                key = ROUTINES_HEADER_KEY,
-                span = { GridItemSpan(maxLineSpan) },
-                contentType = "header",
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(effectiveColumns),
+                state = gridState,
+                modifier = Modifier
+                    .widthIn(max = effectiveMaxWidth)
+                    .fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = adaptiveLayout.horizontalScreenPadding,
+                    end = adaptiveLayout.horizontalScreenPadding,
+                    top = 4.dp,
+                    bottom = adaptiveLayout.verticalScreenPadding,
+                ),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                RoutinesHeader(
-                    onCreateRoutine = { onIntent(RoutinesIntent.CreateNewRoutine) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
 
             if (state.isLoading) {
                 item(
@@ -179,6 +181,7 @@ fun RoutinesScreen(
                     )
                 }
             }
+        }
         }
     }
 }

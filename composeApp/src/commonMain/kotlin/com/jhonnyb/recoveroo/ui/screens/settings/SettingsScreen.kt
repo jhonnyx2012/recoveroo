@@ -63,6 +63,7 @@ import com.jhonnyb.recoveroo.ui.components.MainNavigationScaffold
 import com.jhonnyb.recoveroo.ui.components.RecoverooPrimaryButton
 import com.jhonnyb.recoveroo.ui.components.RecoverooScreenHeader
 import com.jhonnyb.recoveroo.ui.components.RecoverooSecondaryButton
+import com.jhonnyb.recoveroo.ui.components.RecoverooTabScreenScaffold
 import com.jhonnyb.recoveroo.ui.components.ResponsiveScrollableColumn
 import com.jhonnyb.recoveroo.ui.components.SettingsSectionCard
 import com.jhonnyb.recoveroo.ui.components.ThemePreferenceSection
@@ -108,56 +109,61 @@ fun SettingsScreen(
         )
     }
 
-    ResponsiveScrollableColumn(
-        modifier = modifier.fillMaxSize(),
-        scrollState = scrollState,
-        maxContentWidth = DefaultScreenMaxContentWidth,
-        contentPadding = PaddingValues(
-            horizontal = adaptiveLayout.horizontalScreenPadding,
-            vertical = adaptiveLayout.verticalScreenPadding,
-        ),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+    RecoverooTabScreenScaffold(
+        header = { SettingsHeader() },
+        modifier = modifier,
     ) {
-        SettingsHeader()
+        ResponsiveScrollableColumn(
+            modifier = Modifier.fillMaxSize(),
+            scrollState = scrollState,
+            maxContentWidth = DefaultScreenMaxContentWidth,
+            contentPadding = PaddingValues(
+                start = adaptiveLayout.horizontalScreenPadding,
+                end = adaptiveLayout.horizontalScreenPadding,
+                top = 4.dp,
+                bottom = adaptiveLayout.verticalScreenPadding,
+            ),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            if (!state.isLoaded) {
+                SettingsLoadingCard()
+            } else {
+                ThemePreferenceSection(
+                    selectedTheme = state.themePreference,
+                    onSelectTheme = { theme -> onIntent(SettingsIntent.SelectTheme(theme)) },
+                )
 
-        if (!state.isLoaded) {
-            SettingsLoadingCard()
-        } else {
-            ThemePreferenceSection(
-                selectedTheme = state.themePreference,
-                onSelectTheme = { theme -> onIntent(SettingsIntent.SelectTheme(theme)) },
-            )
+                LanguagePreferenceSection(
+                    selectedLanguage = state.appLanguage,
+                    onSelectLanguage = { language -> onIntent(SettingsIntent.SelectAppLanguage(language)) },
+                )
 
-            LanguagePreferenceSection(
-                selectedLanguage = state.appLanguage,
-                onSelectLanguage = { language -> onIntent(SettingsIntent.SelectAppLanguage(language)) },
-            )
+                BackgroundAudioSection(
+                    selectedMode = state.backgroundAudioMode,
+                    onSelectMode = { mode -> onIntent(SettingsIntent.SelectBackgroundAudioMode(mode)) },
+                )
 
-            BackgroundAudioSection(
-                selectedMode = state.backgroundAudioMode,
-                onSelectMode = { mode -> onIntent(SettingsIntent.SelectBackgroundAudioMode(mode)) },
-            )
+                VoiceGuidanceSummarySection(
+                    selectedVoiceId = state.selectedVoiceId,
+                    selectedVoiceOption = state.selectedVoiceOption,
+                    isLoadingVoices = state.isLoadingVoices,
+                    onOpenVoicePicker = { onIntent(SettingsIntent.OpenVoicePicker) },
+                    onPreviewSelectedVoice = {
+                        onIntent(
+                            SettingsIntent.PreviewVoice(
+                                voiceId = state.selectedVoiceId,
+                                sampleText = previewSampleText,
+                            ),
+                        )
+                    },
+                )
 
-            VoiceGuidanceSummarySection(
-                selectedVoiceId = state.selectedVoiceId,
-                selectedVoiceOption = state.selectedVoiceOption,
-                isLoadingVoices = state.isLoadingVoices,
-                onOpenVoicePicker = { onIntent(SettingsIntent.OpenVoicePicker) },
-                onPreviewSelectedVoice = {
-                    onIntent(
-                        SettingsIntent.PreviewVoice(
-                            voiceId = state.selectedVoiceId,
-                            sampleText = previewSampleText,
-                        ),
-                    )
-                },
-            )
+                SafetyAndAboutSection(
+                    onOpenSafetyNotice = { onIntent(SettingsIntent.OpenSafetyNotice) },
+                )
 
-            SafetyAndAboutSection(
-                onOpenSafetyNotice = { onIntent(SettingsIntent.OpenSafetyNotice) },
-            )
-
-            SettingsPrivacyFooter()
+                SettingsPrivacyFooter()
+            }
         }
     }
 }
@@ -235,61 +241,33 @@ private fun VoiceGuidanceSummarySection(
             .clickable(role = Role.Button, onClick = onOpenVoicePicker)
             .padding(horizontal = 14.dp, vertical = 12.dp)
 
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            if (maxWidth >= 460.dp) {
-                Row(
-                    modifier = cardModifier.heightIn(min = 60.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    VoiceSummaryInfoBlock(
-                        displayTitle = displayTitle,
-                        displaySubtitle = displaySubtitle,
-                        isEnhancedQuality = selectedVoiceOption?.isEnhancedQuality == true,
-                        isResolving = isResolvingSelectedVoice,
-                        modifier = Modifier.weight(1f),
-                    )
-                    RecoverooSecondaryButton(
-                        text = stringResource(Res.string.settings_voice_preview_action),
-                        onClick = onPreviewSelectedVoice,
-                        height = 38.dp,
-                    )
-                    RecoverooPrimaryButton(
-                        text = stringResource(Res.string.settings_voice_change_action),
-                        onClick = onOpenVoicePicker,
-                        height = 38.dp,
-                    )
-                }
-            } else {
-                Column(
-                    modifier = cardModifier,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    VoiceSummaryInfoBlock(
-                        displayTitle = displayTitle,
-                        displaySubtitle = displaySubtitle,
-                        isEnhancedQuality = selectedVoiceOption?.isEnhancedQuality == true,
-                        isResolving = isResolvingSelectedVoice,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        RecoverooSecondaryButton(
-                            text = stringResource(Res.string.settings_voice_preview_action),
-                            onClick = onPreviewSelectedVoice,
-                            height = 38.dp,
-                            modifier = Modifier.weight(1f),
-                        )
-                        RecoverooPrimaryButton(
-                            text = stringResource(Res.string.settings_voice_change_action),
-                            onClick = onOpenVoicePicker,
-                            height = 38.dp,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                }
+        Column(
+            modifier = cardModifier,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            VoiceSummaryInfoBlock(
+                displayTitle = displayTitle,
+                displaySubtitle = displaySubtitle,
+                isEnhancedQuality = selectedVoiceOption?.isEnhancedQuality == true,
+                isResolving = isResolvingSelectedVoice,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                RecoverooSecondaryButton(
+                    text = stringResource(Res.string.settings_voice_preview_action),
+                    onClick = onPreviewSelectedVoice,
+                    height = 38.dp,
+                    modifier = Modifier.weight(1f),
+                )
+                RecoverooPrimaryButton(
+                    text = stringResource(Res.string.settings_voice_change_action),
+                    onClick = onOpenVoicePicker,
+                    height = 38.dp,
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }
@@ -319,43 +297,44 @@ private fun VoiceSummaryInfoBlock(
         }
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = displayTitle,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = palette.textPrimary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                if (isEnhancedQuality) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(9.dp))
-                            .background(palette.secondarySoft)
-                            .padding(horizontal = 8.dp, vertical = 3.dp),
-                    ) {
+            Text(
+                text = displayTitle,
+                style = MaterialTheme.typography.bodyLarge,
+                color = palette.textPrimary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (displaySubtitle != null || isEnhancedQuality) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (displaySubtitle != null) {
                         Text(
-                            text = stringResource(Res.string.settings_voice_enhanced_badge),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = palette.secondary,
+                            text = displaySubtitle,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = palette.textMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
+                    if (isEnhancedQuality) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(9.dp))
+                                .background(palette.secondarySoft)
+                                .padding(horizontal = 8.dp, vertical = 2.dp),
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.settings_voice_enhanced_badge),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = palette.secondary,
+                            )
+                        }
+                    }
                 }
-            }
-            if (displaySubtitle != null) {
-                Text(
-                    text = displaySubtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = palette.textMuted,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
             }
         }
     }
