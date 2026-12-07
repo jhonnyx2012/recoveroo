@@ -72,6 +72,7 @@ import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerIntent
 import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerState
 import com.jhonnyb.recoveroo.presentation.picker.ExercisePickerItemUiModel
 import com.jhonnyb.recoveroo.ui.animation.ExerciseMediaKeys
+import com.jhonnyb.recoveroo.ui.animation.localizedExerciseTitle
 import com.jhonnyb.recoveroo.ui.components.AnimatedSelectionChip
 import com.jhonnyb.recoveroo.ui.components.CalmLoadingPlaceholder
 import com.jhonnyb.recoveroo.ui.components.DefaultScreenMaxContentWidth
@@ -422,7 +423,10 @@ private fun ExerciseCatalogRow(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
-                    text = exercise.name,
+                    text = localizedExerciseTitle(
+                        mediaKey = exercise.mediaKey,
+                        fallbackName = exercise.name,
+                    ),
                     style = MaterialTheme.typography.bodyLarge,
                     color = palette.textPrimary,
                     maxLines = 1,

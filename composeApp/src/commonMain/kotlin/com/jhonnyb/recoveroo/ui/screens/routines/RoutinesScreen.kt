@@ -61,6 +61,8 @@ import com.jhonnyb.recoveroo.navigation.TopLevelDestination
 import com.jhonnyb.recoveroo.presentation.routines.RoutineListItemUiModel
 import com.jhonnyb.recoveroo.presentation.routines.RoutinesIntent
 import com.jhonnyb.recoveroo.presentation.routines.RoutinesState
+import com.jhonnyb.recoveroo.ui.animation.localizedExerciseTargetDescription
+import com.jhonnyb.recoveroo.ui.animation.localizedExerciseTitle
 import com.jhonnyb.recoveroo.ui.components.CalmLoadingPlaceholder
 import com.jhonnyb.recoveroo.ui.components.CompanionFigure
 import com.jhonnyb.recoveroo.ui.components.CompanionPose
@@ -235,6 +237,7 @@ private fun RoutinePlanCard(
             } else {
                 RoutineExercisePreviewLine(
                     previewExerciseNames = routine.previewExerciseNames,
+                    previewExerciseMediaKeys = routine.previewExerciseMediaKeys,
                     hiddenExerciseCount = routine.hiddenExerciseCount,
                 )
             }
@@ -273,11 +276,16 @@ private fun RoutineRichExerciseList(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                val resolvedTitle = localizedExerciseTitle(
+                    mediaKey = summary.mediaKey,
+                    fallbackName = summary.title,
+                )
+                val resolvedTarget = localizedExerciseTargetDescription(summary)
                 Text(
                     text = stringResource(
                         Res.string.routine_exercise_numbered_format,
                         summary.orderNumber,
-                        summary.title,
+                        resolvedTitle,
                     ),
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontWeight = FontWeight.SemiBold,
@@ -291,7 +299,7 @@ private fun RoutineRichExerciseList(
                         .padding(end = 10.dp),
                 )
                 Text(
-                    text = summary.targetDescription,
+                    text = resolvedTarget,
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontSize = 13.sp,
                         fontFeatureSettings = "tnum",
@@ -398,18 +406,23 @@ private fun RoutineMetadataLine(routine: RoutineListItemUiModel) {
 @Composable
 private fun RoutineExercisePreviewLine(
     previewExerciseNames: List<String>,
+    previewExerciseMediaKeys: List<String>,
     hiddenExerciseCount: Int,
 ) {
     val palette = LocalAppPalette.current
+    val localizedNames = previewExerciseNames.mapIndexed { index, fallbackName ->
+        val mediaKey = previewExerciseMediaKeys.getOrElse(index) { "" }
+        localizedExerciseTitle(mediaKey = mediaKey, fallbackName = fallbackName)
+    }
     val previewText = when {
-        previewExerciseNames.isEmpty() -> stringResource(Res.string.routines_empty_exercises_note)
+        localizedNames.isEmpty() -> stringResource(Res.string.routines_empty_exercises_note)
         hiddenExerciseCount > 0 -> stringResource(
             Res.string.routines_exercise_preview_overflow,
-            previewExerciseNames.joinToString(separator = ROUTINE_PREVIEW_SEPARATOR),
+            localizedNames.joinToString(separator = ROUTINE_PREVIEW_SEPARATOR),
             hiddenExerciseCount,
         )
 
-        else -> previewExerciseNames.joinToString(separator = ROUTINE_PREVIEW_SEPARATOR)
+        else -> localizedNames.joinToString(separator = ROUTINE_PREVIEW_SEPARATOR)
     }
 
     Text(

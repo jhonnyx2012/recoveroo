@@ -92,6 +92,8 @@ class AndroidAudioCueService(
     private var ttsReadyDeferred: CompletableDeferred<Boolean>? = null
     private var isTtsInitialized: Boolean = false
     private var lastAppliedVoiceId: String? = VOICE_ID_UNSET
+    @Volatile
+    private var preferredLanguageTag: String? = null
     private val pendingSpeechCallbacks = mutableListOf<(Boolean) -> Unit>()
 
     init {
@@ -210,6 +212,15 @@ class AndroidAudioCueService(
         }
     }
 
+    override fun setPreferredLanguageTag(languageTag: String?) {
+        val normalized = languageTag?.trim()?.takeIf { it.isNotEmpty() }
+        if (preferredLanguageTag == normalized) return
+        preferredLanguageTag = normalized
+        synchronized(ttsLock) {
+            lastAppliedVoiceId = VOICE_ID_UNSET
+        }
+    }
+
     override suspend fun getAvailableVoices(): List<VoiceOption> {
         val ready = ensureTextToSpeechInitialized()
         if (!ready) return emptyList()
@@ -219,7 +230,7 @@ class AndroidAudioCueService(
             val rawVoices = runCatching { tts.voices?.toList().orEmpty() }.getOrDefault(emptyList())
             if (rawVoices.isEmpty()) return@withContext emptyList()
 
-            val currentLocale = Locale.getDefault()
+            val currentLocale = resolveActiveLocale()
             val currentLanguage = currentLocale.language
             val currentLanguageTag = currentLocale.toLanguageTag()
 
@@ -524,7 +535,8 @@ class AndroidAudioCueService(
             }
         }
         runCatching {
-            val localeResult = tts.setLanguage(Locale.getDefault())
+            val activeLocale = resolveActiveLocale()
+            val localeResult = tts.setLanguage(activeLocale)
             if (localeResult == TextToSpeech.LANG_MISSING_DATA ||
                 localeResult == TextToSpeech.LANG_NOT_SUPPORTED
             ) {
@@ -671,12 +683,13 @@ class AndroidAudioCueService(
         localeVoiceNumber: Int,
     ): String {
         val locale = voice.locale
-        val displayLocale = Locale.getDefault()
+        val displayLocale = resolveActiveLocale()
         val languageName = locale?.getDisplayLanguage(displayLocale).orEmpty()
             .replaceFirstChar { if (it.isLowerCase()) it.titlecase(displayLocale) else it.toString() }
         val countryName = locale?.getDisplayCountry(displayLocale).orEmpty()
         val extractedNickname = extractHumanVoiceNickname(voice.name)
-        val voiceLabel = extractedNickname ?: "Voice $localeVoiceNumber"
+        val voiceWord = if (displayLocale.language.equals("es", ignoreCase = true)) "Voz" else "Voice"
+        val voiceLabel = extractedNickname ?: "$voiceWord $localeVoiceNumber"
         return when {
             extractedNickname != null && countryName.isNotEmpty() -> "$extractedNickname · $countryName"
             languageName.isNotEmpty() && countryName.isNotEmpty() -> "$languageName ($countryName) · $voiceLabel"
@@ -695,10 +708,13 @@ class AndroidAudioCueService(
             candidate.all { it.isLetter() } &&
             candidate.any { it.lowercaseChar() in "aeiouy" }
         if (!looksLikeHumanName) return null
-        val displayLocale = Locale.getDefault()
+        val displayLocale = resolveActiveLocale()
         return candidate.lowercase(displayLocale)
             .replaceFirstChar { if (it.isLowerCase()) it.titlecase(displayLocale) else it.toString() }
     }
+
+    private fun resolveActiveLocale(): Locale =
+        preferredLanguageTag?.let { Locale.forLanguageTag(it) } ?: Locale.getDefault()
 
     private fun resolveBundledAudioAssetPath(normalizedKey: String): String? {
         for (extension in SUPPORTED_AUDIO_EXTENSIONS) {

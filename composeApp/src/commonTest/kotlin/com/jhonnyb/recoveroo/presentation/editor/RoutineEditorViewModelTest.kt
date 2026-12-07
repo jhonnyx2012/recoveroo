@@ -94,7 +94,7 @@ class RoutineEditorViewModelTest {
         viewModel.onIntent(RoutineEditorIntent.SelectDailyGoal(3))
         viewModel.onIntent(RoutineEditorIntent.SelectBreakDuration(10))
         viewModel.onIntent(RoutineEditorIntent.ApplyPickedExerciseIds(listOf("ex-bird-dog")))
-        viewModel.onIntent(RoutineEditorIntent.SaveRoutine)
+        viewModel.onIntent(RoutineEditorIntent.SaveRoutine())
 
         val saved = routineRepository.getRoutineById("routine-1700000000000")
         assertNotNull(saved)
@@ -267,7 +267,7 @@ class RoutineEditorViewModelTest {
             viewModel.effects.collect { emittedEffects += it }
         }
 
-        viewModel.onIntent(RoutineEditorIntent.SaveRoutine)
+        viewModel.onIntent(RoutineEditorIntent.SaveRoutine())
         assertFalse(viewModel.state.value.isSaving)
         assertTrue(emittedEffects.isEmpty())
 
@@ -304,13 +304,13 @@ class RoutineEditorViewModelTest {
 
         // Blank name is valid and auto-numbers to "Daily Recovery 2" on save
         assertTrue(viewModel.state.value.canSave)
-        viewModel.onIntent(RoutineEditorIntent.SaveRoutine)
+        viewModel.onIntent(RoutineEditorIntent.SaveRoutine())
         assertEquals("Daily Recovery 2", repository.getRoutineById("routine-5000")?.routine?.name)
 
         // Typing preserves raw casing (no cursor-jump rewrite) while clamping to max length
         viewModel.onIntent(RoutineEditorIntent.UpdateName("morning lower-back/hip recovery"))
         assertEquals("morning lower-back/hip recovery", viewModel.state.value.routineName)
-        viewModel.onIntent(RoutineEditorIntent.SaveRoutine)
+        viewModel.onIntent(RoutineEditorIntent.SaveRoutine())
         assertEquals("Morning Lower-Back/Hip Recovery", repository.getRoutineById("routine-5000")?.routine?.name)
 
         val overlyLongInput = "this routine name is intentionally way longer than forty characters total"

@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.jhonnyb.recoveroo.domain.model.ExerciseSummary
 import com.jhonnyb.recoveroo.domain.model.RoutineOverview
 import com.jhonnyb.recoveroo.generated.resources.Res
+import com.jhonnyb.recoveroo.generated.resources.routine_exercise_numbered_format
 import com.jhonnyb.recoveroo.generated.resources.routine_metadata_summary
 import com.jhonnyb.recoveroo.generated.resources.routine_metadata_summary_empty
 import com.jhonnyb.recoveroo.generated.resources.routine_metadata_summary_single
@@ -33,8 +34,11 @@ import com.jhonnyb.recoveroo.generated.resources.today_completed_badge
 import com.jhonnyb.recoveroo.generated.resources.today_completed_repeat_action
 import com.jhonnyb.recoveroo.generated.resources.today_hidden_exercises_more
 import com.jhonnyb.recoveroo.generated.resources.today_start_session
+import com.jhonnyb.recoveroo.ui.animation.localizedExerciseTargetDescription
+import com.jhonnyb.recoveroo.ui.animation.localizedExerciseTitle
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -162,7 +166,11 @@ private fun RoutineExercisePreviewList(
         }
         if (hiddenExerciseCount > 0) {
             Text(
-                text = stringResource(Res.string.today_hidden_exercises_more, hiddenExerciseCount),
+                text = pluralStringResource(
+                    Res.plurals.today_hidden_exercises_more,
+                    hiddenExerciseCount,
+                    hiddenExerciseCount,
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = palette.textMuted,
             )
@@ -173,13 +181,22 @@ private fun RoutineExercisePreviewList(
 @Composable
 private fun RoutineExercisePreviewRow(exercise: ExerciseSummary) {
     val palette = LocalAppPalette.current
+    val resolvedTitle = localizedExerciseTitle(
+        mediaKey = exercise.mediaKey,
+        fallbackName = exercise.title,
+    )
+    val resolvedTarget = localizedExerciseTargetDescription(exercise)
 
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
-            text = exercise.numberedTitle,
+            text = stringResource(
+                Res.string.routine_exercise_numbered_format,
+                exercise.orderNumber,
+                resolvedTitle,
+            ),
             style = MaterialTheme.typography.bodyLarge,
             color = palette.textPrimary,
             maxLines = 1,
@@ -189,7 +206,7 @@ private fun RoutineExercisePreviewRow(exercise: ExerciseSummary) {
                 .padding(end = 12.dp),
         )
         Text(
-            text = exercise.targetDescription,
+            text = resolvedTarget,
             style = MaterialTheme.typography.bodyMedium,
             color = palette.textMuted,
             maxLines = 1,

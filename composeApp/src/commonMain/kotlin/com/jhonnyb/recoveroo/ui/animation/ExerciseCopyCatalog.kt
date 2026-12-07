@@ -490,6 +490,9 @@ object ExerciseCopyCatalog {
         ),
     )
 
+    fun resolveOrNull(mediaKey: String): ExerciseCopyResources? =
+        copyByMediaKey[mediaKey]
+
     fun resolve(mediaKey: String): ExerciseCopyResources =
         copyByMediaKey[mediaKey] ?: copyByMediaKey.getValue(ExerciseMediaKeys.BIRD_DOG)
 }

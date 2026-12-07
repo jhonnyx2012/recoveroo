@@ -1,5 +1,6 @@
 package com.jhonnyb.recoveroo.domain.repository
 
+import com.jhonnyb.recoveroo.domain.model.AppLanguage
 import com.jhonnyb.recoveroo.domain.model.BackgroundAudioMode
 import com.jhonnyb.recoveroo.domain.model.ThemePreference
 import com.jhonnyb.recoveroo.domain.model.UserPreferences
@@ -13,6 +14,8 @@ interface UserPreferencesRepository {
     suspend fun updateDefaultBreakDurationSeconds(durationSeconds: Int)
 
     suspend fun updateThemePreference(themePreference: ThemePreference)
+
+    suspend fun updateAppLanguage(appLanguage: AppLanguage)
 
     suspend fun updateSelectedVoiceId(voiceId: String?)
 

@@ -1,6 +1,7 @@
 package com.jhonnyb.recoveroo.presentation.settings
 
 import androidx.compose.runtime.Immutable
+import com.jhonnyb.recoveroo.domain.model.AppLanguage
 import com.jhonnyb.recoveroo.domain.model.BackgroundAudioMode
 import com.jhonnyb.recoveroo.domain.model.ThemePreference
 import com.jhonnyb.recoveroo.domain.model.VoiceOption
@@ -9,6 +10,7 @@ import com.jhonnyb.recoveroo.domain.model.VoiceOption
 data class SettingsState(
     val isLoaded: Boolean = false,
     val themePreference: ThemePreference = ThemePreference.SYSTEM,
+    val appLanguage: AppLanguage = AppLanguage.ENGLISH,
     val backgroundAudioMode: BackgroundAudioMode = BackgroundAudioMode.EXTERNAL_OR_SILENCE,
     val selectedVoiceId: String? = null,
     val availableVoices: List<VoiceOption> = emptyList(),
@@ -21,6 +23,7 @@ data class SettingsState(
 
 sealed interface SettingsIntent {
     data class SelectTheme(val themePreference: ThemePreference) : SettingsIntent
+    data class SelectAppLanguage(val appLanguage: AppLanguage) : SettingsIntent
     data class SelectBackgroundAudioMode(val backgroundAudioMode: BackgroundAudioMode) : SettingsIntent
     data object OpenVoicePicker : SettingsIntent
     data object DismissVoicePicker : SettingsIntent

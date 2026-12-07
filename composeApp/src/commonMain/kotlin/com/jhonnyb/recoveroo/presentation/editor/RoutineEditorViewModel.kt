@@ -144,7 +144,7 @@ class RoutineEditorViewModel(
 
             RoutineEditorIntent.SaveExerciseDraft -> handleSaveExerciseDraft()
             RoutineEditorIntent.RemoveEditingExercise -> handleRemoveEditingExercise()
-            RoutineEditorIntent.SaveRoutine -> handleSaveRoutine()
+            is RoutineEditorIntent.SaveRoutine -> handleSaveRoutine(intent.defaultRoutineName)
 
             RoutineEditorIntent.RequestDeleteRoutine -> {
                 if (!mutableState.value.isNewRoutine) {
@@ -227,6 +227,7 @@ class RoutineEditorViewModel(
                     holdSeconds = target.holdSeconds,
                     repetitionPaceSeconds = target.repetitionPaceSeconds,
                     practitionerNote = target.practitionerNote,
+                    mediaKey = target.mediaKey,
                 ),
             )
         }
@@ -265,7 +266,7 @@ class RoutineEditorViewModel(
         }
     }
 
-    private fun handleSaveRoutine() {
+    private fun handleSaveRoutine(defaultRoutineName: String) {
         val snapshot = mutableState.value
         if (!snapshot.canSave) return
 
@@ -296,6 +297,7 @@ class RoutineEditorViewModel(
                 val finalName = RoutineEditorState.resolveRoutineNameForSave(
                     rawName = snapshot.routineName,
                     existingRoutineNames = existingNames,
+                    defaultRoutineName = defaultRoutineName,
                 )
                 val routine = Routine(
                     id = resolvedRoutineId,

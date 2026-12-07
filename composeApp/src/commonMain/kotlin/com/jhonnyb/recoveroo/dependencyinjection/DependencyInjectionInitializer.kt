@@ -22,7 +22,13 @@ import org.koin.dsl.module
 val applicationModule = module {
     single<ExerciseCatalogJsonSource> { ComposeResourceExerciseCatalogJsonSource() }
     single<SessionAudioCueScriptResolver> { ComposeResourceAudioCueScriptResolver() }
-    viewModel { ApplicationShellViewModel(get(), get()) }
+    viewModel {
+        ApplicationShellViewModel(
+            userPreferencesRepository = get(),
+            exerciseCatalogRepository = get(),
+            audioCueService = get(),
+        )
+    }
     viewModel { TodayViewModel(routineRepository = get(), sessionLogRepository = get()) }
     viewModel { RoutinesViewModel(routineRepository = get()) }
     viewModel { ProgressViewModel(sessionLogRepository = get()) }

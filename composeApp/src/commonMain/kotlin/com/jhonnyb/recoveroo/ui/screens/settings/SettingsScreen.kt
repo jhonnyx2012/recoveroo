@@ -6,19 +6,15 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -30,36 +26,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.jhonnyb.recoveroo.domain.model.AppLanguage
 import com.jhonnyb.recoveroo.domain.model.BackgroundAudioMode
 import com.jhonnyb.recoveroo.domain.model.ThemePreference
 import com.jhonnyb.recoveroo.domain.model.VoiceOption
 import com.jhonnyb.recoveroo.generated.resources.Res
-import com.jhonnyb.recoveroo.generated.resources.settings_appearance_heading
-import com.jhonnyb.recoveroo.generated.resources.settings_appearance_subtitle
-import com.jhonnyb.recoveroo.generated.resources.settings_audio_ambient_subtitle
-import com.jhonnyb.recoveroo.generated.resources.settings_audio_ambient_title
-import com.jhonnyb.recoveroo.generated.resources.settings_audio_external_subtitle
-import com.jhonnyb.recoveroo.generated.resources.settings_audio_external_title
-import com.jhonnyb.recoveroo.generated.resources.settings_background_audio_heading
-import com.jhonnyb.recoveroo.generated.resources.settings_background_audio_subtitle
 import com.jhonnyb.recoveroo.generated.resources.settings_loading
 import com.jhonnyb.recoveroo.generated.resources.settings_local_privacy_note
 import com.jhonnyb.recoveroo.generated.resources.settings_safety_heading
 import com.jhonnyb.recoveroo.generated.resources.settings_safety_open_action
 import com.jhonnyb.recoveroo.generated.resources.settings_safety_subtitle
 import com.jhonnyb.recoveroo.generated.resources.settings_safety_title
-import com.jhonnyb.recoveroo.generated.resources.settings_selected_indicator
 import com.jhonnyb.recoveroo.generated.resources.settings_subtitle
-import com.jhonnyb.recoveroo.generated.resources.settings_theme_dark
-import com.jhonnyb.recoveroo.generated.resources.settings_theme_light
-import com.jhonnyb.recoveroo.generated.resources.settings_theme_system
 import com.jhonnyb.recoveroo.generated.resources.settings_title
 import com.jhonnyb.recoveroo.generated.resources.settings_voice_change_action
 import com.jhonnyb.recoveroo.generated.resources.settings_voice_enhanced_badge
@@ -73,13 +55,15 @@ import com.jhonnyb.recoveroo.generated.resources.settings_voice_system_default_t
 import com.jhonnyb.recoveroo.navigation.TopLevelDestination
 import com.jhonnyb.recoveroo.presentation.settings.SettingsIntent
 import com.jhonnyb.recoveroo.presentation.settings.SettingsState
-import com.jhonnyb.recoveroo.ui.components.AnimatedSegmentedControl
-import com.jhonnyb.recoveroo.ui.components.DefaultScreenMaxContentWidth
+import com.jhonnyb.recoveroo.ui.components.BackgroundAudioSection
+import com.jhonnyb.recoveroo.ui.components.LanguagePreferenceSection
 import com.jhonnyb.recoveroo.ui.components.MainNavigationScaffold
 import com.jhonnyb.recoveroo.ui.components.RecoverooPrimaryButton
 import com.jhonnyb.recoveroo.ui.components.RecoverooScreenHeader
 import com.jhonnyb.recoveroo.ui.components.RecoverooSecondaryButton
 import com.jhonnyb.recoveroo.ui.components.ResponsiveScrollableColumn
+import com.jhonnyb.recoveroo.ui.components.SettingsSectionCard
+import com.jhonnyb.recoveroo.ui.components.ThemePreferenceSection
 import com.jhonnyb.recoveroo.ui.dialogs.VoicePickerBottomSheet
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAdaptiveWindowLayout
@@ -124,8 +108,8 @@ fun SettingsScreen(
 
     ResponsiveScrollableColumn(
         modifier = modifier.fillMaxSize(),
-        maxContentWidth = DefaultScreenMaxContentWidth,
         scrollState = scrollState,
+        maxContentWidth = adaptiveLayout.contentMaxWidth,
         contentPadding = PaddingValues(
             horizontal = adaptiveLayout.horizontalScreenPadding,
             vertical = adaptiveLayout.verticalScreenPadding,
@@ -136,10 +120,22 @@ fun SettingsScreen(
 
         if (!state.isLoaded) {
             SettingsLoadingCard()
+        } else if (adaptiveLayout.isMultiColumnSupported) {
+            SettingsTwoColumnSections(
+                state = state,
+                previewSampleText = previewSampleText,
+                onIntent = onIntent,
+            )
+            SettingsPrivacyFooter()
         } else {
             ThemePreferenceSection(
                 selectedTheme = state.themePreference,
                 onSelectTheme = { theme -> onIntent(SettingsIntent.SelectTheme(theme)) },
+            )
+
+            LanguagePreferenceSection(
+                selectedLanguage = state.appLanguage,
+                onSelectLanguage = { language -> onIntent(SettingsIntent.SelectAppLanguage(language)) },
             )
 
             BackgroundAudioSection(
@@ -167,6 +163,59 @@ fun SettingsScreen(
             )
 
             SettingsPrivacyFooter()
+        }
+    }
+}
+
+@Composable
+private fun SettingsTwoColumnSections(
+    state: SettingsState,
+    previewSampleText: String,
+    onIntent: (SettingsIntent) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            ThemePreferenceSection(
+                selectedTheme = state.themePreference,
+                onSelectTheme = { theme -> onIntent(SettingsIntent.SelectTheme(theme)) },
+            )
+            LanguagePreferenceSection(
+                selectedLanguage = state.appLanguage,
+                onSelectLanguage = { language -> onIntent(SettingsIntent.SelectAppLanguage(language)) },
+            )
+            SafetyAndAboutSection(
+                onOpenSafetyNotice = { onIntent(SettingsIntent.OpenSafetyNotice) },
+            )
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            BackgroundAudioSection(
+                selectedMode = state.backgroundAudioMode,
+                onSelectMode = { mode -> onIntent(SettingsIntent.SelectBackgroundAudioMode(mode)) },
+            )
+            VoiceGuidanceSummarySection(
+                selectedVoiceId = state.selectedVoiceId,
+                selectedVoiceOption = state.selectedVoiceOption,
+                isLoadingVoices = state.isLoadingVoices,
+                onOpenVoicePicker = { onIntent(SettingsIntent.OpenVoicePicker) },
+                onPreviewSelectedVoice = {
+                    onIntent(
+                        SettingsIntent.PreviewVoice(
+                            voiceId = state.selectedVoiceId,
+                            sampleText = previewSampleText,
+                        ),
+                    )
+                },
+            )
         }
     }
 }
@@ -211,97 +260,6 @@ private fun SettingsLoadingCard() {
 }
 
 @Composable
-private fun SettingsSectionCard(
-    heading: String,
-    subtitle: String,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val palette = LocalAppPalette.current
-
-    Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = palette.surface,
-        border = BorderStroke(1.dp, palette.border),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = heading,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = palette.textMuted,
-                    modifier = Modifier.semantics { heading() },
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = palette.textMuted,
-                )
-            }
-            content()
-        }
-    }
-}
-
-@Composable
-private fun ThemePreferenceSection(
-    selectedTheme: ThemePreference,
-    onSelectTheme: (ThemePreference) -> Unit,
-) {
-    val themeOptions = listOf(
-        ThemePreference.SYSTEM,
-        ThemePreference.LIGHT,
-        ThemePreference.DARK,
-    )
-    val themeLabels = listOf(
-        stringResource(Res.string.settings_theme_system),
-        stringResource(Res.string.settings_theme_light),
-        stringResource(Res.string.settings_theme_dark),
-    )
-
-    SettingsSectionCard(
-        heading = stringResource(Res.string.settings_appearance_heading),
-        subtitle = stringResource(Res.string.settings_appearance_subtitle),
-    ) {
-        AnimatedSegmentedControl(
-            options = themeLabels,
-            selectedIndex = themeOptions.indexOf(selectedTheme).coerceAtLeast(0),
-            onSelect = { index -> onSelectTheme(themeOptions[index]) },
-            modifier = Modifier.fillMaxWidth(),
-        )
-    }
-}
-
-@Composable
-private fun BackgroundAudioSection(
-    selectedMode: BackgroundAudioMode,
-    onSelectMode: (BackgroundAudioMode) -> Unit,
-) {
-    SettingsSectionCard(
-        heading = stringResource(Res.string.settings_background_audio_heading),
-        subtitle = stringResource(Res.string.settings_background_audio_subtitle),
-    ) {
-        SelectableDescriptionRow(
-            title = stringResource(Res.string.settings_audio_external_title),
-            subtitle = stringResource(Res.string.settings_audio_external_subtitle),
-            isSelected = selectedMode == BackgroundAudioMode.EXTERNAL_OR_SILENCE,
-            onClick = { onSelectMode(BackgroundAudioMode.EXTERNAL_OR_SILENCE) },
-        )
-        SelectableDescriptionRow(
-            title = stringResource(Res.string.settings_audio_ambient_title),
-            subtitle = stringResource(Res.string.settings_audio_ambient_subtitle),
-            isSelected = selectedMode == BackgroundAudioMode.BUILT_IN_CALM_AMBIENT,
-            onClick = { onSelectMode(BackgroundAudioMode.BUILT_IN_CALM_AMBIENT) },
-        )
-    }
-}
-
-@Composable
 private fun VoiceGuidanceSummarySection(
     selectedVoiceId: String?,
     selectedVoiceOption: VoiceOption?,
@@ -335,60 +293,58 @@ private fun VoiceGuidanceSummarySection(
             .clickable(role = Role.Button, onClick = onOpenVoicePicker)
             .padding(horizontal = 14.dp, vertical = 12.dp)
 
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            if (maxWidth >= 460.dp) {
+        if (adaptiveLayout.isMultiColumnSupported) {
+            Row(
+                modifier = cardModifier.heightIn(min = 60.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                VoiceSummaryInfoBlock(
+                    displayTitle = displayTitle,
+                    displaySubtitle = displaySubtitle,
+                    isEnhancedQuality = selectedVoiceOption?.isEnhancedQuality == true,
+                    isResolving = isResolvingSelectedVoice,
+                    modifier = Modifier.weight(1f),
+                )
+                RecoverooSecondaryButton(
+                    text = stringResource(Res.string.settings_voice_preview_action),
+                    onClick = onPreviewSelectedVoice,
+                    height = 38.dp,
+                )
+                RecoverooPrimaryButton(
+                    text = stringResource(Res.string.settings_voice_change_action),
+                    onClick = onOpenVoicePicker,
+                    height = 38.dp,
+                )
+            }
+        } else {
+            Column(
+                modifier = cardModifier,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                VoiceSummaryInfoBlock(
+                    displayTitle = displayTitle,
+                    displaySubtitle = displaySubtitle,
+                    isEnhancedQuality = selectedVoiceOption?.isEnhancedQuality == true,
+                    isResolving = isResolvingSelectedVoice,
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 Row(
-                    modifier = cardModifier.heightIn(min = 60.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    VoiceSummaryInfoBlock(
-                        displayTitle = displayTitle,
-                        displaySubtitle = displaySubtitle,
-                        isEnhancedQuality = selectedVoiceOption?.isEnhancedQuality == true,
-                        isResolving = isResolvingSelectedVoice,
-                        modifier = Modifier.weight(1f),
-                    )
                     RecoverooSecondaryButton(
                         text = stringResource(Res.string.settings_voice_preview_action),
                         onClick = onPreviewSelectedVoice,
                         height = 38.dp,
+                        modifier = Modifier.weight(1f),
                     )
                     RecoverooPrimaryButton(
                         text = stringResource(Res.string.settings_voice_change_action),
                         onClick = onOpenVoicePicker,
                         height = 38.dp,
+                        modifier = Modifier.weight(1f),
                     )
-                }
-            } else {
-                Column(
-                    modifier = cardModifier,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    VoiceSummaryInfoBlock(
-                        displayTitle = displayTitle,
-                        displaySubtitle = displaySubtitle,
-                        isEnhancedQuality = selectedVoiceOption?.isEnhancedQuality == true,
-                        isResolving = isResolvingSelectedVoice,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        RecoverooSecondaryButton(
-                            text = stringResource(Res.string.settings_voice_preview_action),
-                            onClick = onPreviewSelectedVoice,
-                            height = 38.dp,
-                            modifier = Modifier.weight(1f),
-                        )
-                        RecoverooPrimaryButton(
-                            text = stringResource(Res.string.settings_voice_change_action),
-                            onClick = onOpenVoicePicker,
-                            height = 38.dp,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
                 }
             }
         }
@@ -522,75 +478,6 @@ private fun SettingsPrivacyFooter() {
     )
 }
 
-@Composable
-private fun SelectableDescriptionRow(
-    title: String,
-    subtitle: String,
-    isSelected: Boolean,
-    onClick: () -> Unit,
-) {
-    val palette = LocalAppPalette.current
-    val containerColor = if (isSelected) palette.primarySoft else palette.canvas
-    val borderColor = if (isSelected) palette.primary else palette.border
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(containerColor)
-            .border(1.dp, borderColor, RoundedCornerShape(12.dp))
-            .semantics { selected = isSelected }
-            .clickable(role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        SelectionIndicatorDot(isSelected = isSelected)
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = palette.textPrimary,
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = palette.textMuted,
-            )
-        }
-    }
-}
-
-@Composable
-private fun SelectionIndicatorDot(isSelected: Boolean) {
-    val palette = LocalAppPalette.current
-
-    Box(
-        modifier = Modifier
-            .size(22.dp)
-            .clip(CircleShape)
-            .background(if (isSelected) palette.primary else palette.surfaceVariant)
-            .border(
-                width = 1.dp,
-                color = if (isSelected) palette.primary else palette.border,
-                shape = CircleShape,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        if (isSelected) {
-            Text(
-                text = stringResource(Res.string.settings_selected_indicator),
-                style = MaterialTheme.typography.labelSmall,
-                color = palette.onPrimary,
-            )
-        }
-    }
-}
-
 @Preview(widthDp = 1194, heightDp = 834)
 @Composable
 private fun SettingsScreenPreview() {
@@ -604,6 +491,7 @@ private fun SettingsScreenPreview() {
                     state = SettingsState(
                         isLoaded = true,
                         themePreference = ThemePreference.SYSTEM,
+                        appLanguage = AppLanguage.ENGLISH,
                         backgroundAudioMode = BackgroundAudioMode.BUILT_IN_CALM_AMBIENT,
                         selectedVoiceId = "en-us-calm",
                         availableVoices = listOf(

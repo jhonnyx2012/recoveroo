@@ -1,5 +1,22 @@
 package com.jhonnyb.recoveroo.domain.model
 
+enum class AppLanguage(val languageTag: String) {
+    ENGLISH(languageTag = "en"),
+    SPANISH(languageTag = "es"),
+    ;
+
+    companion object {
+        fun fromLanguageTag(languageTag: String?): AppLanguage {
+            val normalizedPrimaryCode = languageTag
+                ?.trim()
+                ?.substringBefore('-')
+                ?.substringBefore('_')
+                ?.lowercase()
+            return entries.firstOrNull { it.languageTag == normalizedPrimaryCode } ?: ENGLISH
+        }
+    }
+}
+
 enum class ThemePreference {
     SYSTEM,
     LIGHT,
@@ -22,6 +39,7 @@ data class UserPreferences(
     val hasAcceptedDisclaimer: Boolean = false,
     val defaultBreakDurationSeconds: Int = BREAK_DURATION_SHORT_SECONDS,
     val themePreference: ThemePreference = ThemePreference.SYSTEM,
+    val appLanguage: AppLanguage = AppLanguage.ENGLISH,
     val selectedVoiceId: String? = null,
     val backgroundAudioMode: BackgroundAudioMode = BackgroundAudioMode.EXTERNAL_OR_SILENCE,
 ) {

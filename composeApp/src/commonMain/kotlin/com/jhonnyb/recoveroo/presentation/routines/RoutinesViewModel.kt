@@ -67,27 +67,41 @@ class RoutinesViewModel(
         }
     }
 
-    private fun RoutineWithExercises.toListItemUiModel(): RoutineListItemUiModel =
-        RoutineListItemUiModel(
+    private fun RoutineWithExercises.toListItemUiModel(): RoutineListItemUiModel {
+        val previewNames = previewExerciseNames()
+        return RoutineListItemUiModel(
             id = routine.id,
             name = routine.name,
             dailyTargetCount = routine.dailyTargetCount,
             exerciseCount = exercises.size,
             estimatedDurationMinutes = estimatedDurationMinutes,
             breakDurationSeconds = routine.breakDurationSeconds,
-            previewExerciseNames = previewExerciseNames(),
+            previewExerciseNames = previewNames,
+            previewExerciseMediaKeys = exercises.take(previewNames.size)
+                .map { it.exercise.mediaKey },
             hiddenExerciseCount = hiddenPreviewExerciseCount(),
             exerciseSummaries = exercises.mapIndexed { index, detail ->
+                val routineExercise = detail.routineExercise
+                val targetValue = when (routineExercise.mode) {
+                    ExerciseExecutionMode.TIMED_HOLD -> routineExercise.holdSeconds
+                    ExerciseExecutionMode.REPETITIONS -> routineExercise.targetRepetitions
+                }
                 ExerciseSummary(
                     orderNumber = index + 1,
                     title = detail.exercise.name,
                     targetDescription = formatTargetDescription(detail),
+                    mediaKey = detail.exercise.mediaKey,
+                    mode = routineExercise.mode,
+                    isBilateral = detail.exercise.isBilateral,
+                    targetValue = targetValue,
+                    sets = routineExercise.sets,
                 )
             },
             requiredEquipment = ExerciseChoreographyCatalog.requiredEquipmentForMediaKeys(
                 exercises.map { it.exercise.mediaKey },
             ),
         )
+    }
 
     private fun formatTargetDescription(detail: RoutineExerciseDetail): String {
         val routineExercise = detail.routineExercise

@@ -148,7 +148,7 @@ internal fun ExercisePreviewSheetContent(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             RecoverooSheetHeader(
-                title = exercise.name,
+                title = stringResource(copy.title),
                 subtitle = metadataLabel,
                 onDismiss = onDismiss,
             )

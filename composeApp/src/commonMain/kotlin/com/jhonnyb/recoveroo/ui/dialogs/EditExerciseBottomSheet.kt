@@ -65,6 +65,7 @@ import com.jhonnyb.recoveroo.generated.resources.edit_exercise_subtitle_unilater
 import com.jhonnyb.recoveroo.presentation.editor.ExerciseEditDraft
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorIntent
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorState
+import com.jhonnyb.recoveroo.ui.animation.localizedExerciseTitle
 import com.jhonnyb.recoveroo.ui.components.CompactFormMaxContentWidth
 import com.jhonnyb.recoveroo.ui.components.RecoverooDestructiveButton
 import com.jhonnyb.recoveroo.ui.components.RecoverooModalBottomSheet
@@ -153,7 +154,10 @@ private fun EditExerciseSheetHeader(
     )
 
     RecoverooSheetHeader(
-        title = draft.name,
+        title = localizedExerciseTitle(
+            mediaKey = draft.mediaKey,
+            fallbackName = draft.name,
+        ),
         subtitle = subtitleText,
         onDismiss = onDismiss,
         modifier = Modifier.padding(bottom = 4.dp),

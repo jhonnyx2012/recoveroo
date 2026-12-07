@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jhonnyb.recoveroo.domain.repository.ExerciseCatalogRepository
 import com.jhonnyb.recoveroo.domain.repository.UserPreferencesRepository
+import com.jhonnyb.recoveroo.domain.service.AudioCueService
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,6 +17,7 @@ import kotlinx.coroutines.launch
 class ApplicationShellViewModel(
     private val userPreferencesRepository: UserPreferencesRepository,
     private val exerciseCatalogRepository: ExerciseCatalogRepository,
+    private val audioCueService: AudioCueService? = null,
 ) : ViewModel() {
 
     private val mutableState = MutableStateFlow(ApplicationShellState())
@@ -30,11 +32,13 @@ class ApplicationShellViewModel(
         }
         viewModelScope.launch {
             userPreferencesRepository.preferences.collect { preferences ->
+                audioCueService?.setPreferredLanguageTag(preferences.appLanguage.languageTag)
                 mutableState.update { currentState ->
                     currentState.copy(
                         isPreferencesLoaded = true,
                         hasAcceptedDisclaimer = preferences.hasAcceptedDisclaimer,
                         themePreference = preferences.themePreference,
+                        appLanguage = preferences.appLanguage,
                     )
                 }
             }

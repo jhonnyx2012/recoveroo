@@ -35,6 +35,7 @@ data class ExerciseEditDraft(
     val holdSeconds: Int,
     val repetitionPaceSeconds: Int,
     val practitionerNote: String,
+    val mediaKey: String = "",
 )
 
 @Immutable
@@ -68,22 +69,24 @@ data class RoutineEditorState(
         fun resolveRoutineNameForSave(
             rawName: String,
             existingRoutineNames: Collection<String> = emptyList(),
+            defaultRoutineName: String = DEFAULT_ROUTINE_NAME,
         ): String {
             val trimmed = rawName.trim()
             if (trimmed.isNotEmpty()) {
                 return formatRoutineName(trimmed)
             }
+            val baseDefaultName = defaultRoutineName.trim().ifEmpty { DEFAULT_ROUTINE_NAME }
             val normalizedExisting = existingRoutineNames
                 .map { it.trim().lowercase() }
                 .toSet()
-            if (DEFAULT_ROUTINE_NAME.lowercase() !in normalizedExisting) {
-                return DEFAULT_ROUTINE_NAME
+            if (baseDefaultName.lowercase() !in normalizedExisting) {
+                return baseDefaultName
             }
             var suffix = 2
-            while ("$DEFAULT_ROUTINE_NAME $suffix".lowercase() in normalizedExisting) {
+            while ("$baseDefaultName $suffix".lowercase() in normalizedExisting) {
                 suffix += 1
             }
-            return "$DEFAULT_ROUTINE_NAME $suffix"
+            return "$baseDefaultName $suffix"
         }
 
         fun formatRoutineName(rawName: String): String {
@@ -136,7 +139,9 @@ sealed interface RoutineEditorIntent {
     data class UpdateDraftPractitionerNote(val note: String) : RoutineEditorIntent
     data object SaveExerciseDraft : RoutineEditorIntent
     data object RemoveEditingExercise : RoutineEditorIntent
-    data object SaveRoutine : RoutineEditorIntent
+    data class SaveRoutine(
+        val defaultRoutineName: String = RoutineEditorState.DEFAULT_ROUTINE_NAME,
+    ) : RoutineEditorIntent
     data object RequestDeleteRoutine : RoutineEditorIntent
     data object DismissDeleteConfirmation : RoutineEditorIntent
     data object ConfirmDeleteRoutine : RoutineEditorIntent

@@ -63,6 +63,11 @@ class AppleAudioCueService : AudioCueService {
     private val backgroundScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var ambientSynthesisJob: Job? = null
     private var cachedAmbientWavData: NSData? = null
+    private var preferredLanguageTag: String? = null
+
+    override fun setPreferredLanguageTag(languageTag: String?) {
+        preferredLanguageTag = languageTag?.trim()?.takeIf { it.isNotEmpty() }
+    }
 
     override fun playCue(
         cueKey: String,
@@ -200,13 +205,14 @@ class AppleAudioCueService : AudioCueService {
     }
 
     override suspend fun getAvailableVoices(): List<VoiceOption> {
-        val (currentLanguageTag, allVoices) = withContext(Dispatchers.Main) {
+        val (systemLanguageTag, allVoices) = withContext(Dispatchers.Main) {
             AVSpeechSynthesisVoice.currentLanguageCode() to AVSpeechSynthesisVoice.speechVoices()
                 .filterIsInstance<AVSpeechSynthesisVoice>()
         }
 
         return withContext(Dispatchers.Default) {
-            val defaultLanguage = currentLanguageTag
+            val activeTag = preferredLanguageTag ?: systemLanguageTag
+            val defaultLanguage = activeTag
                 .substringBefore('-')
                 .substringBefore('_')
                 .ifBlank { NSLocale.currentLocale.languageCode }
@@ -234,7 +240,7 @@ class AppleAudioCueService : AudioCueService {
             bestPerVoice
                 .sortedWith(
                     compareByDescending<AVSpeechSynthesisVoice> { it.quality }
-                        .thenByDescending { it.language.equals(currentLanguageTag, ignoreCase = true) }
+                        .thenByDescending { it.language.equals(activeTag, ignoreCase = true) }
                         .thenByDescending { it.identifier.contains("siri", ignoreCase = true) }
                         .thenBy { it.name }
                         .thenBy { it.language },
@@ -379,8 +385,8 @@ class AppleAudioCueService : AudioCueService {
             AVSpeechSynthesisVoice.voiceWithIdentifier(normalizedVoiceId)?.let { return it }
         }
 
-        val currentLanguageTag = AVSpeechSynthesisVoice.currentLanguageCode()
-        val primaryLanguage = currentLanguageTag
+        val activeLanguageTag = preferredLanguageTag ?: AVSpeechSynthesisVoice.currentLanguageCode()
+        val primaryLanguage = activeLanguageTag
             .substringBefore('-')
             .substringBefore('_')
             .ifBlank { NSLocale.currentLocale.languageCode }
@@ -389,21 +395,23 @@ class AppleAudioCueService : AudioCueService {
             .filterIsInstance<AVSpeechSynthesisVoice>()
             .filterNot { isNoveltyOrRoboticVoice(it) }
 
-        val evanPreferred = naturalVoices
-            .filter {
-                it.language.startsWith(primaryLanguage, ignoreCase = true) &&
-                    it.name.equals(PREFERRED_DEFAULT_VOICE_NAME, ignoreCase = true) &&
-                    it.quality >= AVSpeechSynthesisVoiceQualityEnhanced
-            }
-            .maxByOrNull { it.quality }
-        if (evanPreferred != null) return evanPreferred
+        if (primaryLanguage.equals("en", ignoreCase = true)) {
+            val evanPreferred = naturalVoices
+                .filter {
+                    it.language.startsWith(primaryLanguage, ignoreCase = true) &&
+                        it.name.equals(PREFERRED_DEFAULT_VOICE_NAME, ignoreCase = true) &&
+                        it.quality >= AVSpeechSynthesisVoiceQualityEnhanced
+                }
+                .maxByOrNull { it.quality }
+            if (evanPreferred != null) return evanPreferred
+        }
 
         val voiceQualityComparator = compareBy<AVSpeechSynthesisVoice> { it.quality }
             .thenBy { it.identifier.contains("siri", ignoreCase = true) }
 
         val exactLocalePreferred = naturalVoices
             .filter {
-                it.language.equals(currentLanguageTag, ignoreCase = true) &&
+                it.language.equals(activeLanguageTag, ignoreCase = true) &&
                     (it.quality >= AVSpeechSynthesisVoiceQualityEnhanced ||
                         it.identifier.contains("siri", ignoreCase = true))
             }
@@ -419,7 +427,7 @@ class AppleAudioCueService : AudioCueService {
             .maxWithOrNull(voiceQualityComparator)
         if (sameLanguagePreferred != null) return sameLanguagePreferred
 
-        return AVSpeechSynthesisVoice.voiceWithLanguage(currentLanguageTag)
+        return AVSpeechSynthesisVoice.voiceWithLanguage(activeLanguageTag)
             ?: AVSpeechSynthesisVoice.voiceWithLanguage(primaryLanguage)
     }
 

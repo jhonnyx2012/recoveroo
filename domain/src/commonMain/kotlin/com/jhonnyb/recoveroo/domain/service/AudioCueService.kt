@@ -16,6 +16,8 @@ interface AudioCueService {
 
     suspend fun getAvailableVoices(): List<VoiceOption>
 
+    fun setPreferredLanguageTag(languageTag: String?) = Unit
+
     fun setAmbientPlaybackEnabled(enabled: Boolean)
 
     fun release()

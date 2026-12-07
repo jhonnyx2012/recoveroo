@@ -20,6 +20,7 @@ import androidx.navigation.compose.rememberNavController
 import com.jhonnyb.recoveroo.domain.model.ThemePreference
 import com.jhonnyb.recoveroo.navigation.AppDestination
 import com.jhonnyb.recoveroo.navigation.AppNavigationHost
+import com.jhonnyb.recoveroo.platform.ProvideAppLocale
 import com.jhonnyb.recoveroo.presentation.shell.ApplicationShellEffect
 import com.jhonnyb.recoveroo.presentation.shell.ApplicationShellIntent
 import com.jhonnyb.recoveroo.presentation.shell.ApplicationShellViewModel
@@ -45,64 +46,66 @@ fun AppRoot() {
         ThemePreference.DARK -> true
     }
 
-    AppTheme(darkTheme = isDarkTheme) {
-        val navigationController = rememberNavController()
-        val palette = LocalAppPalette.current
+    ProvideAppLocale(appLanguage = shellState.appLanguage) {
+        AppTheme(darkTheme = isDarkTheme) {
+            val navigationController = rememberNavController()
+            val palette = LocalAppPalette.current
 
-        ObserveShellEffects(
-            shellViewModel = shellViewModel,
-            navigationController = navigationController,
-        )
-
-        if (shellState.isSafetyDialogVisible) {
-            SafetyNoticeDialog(
-                onDismiss = {
-                    shellViewModel.onIntent(ApplicationShellIntent.DismissSafetyDialog)
-                },
+            ObserveShellEffects(
+                shellViewModel = shellViewModel,
+                navigationController = navigationController,
             )
-        }
 
-        var isColdBootSplashVisible by remember {
-            mutableStateOf(ColdBootSplashTracker.shouldShowColdBootSplash())
-        }
-        var hasMinimumSplashElapsed by remember {
-            mutableStateOf(!isColdBootSplashVisible)
-        }
-
-        LaunchedEffect(isColdBootSplashVisible) {
-            if (isColdBootSplashVisible && !hasMinimumSplashElapsed) {
-                delay(COLD_BOOT_SPLASH_MINIMUM_DURATION_MS)
-                hasMinimumSplashElapsed = true
+            if (shellState.isSafetyDialogVisible) {
+                SafetyNoticeDialog(
+                    onDismiss = {
+                        shellViewModel.onIntent(ApplicationShellIntent.DismissSafetyDialog)
+                    },
+                )
             }
-        }
 
-        LaunchedEffect(shellState.isPreferencesLoaded, hasMinimumSplashElapsed) {
-            if (isColdBootSplashVisible && shellState.isPreferencesLoaded && hasMinimumSplashElapsed) {
-                ColdBootSplashTracker.markCompleted()
-                isColdBootSplashVisible = false
+            var isColdBootSplashVisible by remember {
+                mutableStateOf(ColdBootSplashTracker.shouldShowColdBootSplash())
             }
-        }
+            var hasMinimumSplashElapsed by remember {
+                mutableStateOf(!isColdBootSplashVisible)
+            }
 
-        Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = palette.canvas,
-        ) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                ProvideAdaptiveWindowLayout {
-                    if (shellState.isPreferencesLoaded) {
-                        AppNavigationHost(
-                            navigationController = navigationController,
-                            shellState = shellState,
-                            onShellIntent = shellViewModel::onIntent,
-                        )
-                    }
+            LaunchedEffect(isColdBootSplashVisible) {
+                if (isColdBootSplashVisible && !hasMinimumSplashElapsed) {
+                    delay(COLD_BOOT_SPLASH_MINIMUM_DURATION_MS)
+                    hasMinimumSplashElapsed = true
                 }
+            }
 
-                AnimatedVisibility(
-                    visible = isColdBootSplashVisible,
-                    exit = fadeOut(animationSpec = tween(durationMillis = COLD_BOOT_SPLASH_FADE_OUT_MS)),
-                ) {
-                    ColdBootSplashOverlay()
+            LaunchedEffect(shellState.isPreferencesLoaded, hasMinimumSplashElapsed) {
+                if (isColdBootSplashVisible && shellState.isPreferencesLoaded && hasMinimumSplashElapsed) {
+                    ColdBootSplashTracker.markCompleted()
+                    isColdBootSplashVisible = false
+                }
+            }
+
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = palette.canvas,
+            ) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    ProvideAdaptiveWindowLayout {
+                        if (shellState.isPreferencesLoaded) {
+                            AppNavigationHost(
+                                navigationController = navigationController,
+                                shellState = shellState,
+                                onShellIntent = shellViewModel::onIntent,
+                            )
+                        }
+                    }
+
+                    AnimatedVisibility(
+                        visible = isColdBootSplashVisible,
+                        exit = fadeOut(animationSpec = tween(durationMillis = COLD_BOOT_SPLASH_FADE_OUT_MS)),
+                    ) {
+                        ColdBootSplashOverlay()
+                    }
                 }
             }
         }

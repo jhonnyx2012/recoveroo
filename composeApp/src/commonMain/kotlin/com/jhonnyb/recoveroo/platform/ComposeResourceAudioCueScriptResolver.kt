@@ -31,7 +31,9 @@ class ComposeResourceAudioCueScriptResolver : SessionAudioCueScriptResolver {
             when {
                 cleanedName.isEmpty() ->
                     getString(Res.string.audio_cue_start_session_fallback)
-                cleanedName.endsWith("routine", ignoreCase = true) ->
+                cleanedName.endsWith("routine", ignoreCase = true) ||
+                    cleanedName.startsWith("rutina", ignoreCase = true) ||
+                    cleanedName.endsWith("rutina", ignoreCase = true) ->
                     getString(Res.string.audio_cue_start_session, cleanedName)
                 else ->
                     getString(Res.string.audio_cue_start_session_routine, cleanedName)

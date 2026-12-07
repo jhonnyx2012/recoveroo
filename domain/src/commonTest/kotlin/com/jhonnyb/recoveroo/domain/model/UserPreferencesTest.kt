@@ -15,9 +15,21 @@ class UserPreferencesTest {
         assertFalse(preferences.hasAcceptedDisclaimer)
         assertEquals(UserPreferences.BREAK_DURATION_SHORT_SECONDS, preferences.defaultBreakDurationSeconds)
         assertEquals(ThemePreference.SYSTEM, preferences.themePreference)
+        assertEquals(AppLanguage.ENGLISH, preferences.appLanguage)
         assertNull(preferences.selectedVoiceId)
         assertEquals(BackgroundAudioMode.EXTERNAL_OR_SILENCE, preferences.backgroundAudioMode)
         assertFalse(preferences.isBuiltInAmbientEnabled)
+    }
+
+    @Test
+    fun appLanguageFromLanguageTagResolvesSpanishAndFallsBackToEnglish() {
+        assertEquals(AppLanguage.SPANISH, AppLanguage.fromLanguageTag("es"))
+        assertEquals(AppLanguage.SPANISH, AppLanguage.fromLanguageTag("es-MX"))
+        assertEquals(AppLanguage.SPANISH, AppLanguage.fromLanguageTag("ES_ES"))
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.fromLanguageTag("en-US"))
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.fromLanguageTag("fr-FR"))
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.fromLanguageTag(""))
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.fromLanguageTag(null))
     }
 
     @Test

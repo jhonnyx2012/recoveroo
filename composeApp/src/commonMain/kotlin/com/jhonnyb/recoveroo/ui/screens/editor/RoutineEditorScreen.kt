@@ -172,11 +172,12 @@ private fun RoutineEditorTwoPaneLayout(
                 ),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
+            val defaultRoutineName = stringResource(Res.string.routine_editor_name_placeholder)
             RoutineEditorTopBar(
                 isNewRoutine = state.isNewRoutine,
                 canSave = state.canSave,
                 onBack = { onIntent(RoutineEditorIntent.NavigateBack) },
-                onSave = { onIntent(RoutineEditorIntent.SaveRoutine) },
+                onSave = { onIntent(RoutineEditorIntent.SaveRoutine(defaultRoutineName)) },
                 modifier = Modifier.fillMaxWidth(),
             )
             Row(
@@ -276,11 +277,12 @@ private fun RoutineEditorSingleColumnLayout(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = EDITOR_TOP_BAR_KEY, contentType = "top-bar") {
+            val defaultRoutineName = stringResource(Res.string.routine_editor_name_placeholder)
             RoutineEditorTopBar(
                 isNewRoutine = state.isNewRoutine,
                 canSave = state.canSave,
                 onBack = { onIntent(RoutineEditorIntent.NavigateBack) },
-                onSave = { onIntent(RoutineEditorIntent.SaveRoutine) },
+                onSave = { onIntent(RoutineEditorIntent.SaveRoutine(defaultRoutineName)) },
                 modifier = Modifier
                     .widthIn(max = maxColumnWidth)
                     .fillMaxWidth(),

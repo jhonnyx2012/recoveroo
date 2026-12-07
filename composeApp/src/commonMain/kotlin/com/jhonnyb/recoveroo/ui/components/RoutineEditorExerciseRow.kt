@@ -39,6 +39,7 @@ import com.jhonnyb.recoveroo.generated.resources.routine_editor_meta_timed_hold_
 import com.jhonnyb.recoveroo.generated.resources.routine_editor_meta_timed_hold_single_set
 import com.jhonnyb.recoveroo.generated.resources.routines_edit_action
 import com.jhonnyb.recoveroo.presentation.editor.EditableRoutineExerciseUiModel
+import com.jhonnyb.recoveroo.ui.animation.localizedExerciseTitle
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
 import org.jetbrains.compose.resources.stringResource
@@ -73,7 +74,10 @@ fun RoutineEditorExerciseRow(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
-                    text = exercise.name,
+                    text = localizedExerciseTitle(
+                        mediaKey = exercise.mediaKey,
+                        fallbackName = exercise.name,
+                    ),
                     style = MaterialTheme.typography.bodyLarge,
                     color = palette.textPrimary,
                     maxLines = 1,

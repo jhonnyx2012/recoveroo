@@ -1,5 +1,6 @@
 package com.jhonnyb.recoveroo.fakes
 
+import com.jhonnyb.recoveroo.domain.model.AppLanguage
 import com.jhonnyb.recoveroo.domain.model.BackgroundAudioMode
 import com.jhonnyb.recoveroo.domain.model.ThemePreference
 import com.jhonnyb.recoveroo.domain.model.UserPreferences
@@ -30,6 +31,10 @@ class FakeUserPreferencesRepository(
 
     override suspend fun updateThemePreference(themePreference: ThemePreference) {
         preferencesState.update { it.copy(themePreference = themePreference) }
+    }
+
+    override suspend fun updateAppLanguage(appLanguage: AppLanguage) {
+        preferencesState.update { it.copy(appLanguage = appLanguage) }
     }
 
     override suspend fun updateSelectedVoiceId(voiceId: String?) {

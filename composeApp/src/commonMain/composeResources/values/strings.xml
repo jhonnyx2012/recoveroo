@@ -23,8 +23,8 @@
     <string name="today_greeting_afternoon">Good afternoon</string>
     <string name="today_greeting_evening">Good evening</string>
     <string name="today_progress_snapshot_label">THIS WEEK'S RECOVERY</string>
-    <string name="today_progress_snapshot_sessions_pain">%1$d sessions · Avg pain %2$s/10</string>
-    <string name="today_progress_snapshot_single_session_pain">1 session · Pain %1$s/10</string>
+    <string name="today_progress_snapshot_sessions_pain">%1$d sessions · Avg pain %2$s/5</string>
+    <string name="today_progress_snapshot_single_session_pain">1 session · Pain %1$s/5</string>
     <string name="today_progress_snapshot_sessions_only">%1$d sessions this week</string>
     <string name="today_progress_snapshot_single_session">1 session this week</string>
     <string name="today_progress_snapshot_cta">View full progress →</string>
@@ -37,7 +37,10 @@
     <string name="today_companion_subtitle">Steady beats intense. Listen to your body.</string>
     <string name="today_companion_all_done_title">All done for today!</string>
     <string name="today_companion_all_done_subtitle">Great consistency. Rest up and recover well.</string>
-    <string name="today_hidden_exercises_more">+ %1$d more exercise(s)...</string>
+    <plurals name="today_hidden_exercises_more">
+        <item quantity="one">+1 more exercise</item>
+        <item quantity="other">+%1$d more exercises</item>
+    </plurals>
     <string name="today_start_session">▶  Start Session</string>
     <string name="today_completed_badge">✓ %1$s</string>
     <string name="today_completed_repeat_action">✓  Completed · Repeat</string>
@@ -85,7 +88,7 @@
     <string name="player_hold_seconds_suffix"> · %1$ds</string>
     <string name="player_break_label">BREAK</string>
     <string name="player_paused_ring_label">PAUSED</string>
-    <string name="player_transition_paused_subtitle">Paused — tap Resume whenever you’re ready</string>
+    <string name="player_transition_paused_subtitle">Paused — tap Resume whenever you're ready</string>
     <string name="player_break_seconds_format">%1$ds</string>
     <string name="player_up_next_badge">UP NEXT · %1$d OF %2$d</string>
     <string name="player_between_sets_rest_title_format">Quick rest · Set %1$d of %2$d next</string>
@@ -112,7 +115,7 @@
     <string name="player_exit_dialog_keep_going">Keep Going</string>
     <string name="player_exit_dialog_end_session">End Session</string>
     <string name="player_error_not_found_title">Routine Unavailable</string>
-    <string name="player_error_not_found_body">We couldn’t load this routine. Go back to pick another routine or create a new one.</string>
+    <string name="player_error_not_found_body">We couldn't load this routine. Go back to pick another routine or create a new one.</string>
     <string name="player_error_empty_title">No Exercises in Routine</string>
     <string name="player_error_empty_body">Add at least one exercise to this routine before starting a guided session.</string>
     <string name="player_error_go_back_action">Go Back</string>
@@ -528,6 +531,11 @@
     <string name="routine_metadata_summary">%1$d exercises · ~%2$d min · %3$ds breaks</string>
     <string name="routine_metadata_summary_single">1 exercise · ~%1$d min · %2$ds breaks</string>
     <string name="routine_metadata_summary_empty">0 exercises · %1$ds breaks</string>
+    <string name="exercise_target_reps">%1$d reps</string>
+    <string name="exercise_target_reps_bilateral">%1$d / side</string>
+    <string name="exercise_target_hold">%1$d sec</string>
+    <string name="exercise_target_hold_bilateral">%1$ds / side</string>
+    <string name="exercise_target_with_sets">%1$s · %2$d sets</string>
 
     <!-- Guided Session Audio & Voice Cues (TTS) -->
     <string name="audio_cue_start_session">Starting %1$s. Get into position.</string>
@@ -560,20 +568,24 @@
     <string name="settings_theme_system">System</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
+    <string name="settings_language_heading">LANGUAGE</string>
+    <string name="settings_language_subtitle">Choose the language used across Recoveroo and voice cues.</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_spanish">Español</string>
     <string name="settings_background_audio_heading">BACKGROUND AUDIO</string>
     <string name="settings_background_audio_subtitle">Choose what plays alongside voice cues during a session.</string>
     <string name="settings_audio_external_title">My Own Music / Silence</string>
-    <string name="settings_audio_external_subtitle">Gently ducks Spotify, podcasts, or silence during cues.</string>
+    <string name="settings_audio_external_subtitle">Gently lowers your music or podcasts during cues, or stays quiet between them.</string>
     <string name="settings_audio_ambient_title">Recoveroo Soft Ambient</string>
-    <string name="settings_audio_ambient_subtitle">Soft built-in lo-fi rain loop with zero external apps needed.</string>
+    <string name="settings_audio_ambient_subtitle">Gentle built-in rain ambiance — no external music app needed.</string>
     <string name="settings_voice_heading">VOICE GUIDANCE</string>
     <string name="settings_voice_subtitle">Tap to choose the voice that announces exercises and rest cues.</string>
     <string name="settings_voice_change_action">Change</string>
     <string name="settings_voice_sheet_title">Voice Guidance</string>
-    <string name="settings_voice_sheet_subtitle">Showing top-quality voices for your language.</string>
+    <string name="settings_voice_sheet_subtitle">Showing clear voices available for your selected language.</string>
     <string name="settings_voice_sheet_close">×</string>
     <string name="settings_voice_system_default_title">System Default</string>
-    <string name="settings_voice_system_default_subtitle">Uses your device's default speech voice</string>
+    <string name="settings_voice_system_default_subtitle">Uses your device's default speech voice.</string>
     <string name="settings_voice_enhanced_badge">Enhanced</string>
     <string name="settings_voice_preview_action">Preview</string>
     <string name="settings_voice_preview_sample">Take a gentle breath and begin when ready.</string>

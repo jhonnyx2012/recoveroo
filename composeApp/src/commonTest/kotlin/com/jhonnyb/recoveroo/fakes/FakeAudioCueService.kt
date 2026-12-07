@@ -15,6 +15,9 @@ class FakeAudioCueService(
     private val recordedCuesInternal = mutableListOf<RecordedAudioCue>()
     private val recordedPreviewsInternal = mutableListOf<Pair<String?, String>>()
     private val ambientTransitionsInternal = mutableListOf<Boolean>()
+    private val preferredLanguageTagsInternal = mutableListOf<String?>()
+
+    var voicesProvider: ((String?) -> List<VoiceOption>)? = null
 
     val playedCues: List<RecordedAudioCue>
         get() = recordedCuesInternal.toList()
@@ -27,6 +30,12 @@ class FakeAudioCueService(
 
     val ambientTransitions: List<Boolean>
         get() = ambientTransitionsInternal.toList()
+
+    val preferredLanguageTags: List<String?>
+        get() = preferredLanguageTagsInternal.toList()
+
+    var currentPreferredLanguageTag: String? = null
+        private set
 
     var isAmbientEnabled: Boolean = false
         private set
@@ -53,7 +62,13 @@ class FakeAudioCueService(
         recordedPreviewsInternal += (voiceId to sampleText)
     }
 
-    override suspend fun getAvailableVoices(): List<VoiceOption> = availableVoices
+    override suspend fun getAvailableVoices(): List<VoiceOption> =
+        voicesProvider?.invoke(currentPreferredLanguageTag) ?: availableVoices
+
+    override fun setPreferredLanguageTag(languageTag: String?) {
+        currentPreferredLanguageTag = languageTag
+        preferredLanguageTagsInternal += languageTag
+    }
 
     override fun setAmbientPlaybackEnabled(enabled: Boolean) {
         isAmbientEnabled = enabled

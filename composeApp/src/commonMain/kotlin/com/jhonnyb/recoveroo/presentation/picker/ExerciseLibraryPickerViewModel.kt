@@ -6,6 +6,7 @@ import com.jhonnyb.recoveroo.domain.model.BodyArea
 import com.jhonnyb.recoveroo.domain.model.Exercise
 import com.jhonnyb.recoveroo.domain.repository.ExerciseCatalogRepository
 import com.jhonnyb.recoveroo.ui.animation.ExerciseChoreographyCatalog
+import com.jhonnyb.recoveroo.ui.animation.ExerciseCopyCatalog
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,13 +15,20 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 
 class ExerciseLibraryPickerViewModel(
     private val exerciseCatalogRepository: ExerciseCatalogRepository,
     initialSelectedExerciseIds: List<String> = emptyList(),
+    private val localizedTitleResolver: suspend (String) -> String? = { mediaKey ->
+        ExerciseCopyCatalog.resolveOrNull(mediaKey)?.let { copy ->
+            runCatching { getString(copy.title) }.getOrNull()
+        }
+    },
 ) : ViewModel() {
 
     private var allExercises: List<Exercise> = emptyList()
+    private var localizedTitlesByExerciseId: Map<String, String> = emptyMap()
 
     private val mutableState = MutableStateFlow(
         ExerciseLibraryPickerState(
@@ -35,6 +43,12 @@ class ExerciseLibraryPickerViewModel(
     init {
         viewModelScope.launch {
             allExercises = exerciseCatalogRepository.getAllExercises()
+            localizedTitlesByExerciseId = allExercises.mapNotNull { exercise ->
+                localizedTitleResolver(exercise.mediaKey)
+                    ?.trim()
+                    ?.takeIf { it.isNotEmpty() }
+                    ?.let { resolved -> exercise.id to resolved }
+            }.toMap()
             val validExerciseIds = allExercises.map { it.id }.toSet()
             mutableState.update { currentState ->
                 val sanitizedSelection = currentState.selectedExerciseIds
@@ -154,7 +168,7 @@ class ExerciseLibraryPickerViewModel(
         selectedBodyArea: BodyArea?,
         selectedExerciseIds: List<String>,
     ): List<ExercisePickerItemUiModel> {
-        val normalizedQuery = searchQuery.trim()
+        val normalizedQuery = normalizeForSearch(searchQuery)
         val selectedIdSet = selectedExerciseIds.toSet()
         return allExercises
             .asSequence()
@@ -162,9 +176,11 @@ class ExerciseLibraryPickerViewModel(
                 selectedBodyArea == null || exercise.bodyArea == selectedBodyArea
             }
             .filter { exercise ->
-                normalizedQuery.isEmpty() ||
-                    exercise.name.contains(normalizedQuery, ignoreCase = true) ||
-                    exercise.bodyArea.searchableLabel().contains(normalizedQuery, ignoreCase = true)
+                if (normalizedQuery.isEmpty()) return@filter true
+                val localizedTitle = localizedTitlesByExerciseId[exercise.id].orEmpty()
+                normalizeForSearch(exercise.name).contains(normalizedQuery) ||
+                    normalizeForSearch(localizedTitle).contains(normalizedQuery) ||
+                    normalizeForSearch(exercise.bodyArea.searchableLabel()).contains(normalizedQuery)
             }
             .map { exercise ->
                 exercise.toPickerItemUiModel(isSelected = exercise.id in selectedIdSet)
@@ -189,12 +205,32 @@ class ExerciseLibraryPickerViewModel(
         )
 
     private fun BodyArea.searchableLabel(): String = when (this) {
-        BodyArea.LOWER_BACK -> "lower back"
-        BodyArea.HIPS_GLUTES -> "hips glutes"
-        BodyArea.KNEES -> "knees"
-        BodyArea.CALVES_ANKLES -> "calves ankles"
-        BodyArea.CORE -> "core"
-        BodyArea.UPPER_BACK_SHOULDERS -> "upper back shoulders"
-        BodyArea.NECK -> "neck"
+        BodyArea.LOWER_BACK -> "lower back espalda baja lumbar"
+        BodyArea.HIPS_GLUTES -> "hips glutes cadera caderas gluteos"
+        BodyArea.KNEES -> "knees rodilla rodillas"
+        BodyArea.CALVES_ANKLES -> "calves ankles pantorrilla pantorrillas gemelos tobillo tobillos"
+        BodyArea.CORE -> "core abdomen centro"
+        BodyArea.UPPER_BACK_SHOULDERS -> "upper back shoulders espalda alta hombros"
+        BodyArea.NECK -> "neck cuello cervical"
+    }
+
+    private fun normalizeForSearch(raw: String): String {
+        val trimmed = raw.trim().lowercase()
+        if (trimmed.isEmpty()) return ""
+        val builder = StringBuilder(trimmed.length)
+        for (ch in trimmed) {
+            builder.append(
+                when (ch) {
+                    'á', 'à', 'ä', 'â' -> 'a'
+                    'é', 'è', 'ë', 'ê' -> 'e'
+                    'í', 'ì', 'ï', 'î' -> 'i'
+                    'ó', 'ò', 'ö', 'ô' -> 'o'
+                    'ú', 'ù', 'ü', 'û' -> 'u'
+                    'ñ' -> 'n'
+                    else -> ch
+                },
+            )
+        }
+        return builder.toString()
     }
 }

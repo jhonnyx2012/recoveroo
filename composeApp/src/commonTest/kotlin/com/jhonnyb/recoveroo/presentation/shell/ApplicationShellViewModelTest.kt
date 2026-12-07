@@ -1,7 +1,9 @@
 package com.jhonnyb.recoveroo.presentation.shell
 
+import com.jhonnyb.recoveroo.domain.model.AppLanguage
 import com.jhonnyb.recoveroo.domain.model.ThemePreference
 import com.jhonnyb.recoveroo.domain.model.UserPreferences
+import com.jhonnyb.recoveroo.fakes.FakeAudioCueService
 import com.jhonnyb.recoveroo.fakes.FakeExerciseCatalogRepository
 import com.jhonnyb.recoveroo.fakes.FakeUserPreferencesRepository
 import com.jhonnyb.recoveroo.navigation.TopLevelDestination
@@ -80,6 +82,25 @@ class ApplicationShellViewModelTest {
         preferencesRepository.updateThemePreference(ThemePreference.LIGHT)
 
         assertEquals(ThemePreference.LIGHT, viewModel.state.value.themePreference)
+    }
+
+    @Test
+    fun appLanguageUpdatesPropagateToShellStateAndAudioCueService() = runTest {
+        val preferencesRepository = FakeUserPreferencesRepository()
+        val audioCueService = FakeAudioCueService()
+        val viewModel = ApplicationShellViewModel(
+            userPreferencesRepository = preferencesRepository,
+            exerciseCatalogRepository = FakeExerciseCatalogRepository(),
+            audioCueService = audioCueService,
+        )
+
+        assertEquals(AppLanguage.ENGLISH, viewModel.state.value.appLanguage)
+        assertEquals("en", audioCueService.currentPreferredLanguageTag)
+
+        preferencesRepository.updateAppLanguage(AppLanguage.SPANISH)
+
+        assertEquals(AppLanguage.SPANISH, viewModel.state.value.appLanguage)
+        assertEquals("es", audioCueService.currentPreferredLanguageTag)
     }
 
     @Test

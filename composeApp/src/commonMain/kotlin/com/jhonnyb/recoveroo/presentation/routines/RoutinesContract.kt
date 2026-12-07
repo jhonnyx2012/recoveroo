@@ -13,6 +13,7 @@ data class RoutineListItemUiModel(
     val estimatedDurationMinutes: Int,
     val breakDurationSeconds: Int,
     val previewExerciseNames: List<String>,
+    val previewExerciseMediaKeys: List<String> = emptyList(),
     val hiddenExerciseCount: Int,
     val exerciseSummaries: List<ExerciseSummary> = emptyList(),
     val requiredEquipment: List<ExerciseEquipment> = emptyList(),

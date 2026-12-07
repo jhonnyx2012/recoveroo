@@ -1,5 +1,6 @@
 package com.jhonnyb.recoveroo.data.preferences
 
+import com.jhonnyb.recoveroo.domain.model.AppLanguage
 import com.jhonnyb.recoveroo.domain.model.BackgroundAudioMode
 import com.jhonnyb.recoveroo.domain.model.ThemePreference
 import com.jhonnyb.recoveroo.domain.model.UserPreferences
@@ -36,6 +37,7 @@ class DataStoreUserPreferencesRepositoryTest {
             assertFalse(initialPreferences.hasAcceptedDisclaimer)
             assertEquals(UserPreferences.BREAK_DURATION_SHORT_SECONDS, initialPreferences.defaultBreakDurationSeconds)
             assertEquals(ThemePreference.SYSTEM, initialPreferences.themePreference)
+            assertEquals(AppLanguage.ENGLISH, initialPreferences.appLanguage)
             assertNull(initialPreferences.selectedVoiceId)
             assertEquals(BackgroundAudioMode.EXTERNAL_OR_SILENCE, initialPreferences.backgroundAudioMode)
         } finally {
@@ -57,6 +59,7 @@ class DataStoreUserPreferencesRepositoryTest {
         firstRepository.recordDisclaimerAcceptance()
         firstRepository.updateDefaultBreakDurationSeconds(UserPreferences.BREAK_DURATION_LONG_SECONDS)
         firstRepository.updateThemePreference(ThemePreference.DARK)
+        firstRepository.updateAppLanguage(AppLanguage.SPANISH)
         firstRepository.updateSelectedVoiceId("  en-us-x-sfg-local  ")
         firstRepository.updateBackgroundAudioMode(BackgroundAudioMode.BUILT_IN_CALM_AMBIENT)
 
@@ -64,6 +67,7 @@ class DataStoreUserPreferencesRepositoryTest {
         assertTrue(updated.hasAcceptedDisclaimer)
         assertEquals(UserPreferences.BREAK_DURATION_LONG_SECONDS, updated.defaultBreakDurationSeconds)
         assertEquals(ThemePreference.DARK, updated.themePreference)
+        assertEquals(AppLanguage.SPANISH, updated.appLanguage)
         assertEquals("en-us-x-sfg-local", updated.selectedVoiceId)
         assertEquals(BackgroundAudioMode.BUILT_IN_CALM_AMBIENT, updated.backgroundAudioMode)
 
@@ -109,6 +113,27 @@ class DataStoreUserPreferencesRepositoryTest {
                 UserPreferences.BREAK_DURATION_SHORT_SECONDS,
                 repository.preferences.first().defaultBreakDurationSeconds,
             )
+        } finally {
+            storeScope.cancel()
+        }
+    }
+
+    @Test
+    fun freshStoreUsesDefaultAppLanguageProviderWhenUnset() = runTest {
+        val preferencesFile = createTempPreferencesFile()
+        val storeScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+        try {
+            val repository = DataStoreUserPreferencesRepository(
+                dataStore = createAppPreferencesDataStore(scope = storeScope) {
+                    preferencesFile.absolutePath
+                },
+                defaultAppLanguageProvider = { AppLanguage.SPANISH },
+            )
+
+            assertEquals(AppLanguage.SPANISH, repository.preferences.first().appLanguage)
+
+            repository.updateAppLanguage(AppLanguage.ENGLISH)
+            assertEquals(AppLanguage.ENGLISH, repository.preferences.first().appLanguage)
         } finally {
             storeScope.cancel()
         }

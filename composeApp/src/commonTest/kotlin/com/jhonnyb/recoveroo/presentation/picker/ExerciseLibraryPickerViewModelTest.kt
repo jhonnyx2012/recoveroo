@@ -87,6 +87,32 @@ class ExerciseLibraryPickerViewModelTest {
     }
 
     @Test
+    fun searchQueryMatchesLocalizedSpanishTitlesAndBodyAreasAccentInsensitively() = runTest {
+        val localizedCatalog = listOf(
+            catalog[0].copy(mediaKey = "cat_cow"),
+            catalog[2].copy(mediaKey = "glute_bridge"),
+            catalog[3].copy(mediaKey = "wall_slide"),
+        )
+        val spanishTitles = mapOf(
+            "glute_bridge" to "Puente de Glúteos",
+            "cat_cow" to "Gato-Vaca",
+        )
+        val viewModel = ExerciseLibraryPickerViewModel(
+            exerciseCatalogRepository = FakeExerciseCatalogRepository(localizedCatalog),
+            localizedTitleResolver = { mediaKey -> spanishTitles[mediaKey] },
+        )
+
+        viewModel.onIntent(ExerciseLibraryPickerIntent.UpdateSearchQuery("gluteos"))
+        assertEquals(listOf("ex-glute-bridge"), viewModel.state.value.exercises.map { it.id })
+
+        viewModel.onIntent(ExerciseLibraryPickerIntent.UpdateSearchQuery("hombros"))
+        assertEquals(listOf("ex-wall-slide"), viewModel.state.value.exercises.map { it.id })
+
+        viewModel.onIntent(ExerciseLibraryPickerIntent.UpdateSearchQuery("gato"))
+        assertEquals(listOf("ex-cat-cow"), viewModel.state.value.exercises.map { it.id })
+    }
+
+    @Test
     fun bodyAreaChipCombinesWithSearchAndClearFiltersRestoresFullCatalog() = runTest {
         val viewModel = ExerciseLibraryPickerViewModel(
             exerciseCatalogRepository = FakeExerciseCatalogRepository(catalog),

@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.jhonnyb.recoveroo.domain.model.AppLanguage
 import com.jhonnyb.recoveroo.domain.model.BackgroundAudioMode
 import com.jhonnyb.recoveroo.domain.model.ThemePreference
 import com.jhonnyb.recoveroo.domain.model.UserPreferences
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.map
 
 class DataStoreUserPreferencesRepository(
     private val dataStore: DataStore<Preferences>,
+    private val defaultAppLanguageProvider: () -> AppLanguage = { AppLanguage.ENGLISH },
 ) : UserPreferencesRepository {
 
     override val preferences: Flow<UserPreferences> = dataStore.data
@@ -37,6 +39,7 @@ class DataStoreUserPreferencesRepository(
                         ?: UserPreferences.BREAK_DURATION_SHORT_SECONDS,
                 ),
                 themePreference = parseThemePreference(storedPreferences[THEME_PREFERENCE_KEY]),
+                appLanguage = parseAppLanguage(storedPreferences[APP_LANGUAGE_KEY]),
                 selectedVoiceId = UserPreferences.normalizeVoiceId(storedPreferences[SELECTED_VOICE_ID_KEY]),
                 backgroundAudioMode = parseBackgroundAudioMode(storedPreferences[BACKGROUND_AUDIO_MODE_KEY]),
             )
@@ -62,6 +65,12 @@ class DataStoreUserPreferencesRepository(
         }
     }
 
+    override suspend fun updateAppLanguage(appLanguage: AppLanguage) {
+        dataStore.edit { mutablePreferences ->
+            mutablePreferences[APP_LANGUAGE_KEY] = appLanguage.name
+        }
+    }
+
     override suspend fun updateSelectedVoiceId(voiceId: String?) {
         val normalizedVoiceId = UserPreferences.normalizeVoiceId(voiceId)
         dataStore.edit { mutablePreferences ->
@@ -82,6 +91,9 @@ class DataStoreUserPreferencesRepository(
     private fun parseThemePreference(rawValue: String?): ThemePreference =
         ThemePreference.entries.firstOrNull { it.name == rawValue } ?: ThemePreference.SYSTEM
 
+    private fun parseAppLanguage(rawValue: String?): AppLanguage =
+        AppLanguage.entries.firstOrNull { it.name == rawValue } ?: defaultAppLanguageProvider()
+
     private fun parseBackgroundAudioMode(rawValue: String?): BackgroundAudioMode =
         BackgroundAudioMode.entries.firstOrNull { it.name == rawValue }
             ?: BackgroundAudioMode.EXTERNAL_OR_SILENCE
@@ -90,6 +102,7 @@ class DataStoreUserPreferencesRepository(
         val DISCLAIMER_ACCEPTED_KEY = booleanPreferencesKey("disclaimer_accepted")
         val DEFAULT_BREAK_DURATION_SECONDS_KEY = intPreferencesKey("default_break_duration_seconds")
         val THEME_PREFERENCE_KEY = stringPreferencesKey("theme_preference")
+        val APP_LANGUAGE_KEY = stringPreferencesKey("app_language")
         val SELECTED_VOICE_ID_KEY = stringPreferencesKey("selected_voice_id")
         val BACKGROUND_AUDIO_MODE_KEY = stringPreferencesKey("background_audio_mode")
     }

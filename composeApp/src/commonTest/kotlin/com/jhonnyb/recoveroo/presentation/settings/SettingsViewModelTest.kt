@@ -1,5 +1,6 @@
 package com.jhonnyb.recoveroo.presentation.settings
 
+import com.jhonnyb.recoveroo.domain.model.AppLanguage
 import com.jhonnyb.recoveroo.domain.model.BackgroundAudioMode
 import com.jhonnyb.recoveroo.domain.model.ThemePreference
 import com.jhonnyb.recoveroo.domain.model.UserPreferences
@@ -185,5 +186,46 @@ class SettingsViewModelTest {
 
         assertEquals<List<SettingsEffect>>(listOf(SettingsEffect.OpenSafetyNotice), emittedEffects)
         collector.cancel()
+    }
+
+    @Test
+    fun selectingAppLanguagePersistsUpdatesAudioLocaleReloadsVoicesAndResetsIncompatibleVoice() = runTest {
+        val spanishVoices = listOf(
+            VoiceOption(
+                id = "es-mx-paulina",
+                displayName = "Paulina",
+                localeTag = "es-MX",
+                isEnhancedQuality = true,
+            ),
+        )
+        val preferencesRepository = FakeUserPreferencesRepository(
+            initialPreferences = UserPreferences(
+                appLanguage = AppLanguage.ENGLISH,
+                selectedVoiceId = "en-us-calm",
+            ),
+        )
+        val audioCueService = FakeAudioCueService().apply {
+            voicesProvider = { tag ->
+                if (tag == "es") spanishVoices else sampleVoices
+            }
+        }
+        val viewModel = SettingsViewModel(
+            userPreferencesRepository = preferencesRepository,
+            audioCueService = audioCueService,
+        )
+
+        assertEquals(AppLanguage.ENGLISH, viewModel.state.value.appLanguage)
+        assertEquals("en-us-calm", viewModel.state.value.selectedVoiceId)
+        assertEquals(sampleVoices, viewModel.state.value.availableVoices)
+
+        viewModel.onIntent(SettingsIntent.SelectAppLanguage(AppLanguage.SPANISH))
+
+        val updated = viewModel.state.value
+        assertEquals(AppLanguage.SPANISH, updated.appLanguage)
+        assertEquals(AppLanguage.SPANISH, preferencesRepository.currentPreferences.appLanguage)
+        assertEquals("es", audioCueService.currentPreferredLanguageTag)
+        assertEquals(spanishVoices, updated.availableVoices)
+        assertNull(updated.selectedVoiceId)
+        assertNull(preferencesRepository.currentPreferences.selectedVoiceId)
     }
 }

@@ -182,10 +182,20 @@ class TodayViewModel(
         completedSessionsToday = completedSessionsToday,
         dailyTargetSessions = routine.dailyTargetCount,
         exercises = exercises.mapIndexed { index, detail ->
+            val routineExercise = detail.routineExercise
+            val targetValue = when (routineExercise.mode) {
+                ExerciseExecutionMode.TIMED_HOLD -> routineExercise.holdSeconds
+                ExerciseExecutionMode.REPETITIONS -> routineExercise.targetRepetitions
+            }
             ExerciseSummary(
                 orderNumber = index + 1,
                 title = detail.exercise.name,
                 targetDescription = formatTargetDescription(detail),
+                mediaKey = detail.exercise.mediaKey,
+                mode = routineExercise.mode,
+                isBilateral = detail.exercise.isBilateral,
+                targetValue = targetValue,
+                sets = routineExercise.sets,
             )
         },
         requiredEquipment = ExerciseChoreographyCatalog.requiredEquipmentForMediaKeys(
