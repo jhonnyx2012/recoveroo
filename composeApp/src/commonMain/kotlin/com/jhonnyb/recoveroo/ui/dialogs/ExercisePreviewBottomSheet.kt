@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -57,6 +58,7 @@ import com.jhonnyb.recoveroo.ui.components.ExerciseAnimationStage
 import com.jhonnyb.recoveroo.ui.components.RecoverooModalBottomSheet
 import com.jhonnyb.recoveroo.ui.components.RecoverooPrimaryButton
 import com.jhonnyb.recoveroo.ui.components.RecoverooSecondaryButton
+import com.jhonnyb.recoveroo.ui.components.RecoverooSheetHeader
 import com.jhonnyb.recoveroo.ui.components.RoutineEquipmentRow
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
@@ -140,11 +142,12 @@ internal fun ExercisePreviewSheetContent(
             modifier = Modifier
                 .widthIn(max = CompactFormMaxContentWidth)
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            ExercisePreviewHeader(
+            RecoverooSheetHeader(
                 title = exercise.name,
                 subtitle = metadataLabel,
                 onDismiss = onDismiss,
@@ -181,60 +184,6 @@ internal fun ExercisePreviewSheetContent(
                 isSelected = exercise.isSelected,
                 onClick = onToggleSelection,
                 modifier = Modifier.fillMaxWidth(),
-            )
-        }
-    }
-}
-
-@Composable
-private fun ExercisePreviewHeader(
-    title: String,
-    subtitle: String,
-    onDismiss: () -> Unit,
-) {
-    val palette = LocalAppPalette.current
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                ),
-                color = palette.textPrimary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = palette.textMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-        Box(
-            modifier = Modifier
-                .size(34.dp)
-                .clip(CircleShape)
-                .background(palette.surfaceVariant)
-                .clickable(onClick = onDismiss),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = stringResource(Res.string.edit_exercise_close_action),
-                style = MaterialTheme.typography.titleMedium,
-                color = palette.textPrimary,
             )
         }
     }

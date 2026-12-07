@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -53,8 +54,8 @@ class RoutineEditorViewModel(
     fun onIntent(intent: RoutineEditorIntent) {
         when (intent) {
             is RoutineEditorIntent.UpdateName -> {
-                val formattedName = RoutineEditorState.formatRoutineName(intent.name)
-                mutableState.update { it.copy(routineName = formattedName) }
+                val clampedName = intent.name.take(RoutineEditorState.MAX_ROUTINE_NAME_LENGTH)
+                mutableState.update { it.copy(routineName = clampedName) }
             }
 
             is RoutineEditorIntent.SelectDailyGoal -> {
@@ -270,14 +271,6 @@ class RoutineEditorViewModel(
 
         val nowMilliseconds = currentTimeMillisProvider()
         val resolvedRoutineId = routineId ?: "routine-$nowMilliseconds"
-        val routine = Routine(
-            id = resolvedRoutineId,
-            name = snapshot.routineName.trim(),
-            dailyTargetCount = snapshot.dailyTargetCount,
-            breakDurationSeconds = snapshot.breakDurationSeconds,
-            createdAtEpochMilliseconds = existingCreatedAtEpochMilliseconds ?: nowMilliseconds,
-            isArchived = false,
-        )
         val routineExercises = snapshot.exercises.mapIndexed { index, item ->
             RoutineExercise(
                 id = item.id,
@@ -296,6 +289,22 @@ class RoutineEditorViewModel(
         mutableState.update { it.copy(isSaving = true) }
         viewModelScope.launch {
             val saved = try {
+                val existingNames = routineRepository.getActiveRoutines()
+                    .first()
+                    .filter { it.routine.id != resolvedRoutineId }
+                    .map { it.routine.name }
+                val finalName = RoutineEditorState.resolveRoutineNameForSave(
+                    rawName = snapshot.routineName,
+                    existingRoutineNames = existingNames,
+                )
+                val routine = Routine(
+                    id = resolvedRoutineId,
+                    name = finalName,
+                    dailyTargetCount = snapshot.dailyTargetCount,
+                    breakDurationSeconds = snapshot.breakDurationSeconds,
+                    createdAtEpochMilliseconds = existingCreatedAtEpochMilliseconds ?: nowMilliseconds,
+                    isArchived = false,
+                )
                 routineRepository.saveRoutine(routine = routine, exercises = routineExercises)
                 true
             } catch (cancellation: CancellationException) {

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -45,6 +46,7 @@ import com.jhonnyb.recoveroo.generated.resources.settings_voice_system_default_s
 import com.jhonnyb.recoveroo.generated.resources.settings_voice_system_default_title
 import com.jhonnyb.recoveroo.ui.components.CompactFormMaxContentWidth
 import com.jhonnyb.recoveroo.ui.components.RecoverooModalBottomSheet
+import com.jhonnyb.recoveroo.ui.components.RecoverooSheetHeader
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
 import org.jetbrains.compose.resources.stringResource
@@ -95,11 +97,16 @@ internal fun VoicePickerSheetContent(
             modifier = Modifier
                 .widthIn(max = CompactFormMaxContentWidth)
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            VoicePickerHeader(onDismiss = onDismiss)
+            RecoverooSheetHeader(
+                title = stringResource(Res.string.settings_voice_sheet_title),
+                subtitle = stringResource(Res.string.settings_voice_sheet_subtitle),
+                onDismiss = onDismiss,
+            )
 
             if (isLoadingVoices) {
                 VoicePickerLoadingState()
@@ -149,50 +156,6 @@ internal fun VoicePickerSheetContent(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun VoicePickerHeader(onDismiss: () -> Unit) {
-    val palette = LocalAppPalette.current
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Top,
-    ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(
-                text = stringResource(Res.string.settings_voice_sheet_title),
-                style = MaterialTheme.typography.titleLarge,
-                color = palette.textPrimary,
-            )
-            Text(
-                text = stringResource(Res.string.settings_voice_sheet_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = palette.textMuted,
-            )
-        }
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(CircleShape)
-                .background(palette.surface)
-                .border(1.dp, palette.border, CircleShape)
-                .clickable(role = Role.Button, onClick = onDismiss),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = stringResource(Res.string.settings_voice_sheet_close),
-                style = MaterialTheme.typography.titleMedium,
-                color = palette.textPrimary,
-            )
         }
     }
 }

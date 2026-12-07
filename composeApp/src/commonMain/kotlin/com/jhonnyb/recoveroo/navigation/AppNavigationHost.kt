@@ -230,7 +230,7 @@ fun AppNavigationHost(
                     onDismissRequest = { navigationController.popBackStackAnimated() },
                     scrimColor = Color.Transparent,
                     sheetMaxWidth = if (adaptiveLayout.useTwoPaneLayout) 760.dp else BottomSheetDefaults.SheetMaxWidth,
-                    modifier = Modifier.fillMaxHeight(if (adaptiveLayout.useTwoPaneLayout) 0.88f else 0.92f),
+                    sheetHeightFraction = if (adaptiveLayout.useTwoPaneLayout) 0.88f else 0.92f,
                 ) { dismissAnimated ->
                     LaunchedEffect(editorViewModel) {
                         editorViewModel.effects.collect { effect ->
@@ -272,7 +272,7 @@ fun AppNavigationHost(
                     onDismissRequest = { navigationController.popBackStackAnimated() },
                     scrimColor = Color.Transparent,
                     sheetMaxWidth = if (adaptiveLayout.useTwoPaneLayout) 760.dp else BottomSheetDefaults.SheetMaxWidth,
-                    modifier = Modifier.fillMaxHeight(if (adaptiveLayout.useTwoPaneLayout) 0.88f else 0.92f),
+                    sheetHeightFraction = if (adaptiveLayout.useTwoPaneLayout) 0.88f else 0.92f,
                 ) { dismissAnimated ->
                     LaunchedEffect(pickerViewModel) {
                         pickerViewModel.effects.collect { effect ->

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -68,6 +69,7 @@ import com.jhonnyb.recoveroo.ui.components.CompactFormMaxContentWidth
 import com.jhonnyb.recoveroo.ui.components.RecoverooDestructiveButton
 import com.jhonnyb.recoveroo.ui.components.RecoverooModalBottomSheet
 import com.jhonnyb.recoveroo.ui.components.RecoverooPrimaryButton
+import com.jhonnyb.recoveroo.ui.components.RecoverooSheetHeader
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
 import com.jhonnyb.recoveroo.ui.theme.labelResource
@@ -108,6 +110,7 @@ internal fun EditExerciseSheetContent(
             modifier = Modifier
                 .widthIn(max = CompactFormMaxContentWidth)
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -139,7 +142,6 @@ private fun EditExerciseSheetHeader(
     draft: ExerciseEditDraft,
     onDismiss: () -> Unit,
 ) {
-    val palette = LocalAppPalette.current
     val areaLabel = stringResource(draft.bodyArea.labelResource())
     val subtitleText = stringResource(
         if (draft.isBilateral) {
@@ -150,48 +152,12 @@ private fun EditExerciseSheetHeader(
         areaLabel,
     )
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(
-                text = draft.name,
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                ),
-                color = palette.textPrimary,
-            )
-            Text(
-                text = subtitleText,
-                style = MaterialTheme.typography.bodyMedium,
-                color = palette.textMuted,
-            )
-        }
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(CircleShape)
-                .background(palette.surfaceVariant)
-                .clickable(onClick = onDismiss),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = stringResource(Res.string.edit_exercise_close_action),
-                style = MaterialTheme.typography.titleMedium,
-                color = palette.textPrimary,
-            )
-        }
-    }
+    RecoverooSheetHeader(
+        title = draft.name,
+        subtitle = subtitleText,
+        onDismiss = onDismiss,
+        modifier = Modifier.padding(bottom = 4.dp),
+    )
 }
 
 @Composable

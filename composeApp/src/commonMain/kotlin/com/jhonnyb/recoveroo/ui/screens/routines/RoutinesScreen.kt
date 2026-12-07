@@ -64,6 +64,7 @@ import com.jhonnyb.recoveroo.ui.components.CompanionFigure
 import com.jhonnyb.recoveroo.ui.components.CompanionPose
 import com.jhonnyb.recoveroo.ui.components.DefaultScreenMaxContentWidth
 import com.jhonnyb.recoveroo.ui.components.MainNavigationScaffold
+import com.jhonnyb.recoveroo.ui.components.RecoverooScreenHeader
 import com.jhonnyb.recoveroo.ui.components.RecoverooTopBarActionButton
 import com.jhonnyb.recoveroo.ui.components.RoutineEquipmentRow
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
@@ -173,35 +174,17 @@ private fun RoutinesHeader(
     onCreateRoutine: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val palette = LocalAppPalette.current
-
-    Row(
+    RecoverooScreenHeader(
+        title = stringResource(Res.string.routines_title),
+        subtitle = stringResource(Res.string.routines_subtitle),
         modifier = modifier,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            Text(
-                text = stringResource(Res.string.routines_title),
-                style = MaterialTheme.typography.headlineLarge,
-                color = palette.textPrimary,
+        trailingAction = {
+            RecoverooTopBarActionButton(
+                text = stringResource(Res.string.routines_new_action),
+                onClick = onCreateRoutine,
             )
-            Text(
-                text = stringResource(Res.string.routines_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = palette.textMuted,
-            )
-        }
-        RecoverooTopBarActionButton(
-            text = stringResource(Res.string.routines_new_action),
-            onClick = onCreateRoutine,
-        )
-    }
+        },
+    )
 }
 
 @Composable

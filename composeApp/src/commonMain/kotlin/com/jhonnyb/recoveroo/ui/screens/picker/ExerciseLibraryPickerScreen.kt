@@ -75,7 +75,9 @@ import com.jhonnyb.recoveroo.ui.animation.ExerciseMediaKeys
 import com.jhonnyb.recoveroo.ui.components.AnimatedSelectionChip
 import com.jhonnyb.recoveroo.ui.components.CalmLoadingPlaceholder
 import com.jhonnyb.recoveroo.ui.components.DefaultScreenMaxContentWidth
+import com.jhonnyb.recoveroo.ui.components.RecoverooEmptyStateCard
 import com.jhonnyb.recoveroo.ui.components.RecoverooSecondaryButton
+import com.jhonnyb.recoveroo.ui.components.RecoverooSheetHeader
 import com.jhonnyb.recoveroo.ui.components.RecoverooTopBarActionButton
 import com.jhonnyb.recoveroo.ui.dialogs.ExercisePreviewBottomSheet
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
@@ -247,34 +249,22 @@ private fun ExercisePickerTopBar(
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val palette = LocalAppPalette.current
     val doneLabel = if (selectedCount > 0) {
         stringResource(Res.string.exercise_picker_done_count, selectedCount)
     } else {
         stringResource(Res.string.exercise_picker_done)
     }
 
-    Row(
+    RecoverooSheetHeader(
+        title = stringResource(Res.string.exercise_picker_title),
         modifier = modifier,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(Res.string.exercise_picker_title),
-            style = MaterialTheme.typography.titleLarge.copy(
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold,
-            ),
-            color = palette.textPrimary,
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = 12.dp),
-        )
-        RecoverooTopBarActionButton(
-            text = doneLabel,
-            onClick = onConfirm,
-        )
-    }
+        trailingAction = {
+            RecoverooTopBarActionButton(
+                text = doneLabel,
+                onClick = onConfirm,
+            )
+        },
+    )
 }
 
 @Composable
@@ -511,41 +501,21 @@ private fun EmptySearchStateCard(
     onClearFilters: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val palette = LocalAppPalette.current
-
-    Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = palette.surface,
-        border = BorderStroke(1.dp, palette.border),
+    RecoverooEmptyStateCard(
+        title = stringResource(Res.string.exercise_picker_empty_title),
+        subtitle = stringResource(Res.string.exercise_picker_empty_subtitle),
         modifier = modifier,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Text(
-                text = stringResource(Res.string.exercise_picker_empty_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = palette.textPrimary,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = stringResource(Res.string.exercise_picker_empty_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = palette.textMuted,
-                textAlign = TextAlign.Center,
-            )
-            if (hasActiveFilters) {
+        action = if (hasActiveFilters) {
+            {
                 RecoverooSecondaryButton(
                     text = stringResource(Res.string.exercise_picker_clear_filters),
                     onClick = onClearFilters,
                 )
             }
-        }
-    }
+        } else {
+            null
+        },
+    )
 }
 
 @Composable

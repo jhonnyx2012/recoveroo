@@ -63,12 +63,13 @@ import com.jhonnyb.recoveroo.generated.resources.routine_editor_save_action
 import com.jhonnyb.recoveroo.presentation.editor.EditableRoutineExerciseUiModel
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorIntent
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorState
-import com.jhonnyb.recoveroo.ui.components.AnimatedSelectionChip
+import com.jhonnyb.recoveroo.ui.components.AnimatedSegmentedControl
 import com.jhonnyb.recoveroo.ui.components.CalmLoadingPlaceholder
 import com.jhonnyb.recoveroo.ui.components.DefaultScreenMaxContentWidth
 import com.jhonnyb.recoveroo.ui.components.RecoverooDestructiveButton
-import com.jhonnyb.recoveroo.ui.components.RecoverooGhostButton
+import com.jhonnyb.recoveroo.ui.components.RecoverooEmptyStateCard
 import com.jhonnyb.recoveroo.ui.components.RecoverooSecondaryButton
+import com.jhonnyb.recoveroo.ui.components.RecoverooSheetHeader
 import com.jhonnyb.recoveroo.ui.components.RecoverooTopBarActionButton
 import com.jhonnyb.recoveroo.ui.components.RoutineEditorExerciseRow
 import com.jhonnyb.recoveroo.ui.components.RoutineEquipmentRow
@@ -371,35 +372,23 @@ private fun RoutineEditorTopBar(
     onSave: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val palette = LocalAppPalette.current
-
-    Row(
+    RecoverooSheetHeader(
+        title = stringResource(
+            if (isNewRoutine) {
+                Res.string.routine_editor_new_title
+            } else {
+                Res.string.routine_editor_edit_title
+            },
+        ),
         modifier = modifier,
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RecoverooGhostButton(
-            text = stringResource(Res.string.navigation_back_action),
-            onClick = onBack,
-            contentColor = if (palette.isDark) palette.primary else palette.textMuted,
-        )
-        Text(
-            text = stringResource(
-                if (isNewRoutine) {
-                    Res.string.routine_editor_new_title
-                } else {
-                    Res.string.routine_editor_edit_title
-                },
-            ),
-            style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp),
-            color = palette.textPrimary,
-        )
-        RecoverooTopBarActionButton(
-            text = stringResource(Res.string.routine_editor_save_action),
-            onClick = onSave,
-            enabled = canSave,
-        )
-    }
+        trailingAction = {
+            RecoverooTopBarActionButton(
+                text = stringResource(Res.string.routine_editor_save_action),
+                onClick = onSave,
+                enabled = canSave,
+            )
+        },
+    )
 }
 
 @Composable
@@ -434,16 +423,15 @@ private fun RoutineScheduleRow(
                     ),
                     color = palette.textMuted,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    RoutineEditorState.DAILY_GOAL_OPTIONS.forEach { option ->
-                        AnimatedSelectionChip(
-                            label = stringResource(Res.string.routine_editor_daily_goal_pill, option),
-                            selected = dailyTargetCount == option,
-                            onClick = { onSelectDailyGoal(option) },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
+                val dailyGoalLabels = RoutineEditorState.DAILY_GOAL_OPTIONS.map { option ->
+                    stringResource(Res.string.routine_editor_daily_goal_pill, option)
                 }
+                AnimatedSegmentedControl(
+                    options = dailyGoalLabels,
+                    selectedIndex = RoutineEditorState.DAILY_GOAL_OPTIONS.indexOf(dailyTargetCount).coerceAtLeast(0),
+                    onSelect = { index -> onSelectDailyGoal(RoutineEditorState.DAILY_GOAL_OPTIONS[index]) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
 
@@ -465,16 +453,15 @@ private fun RoutineScheduleRow(
                     ),
                     color = palette.textMuted,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    RoutineEditorState.BREAK_DURATION_OPTIONS.forEach { option ->
-                        AnimatedSelectionChip(
-                            label = stringResource(Res.string.routine_editor_break_pill, option),
-                            selected = breakDurationSeconds == option,
-                            onClick = { onSelectBreakDuration(option) },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
+                val breakLabels = RoutineEditorState.BREAK_DURATION_OPTIONS.map { option ->
+                    stringResource(Res.string.routine_editor_break_pill, option)
                 }
+                AnimatedSegmentedControl(
+                    options = breakLabels,
+                    selectedIndex = RoutineEditorState.BREAK_DURATION_OPTIONS.indexOf(breakDurationSeconds).coerceAtLeast(0),
+                    onSelect = { index -> onSelectBreakDuration(RoutineEditorState.BREAK_DURATION_OPTIONS[index]) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }
@@ -482,35 +469,11 @@ private fun RoutineScheduleRow(
 
 @Composable
 private fun EmptyExercisesCard(modifier: Modifier = Modifier) {
-    val palette = LocalAppPalette.current
-
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = palette.surface,
-        border = BorderStroke(1.dp, palette.border),
+    RecoverooEmptyStateCard(
+        title = stringResource(Res.string.routine_editor_empty_exercises_title),
+        subtitle = stringResource(Res.string.routine_editor_empty_exercises_subtitle),
         modifier = modifier,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(
-                text = stringResource(Res.string.routine_editor_empty_exercises_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = palette.textPrimary,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = stringResource(Res.string.routine_editor_empty_exercises_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = palette.textMuted,
-                textAlign = TextAlign.Center,
-            )
-        }
-    }
+    )
 }
 
 @Composable

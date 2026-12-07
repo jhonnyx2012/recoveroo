@@ -50,7 +50,7 @@ data class RoutineEditorState(
     val isSaving: Boolean = false,
 ) {
     val canSave: Boolean
-        get() = routineName.isNotBlank() && !isSaving
+        get() = !isSaving
 
     val requiredEquipment: List<ExerciseEquipment>
         get() = ExerciseChoreographyCatalog.requiredEquipmentForMediaKeys(
@@ -59,10 +59,32 @@ data class RoutineEditorState(
 
     companion object {
         const val MAX_ROUTINE_NAME_LENGTH: Int = 40
+        const val DEFAULT_ROUTINE_NAME: String = "Daily Recovery"
         const val DEFAULT_DAILY_TARGET_COUNT: Int = 2
         const val DEFAULT_BREAK_DURATION_SECONDS: Int = 8
         val DAILY_GOAL_OPTIONS: List<Int> = listOf(1, 2, 3)
         val BREAK_DURATION_OPTIONS: List<Int> = listOf(5, 8, 10)
+
+        fun resolveRoutineNameForSave(
+            rawName: String,
+            existingRoutineNames: Collection<String> = emptyList(),
+        ): String {
+            val trimmed = rawName.trim()
+            if (trimmed.isNotEmpty()) {
+                return formatRoutineName(trimmed)
+            }
+            val normalizedExisting = existingRoutineNames
+                .map { it.trim().lowercase() }
+                .toSet()
+            if (DEFAULT_ROUTINE_NAME.lowercase() !in normalizedExisting) {
+                return DEFAULT_ROUTINE_NAME
+            }
+            var suffix = 2
+            while ("$DEFAULT_ROUTINE_NAME $suffix".lowercase() in normalizedExisting) {
+                suffix += 1
+            }
+            return "$DEFAULT_ROUTINE_NAME $suffix"
+        }
 
         fun formatRoutineName(rawName: String): String {
             val clamped = rawName.take(MAX_ROUTINE_NAME_LENGTH)

@@ -72,6 +72,9 @@ import com.jhonnyb.recoveroo.presentation.settings.SettingsIntent
 import com.jhonnyb.recoveroo.presentation.settings.SettingsState
 import com.jhonnyb.recoveroo.ui.components.AnimatedSegmentedControl
 import com.jhonnyb.recoveroo.ui.components.MainNavigationScaffold
+import com.jhonnyb.recoveroo.ui.components.RecoverooPrimaryButton
+import com.jhonnyb.recoveroo.ui.components.RecoverooScreenHeader
+import com.jhonnyb.recoveroo.ui.components.RecoverooSecondaryButton
 import com.jhonnyb.recoveroo.ui.components.ResponsiveScrollableColumn
 import com.jhonnyb.recoveroo.ui.dialogs.VoicePickerBottomSheet
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
@@ -213,21 +216,10 @@ private fun SettingsTwoColumnSections(
 
 @Composable
 private fun SettingsHeader() {
-    val palette = LocalAppPalette.current
-
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            text = stringResource(Res.string.settings_title),
-            style = MaterialTheme.typography.headlineLarge,
-            color = palette.textPrimary,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(
-            text = stringResource(Res.string.settings_subtitle),
-            style = MaterialTheme.typography.bodyMedium,
-            color = palette.textMuted,
-        )
-    }
+    RecoverooScreenHeader(
+        title = stringResource(Res.string.settings_title),
+        subtitle = stringResource(Res.string.settings_subtitle),
+    )
 }
 
 @Composable
@@ -360,6 +352,7 @@ private fun VoiceGuidanceSummarySection(
     onOpenVoicePicker: () -> Unit,
     onPreviewSelectedVoice: () -> Unit,
 ) {
+    val adaptiveLayout = LocalAdaptiveWindowLayout.current
     val palette = LocalAppPalette.current
     val isResolvingSelectedVoice = selectedVoiceId != null && selectedVoiceOption == null && isLoadingVoices
     val displayTitle = when {
@@ -377,86 +370,134 @@ private fun VoiceGuidanceSummarySection(
         heading = stringResource(Res.string.settings_voice_heading),
         subtitle = stringResource(Res.string.settings_voice_subtitle),
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 60.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(palette.canvas)
-                .border(1.dp, palette.border, RoundedCornerShape(12.dp))
-                .clickable(role = Role.Button, onClick = onOpenVoicePicker)
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (isResolvingSelectedVoice) {
-                CircularProgressIndicator(
-                    color = palette.primary,
-                    strokeWidth = 2.dp,
-                    modifier = Modifier.size(18.dp),
+        val cardModifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(palette.canvas)
+            .border(1.dp, palette.border, RoundedCornerShape(12.dp))
+            .clickable(role = Role.Button, onClick = onOpenVoicePicker)
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+
+        if (adaptiveLayout.isMultiColumnSupported) {
+            Row(
+                modifier = cardModifier.heightIn(min = 60.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                VoiceSummaryInfoBlock(
+                    displayTitle = displayTitle,
+                    displaySubtitle = displaySubtitle,
+                    isEnhancedQuality = selectedVoiceOption?.isEnhancedQuality == true,
+                    isResolving = isResolvingSelectedVoice,
+                    modifier = Modifier.weight(1f),
+                )
+                RecoverooSecondaryButton(
+                    text = stringResource(Res.string.settings_voice_preview_action),
+                    onClick = onPreviewSelectedVoice,
+                    height = 38.dp,
+                )
+                RecoverooPrimaryButton(
+                    text = stringResource(Res.string.settings_voice_change_action),
+                    onClick = onOpenVoicePicker,
+                    height = 38.dp,
                 )
             }
+        } else {
             Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                modifier = cardModifier,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                VoiceSummaryInfoBlock(
+                    displayTitle = displayTitle,
+                    displaySubtitle = displaySubtitle,
+                    isEnhancedQuality = selectedVoiceOption?.isEnhancedQuality == true,
+                    isResolving = isResolvingSelectedVoice,
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = displayTitle,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = palette.textPrimary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
+                    RecoverooSecondaryButton(
+                        text = stringResource(Res.string.settings_voice_preview_action),
+                        onClick = onPreviewSelectedVoice,
+                        height = 38.dp,
+                        modifier = Modifier.weight(1f),
                     )
-                    if (selectedVoiceOption?.isEnhancedQuality == true) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(9.dp))
-                                .background(palette.secondarySoft)
-                                .padding(horizontal = 8.dp, vertical = 3.dp),
-                        ) {
-                            Text(
-                                text = stringResource(Res.string.settings_voice_enhanced_badge),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = palette.secondary,
-                            )
-                        }
-                    }
-                }
-                if (displaySubtitle != null) {
-                    Text(
-                        text = displaySubtitle,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = palette.textMuted,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
+                    RecoverooPrimaryButton(
+                        text = stringResource(Res.string.settings_voice_change_action),
+                        onClick = onOpenVoicePicker,
+                        height = 38.dp,
+                        modifier = Modifier.weight(1f),
                     )
                 }
             }
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(9.dp))
-                    .background(palette.surfaceVariant)
-                    .border(1.dp, palette.border, RoundedCornerShape(9.dp))
-                    .clickable(role = Role.Button, onClick = onPreviewSelectedVoice)
-                    .padding(horizontal = 10.dp, vertical = 7.dp),
-                contentAlignment = Alignment.Center,
+        }
+    }
+}
+
+@Composable
+private fun VoiceSummaryInfoBlock(
+    displayTitle: String,
+    displaySubtitle: String?,
+    isEnhancedQuality: Boolean,
+    isResolving: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val palette = LocalAppPalette.current
+
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (isResolving) {
+            CircularProgressIndicator(
+                color = palette.primary,
+                strokeWidth = 2.dp,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = stringResource(Res.string.settings_voice_preview_action),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = palette.primary,
+                    text = displayTitle,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = palette.textPrimary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (isEnhancedQuality) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(9.dp))
+                            .background(palette.secondarySoft)
+                            .padding(horizontal = 8.dp, vertical = 3.dp),
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.settings_voice_enhanced_badge),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = palette.secondary,
+                        )
+                    }
+                }
+            }
+            if (displaySubtitle != null) {
+                Text(
+                    text = displaySubtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = palette.textMuted,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-            Text(
-                text = stringResource(Res.string.settings_voice_change_action),
-                style = MaterialTheme.typography.labelMedium,
-                color = palette.textMuted,
-            )
         }
     }
 }
