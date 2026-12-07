@@ -73,30 +73,22 @@ class SettingsViewModel(
                 if (languageChanged) {
                     lastLoadedVoicesLanguage = preferences.appLanguage
                     audioCueService.setPreferredLanguageTag(preferences.appLanguage.languageTag)
-                    loadAvailableVoices(resetIncompatibleSelection = false)
+                    loadAvailableVoices()
                 }
             }
         }
     }
 
-    private fun loadAvailableVoices(resetIncompatibleSelection: Boolean) {
+    private fun loadAvailableVoices() {
         voiceLoadJob?.cancel()
         mutableState.update { it.copy(isLoadingVoices = true) }
         voiceLoadJob = viewModelScope.launch {
             val voices = runCatching { audioCueService.getAvailableVoices() }.getOrDefault(emptyList())
-            val currentVoiceId = mutableState.value.selectedVoiceId
-            val shouldResetVoice = resetIncompatibleSelection &&
-                currentVoiceId != null &&
-                voices.none { it.id == currentVoiceId }
             mutableState.update { currentState ->
                 currentState.copy(
                     availableVoices = voices,
                     isLoadingVoices = false,
-                    selectedVoiceId = if (shouldResetVoice) null else currentState.selectedVoiceId,
                 )
-            }
-            if (shouldResetVoice) {
-                userPreferencesRepository.updateSelectedVoiceId(null)
             }
         }
     }
@@ -117,7 +109,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             userPreferencesRepository.updateAppLanguage(appLanguage)
         }
-        loadAvailableVoices(resetIncompatibleSelection = true)
+        loadAvailableVoices()
     }
 
     private fun handleSelectBackgroundAudioMode(backgroundAudioMode: BackgroundAudioMode) {
@@ -130,6 +122,7 @@ class SettingsViewModel(
 
     private fun handleSelectVoice(voiceId: String?) {
         val normalizedVoiceId = UserPreferences.normalizeVoiceId(voiceId)
+        val activeLanguage = mutableState.value.appLanguage
         val hasChanged = mutableState.value.selectedVoiceId != normalizedVoiceId
         mutableState.update {
             it.copy(
@@ -139,7 +132,10 @@ class SettingsViewModel(
         }
         if (hasChanged) {
             viewModelScope.launch {
-                userPreferencesRepository.updateSelectedVoiceId(normalizedVoiceId)
+                userPreferencesRepository.updateSelectedVoiceId(
+                    voiceId = normalizedVoiceId,
+                    appLanguage = activeLanguage,
+                )
             }
         }
     }

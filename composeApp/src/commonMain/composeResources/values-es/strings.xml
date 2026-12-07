@@ -9,13 +9,13 @@
     <string name="navigation_settings">Ajustes</string>
 
     <!-- Welcome & Safety Onboarding -->
-    <string name="welcome_title">Te damos la bienvenida a Recoveroo</string>
+    <string name="welcome_title">Bienvenido a Recoveroo</string>
     <string name="welcome_subtitle">Tu compañero diario para recuperarte y mantener la constancia con el plan de tu especialista.</string>
     <string name="welcome_disclaimer_heading">ANTES DE COMENZAR</string>
     <string name="welcome_disclaimer_point_no_prescription">• Recoveroo no prescribe ejercicios ni reemplaza a tu especialista.</string>
     <string name="welcome_disclaimer_point_clinician_plan">• Agrega únicamente el plan que te indicó tu fisioterapeuta, quiropráctico o especialista.</string>
     <string name="welcome_disclaimer_point_stop_on_pain">• Detente de inmediato si sientes un dolor agudo o que empeora.</string>
-    <string name="welcome_accept_button">Entendido · Crear mi rutina</string>
+    <string name="welcome_accept_button">Entendido · Empezar</string>
     <string name="welcome_privacy_note">Todos tus datos de recuperación se mantienen privados en tu dispositivo.</string>
 
     <!-- Today Home -->
@@ -41,12 +41,12 @@
         <item quantity="one">+1 ejercicio más</item>
         <item quantity="other">+%1$d ejercicios más</item>
     </plurals>
-    <string name="today_start_session">▶  Iniciar sesión</string>
+    <string name="today_start_session">▶  Comenzar</string>
     <string name="today_completed_badge">✓ %1$s</string>
     <string name="today_completed_repeat_action">✓  Completada · Repetir</string>
     <string name="today_empty_title">Listo cuando tú lo estés</string>
     <string name="today_empty_subtitle">Agrega los ejercicios de recuperación que indicó tu especialista para construir tu hábito diario.</string>
-    <string name="today_empty_build_action">+  Crear mi primera rutina</string>
+    <string name="today_empty_build_action">+  Crear mi rutina</string>
     <string name="weekday_monday_short">L</string>
     <string name="weekday_tuesday_short">M</string>
     <string name="weekday_wednesday_short">X</string>
@@ -86,28 +86,28 @@
     <string name="player_set_pill_format">Serie %1$d de %2$d</string>
     <string name="player_reps_target_format">/ %1$d reps</string>
     <string name="player_hold_seconds_suffix"> · %1$ds</string>
-    <string name="player_break_label">DESCANSO</string>
-    <string name="player_paused_ring_label">EN PAUSA</string>
+    <string name="player_break_label">REPOSO</string>
+    <string name="player_paused_ring_label">PAUSA</string>
     <string name="player_transition_paused_subtitle">En pausa — toca Reanudar cuando estés listo</string>
     <string name="player_break_seconds_format">%1$ds</string>
     <string name="player_up_next_badge">SIGUIENTE · %1$d DE %2$d</string>
-    <string name="player_between_sets_rest_title_format">Descanso breve · Serie %1$d de %2$d</string>
+    <string name="player_between_sets_rest_title_format">Descanso · Serie %1$d de %2$d</string>
     <string name="player_between_sets_rest_subtitle">Mantén la posición y recupera el aliento</string>
-    <string name="player_between_sets_start_action_format">Iniciar serie %1$d →</string>
+    <string name="player_between_sets_start_action_format">Serie %1$d →</string>
     <string name="player_break_meta_format">%1$d reps · %2$d series</string>
     <string name="player_break_meta_single_set_format">%1$d reps · 1 serie</string>
     <string name="player_session_remaining_format">Quedan %1$s</string>
     <string name="player_break_add_five_seconds">+5s</string>
-    <string name="player_break_skip_action">Saltar descanso →</string>
+    <string name="player_break_skip_action">Saltar →</string>
     <string name="player_switch_sides_badge">MITAD · %1$s</string>
-    <string name="player_switch_sides_heading">Cambia a %1$s</string>
-    <string name="player_switch_sides_countdown">Comienza en %1$ds · quedan %2$d reps</string>
-    <string name="player_switch_sides_start_action">Iniciar %1$s →</string>
-    <string name="player_info_paused_badge">Temporizador en pausa</string>
+    <string name="player_switch_sides_heading">%1$s</string>
+    <string name="player_switch_sides_countdown">En %1$ds · %2$d reps</string>
+    <string name="player_switch_sides_start_action">%1$s →</string>
+    <string name="player_info_paused_badge">En pausa</string>
     <string name="player_info_movement_label">MOVIMIENTO</string>
     <string name="player_info_breathing_label">RESPIRACIÓN</string>
     <string name="player_info_practitioner_note_label">NOTA DEL ESPECIALISTA</string>
-    <string name="player_info_safety_label">SEGURIDAD · ESCUCHA A TU CUERPO</string>
+    <string name="player_info_safety_label">SEGURIDAD</string>
     <string name="player_info_safety_body">Respeta el rango indicado por tu especialista y detente si sientes un dolor agudo o que empeora.</string>
     <string name="player_info_resume_action">Cerrar</string>
     <string name="player_exit_dialog_title">¿Terminar la sesión antes?</string>
@@ -117,19 +117,19 @@
     <string name="player_error_not_found_title">Rutina no disponible</string>
     <string name="player_error_not_found_body">No pudimos cargar esta rutina. Regresa para elegir otra o crear una nueva.</string>
     <string name="player_error_empty_title">Sin ejercicios en la rutina</string>
-    <string name="player_error_empty_body">Agrega al menos un ejercicio a esta rutina antes de iniciar una sesión guiada.</string>
+    <string name="player_error_empty_body">Agrega al menos un ejercicio a esta rutina antes de comenzar.</string>
     <string name="player_error_go_back_action">Volver</string>
 
     <!-- Exercise Catalog Copy -->
     <string name="exercise_cat_cow_title">Gato-Vaca</string>
     <string name="exercise_cat_cow_steady_cue">Arquea suavemente la espalda media, sostén y redondea con fluidez</string>
-    <string name="exercise_cat_cow_setup">Colócate en cuatro apoyos con la espalda neutra; arquea elevando el pecho y luego redondea la espalda.</string>
-    <string name="exercise_cat_cow_breathing">Inhala suavemente al elevar el pecho; exhala con calma al meter el abdomen y redondear la espalda.</string>
+    <string name="exercise_cat_cow_setup">Colócate en cuatro apoyos con la espalda neutra. Arquea elevando el pecho y luego redondea la espalda.</string>
+    <string name="exercise_cat_cow_breathing">Inhala suavemente al elevar el pecho. Exhala con calma al meter el abdomen y redondear la espalda.</string>
     <string name="exercise_cat_cow_phase_extend">Arquea · Vaca</string>
     <string name="exercise_cat_cow_phase_hold">Sostén</string>
     <string name="exercise_cat_cow_phase_return">Redondea · Gato</string>
 
-    <string name="exercise_bird_dog_title">Perro de Caza</string>
+    <string name="exercise_bird_dog_title">Bird Dog</string>
     <string name="exercise_bird_dog_steady_cue">Mantén caderas niveladas y costillas estables al extender brazo y pierna contrarios</string>
     <string name="exercise_bird_dog_setup">En cuatro apoyos, activa suavemente el abdomen y mantén la pelvis nivelada.</string>
     <string name="exercise_bird_dog_breathing">Exhala con calma al extender; inhala suavemente al volver a cuatro apoyos.</string>
@@ -145,8 +145,8 @@
     <string name="exercise_glute_bridge_phase_hold">Sostén arriba</string>
     <string name="exercise_glute_bridge_phase_return">Baja lento</string>
 
-    <string name="exercise_dead_bug_title">Bicho Muerto</string>
-    <string name="exercise_dead_bug_steady_cue">Mantén la espalda baja apoyada suavemente en la colchoneta en cada extensión</string>
+    <string name="exercise_dead_bug_title">Dead Bug</string>
+    <string name="exercise_dead_bug_steady_cue">Mantén la espalda baja apoyada suavemente en el mat en cada extensión</string>
     <string name="exercise_dead_bug_setup">Acuéstate boca arriba con brazos extendidos al techo y rodillas flexionadas a 90° sobre las caderas.</string>
     <string name="exercise_dead_bug_breathing">Exhala lento al bajar brazo y pierna contrarios; inhala al volver al centro.</string>
     <string name="exercise_dead_bug_phase_extend">Extiende</string>
@@ -155,7 +155,7 @@
 
     <string name="exercise_childs_pose_title">Postura del Niño</string>
     <string name="exercise_childs_pose_steady_cue">Lleva las caderas hacia los talones y respira profundo hacia la espalda alta</string>
-    <string name="exercise_childs_pose_setup">Arrodíllate cómodamente sobre la colchoneta y prepárate para llevar la cadera hacia atrás.</string>
+    <string name="exercise_childs_pose_setup">Arrodíllate cómodamente sobre el mat y prepárate para llevar la cadera hacia atrás.</string>
     <string name="exercise_childs_pose_breathing">Haz respiraciones lentas y amplias hacia la espalda mientras relajas cuello y hombros.</string>
     <string name="exercise_childs_pose_phase_extend">Lleva atrás</string>
     <string name="exercise_childs_pose_phase_hold">Respira profundo</string>
@@ -169,7 +169,7 @@
     <string name="exercise_clamshell_phase_hold">Sostén</string>
     <string name="exercise_clamshell_phase_return">Baja lento</string>
 
-    <string name="exercise_wall_slide_title">Deslizamiento en Pared</string>
+    <string name="exercise_wall_slide_title">Brazos en Pared</string>
     <string name="exercise_wall_slide_steady_cue">Desliza los antebrazos suavemente por la pared sin encoger los hombros</string>
     <string name="exercise_wall_slide_setup">Ponte de pie con la espalda contra la pared y codos flexionados a la altura de los hombros.</string>
     <string name="exercise_wall_slide_breathing">Exhala suavemente al deslizar los brazos hacia arriba; inhala al bajar los codos.</string>
@@ -195,21 +195,21 @@
 
     <string name="exercise_knee_to_chest_title">Rodilla al Pecho</string>
     <string name="exercise_knee_to_chest_steady_cue">Acerca suavemente una rodilla al pecho manteniendo los hombros relajados</string>
-    <string name="exercise_knee_to_chest_setup">Acuéstate boca arriba con ambas rodillas flexionadas y pies apoyados en la colchoneta.</string>
+    <string name="exercise_knee_to_chest_setup">Acuéstate boca arriba con ambas rodillas flexionadas y pies apoyados en el mat.</string>
     <string name="exercise_knee_to_chest_breathing">Exhala con calma al abrazar la rodilla; inhala al apoyar el pie de nuevo.</string>
     <string name="exercise_knee_to_chest_phase_extend">Acerca rodilla</string>
     <string name="exercise_knee_to_chest_phase_hold">Sostén</string>
     <string name="exercise_knee_to_chest_phase_return">Baja el pie</string>
 
-    <string name="exercise_heel_slides_title">Deslizamiento de Talón</string>
-    <string name="exercise_heel_slides_steady_cue">Desliza el talón suavemente por la colchoneta en un rango cómodo de rodilla</string>
+    <string name="exercise_heel_slides_title">Talón Deslizado</string>
+    <string name="exercise_heel_slides_steady_cue">Desliza el talón suavemente por el mat en un rango cómodo de rodilla</string>
     <string name="exercise_heel_slides_setup">Acuéstate boca arriba con una rodilla flexionada de apoyo y la pierna de trabajo extendida.</string>
     <string name="exercise_heel_slides_breathing">Respira de forma constante mientras el talón se desliza hacia la cadera y regresa.</string>
     <string name="exercise_heel_slides_phase_extend">Desliza talón</string>
     <string name="exercise_heel_slides_phase_hold">Sostén suave</string>
     <string name="exercise_heel_slides_phase_return">Extiende pierna</string>
 
-    <string name="exercise_straight_leg_raise_title">Elevación de Pierna Recta</string>
+    <string name="exercise_straight_leg_raise_title">Elevación de Pierna</string>
     <string name="exercise_straight_leg_raise_steady_cue">Mantén la rodilla extendida y eleva suavemente hasta alinear con el otro muslo</string>
     <string name="exercise_straight_leg_raise_setup">Acuéstate boca arriba con una rodilla flexionada y pie apoyado, y la pierna de trabajo recta.</string>
     <string name="exercise_straight_leg_raise_breathing">Exhala al elevar la pierna recta; inhala lento al bajar con control.</string>
@@ -217,23 +217,23 @@
     <string name="exercise_straight_leg_raise_phase_hold">Sostén firme</string>
     <string name="exercise_straight_leg_raise_phase_return">Baja lento</string>
 
-    <string name="exercise_prone_press_up_title">Extensión Lumbar Boca Abajo</string>
-    <string name="exercise_prone_press_up_steady_cue">Mantén la cadera relajada en la colchoneta mientras elevas el pecho cómodamente</string>
+    <string name="exercise_prone_press_up_title">Extensión Lumbar</string>
+    <string name="exercise_prone_press_up_steady_cue">Mantén la cadera relajada en el mat mientras elevas el pecho cómodamente</string>
     <string name="exercise_prone_press_up_setup">Acuéstate boca abajo con los antebrazos apoyados cómodamente a los lados del pecho.</string>
     <string name="exercise_prone_press_up_breathing">Inhala suavemente al incorporarte sobre los antebrazos; exhala suave al bajar.</string>
     <string name="exercise_prone_press_up_phase_extend">Eleva pecho</string>
     <string name="exercise_prone_press_up_phase_hold">Sostén suave</string>
     <string name="exercise_prone_press_up_phase_return">Baja suave</string>
 
-    <string name="exercise_hip_flexor_stretch_title">Estiramiento de Flexor de Cadera</string>
+    <string name="exercise_hip_flexor_stretch_title">Flexor de Cadera</string>
     <string name="exercise_hip_flexor_stretch_steady_cue">Mantén el torso erguido y lleva la cadera hacia adelante sin arquear la espalda</string>
-    <string name="exercise_hip_flexor_stretch_setup">Colócate en media rodilla a 90/90 con el pie delantero firme y la rodilla trasera acolchada.</string>
+    <string name="exercise_hip_flexor_stretch_setup">Colócate en media rodilla a 90 grados, con el pie delantero firme y la rodilla trasera acolchada.</string>
     <string name="exercise_hip_flexor_stretch_breathing">Exhala suave al llevar la cadera adelante; respira con calma durante el estiramiento.</string>
     <string name="exercise_hip_flexor_stretch_phase_extend">Lleva adelante</string>
     <string name="exercise_hip_flexor_stretch_phase_hold">Sostén</string>
     <string name="exercise_hip_flexor_stretch_phase_return">Regresa suave</string>
 
-    <string name="exercise_modified_side_plank_title">Plancha Lateral Modificada</string>
+    <string name="exercise_modified_side_plank_title">Plancha Lateral</string>
     <string name="exercise_modified_side_plank_steady_cue">Alinea hombro sobre codo y eleva la cadera en una línea diagonal estable</string>
     <string name="exercise_modified_side_plank_setup">Acuéstate de lado apoyado en el antebrazo con las rodillas flexionadas y juntas.</string>
     <string name="exercise_modified_side_plank_breathing">Exhala al elevar la cadera; respira de forma constante manteniendo la alineación.</string>
@@ -241,7 +241,7 @@
     <string name="exercise_modified_side_plank_phase_hold">Sostén firme</string>
     <string name="exercise_modified_side_plank_phase_return">Baja cadera</string>
 
-    <string name="exercise_chair_sit_to_stand_title">Sentarse y Levantarse de Silla</string>
+    <string name="exercise_chair_sit_to_stand_title">Sentarse y Pararse</string>
     <string name="exercise_chair_sit_to_stand_steady_cue">Empuja por igual con ambos talones para ponerte de pie y siéntate con control</string>
     <string name="exercise_chair_sit_to_stand_setup">Siéntate erguido cerca del borde de una silla firme con los pies al ancho de caderas.</string>
     <string name="exercise_chair_sit_to_stand_breathing">Exhala al ponerte de pie; inhala suavemente al volver a sentarte.</string>
@@ -249,15 +249,15 @@
     <string name="exercise_chair_sit_to_stand_phase_hold">Pausa</string>
     <string name="exercise_chair_sit_to_stand_phase_return">Siéntate lento</string>
 
-    <string name="exercise_seated_knee_extension_title">Extensión de Rodilla Sentado</string>
+    <string name="exercise_seated_knee_extension_title">Extensión de Rodilla</string>
     <string name="exercise_seated_knee_extension_steady_cue">Siéntate erguido y extiende una pierna con suavidad sin inclinarte hacia atrás</string>
-    <string name="exercise_seated_knee_extension_setup">Siéntate derecho en un banco o silla con los muslos apoyados y pies planos.</string>
+    <string name="exercise_seated_knee_extension_setup">Siéntate derecho en una silla con los muslos apoyados y pies planos.</string>
     <string name="exercise_seated_knee_extension_breathing">Exhala al extender la rodilla; inhala suave al bajar el pie.</string>
     <string name="exercise_seated_knee_extension_phase_extend">Extiende rodilla</string>
     <string name="exercise_seated_knee_extension_phase_hold">Sostén recta</string>
     <string name="exercise_seated_knee_extension_phase_return">Baja el pie</string>
 
-    <string name="exercise_standing_calf_raise_title">Elevación de Talones de Pie</string>
+    <string name="exercise_standing_calf_raise_title">Elevación de Talones</string>
     <string name="exercise_standing_calf_raise_steady_cue">Sube suavemente sobre las puntas de los pies y baja los talones con control</string>
     <string name="exercise_standing_calf_raise_setup">Ponte de pie frente a una pared apoyando ligeramente las yemas de los dedos para equilibrio.</string>
     <string name="exercise_standing_calf_raise_breathing">Exhala al elevar los talones; inhala lento al bajar por completo.</string>
@@ -265,8 +265,8 @@
     <string name="exercise_standing_calf_raise_phase_hold">Sostén arriba</string>
     <string name="exercise_standing_calf_raise_phase_return">Baja lento</string>
 
-    <string name="exercise_thoracic_open_book_title">Libro Abierto Torácico</string>
-    <string name="exercise_thoracic_open_book_steady_cue">Mantén las rodillas juntas en la colchoneta mientras abres el pecho y el brazo</string>
+    <string name="exercise_thoracic_open_book_title">Libro Abierto</string>
+    <string name="exercise_thoracic_open_book_steady_cue">Mantén las rodillas juntas en el mat mientras abres el pecho y el brazo</string>
     <string name="exercise_thoracic_open_book_setup">Acuéstate de lado con rodillas flexionadas juntas y ambos brazos extendidos al frente.</string>
     <string name="exercise_thoracic_open_book_breathing">Inhala al abrir ampliamente el brazo superior; exhala suave al cerrar de nuevo.</string>
     <string name="exercise_thoracic_open_book_phase_extend">Abre amplio</string>
@@ -274,22 +274,22 @@
     <string name="exercise_thoracic_open_book_phase_return">Cierra lento</string>
 
     <string name="exercise_pelvic_tilt_title">Basculación Pélvica</string>
-    <string name="exercise_pelvic_tilt_steady_cue">Mantén las caderas apoyadas mientras aplanas suavemente la espalda baja contra la colchoneta</string>
+    <string name="exercise_pelvic_tilt_steady_cue">Mantén las caderas apoyadas mientras aplanas suavemente la espalda baja contra el mat</string>
     <string name="exercise_pelvic_tilt_setup">Acuéstate boca arriba con rodillas flexionadas, pies apoyados y brazos relajados a los lados.</string>
     <string name="exercise_pelvic_tilt_breathing">Exhala suave al aplanar la espalda baja; inhala al soltar a posición neutra.</string>
     <string name="exercise_pelvic_tilt_phase_extend">Inclina y apoya</string>
     <string name="exercise_pelvic_tilt_phase_hold">Sostén plano</string>
     <string name="exercise_pelvic_tilt_phase_return">Suelta suave</string>
 
-    <string name="exercise_mcgill_curl_up_title">Abdominal McGill</string>
-    <string name="exercise_mcgill_curl_up_steady_cue">Mira al techo; eleva cabeza, hombros y codos unos 3 a 5 cm</string>
+    <string name="exercise_mcgill_curl_up_title">McGill Curl-Up</string>
+    <string name="exercise_mcgill_curl_up_steady_cue">Mira al techo. Eleva cabeza, hombros y codos unos 3 a 5 centímetros</string>
     <string name="exercise_mcgill_curl_up_setup">Acuéstate boca arriba, una rodilla flexionada y una pierna recta, con ambas manos bajo la zona lumbar.</string>
     <string name="exercise_mcgill_curl_up_breathing">Activa suavemente el abdomen y respira constante al sostener; baja con suavidad y relaja.</string>
     <string name="exercise_mcgill_curl_up_phase_extend">Activa y eleva</string>
     <string name="exercise_mcgill_curl_up_phase_hold">Sostén firme</string>
     <string name="exercise_mcgill_curl_up_phase_return">Baja y relaja</string>
 
-    <string name="exercise_hamstring_bridge_title">Puente de Isquiotibiales</string>
+    <string name="exercise_hamstring_bridge_title">Puente Femoral</string>
     <string name="exercise_hamstring_bridge_steady_cue">Apoya los talones más adelante con rodillas semiflexionadas y eleva la cadera pareja</string>
     <string name="exercise_hamstring_bridge_setup">Acuéstate boca arriba con los talones apoyados más adelante y rodillas ligeramente flexionadas.</string>
     <string name="exercise_hamstring_bridge_breathing">Exhala al contraer glúteos y elevar la pelvis; inhala al bajar con suavidad.</string>
@@ -297,7 +297,7 @@
     <string name="exercise_hamstring_bridge_phase_hold">Sostén puente</string>
     <string name="exercise_hamstring_bridge_phase_return">Baja lento</string>
 
-    <string name="exercise_lying_leg_curl_title">Curl Femoral Acostado</string>
+    <string name="exercise_lying_leg_curl_title">Curl Femoral</string>
     <string name="exercise_lying_leg_curl_steady_cue">Mantén la cadera pegada al banco mientras llevas los talones hacia los glúteos</string>
     <string name="exercise_lying_leg_curl_setup">Acuéstate boca abajo con piernas extendidas y el apoyo colocado cómodamente cerca de los tobillos.</string>
     <string name="exercise_lying_leg_curl_breathing">Exhala al flexionar los talones arriba; inhala lento al bajar con control.</string>
@@ -305,7 +305,7 @@
     <string name="exercise_lying_leg_curl_phase_hold">Sostén arriba</string>
     <string name="exercise_lying_leg_curl_phase_return">Baja lento</string>
 
-    <string name="exercise_single_leg_hip_hinge_title">Bisagra de Cadera a Una Pierna</string>
+    <string name="exercise_single_leg_hip_hinge_title">Bisagra a Una Pierna</string>
     <string name="exercise_single_leg_hip_hinge_steady_cue">Mantén torso y pierna trasera en una sola línea al flexionar desde la cadera</string>
     <string name="exercise_single_leg_hip_hinge_setup">Ponte de pie en una pierna con abdomen firme y la pierna contraria extendida atrás.</string>
     <string name="exercise_single_leg_hip_hinge_breathing">Inhala al inclinarte hacia adelante con control; exhala al volver erguido.</string>
@@ -313,7 +313,7 @@
     <string name="exercise_single_leg_hip_hinge_phase_hold">Equilibrio</string>
     <string name="exercise_single_leg_hip_hinge_phase_return">Ponte erguido</string>
 
-    <string name="exercise_soleus_heel_raise_title">Elevación de Talón con Rodilla Flexionada</string>
+    <string name="exercise_soleus_heel_raise_title">Elevación de Sóleo</string>
     <string name="exercise_soleus_heel_raise_steady_cue">Mantén la rodilla de apoyo ligeramente flexionada al subir de puntas y bajar lento</string>
     <string name="exercise_soleus_heel_raise_setup">Ponte de pie sobre una pierna tras un apoyo firme con la rodilla ligeramente flexionada.</string>
     <string name="exercise_soleus_heel_raise_breathing">Exhala al subir el talón; inhala lento al controlar el descenso al suelo.</string>
@@ -321,7 +321,7 @@
     <string name="exercise_soleus_heel_raise_phase_hold">Sostén arriba</string>
     <string name="exercise_soleus_heel_raise_phase_return">Baja lento</string>
 
-    <string name="exercise_wall_calf_stretch_title">Estiramiento de Pantorrilla en Pared</string>
+    <string name="exercise_wall_calf_stretch_title">Pantorrilla en Pared</string>
     <string name="exercise_wall_calf_stretch_steady_cue">Mantén la pierna trasera recta y el talón abajo al flexionar la rodilla delantera</string>
     <string name="exercise_wall_calf_stretch_setup">Apoya ambas manos en una pared con un pie atrás y las puntas mirando al frente.</string>
     <string name="exercise_wall_calf_stretch_breathing">Respira con calma y ritmo parejo mientras sostienes el estiramiento de pantorrilla.</string>
@@ -329,7 +329,7 @@
     <string name="exercise_wall_calf_stretch_phase_hold">Sostén</string>
     <string name="exercise_wall_calf_stretch_phase_return">Regresa suave</string>
 
-    <string name="exercise_deadlift_hip_hinge_title">Bisagra de Cadera (Peso Muerto)</string>
+    <string name="exercise_deadlift_hip_hinge_title">Bisagra de Cadera</string>
     <string name="exercise_deadlift_hip_hinge_steady_cue">Mantén la espalda recta y rodillas suaves al llevar las caderas hacia atrás</string>
     <string name="exercise_deadlift_hip_hinge_setup">Ponte de pie con rodillas ligeramente flexionadas, sosteniendo el peso frente a los muslos.</string>
     <string name="exercise_deadlift_hip_hinge_breathing">Inhala al inclinar la cadera atrás; exhala al subir activando glúteos.</string>
@@ -337,7 +337,7 @@
     <string name="exercise_deadlift_hip_hinge_phase_hold">Pausa</string>
     <string name="exercise_deadlift_hip_hinge_phase_return">Sube firme</string>
 
-    <string name="exercise_piriformis_stretch_title">Estiramiento Cruzado de Piriforme</string>
+    <string name="exercise_piriformis_stretch_title">Estiramiento Piriforme</string>
     <string name="exercise_piriformis_stretch_steady_cue">Acerca suavemente la rodilla hacia el hombro contrario para estirar el glúteo profundo</string>
     <string name="exercise_piriformis_stretch_setup">Acuéstate boca arriba con una rodilla flexionada sosteniendo el tobillo contrario cruzado encima.</string>
     <string name="exercise_piriformis_stretch_breathing">Haz respiraciones lentas y relajadas al sostener el estiramiento sin forzar.</string>
@@ -345,7 +345,7 @@
     <string name="exercise_piriformis_stretch_phase_hold">Sostén</string>
     <string name="exercise_piriformis_stretch_phase_return">Suelta lento</string>
 
-    <string name="exercise_seated_glute_release_title">Liberación de Glúteo en Figura 4</string>
+    <string name="exercise_seated_glute_release_title">Glúteo en Figura 4</string>
     <string name="exercise_seated_glute_release_steady_cue">Inclínate suavemente sobre el glúteo en figura 4 y respira con calma en las zonas tensas</string>
     <string name="exercise_seated_glute_release_setup">Siéntate en el suelo apoyado en tus manos con un tobillo cruzado sobre la rodilla contraria.</string>
     <string name="exercise_seated_glute_release_breathing">Respira profundo y lento mientras mantienes una presión constante en la zona.</string>
@@ -382,12 +382,12 @@
     <string name="routines_empty_exercises_note">Aún no hay ejercicios agregados</string>
     <string name="routines_empty_title">Aún no tienes rutinas</string>
     <string name="routines_empty_subtitle">Agrega los ejercicios que indicó tu especialista para crear tu primer plan de recuperación.</string>
-    <string name="routines_empty_create_action">+ Crear primera rutina</string>
+    <string name="routines_empty_create_action">+ Crear rutina</string>
     <string name="equipment_needs_label">Necesitas:</string>
-    <string name="equipment_floor_mat">Colchoneta</string>
-    <string name="equipment_chair_or_bench">Silla / Banco</string>
+    <string name="equipment_floor_mat">Mat</string>
+    <string name="equipment_chair_or_bench">Silla</string>
     <string name="equipment_wall">Pared</string>
-    <string name="equipment_mobility_ball">Pelota de movilidad</string>
+    <string name="equipment_mobility_ball">Pelota</string>
     <string name="equipment_dumbbells">Mancuernas</string>
     <string name="progress_title">Progreso</string>
     <string name="progress_empty_title">Aún no hay sesiones registradas</string>
@@ -445,25 +445,25 @@
     <string name="routine_editor_name_placeholder">Recuperación Diaria</string>
     <string name="routine_editor_daily_goal_label">META DIARIA</string>
     <string name="routine_editor_daily_goal_pill">%1$d×</string>
-    <string name="routine_editor_break_label">DESCANSO ENTRE</string>
+    <string name="routine_editor_break_label">DESCANSO</string>
     <string name="routine_editor_break_pill">%1$ds</string>
     <string name="routine_editor_exercises_heading">EJERCICIOS</string>
     <string name="routine_editor_empty_exercises_title">Aún no hay ejercicios</string>
     <string name="routine_editor_empty_exercises_subtitle">Toca abajo para agregar solo los ejercicios indicados por tu especialista.</string>
-    <string name="routine_editor_add_exercises_action">+ Agregar ejercicios de la biblioteca</string>
+    <string name="routine_editor_add_exercises_action">+ Agregar ejercicios</string>
     <string name="routine_editor_delete_action">Eliminar rutina</string>
     <string name="routine_editor_delete_dialog_title">¿Eliminar esta rutina?</string>
-    <string name="routine_editor_delete_dialog_body">Esto eliminará \"%1$s\" de tus rutinas. Tu historial de sesiones anteriores se conservará.</string>
+    <string name="routine_editor_delete_dialog_body">Esto eliminará “%1$s” de tus rutinas. Tu historial de sesiones anteriores se conservará.</string>
     <string name="routine_editor_delete_dialog_confirm">Eliminar</string>
     <string name="routine_editor_delete_dialog_cancel">Cancelar</string>
     <string name="routine_editor_meta_reps_single_set">%1$d reps · 1 serie</string>
     <string name="routine_editor_meta_reps_multi_set">%1$d reps · %2$d series</string>
-    <string name="routine_editor_meta_reps_hold_single_set">%1$d reps · pausa de %2$ds</string>
-    <string name="routine_editor_meta_reps_hold_multi_set">%1$d reps · %2$d series · pausa de %3$ds</string>
+    <string name="routine_editor_meta_reps_hold_single_set">%1$d reps · sostén %2$ds</string>
+    <string name="routine_editor_meta_reps_hold_multi_set">%1$d reps · %2$d series · sostén %3$ds</string>
     <string name="routine_editor_meta_bilateral_single_set">%1$d / lado · 1 serie</string>
     <string name="routine_editor_meta_bilateral_multi_set">%1$d / lado · %2$d series</string>
-    <string name="routine_editor_meta_bilateral_hold_single_set">%1$d / lado · pausa de %2$ds</string>
-    <string name="routine_editor_meta_bilateral_hold_multi_set">%1$d / lado · %2$d series · pausa de %3$ds</string>
+    <string name="routine_editor_meta_bilateral_hold_single_set">%1$d / lado · sostén %2$ds</string>
+    <string name="routine_editor_meta_bilateral_hold_multi_set">%1$d / lado · %2$d series · sostén %3$ds</string>
     <string name="routine_editor_meta_timed_hold_single_set">Sostener %1$d s</string>
     <string name="routine_editor_meta_timed_hold_multi_set">Sostener %1$d s · %2$d series</string>
     <string name="routine_editor_meta_bilateral_timed_hold_single_set">%1$d s / lado</string>
@@ -476,14 +476,14 @@
     <string name="edit_exercise_decrement_action">−</string>
     <string name="edit_exercise_increment_action">+</string>
     <string name="edit_exercise_reps_bilateral_title">Reps por lado</string>
-    <string name="edit_exercise_reps_bilateral_subtitle">Izquierda y luego derecha automáticamente</string>
+    <string name="edit_exercise_reps_bilateral_subtitle">Izquierda y derecha automático</string>
     <string name="edit_exercise_reps_title">Repeticiones</string>
     <string name="edit_exercise_reps_subtitle">Por serie</string>
     <string name="edit_exercise_sets_title">Series</string>
     <string name="edit_exercise_sets_subtitle">Rondas por sesión</string>
-    <string name="edit_exercise_hold_peak_title">Pausa en el punto alto</string>
+    <string name="edit_exercise_hold_peak_title">Sostener arriba</string>
     <string name="edit_exercise_hold_peak_subtitle">Segundos por repetición</string>
-    <string name="edit_exercise_hold_duration_title">Duración de pausa</string>
+    <string name="edit_exercise_hold_duration_title">Duración</string>
     <string name="edit_exercise_hold_duration_bilateral_subtitle">Segundos por lado</string>
     <string name="edit_exercise_hold_duration_subtitle">Segundos por serie</string>
     <string name="edit_exercise_rep_pace_title">Ritmo por rep</string>
@@ -504,7 +504,7 @@
     <string name="body_area_hips_glutes">Cadera</string>
     <string name="body_area_knees">Rodillas</string>
     <string name="body_area_calves_ankles">Pantorrillas</string>
-    <string name="body_area_core">Abdomen</string>
+    <string name="body_area_core">Core</string>
     <string name="body_area_upper_back_shoulders">Hombros</string>
     <string name="body_area_neck">Cuello</string>
     <string name="exercise_picker_add_action">+ Agregar</string>
@@ -517,9 +517,9 @@
     <string name="exercise_picker_sets_singular">1 serie</string>
     <string name="exercise_picker_sets_plural">%1$d series</string>
     <string name="exercise_picker_meta_reps">%1$s · %2$d reps · %3$s</string>
-    <string name="exercise_picker_meta_reps_hold">%1$s · %2$d reps · %3$s · pausa %4$ds</string>
+    <string name="exercise_picker_meta_reps_hold">%1$s · %2$d reps · %3$s · sostén %4$ds</string>
     <string name="exercise_picker_meta_bilateral_reps">%1$s · %2$d / lado · %3$s</string>
-    <string name="exercise_picker_meta_bilateral_reps_hold">%1$s · %2$d / lado · %3$s · pausa %4$ds</string>
+    <string name="exercise_picker_meta_bilateral_reps_hold">%1$s · %2$d / lado · %3$s · sostén %4$ds</string>
     <string name="exercise_picker_meta_timed_hold">%1$s · %2$ds · %3$s</string>
     <string name="exercise_picker_meta_bilateral_timed_hold">%1$s · %2$ds / lado · %3$s</string>
     <string name="exercise_picker_empty_title">Sin ejercicios coincidentes</string>
@@ -538,21 +538,21 @@
     <string name="exercise_target_with_sets">%1$s · %2$d series</string>
 
     <!-- Guided Session Audio & Voice Cues (TTS) -->
-    <string name="audio_cue_start_session">Comenzando %1$s. Ponte en posición.</string>
-    <string name="audio_cue_start_session_routine">Comenzando rutina %1$s. Ponte en posición.</string>
-    <string name="audio_cue_start_session_fallback">Comenzando tu sesión. Ponte en posición.</string>
-    <string name="audio_cue_up_next_reps">Siguiente: %1$s. %2$d repeticiones.</string>
-    <string name="audio_cue_up_next_rep_singular">Siguiente: %1$s. 1 repetición.</string>
-    <string name="audio_cue_up_next_reps_bilateral">Siguiente: %1$s. %2$d repeticiones por lado.</string>
-    <string name="audio_cue_up_next_rep_bilateral_singular">Siguiente: %1$s. 1 repetición por lado.</string>
-    <string name="audio_cue_up_next_hold">Siguiente: %1$s. Sostén %2$d segundos.</string>
-    <string name="audio_cue_up_next_hold_singular">Siguiente: %1$s. Sostén 1 segundo.</string>
-    <string name="audio_cue_up_next_hold_bilateral">Siguiente: %1$s. Sostén %2$d segundos por lado.</string>
-    <string name="audio_cue_up_next_hold_bilateral_singular">Siguiente: %1$s. Sostén 1 segundo por lado.</string>
-    <string name="audio_cue_exercise_start_skip">Vamos.</string>
-    <string name="audio_cue_switch_sides">Cambia de lado.</string>
-    <string name="audio_cue_between_sets_rest">Descanso breve antes de la serie %1$d.</string>
-    <string name="audio_cue_session_complete">Sesión completada. Buen trabajo cuidando de ti.</string>
+    <string name="audio_cue_start_session">Empezamos %1$s. Ponte en posición.</string>
+    <string name="audio_cue_start_session_routine">Empezamos tu rutina %1$s. Ponte en posición.</string>
+    <string name="audio_cue_start_session_fallback">Empezamos tu sesión. Ponte en posición.</string>
+    <string name="audio_cue_up_next_reps">Siguiente, %1$s. %2$d repeticiones.</string>
+    <string name="audio_cue_up_next_rep_singular">Siguiente, %1$s. 1 repetición.</string>
+    <string name="audio_cue_up_next_reps_bilateral">Siguiente, %1$s. %2$d repeticiones por lado.</string>
+    <string name="audio_cue_up_next_rep_bilateral_singular">Siguiente, %1$s. 1 repetición por lado.</string>
+    <string name="audio_cue_up_next_hold">Siguiente, %1$s. Sostén %2$d segundos.</string>
+    <string name="audio_cue_up_next_hold_singular">Siguiente, %1$s. Sostén 1 segundo.</string>
+    <string name="audio_cue_up_next_hold_bilateral">Siguiente, %1$s. Sostén %2$d segundos por lado.</string>
+    <string name="audio_cue_up_next_hold_bilateral_singular">Siguiente, %1$s. Sostén 1 segundo por lado.</string>
+    <string name="audio_cue_exercise_start_skip">¡Vamos!</string>
+    <string name="audio_cue_switch_sides">Ahora, cambia de lado.</string>
+    <string name="audio_cue_between_sets_rest">Descansa un momento antes de la serie %1$d.</string>
+    <string name="audio_cue_session_complete">¡Sesión completada! Excelente trabajo cuidando de ti.</string>
     <string name="player_ambient_on">Ambiente: Activo</string>
     <string name="player_ambient_off">Ambiente: Apagado</string>
     <string name="player_ambient_short_on">Ambiente</string>
@@ -574,9 +574,9 @@
     <string name="settings_language_spanish">Español</string>
     <string name="settings_background_audio_heading">AUDIO DE FONDO</string>
     <string name="settings_background_audio_subtitle">Elige qué suena junto con las indicaciones durante una sesión.</string>
-    <string name="settings_audio_external_title">Mi propia música / Silencio</string>
-    <string name="settings_audio_external_subtitle">Baja suavemente tu música o pódcasts durante las indicaciones, o mantiene el silencio.</string>
-    <string name="settings_audio_ambient_title">Ambiente suave de Recoveroo</string>
+    <string name="settings_audio_external_title">Mi música o silencio</string>
+    <string name="settings_audio_external_subtitle">Baja suavemente tu música o podcasts durante las indicaciones, o mantiene el silencio.</string>
+    <string name="settings_audio_ambient_title">Lluvia suave</string>
     <string name="settings_audio_ambient_subtitle">Suave sonido ambiental de lluvia integrado, sin necesidad de apps externas.</string>
     <string name="settings_voice_heading">GUÍA DE VOZ</string>
     <string name="settings_voice_subtitle">Toca para elegir la voz que anuncia los ejercicios y descansos.</string>
@@ -584,15 +584,15 @@
     <string name="settings_voice_sheet_title">Guía de voz</string>
     <string name="settings_voice_sheet_subtitle">Mostrando las voces más claras disponibles para tu idioma.</string>
     <string name="settings_voice_sheet_close">×</string>
-    <string name="settings_voice_system_default_title">Predeterminada del sistema</string>
+    <string name="settings_voice_system_default_title">Predeterminada</string>
     <string name="settings_voice_system_default_subtitle">Usa la voz predeterminada de tu dispositivo.</string>
     <string name="settings_voice_enhanced_badge">Mejorada</string>
     <string name="settings_voice_preview_action">Probar</string>
     <string name="settings_voice_preview_sample">Respira suavemente y comienza cuando estés listo.</string>
     <string name="settings_voice_loading">Cargando voces…</string>
-    <string name="settings_voice_no_extras_note">Puedes descargar voces mejoradas o prémium en los ajustes de voz de tu dispositivo.</string>
+    <string name="settings_voice_no_extras_note">Puedes descargar voces mejoradas o premium en los ajustes de voz de tu dispositivo.</string>
     <string name="settings_safety_heading">SEGURIDAD Y ACERCA DE</string>
-    <string name="settings_safety_title">Plan del especialista y aviso de seguridad</string>
+    <string name="settings_safety_title">Aviso de seguridad</string>
     <string name="settings_safety_subtitle">Consulta la guía de seguridad y el aviso de no prescripción.</string>
     <string name="settings_safety_open_action">Ver</string>
     <string name="settings_local_privacy_note">Todas tus rutinas, sesiones y preferencias se mantienen privadas en tu dispositivo.</string>

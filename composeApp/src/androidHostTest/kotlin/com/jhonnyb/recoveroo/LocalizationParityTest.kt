@@ -35,6 +35,14 @@ class LocalizationParityTest {
             val spanishValue = spanishResources.strings.getValue(key)
             assertFalse(englishValue.isBlank(), "English string '$key' must not be blank")
             assertFalse(spanishValue.isBlank(), "Spanish string '$key' must not be blank")
+            assertFalse(
+                englishValue.contains("\\\"") || englishValue.contains("\\'"),
+                "English string '$key' contains a literal backslash escape (use typographic quotes or &quot; in Compose Multiplatform resources): $englishValue",
+            )
+            assertFalse(
+                spanishValue.contains("\\\"") || spanishValue.contains("\\'"),
+                "Spanish string '$key' contains a literal backslash escape (use typographic quotes or &quot; in Compose Multiplatform resources): $spanishValue",
+            )
             assertEquals(
                 extractFormatSpecifiers(englishValue),
                 extractFormatSpecifiers(spanishValue),

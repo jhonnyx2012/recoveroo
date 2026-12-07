@@ -72,7 +72,11 @@ Recoveroo renders every exercise natively in `commonMain` via a **14-joint `Body
 
 ## 2. Calm Copy & Localization Rules
 
-* **Zero Escaped Apostrophes (`\'`) in Compose Multiplatform XML:** Unlike legacy Android `res/values/strings.xml`, `composeApp/src/commonMain/composeResources/values/strings.xml` renders `\'` literally on screen. Always write plain apostrophes (`Child's Pose`, `practitioner's`, `doesn't`).
+* **Zero Escaped Quotes/Apostrophes (`\'`, `\"`) in Compose Multiplatform XML:** Unlike legacy Android `res/values/strings.xml`, `composeApp/src/commonMain/composeResources/values*/strings.xml` renders `\'` and `\"` literally on screen. Always write plain apostrophes (`Child's Pose`, `practitioner's`, `doesn't`) and typographic quotes (`“...”`) or `&quot;` (enforced by `LocalizationParityTest`).
+* **Bilingual Parity & Natural Spanish Copy (`values/strings.xml` + `values-es/strings.xml`):**
+  * Every new exercise must ship with both English and Spanish copy (matching keys and format specifiers).
+  * Keep Spanish exercise titles roughly the same length as English so rows and player headers stay crisp on iPhone. Keep universally natural fitness terms (`Mat`, `Core`, `Bird Dog`, `Dead Bug`, `McGill Curl-Up`) instead of overtranslating.
+  * Because `setup` is read aloud by TTS, avoid slashes/abbreviations (`90/90`, `cm` → write `90 grados`, `centímetros`) and prefer periods `.` or commas `,` over semicolons `;` for natural breathing pauses.
 * **Distance Mode Copy Budget (Floor-Readable & Unhurried):**
   * `title`: Clear, standard clinical name (e.g., `Bulgarian Split Squat`).
   * `steady_cue`: **One concise sentence (~45–65 chars)** that stays steady on screen for the whole exercise—never cram multi-step paragraphs into the live player.
@@ -90,8 +94,8 @@ Recoveroo renders every exercise natively in `commonMain` via a **14-joint `Body
    * Add a `const val` key in `ExerciseMediaKeys` inside `composeApp/src/commonMain/kotlin/com/jhonnyb/recoveroo/ui/animation/ExerciseChoreographyCatalog.kt`.
    * Add the `ExerciseAnimationSpec` entry to `ExerciseChoreographyCatalog.allSpecs`.
    * If adding to the sample session, add a `GuidedExerciseItem` in `sampleLowerBackSessionExercises()`.
-3. **Add Localized Strings (7 Resources):**
-   * In `composeApp/src/commonMain/composeResources/values/strings.xml`, add:
+3. **Add Localized Strings (7 Resources in Both English & Spanish):**
+   * In **both** `composeApp/src/commonMain/composeResources/values/strings.xml` and `values-es/strings.xml`, add:
      * `exercise_<key>_title`
      * `exercise_<key>_steady_cue`
      * `exercise_<key>_setup`

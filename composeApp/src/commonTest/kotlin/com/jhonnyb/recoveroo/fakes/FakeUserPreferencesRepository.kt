@@ -37,9 +37,20 @@ class FakeUserPreferencesRepository(
         preferencesState.update { it.copy(appLanguage = appLanguage) }
     }
 
-    override suspend fun updateSelectedVoiceId(voiceId: String?) {
+    override suspend fun updateSelectedVoiceId(
+        voiceId: String?,
+        appLanguage: AppLanguage,
+    ) {
         val normalized = UserPreferences.normalizeVoiceId(voiceId)
-        preferencesState.update { it.copy(selectedVoiceId = normalized) }
+        preferencesState.update { current ->
+            val updatedMap = current.selectedVoiceIdsByLanguage.toMutableMap()
+            if (normalized == null) {
+                updatedMap.remove(appLanguage)
+            } else {
+                updatedMap[appLanguage] = normalized
+            }
+            current.copy(selectedVoiceIdsByLanguage = updatedMap.toMap())
+        }
     }
 
     override suspend fun updateBackgroundAudioMode(backgroundAudioMode: BackgroundAudioMode) {

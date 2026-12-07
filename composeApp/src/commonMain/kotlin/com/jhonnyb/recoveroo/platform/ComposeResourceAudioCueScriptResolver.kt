@@ -20,14 +20,24 @@ import com.jhonnyb.recoveroo.generated.resources.audio_cue_up_next_rep_bilateral
 import com.jhonnyb.recoveroo.generated.resources.audio_cue_up_next_rep_singular
 import com.jhonnyb.recoveroo.generated.resources.audio_cue_up_next_reps
 import com.jhonnyb.recoveroo.generated.resources.audio_cue_up_next_reps_bilateral
+import com.jhonnyb.recoveroo.generated.resources.routine_editor_name_placeholder
 import com.jhonnyb.recoveroo.ui.animation.ExerciseCopyCatalog
+import com.jhonnyb.recoveroo.ui.animation.resolveLocalizedDefaultRoutineName
 import org.jetbrains.compose.resources.getString
 
 class ComposeResourceAudioCueScriptResolver : SessionAudioCueScriptResolver {
 
     override suspend fun resolve(speech: AudioCueSpeech): String = when (speech) {
         is AudioCueSpeech.StartSession -> {
-            val cleanedName = speech.routineName.trim()
+            val rawName = speech.routineName.trim()
+            val localizedDefault = runCatching {
+                getString(Res.string.routine_editor_name_placeholder)
+            }.getOrNull().orEmpty()
+            val cleanedName = if (rawName.isNotEmpty() && localizedDefault.isNotEmpty()) {
+                resolveLocalizedDefaultRoutineName(rawName, localizedDefault)
+            } else {
+                rawName
+            }
             when {
                 cleanedName.isEmpty() ->
                     getString(Res.string.audio_cue_start_session_fallback)

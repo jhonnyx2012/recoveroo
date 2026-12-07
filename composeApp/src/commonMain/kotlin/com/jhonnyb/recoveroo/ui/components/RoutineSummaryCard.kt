@@ -36,6 +36,7 @@ import com.jhonnyb.recoveroo.generated.resources.today_hidden_exercises_more
 import com.jhonnyb.recoveroo.generated.resources.today_start_session
 import com.jhonnyb.recoveroo.ui.animation.localizedExerciseTargetDescription
 import com.jhonnyb.recoveroo.ui.animation.localizedExerciseTitle
+import com.jhonnyb.recoveroo.ui.animation.localizedRoutineName
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
 import org.jetbrains.compose.resources.pluralStringResource
@@ -111,7 +112,7 @@ private fun RoutineCardHeader(routine: RoutineOverview) {
                 .padding(end = 12.dp),
         ) {
             Text(
-                text = routine.name,
+                text = localizedRoutineName(routine.name),
                 style = MaterialTheme.typography.titleLarge,
                 color = palette.textPrimary,
                 maxLines = 1,

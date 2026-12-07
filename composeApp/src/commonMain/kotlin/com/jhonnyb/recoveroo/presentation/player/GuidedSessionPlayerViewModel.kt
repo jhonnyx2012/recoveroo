@@ -116,6 +116,7 @@ class GuidedSessionPlayerViewModel(
     private fun observeAudioPreferences() {
         viewModelScope.launch {
             userPreferencesRepository.preferences.collect { preferences ->
+                audioCueService.setPreferredLanguageTag(preferences.appLanguage.languageTag)
                 audioCoordinator.selectedVoiceId = preferences.selectedVoiceId
                 mutableState.update {
                     it.copy(isBuiltInAmbientEnabled = preferences.isBuiltInAmbientEnabled)
@@ -139,6 +140,7 @@ class GuidedSessionPlayerViewModel(
 
         viewModelScope.launch {
             val initialPreferences = userPreferencesRepository.preferences.first()
+            audioCueService.setPreferredLanguageTag(initialPreferences.appLanguage.languageTag)
             audioCoordinator.selectedVoiceId = initialPreferences.selectedVoiceId
             val routineWithExercises = routineRepository.getRoutineById(targetRoutineId)
             if (routineWithExercises == null) {

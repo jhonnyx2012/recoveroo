@@ -57,7 +57,7 @@ class SettingsViewModelTest {
             initialPreferences = UserPreferences(
                 hasAcceptedDisclaimer = true,
                 themePreference = ThemePreference.DARK,
-                selectedVoiceId = "en-us-calm",
+                selectedVoiceIdsByLanguage = mapOf(AppLanguage.ENGLISH to "en-us-calm"),
                 backgroundAudioMode = BackgroundAudioMode.BUILT_IN_CALM_AMBIENT,
             ),
         )
@@ -189,7 +189,7 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun selectingAppLanguagePersistsUpdatesAudioLocaleReloadsVoicesAndResetsIncompatibleVoice() = runTest {
+    fun selectingAppLanguagePreservesIndependentVoicePerLanguageAndReloadsVoices() = runTest {
         val spanishVoices = listOf(
             VoiceOption(
                 id = "es-mx-paulina",
@@ -201,7 +201,7 @@ class SettingsViewModelTest {
         val preferencesRepository = FakeUserPreferencesRepository(
             initialPreferences = UserPreferences(
                 appLanguage = AppLanguage.ENGLISH,
-                selectedVoiceId = "en-us-calm",
+                selectedVoiceIdsByLanguage = mapOf(AppLanguage.ENGLISH to "en-us-calm"),
             ),
         )
         val audioCueService = FakeAudioCueService().apply {
@@ -218,14 +218,23 @@ class SettingsViewModelTest {
         assertEquals("en-us-calm", viewModel.state.value.selectedVoiceId)
         assertEquals(sampleVoices, viewModel.state.value.availableVoices)
 
+        // Switching to Spanish shows no Spanish voice selected yet, without erasing the English voice.
         viewModel.onIntent(SettingsIntent.SelectAppLanguage(AppLanguage.SPANISH))
-
-        val updated = viewModel.state.value
-        assertEquals(AppLanguage.SPANISH, updated.appLanguage)
-        assertEquals(AppLanguage.SPANISH, preferencesRepository.currentPreferences.appLanguage)
+        assertEquals(AppLanguage.SPANISH, viewModel.state.value.appLanguage)
         assertEquals("es", audioCueService.currentPreferredLanguageTag)
-        assertEquals(spanishVoices, updated.availableVoices)
-        assertNull(updated.selectedVoiceId)
-        assertNull(preferencesRepository.currentPreferences.selectedVoiceId)
+        assertEquals(spanishVoices, viewModel.state.value.availableVoices)
+        assertNull(viewModel.state.value.selectedVoiceId)
+        assertEquals("en-us-calm", preferencesRepository.currentPreferences.selectedVoiceIdFor(AppLanguage.ENGLISH))
+
+        // Select a Spanish voice, then switch back to English and verify both are preserved.
+        viewModel.onIntent(SettingsIntent.SelectVoice("es-mx-paulina"))
+        assertEquals("es-mx-paulina", viewModel.state.value.selectedVoiceId)
+
+        viewModel.onIntent(SettingsIntent.SelectAppLanguage(AppLanguage.ENGLISH))
+        assertEquals("en-us-calm", viewModel.state.value.selectedVoiceId)
+        assertEquals(sampleVoices, viewModel.state.value.availableVoices)
+
+        viewModel.onIntent(SettingsIntent.SelectAppLanguage(AppLanguage.SPANISH))
+        assertEquals("es-mx-paulina", viewModel.state.value.selectedVoiceId)
     }
 }

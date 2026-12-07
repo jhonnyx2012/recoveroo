@@ -384,8 +384,8 @@
     <string name="routines_empty_subtitle">Add the exercises your practitioner prescribed to build your first recovery plan.</string>
     <string name="routines_empty_create_action">+ Create First Routine</string>
     <string name="equipment_needs_label">Needs:</string>
-    <string name="equipment_floor_mat">Floor Mat</string>
-    <string name="equipment_chair_or_bench">Chair / Bench</string>
+    <string name="equipment_floor_mat">Mat</string>
+    <string name="equipment_chair_or_bench">Chair</string>
     <string name="equipment_wall">Wall</string>
     <string name="equipment_mobility_ball">Mobility Ball</string>
     <string name="equipment_dumbbells">Dumbbells</string>
@@ -453,7 +453,7 @@
     <string name="routine_editor_add_exercises_action">+ Add Exercises from Library</string>
     <string name="routine_editor_delete_action">Delete Routine</string>
     <string name="routine_editor_delete_dialog_title">Delete this routine?</string>
-    <string name="routine_editor_delete_dialog_body">This removes \"%1$s\" from your routines. Your past session history stays intact.</string>
+    <string name="routine_editor_delete_dialog_body">This removes “%1$s” from your routines. Your past session history stays intact.</string>
     <string name="routine_editor_delete_dialog_confirm">Delete</string>
     <string name="routine_editor_delete_dialog_cancel">Cancel</string>
     <string name="routine_editor_meta_reps_single_set">%1$d reps · 1 set</string>

@@ -40,7 +40,7 @@ class DataStoreUserPreferencesRepository(
                 ),
                 themePreference = parseThemePreference(storedPreferences[THEME_PREFERENCE_KEY]),
                 appLanguage = parseAppLanguage(storedPreferences[APP_LANGUAGE_KEY]),
-                selectedVoiceId = UserPreferences.normalizeVoiceId(storedPreferences[SELECTED_VOICE_ID_KEY]),
+                selectedVoiceIdsByLanguage = parseSelectedVoiceIds(storedPreferences),
                 backgroundAudioMode = parseBackgroundAudioMode(storedPreferences[BACKGROUND_AUDIO_MODE_KEY]),
             )
         }
@@ -71,13 +71,20 @@ class DataStoreUserPreferencesRepository(
         }
     }
 
-    override suspend fun updateSelectedVoiceId(voiceId: String?) {
+    override suspend fun updateSelectedVoiceId(
+        voiceId: String?,
+        appLanguage: AppLanguage,
+    ) {
         val normalizedVoiceId = UserPreferences.normalizeVoiceId(voiceId)
+        val targetKey = voicePreferenceKeyFor(appLanguage)
         dataStore.edit { mutablePreferences ->
             if (normalizedVoiceId == null) {
-                mutablePreferences.remove(SELECTED_VOICE_ID_KEY)
+                mutablePreferences.remove(targetKey)
             } else {
-                mutablePreferences[SELECTED_VOICE_ID_KEY] = normalizedVoiceId
+                mutablePreferences[targetKey] = normalizedVoiceId
+            }
+            if (appLanguage == AppLanguage.ENGLISH) {
+                mutablePreferences.remove(LEGACY_SELECTED_VOICE_ID_KEY)
             }
         }
     }
@@ -98,12 +105,38 @@ class DataStoreUserPreferencesRepository(
         BackgroundAudioMode.entries.firstOrNull { it.name == rawValue }
             ?: BackgroundAudioMode.EXTERNAL_OR_SILENCE
 
+    private fun parseSelectedVoiceIds(storedPreferences: Preferences): Map<AppLanguage, String> {
+        val voices = mutableMapOf<AppLanguage, String>()
+        val englishVoice = UserPreferences.normalizeVoiceId(
+            storedPreferences[SELECTED_VOICE_ID_EN_KEY]
+                ?: storedPreferences[LEGACY_SELECTED_VOICE_ID_KEY],
+        )
+        if (englishVoice != null) {
+            voices[AppLanguage.ENGLISH] = englishVoice
+        }
+        val spanishVoice = UserPreferences.normalizeVoiceId(
+            storedPreferences[SELECTED_VOICE_ID_ES_KEY],
+        )
+        if (spanishVoice != null) {
+            voices[AppLanguage.SPANISH] = spanishVoice
+        }
+        return voices.toMap()
+    }
+
+    private fun voicePreferenceKeyFor(appLanguage: AppLanguage): Preferences.Key<String> =
+        when (appLanguage) {
+            AppLanguage.ENGLISH -> SELECTED_VOICE_ID_EN_KEY
+            AppLanguage.SPANISH -> SELECTED_VOICE_ID_ES_KEY
+        }
+
     private companion object {
         val DISCLAIMER_ACCEPTED_KEY = booleanPreferencesKey("disclaimer_accepted")
         val DEFAULT_BREAK_DURATION_SECONDS_KEY = intPreferencesKey("default_break_duration_seconds")
         val THEME_PREFERENCE_KEY = stringPreferencesKey("theme_preference")
         val APP_LANGUAGE_KEY = stringPreferencesKey("app_language")
-        val SELECTED_VOICE_ID_KEY = stringPreferencesKey("selected_voice_id")
+        val LEGACY_SELECTED_VOICE_ID_KEY = stringPreferencesKey("selected_voice_id")
+        val SELECTED_VOICE_ID_EN_KEY = stringPreferencesKey("selected_voice_id_en")
+        val SELECTED_VOICE_ID_ES_KEY = stringPreferencesKey("selected_voice_id_es")
         val BACKGROUND_AUDIO_MODE_KEY = stringPreferencesKey("background_audio_mode")
     }
 }

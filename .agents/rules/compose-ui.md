@@ -35,7 +35,12 @@ Avoid unnecessary recompositions and frame drops across Android and iOS:
    - Every `LazyColumn` / `LazyRow` `items(...)` call **must** specify a stable `key = { it.id }` (and `contentType` when heterogeneous) so list updates skip unchanged rows.
 
 ## 4. Localization, Naming & Constants
-- **100% Localized User Interface Text:** Every visible string in `ui/` and `navigation/` must live in `composeResources/values/strings.xml` and resolve via `stringResource(Res.string.*)`. `:composeApp:verifyUiArchitecture` rejects hardcoded `Text("...")` literals.
+- **Zero Hardcoded User-Facing Strings (UI + Presentation):** Every visible string in `ui/`, `navigation/`, and `presentation/` must live in `composeResources/values/strings.xml` **and** `composeResources/values-es/strings.xml` (enforced by `:composeApp:verifyUiArchitecture` and `LocalizationParityTest`). Never hardcode user-facing English strings in `ViewModel`s, contracts, or domain summaries (e.g., `"reps"`, `"sec"`, `"sets"`, default routine names, or search labels)—resolve via `stringResource(...)`, `ExerciseCopyCatalog`, or `localizedRoutineName(...)`.
+- **Zero Backslash Escapes in Compose Multiplatform XML:** Compose Multiplatform resources render `\"` and `\'` literally on screen. Always write plain apostrophes (`'`) and typographic quotes (`“...”`) or `&quot;` (enforced by `LocalizationParityTest`).
+- **Natural, Compact Multilingual Copy & TTS Prosody:**
+  - Keep Spanish copy natural and roughly the same length as English so buttons, chips, and circular timer rings never truncate on iPhone or landscape layouts.
+  - Avoid overtranslation (keep widely natural terms like `Mat`, `Core`, `Bird Dog`, `Dead Bug`, `podcasts`, `premium`), pick one concise label instead of slash pairs (`Chair`/`Silla`, `Pelota`), and avoid false friends (use `Comenzar` rather than `Iniciar sesión` for starting an exercise session, and `Sostener`/`Duración` rather than `Pausa` for holds).
+  - For strings read aloud by TTS (`audio_cue_*` and `exercise_*_setup`), spell out spoken units (`90 grados`, `centímetros` instead of `90/90` or `cm`) and use natural punctuation (periods `.`, commas `,`, and Spanish `¡!` where encouraging) instead of semicolons or abrupt colons.
 - **Readable, Idiomatic Naming & Constants:** Prefer clear, descriptive names (`centerX`, `canvasWidth`, `routineId`, `uiState`, `navigationController`) over cryptic abbreviations (`cx`, `w`, `btn`, `cfg`). Natural, universally understood abbreviations (`id`, `ui`, `db`, `dao`, `dto`, `url`) are completely fine and idiomatic. Extract repeatable keys into constant objects only when reused.
 
 ## 5. Locked Recoveroo Design System Invariants

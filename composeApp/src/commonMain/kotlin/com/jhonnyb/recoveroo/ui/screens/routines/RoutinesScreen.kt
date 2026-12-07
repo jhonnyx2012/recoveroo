@@ -63,6 +63,7 @@ import com.jhonnyb.recoveroo.presentation.routines.RoutinesIntent
 import com.jhonnyb.recoveroo.presentation.routines.RoutinesState
 import com.jhonnyb.recoveroo.ui.animation.localizedExerciseTargetDescription
 import com.jhonnyb.recoveroo.ui.animation.localizedExerciseTitle
+import com.jhonnyb.recoveroo.ui.animation.localizedRoutineName
 import com.jhonnyb.recoveroo.ui.components.CalmLoadingPlaceholder
 import com.jhonnyb.recoveroo.ui.components.CompanionFigure
 import com.jhonnyb.recoveroo.ui.components.CompanionPose
@@ -224,7 +225,7 @@ private fun RoutinePlanCard(
             verticalArrangement = Arrangement.spacedBy(if (useRichPresentation) 12.dp else 10.dp),
         ) {
             RoutinePlanCardTopRow(
-                name = routine.name,
+                name = localizedRoutineName(routine.name),
                 dailyTargetCount = routine.dailyTargetCount,
             )
             RoutineMetadataLine(routine = routine)

@@ -51,7 +51,7 @@ Use this procedure to take a roadmap ticket from Trello card to verified cross-p
 ## Phase 4: Walkthrough, Push, Remote CI & Board Sync
 1. **Write a Walkthrough & On-Device Checklist:** Once all tasks pass locally, provide a clear summary (via a walkthrough artifact or in chat) documenting the completed changes, test suites, verification results, and a concise **"How to Verify on Device"** checklist (exact user actions and expected behavior) so the user can test manually before committing.
 2. **Commit & Push (On User Confirmation):**
-   - Review `git status` to ensure only intended files are included.
+   - Review `git status -s` carefully—especially when multiple agents may be editing the repo concurrently. Prefer surgical edits on shared files and stage **only** the ticket's intended files explicitly (`git add <paths>`) so unrelated or concurrent work is never overwritten or swept into your commit.
    - Commit with a clear conventional commit message (`feat(...)`, `fix(...)`, `refactor(...)`, etc.) and push to the target branch.
 3. **Verify Remote Cross-Platform CI:**
    - Look up the triggered GitHub Actions run (`gh run list --limit 1 --json databaseId,headSha,status,url`) and watch it (`gh run watch <runId> --exit-status`) until both **Android** and **Apple Silicon iOS** jobs complete and pass.

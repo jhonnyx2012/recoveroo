@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewmodel.CreationExtras
+import com.jhonnyb.recoveroo.domain.model.AppLanguage
 import com.jhonnyb.recoveroo.domain.model.BackgroundAudioMode
 import com.jhonnyb.recoveroo.domain.model.BodyArea
 import com.jhonnyb.recoveroo.domain.model.Exercise
@@ -353,7 +354,9 @@ class GuidedSessionPlayerViewModelTest {
     fun naturalCountdownFiresThreeTwoOneGoChimesOnlyWhileSkipBreakPlaysLetsGoVoice() {
         val fakeAudio = FakeAudioCueService()
         val preferencesRepo = FakeUserPreferencesRepository(
-            initialPreferences = UserPreferences(selectedVoiceId = "en-us-calm-voice"),
+            initialPreferences = UserPreferences(
+                selectedVoiceIdsByLanguage = mapOf(AppLanguage.ENGLISH to "en-us-calm-voice"),
+            ),
         )
         val routine = samplePersistedRoutine(
             name = "Morning Flow",

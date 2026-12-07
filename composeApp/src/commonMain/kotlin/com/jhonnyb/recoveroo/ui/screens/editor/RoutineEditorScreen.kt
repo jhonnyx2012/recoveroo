@@ -63,6 +63,7 @@ import com.jhonnyb.recoveroo.generated.resources.routine_editor_save_action
 import com.jhonnyb.recoveroo.presentation.editor.EditableRoutineExerciseUiModel
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorIntent
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorState
+import com.jhonnyb.recoveroo.ui.animation.localizedRoutineName
 import com.jhonnyb.recoveroo.ui.components.AnimatedSegmentedControl
 import com.jhonnyb.recoveroo.ui.components.CalmLoadingPlaceholder
 import com.jhonnyb.recoveroo.ui.components.DefaultScreenMaxContentWidth
@@ -110,7 +111,7 @@ fun RoutineEditorScreen(
 
     if (state.isDeleteConfirmationVisible) {
         DeleteRoutineConfirmationDialog(
-            routineName = state.routineName,
+            routineName = localizedRoutineName(state.routineName),
             onDismiss = { onIntent(RoutineEditorIntent.DismissDeleteConfirmation) },
             onConfirm = { onIntent(RoutineEditorIntent.ConfirmDeleteRoutine) },
         )
@@ -194,7 +195,7 @@ private fun RoutineEditorTwoPaneLayout(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     RoutineNameCard(
-                        name = state.routineName,
+                        name = if (state.routineName.isEmpty()) "" else localizedRoutineName(state.routineName),
                         onNameChange = { name -> onIntent(RoutineEditorIntent.UpdateName(name)) },
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -291,7 +292,7 @@ private fun RoutineEditorSingleColumnLayout(
 
         item(key = EDITOR_NAME_KEY, contentType = "name") {
             RoutineNameCard(
-                name = state.routineName,
+                name = if (state.routineName.isEmpty()) "" else localizedRoutineName(state.routineName),
                 onNameChange = { name -> onIntent(RoutineEditorIntent.UpdateName(name)) },
                 modifier = Modifier
                     .widthIn(max = maxColumnWidth)

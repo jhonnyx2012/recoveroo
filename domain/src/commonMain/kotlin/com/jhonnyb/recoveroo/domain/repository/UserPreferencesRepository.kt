@@ -17,7 +17,10 @@ interface UserPreferencesRepository {
 
     suspend fun updateAppLanguage(appLanguage: AppLanguage)
 
-    suspend fun updateSelectedVoiceId(voiceId: String?)
+    suspend fun updateSelectedVoiceId(
+        voiceId: String?,
+        appLanguage: AppLanguage = AppLanguage.ENGLISH,
+    )
 
     suspend fun updateBackgroundAudioMode(backgroundAudioMode: BackgroundAudioMode)
 }

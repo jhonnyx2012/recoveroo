@@ -40,9 +40,15 @@ data class UserPreferences(
     val defaultBreakDurationSeconds: Int = BREAK_DURATION_SHORT_SECONDS,
     val themePreference: ThemePreference = ThemePreference.SYSTEM,
     val appLanguage: AppLanguage = AppLanguage.ENGLISH,
-    val selectedVoiceId: String? = null,
+    val selectedVoiceIdsByLanguage: Map<AppLanguage, String> = emptyMap(),
     val backgroundAudioMode: BackgroundAudioMode = BackgroundAudioMode.EXTERNAL_OR_SILENCE,
 ) {
+    val selectedVoiceId: String?
+        get() = selectedVoiceIdsByLanguage[appLanguage]
+
+    fun selectedVoiceIdFor(language: AppLanguage): String? =
+        selectedVoiceIdsByLanguage[language]
+
     val isBuiltInAmbientEnabled: Boolean
         get() = backgroundAudioMode == BackgroundAudioMode.BUILT_IN_CALM_AMBIENT
 

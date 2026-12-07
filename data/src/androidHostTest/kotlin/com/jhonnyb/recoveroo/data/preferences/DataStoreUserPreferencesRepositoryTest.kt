@@ -60,7 +60,8 @@ class DataStoreUserPreferencesRepositoryTest {
         firstRepository.updateDefaultBreakDurationSeconds(UserPreferences.BREAK_DURATION_LONG_SECONDS)
         firstRepository.updateThemePreference(ThemePreference.DARK)
         firstRepository.updateAppLanguage(AppLanguage.SPANISH)
-        firstRepository.updateSelectedVoiceId("  en-us-x-sfg-local  ")
+        firstRepository.updateSelectedVoiceId("  en-us-x-sfg-local  ", AppLanguage.ENGLISH)
+        firstRepository.updateSelectedVoiceId("  es-mx-paulina  ", AppLanguage.SPANISH)
         firstRepository.updateBackgroundAudioMode(BackgroundAudioMode.BUILT_IN_CALM_AMBIENT)
 
         val updated = firstRepository.preferences.first()
@@ -68,7 +69,9 @@ class DataStoreUserPreferencesRepositoryTest {
         assertEquals(UserPreferences.BREAK_DURATION_LONG_SECONDS, updated.defaultBreakDurationSeconds)
         assertEquals(ThemePreference.DARK, updated.themePreference)
         assertEquals(AppLanguage.SPANISH, updated.appLanguage)
-        assertEquals("en-us-x-sfg-local", updated.selectedVoiceId)
+        assertEquals("es-mx-paulina", updated.selectedVoiceId)
+        assertEquals("en-us-x-sfg-local", updated.selectedVoiceIdFor(AppLanguage.ENGLISH))
+        assertEquals("es-mx-paulina", updated.selectedVoiceIdFor(AppLanguage.SPANISH))
         assertEquals(BackgroundAudioMode.BUILT_IN_CALM_AMBIENT, updated.backgroundAudioMode)
 
         firstJob.cancel()
@@ -84,8 +87,9 @@ class DataStoreUserPreferencesRepositoryTest {
             val reloaded = reloadedRepository.preferences.first()
             assertEquals(updated, reloaded)
 
-            reloadedRepository.updateSelectedVoiceId("   ")
+            reloadedRepository.updateSelectedVoiceId("   ", AppLanguage.SPANISH)
             assertNull(reloadedRepository.preferences.first().selectedVoiceId)
+            assertEquals("en-us-x-sfg-local", reloadedRepository.preferences.first().selectedVoiceIdFor(AppLanguage.ENGLISH))
         } finally {
             reloadedScope.cancel()
         }

@@ -536,11 +536,21 @@ class AndroidAudioCueService(
         }
         runCatching {
             val activeLocale = resolveActiveLocale()
-            val localeResult = tts.setLanguage(activeLocale)
-            if (localeResult == TextToSpeech.LANG_MISSING_DATA ||
-                localeResult == TextToSpeech.LANG_NOT_SUPPORTED
-            ) {
-                tts.setLanguage(Locale.US)
+            val candidateLocales = buildList {
+                add(activeLocale)
+                if (activeLocale.language.equals("es", ignoreCase = true)) {
+                    add(Locale.forLanguageTag("es-MX"))
+                    add(Locale.forLanguageTag("es-ES"))
+                }
+                add(Locale.US)
+            }
+            for (candidate in candidateLocales) {
+                val result = tts.setLanguage(candidate)
+                if (result != TextToSpeech.LANG_MISSING_DATA &&
+                    result != TextToSpeech.LANG_NOT_SUPPORTED
+                ) {
+                    break
+                }
             }
             lastAppliedVoiceId = null
         }

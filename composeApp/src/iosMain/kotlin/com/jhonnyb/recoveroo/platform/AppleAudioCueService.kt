@@ -427,9 +427,34 @@ class AppleAudioCueService : AudioCueService {
             .maxWithOrNull(voiceQualityComparator)
         if (sameLanguagePreferred != null) return sameLanguagePreferred
 
+        val preferredRegions = preferredRegionTagsFor(primaryLanguage)
+        val sameLanguageFallback = naturalVoices
+            .filter { it.language.startsWith(primaryLanguage, ignoreCase = true) }
+            .sortedWith(
+                compareByDescending<AVSpeechSynthesisVoice> { voice ->
+                    voice.language.equals(activeLanguageTag, ignoreCase = true)
+                }.thenBy { voice ->
+                    val index = preferredRegions.indexOfFirst { it.equals(voice.language, ignoreCase = true) }
+                    if (index >= 0) index else Int.MAX_VALUE
+                }.thenByDescending { it.quality },
+            )
+            .firstOrNull()
+        if (sameLanguageFallback != null) return sameLanguageFallback
+
+        for (regionTag in preferredRegions) {
+            AVSpeechSynthesisVoice.voiceWithLanguage(regionTag)?.let { return it }
+        }
+
         return AVSpeechSynthesisVoice.voiceWithLanguage(activeLanguageTag)
             ?: AVSpeechSynthesisVoice.voiceWithLanguage(primaryLanguage)
     }
+
+    private fun preferredRegionTagsFor(primaryLanguage: String): List<String> =
+        when (primaryLanguage.lowercase()) {
+            "es" -> listOf("es-MX", "es-419", "es-US", "es-ES")
+            "en" -> listOf("en-US", "en-GB")
+            else -> emptyList()
+        }
 
     private fun isNoveltyOrRoboticVoice(voice: AVSpeechSynthesisVoice): Boolean {
         val normalizedId = voice.identifier.lowercase()
