@@ -80,6 +80,7 @@ import com.jhonnyb.recoveroo.generated.resources.check_in_title
 import com.jhonnyb.recoveroo.presentation.checkin.PostSessionCheckInIntent
 import com.jhonnyb.recoveroo.presentation.checkin.PostSessionCheckInState
 import com.jhonnyb.recoveroo.presentation.checkin.PostSessionCheckInState.Status
+import com.jhonnyb.recoveroo.ui.components.AnimatedSegmentedControl
 import com.jhonnyb.recoveroo.ui.components.CompanionFigure
 import com.jhonnyb.recoveroo.ui.components.CompanionPose
 import com.jhonnyb.recoveroo.ui.components.ResponsiveScrollableColumn
@@ -348,55 +349,28 @@ private fun PainChoices(
     minimumHeight: Dp,
     onSelect: (Int) -> Unit,
 ) {
-    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val scores = SessionLog.MINIMUM_PAIN_SCORE..SessionLog.MAXIMUM_PAIN_SCORE
-        val gapCount = scores.last - scores.first
-        val choiceWidth = with(LocalDensity.current) {
-            val availableWidth = constraints.maxWidth - PainChoiceGap.roundToPx() * gapCount
-            (availableWidth / (gapCount + 1)).toDp().coerceAtLeast(MinimumChoiceWidth)
-        }
-        FlowRow(
-            modifier = Modifier.fillMaxWidth().selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(PainChoiceGap),
-            verticalArrangement = Arrangement.spacedBy(PainChoiceGap),
-        ) {
-            for (score in scores) {
-                PainChoice(
-                    score = score,
-                    selected = selectedScore == score,
-                    enabled = enabled,
-                    onSelect = onSelect,
-                    modifier = Modifier.width(choiceWidth).heightIn(min = minimumHeight),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun PainChoice(
-    score: Int,
-    selected: Boolean,
-    enabled: Boolean,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
     val palette = LocalAppPalette.current
-    val label = stringResource(Res.string.check_in_pain_score_label, score, SessionLog.MAXIMUM_PAIN_SCORE)
-    Box(
-        modifier = modifier
-            .checkInChoiceAppearance(selected, cornerRadius = 12.dp, elevated = score >= SessionLog.HIGH_PAIN_THRESHOLD)
-            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton) { onSelect(score) }
-            .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = stringResource(Res.string.check_in_pain_score, score),
-            modifier = Modifier.clearAndSetSemantics { },
-            color = palette.textPrimary,
-            style = MaterialTheme.typography.titleLarge,
-        )
+    val scores = (SessionLog.MINIMUM_PAIN_SCORE..SessionLog.MAXIMUM_PAIN_SCORE).toList()
+    val scoreLabels = scores.map { score ->
+        stringResource(Res.string.check_in_pain_score, score)
     }
+    val scoreDescriptions = scores.map { score ->
+        stringResource(Res.string.check_in_pain_score_label, score, SessionLog.MAXIMUM_PAIN_SCORE)
+    }
+    val selectedIndex = selectedScore?.let { scores.indexOf(it).takeIf { idx -> idx >= 0 } }
+
+    AnimatedSegmentedControl(
+        options = scoreLabels,
+        selectedIndex = selectedIndex,
+        onSelect = { index -> onSelect(scores[index]) },
+        enabled = enabled,
+        height = minimumHeight,
+        activeColorForIndex = { index ->
+            if (scores[index] >= SessionLog.HIGH_PAIN_THRESHOLD) palette.secondary else palette.primary
+        },
+        optionContentDescriptions = scoreDescriptions,
+        modifier = Modifier.fillMaxWidth().selectableGroup(),
+    )
 }
 
 @Composable
@@ -449,92 +423,34 @@ private fun FeelingSelector(
     compact: Boolean,
     onSelect: (FeelingTag?) -> Unit,
 ) {
+    val feelings = FeelingTag.entries
+    val feelingLabels = feelings.map { feeling ->
+        stringResource(
+            when (feeling) {
+                FeelingTag.STIFF -> Res.string.check_in_feeling_stiff
+                FeelingTag.MANAGEABLE -> Res.string.check_in_feeling_manageable
+                FeelingTag.GOOD -> Res.string.check_in_feeling_good
+            },
+        )
+    }
+    val selectedIndex = selectedFeeling?.let { feelings.indexOf(it).takeIf { idx -> idx >= 0 } }
+
     Column(verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 10.dp)) {
         Text(
             text = stringResource(Res.string.check_in_feeling_title),
             style = MaterialTheme.typography.titleMedium,
         )
-        FlowRow(
-            modifier = Modifier.selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            FeelingTag.entries.forEach { feeling ->
-                FeelingChoice(feeling, feeling == selectedFeeling, enabled, onSelect)
-            }
-        }
-    }
-}
-
-@Composable
-private fun FeelingChoice(
-    feeling: FeelingTag,
-    selected: Boolean,
-    enabled: Boolean,
-    onSelect: (FeelingTag?) -> Unit,
-) {
-    val label = when (feeling) {
-        FeelingTag.STIFF -> Res.string.check_in_feeling_stiff
-        FeelingTag.MANAGEABLE -> Res.string.check_in_feeling_manageable
-        FeelingTag.GOOD -> Res.string.check_in_feeling_good
-    }
-    Box(
-        modifier = Modifier
-            .widthIn(min = MinimumChoiceWidth)
-            .heightIn(min = 48.dp)
-            .checkInChoiceAppearance(selected, cornerRadius = 9.dp)
-            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton) {
-                onSelect(feeling.takeUnless { selected })
-            }
-            .padding(horizontal = 16.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = stringResource(label),
-            style = MaterialTheme.typography.labelLarge,
-            color = LocalAppPalette.current.textPrimary,
+        AnimatedSegmentedControl(
+            options = feelingLabels,
+            selectedIndex = selectedIndex,
+            onSelect = { index ->
+                val tapped = feelings[index]
+                onSelect(tapped.takeUnless { it == selectedFeeling })
+            },
+            enabled = enabled,
+            height = 48.dp,
+            modifier = Modifier.fillMaxWidth().selectableGroup(),
         )
-    }
-}
-
-@Composable
-private fun Modifier.checkInChoiceAppearance(
-    selected: Boolean,
-    cornerRadius: Dp,
-    elevated: Boolean = false,
-): Modifier {
-    val palette = LocalAppPalette.current
-    val fill = if (elevated) palette.secondarySoft else palette.primarySoft
-    val outline = if (elevated) palette.secondary else palette.primary
-    val selectionProgress = animateFloatAsState(
-        targetValue = if (selected) 1f else 0f,
-        animationSpec = tween(SelectionDurationMillis),
-        label = "Check-in choice selection",
-    )
-    return clip(RoundedCornerShape(cornerRadius)).drawWithCache {
-        val strokeWidth = 2.dp.toPx()
-        val stroke = Stroke(strokeWidth)
-        val strokeOffset = Offset(strokeWidth / 2, strokeWidth / 2)
-        val strokeSize = Size(size.width - strokeWidth, size.height - strokeWidth)
-        val strokeRadius = CornerRadius(cornerRadius.toPx() - strokeWidth / 2)
-        onDrawBehind {
-            // Reading progress here keeps animation frames out of composition and layout.
-            val progress = selectionProgress.value
-            if (progress < 1f) {
-                drawRect(palette.surfaceVariant)
-            }
-            if (progress > 0f) {
-                drawRect(fill, alpha = progress)
-                drawRoundRect(
-                    color = outline,
-                    topLeft = strokeOffset,
-                    size = strokeSize,
-                    cornerRadius = strokeRadius,
-                    style = stroke,
-                    alpha = progress,
-                )
-            }
-        }
     }
 }
 

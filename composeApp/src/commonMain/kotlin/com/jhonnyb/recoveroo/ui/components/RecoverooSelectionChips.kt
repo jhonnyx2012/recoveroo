@@ -27,13 +27,17 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -62,6 +66,7 @@ fun AnimatedSelectionChip(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     cornerRadius: Dp = 10.dp,
     horizontalPadding: Dp = 8.dp,
     verticalPadding: Dp = 7.dp,
@@ -110,6 +115,7 @@ fun AnimatedSelectionChip(
             .border(width = 1.dp, color = borderColor, shape = shape)
             .semantics { this.selected = selected }
             .clickable(
+                enabled = enabled,
                 interactionSource = interactionSource,
                 indication = null,
                 role = Role.RadioButton,
@@ -134,20 +140,53 @@ fun AnimatedSelectionChip(
 @Composable
 fun AnimatedSegmentedControl(
     options: List<String>,
-    selectedIndex: Int,
+    selectedIndex: Int?,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    height: Dp = 44.dp,
+    activeColorForIndex: ((Int) -> Color)? = null,
+    optionContentDescriptions: List<String>? = null,
 ) {
     if (options.isEmpty()) return
     val palette = LocalAppPalette.current
-    val safeSelectedIndex = selectedIndex.coerceIn(0, options.lastIndex)
+    val validSelectedIndex = selectedIndex?.takeIf { it in options.indices }
+    var lastSelectedIndex by remember { mutableIntStateOf(validSelectedIndex ?: 0) }
+    val hasSelection = validSelectedIndex != null
+    if (validSelectedIndex != null) {
+        lastSelectedIndex = validSelectedIndex
+    }
+
     val animatedIndex by animateFloatAsState(
-        targetValue = safeSelectedIndex.toFloat(),
+        targetValue = lastSelectedIndex.toFloat(),
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioNoBouncy,
             stiffness = Spring.StiffnessMediumLow,
         ),
         label = "segmentedIndicatorIndex",
+    )
+    val thumbAlpha by animateFloatAsState(
+        targetValue = if (hasSelection) 1f else 0f,
+        animationSpec = tween(durationMillis = CHIP_COLOR_DURATION_MS),
+        label = "segmentedIndicatorAlpha",
+    )
+    val thumbScale by animateFloatAsState(
+        targetValue = if (hasSelection) 1f else 0.88f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMediumLow,
+        ),
+        label = "segmentedIndicatorScale",
+    )
+    val targetPillColor = if (validSelectedIndex != null && activeColorForIndex != null) {
+        activeColorForIndex(validSelectedIndex)
+    } else {
+        palette.primary
+    }
+    val pillColor by animateColorAsState(
+        targetValue = targetPillColor,
+        animationSpec = tween(durationMillis = CHIP_COLOR_DURATION_MS),
+        label = "segmentedIndicatorColor",
     )
 
     val trackShape = RoundedCornerShape(14.dp)
@@ -156,7 +195,7 @@ fun AnimatedSegmentedControl(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .height(44.dp)
+            .height(height)
             .clip(trackShape)
             .background(palette.surfaceVariant)
             .border(1.dp, palette.border, trackShape)
@@ -172,28 +211,38 @@ fun AnimatedSegmentedControl(
                 .fillMaxHeight()
                 .graphicsLayer {
                     translationX = animatedIndex * segmentWidthPx
+                    alpha = thumbAlpha
+                    scaleX = thumbScale
+                    scaleY = thumbScale
                 }
                 .clip(thumbShape)
-                .background(palette.primary),
+                .background(pillColor),
         )
 
         Row(modifier = Modifier.fillMaxSize()) {
             options.forEachIndexed { index, label ->
-                val isSelected = index == safeSelectedIndex
+                val isSelected = index == validSelectedIndex
                 val textColor by animateColorAsState(
                     targetValue = if (isSelected) palette.onPrimary else palette.textMuted,
                     animationSpec = tween(durationMillis = CHIP_COLOR_DURATION_MS),
                     label = "segmentTextColor",
                 )
                 val interactionSource = remember { MutableInteractionSource() }
+                val customDescription = optionContentDescriptions?.getOrNull(index)
 
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
                         .clip(thumbShape)
-                        .semantics { this.selected = isSelected }
+                        .semantics {
+                            this.selected = isSelected
+                            if (customDescription != null) {
+                                this.contentDescription = customDescription
+                            }
+                        }
                         .clickable(
+                            enabled = enabled,
                             interactionSource = interactionSource,
                             indication = null,
                             role = Role.RadioButton,
