@@ -27,6 +27,8 @@ sealed interface SettingsIntent {
     data class SelectBackgroundAudioMode(val backgroundAudioMode: BackgroundAudioMode) : SettingsIntent
     data object OpenVoicePicker : SettingsIntent
     data object DismissVoicePicker : SettingsIntent
+    data object RefreshVoices : SettingsIntent
+    data object StopVoicePreview : SettingsIntent
     data class SelectVoice(val voiceId: String?) : SettingsIntent
     data class PreviewVoice(
         val voiceId: String?,

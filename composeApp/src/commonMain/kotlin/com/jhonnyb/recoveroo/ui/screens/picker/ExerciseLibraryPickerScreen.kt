@@ -327,7 +327,7 @@ private fun ExerciseSearchField(
                     Text(
                         text = stringResource(Res.string.exercise_picker_search_placeholder),
                         style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
-                        color = palette.textMuted,
+                        color = palette.textHint,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

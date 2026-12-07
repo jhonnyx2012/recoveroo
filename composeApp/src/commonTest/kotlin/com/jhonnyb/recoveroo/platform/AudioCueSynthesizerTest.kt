@@ -53,7 +53,7 @@ class AudioCueSynthesizerTest {
     }
 
     @Test
-    fun rainyWindowAmbientLoopHasExactTwentyEightSecondLengthFullLevelAndSeamlessLoopEdge() {
+    fun rainyWindowAmbientLoopHasExactTwentyEightSecondLengthSafeHeadroomAndSeamlessLoopEdge() {
         val pcm = AudioCueSynthesizer.synthesizeAmbientLoopPcm16()
 
         assertEquals(
@@ -61,7 +61,7 @@ class AudioCueSynthesizerTest {
             pcm.size,
         )
         val peak = AudioCueSynthesizer.peakAbsoluteAmplitude(pcm)
-        assertTrue(peak in 24_000..31_000, "Expected full warm ambient peak, got $peak")
+        assertTrue(peak in 11_000..16_000, "Expected non-clipping ambient headroom peak, got $peak")
 
         val boundaryDelta = abs(pcm.first().toInt() - pcm.last().toInt())
         assertTrue(

@@ -27,7 +27,7 @@ internal class GuidedSessionAudioCoordinator(
             val firstUpNextLine = audioCueScriptResolver.resolve(AudioCueSpeech.UpNext(firstExercise))
             audioCueService.playCue(
                 cueKey = "",
-                spokenText = "$startLine $firstUpNextLine",
+                spokenText = "$startLine\n$firstUpNextLine",
                 voiceId = activeVoiceId,
             )
         }

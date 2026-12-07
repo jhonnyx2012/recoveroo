@@ -76,7 +76,7 @@ internal fun SettingsSectionCard(
                 Text(
                     text = heading,
                     style = MaterialTheme.typography.labelMedium,
-                    color = palette.textMuted,
+                    color = palette.textPrimary,
                     modifier = Modifier.semantics { heading() },
                 )
                 Text(

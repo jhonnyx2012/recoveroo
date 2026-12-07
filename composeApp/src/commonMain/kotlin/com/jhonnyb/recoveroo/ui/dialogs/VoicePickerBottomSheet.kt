@@ -29,17 +29,25 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.jhonnyb.recoveroo.domain.model.VoiceOption
 import com.jhonnyb.recoveroo.generated.resources.Res
 import com.jhonnyb.recoveroo.generated.resources.settings_selected_indicator
+import com.jhonnyb.recoveroo.generated.resources.settings_voice_download_disclaimer_link
+import com.jhonnyb.recoveroo.generated.resources.settings_voice_download_disclaimer_prefix
+import com.jhonnyb.recoveroo.generated.resources.settings_voice_download_disclaimer_suffix
 import com.jhonnyb.recoveroo.generated.resources.settings_voice_enhanced_badge
 import com.jhonnyb.recoveroo.generated.resources.settings_voice_loading
-import com.jhonnyb.recoveroo.generated.resources.settings_voice_no_extras_note
 import com.jhonnyb.recoveroo.generated.resources.settings_voice_preview_action
-import com.jhonnyb.recoveroo.generated.resources.settings_voice_sheet_close
 import com.jhonnyb.recoveroo.generated.resources.settings_voice_sheet_subtitle
 import com.jhonnyb.recoveroo.generated.resources.settings_voice_sheet_title
 import com.jhonnyb.recoveroo.generated.resources.settings_voice_system_default_subtitle
@@ -52,7 +60,7 @@ import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
 import org.jetbrains.compose.resources.stringResource
 
 private const val SYSTEM_DEFAULT_VOICE_KEY = "voice-system-default"
-private const val EMPTY_VOICES_NOTE_KEY = "voice-empty-note"
+private const val SYSTEM_SETTINGS_LINK_TAG = "system-voice-settings"
 
 @Composable
 fun VoicePickerBottomSheet(
@@ -61,6 +69,7 @@ fun VoicePickerBottomSheet(
     isLoadingVoices: Boolean,
     onSelectVoice: (String?) -> Unit,
     onPreviewVoice: (String?) -> Unit,
+    onOpenSystemVoiceSettings: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     RecoverooModalBottomSheet(
@@ -72,6 +81,7 @@ fun VoicePickerBottomSheet(
             isLoadingVoices = isLoadingVoices,
             onSelectVoice = onSelectVoice,
             onPreviewVoice = onPreviewVoice,
+            onOpenSystemVoiceSettings = onOpenSystemVoiceSettings,
             onDismiss = { dismissAnimated(onDismiss) },
         )
     }
@@ -84,6 +94,7 @@ internal fun VoicePickerSheetContent(
     isLoadingVoices: Boolean,
     onSelectVoice: (String?) -> Unit,
     onPreviewVoice: (String?) -> Unit,
+    onOpenSystemVoiceSettings: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -104,7 +115,11 @@ internal fun VoicePickerSheetContent(
         ) {
             RecoverooSheetHeader(
                 title = stringResource(Res.string.settings_voice_sheet_title),
-                subtitle = stringResource(Res.string.settings_voice_sheet_subtitle),
+                subtitleContent = {
+                    VoicePickerHeaderSubtitle(
+                        onOpenSystemVoiceSettings = onOpenSystemVoiceSettings,
+                    )
+                },
                 onDismiss = onDismiss,
             )
 
@@ -143,21 +158,49 @@ internal fun VoicePickerSheetContent(
                             onPreview = { onPreviewVoice(voice.id) },
                         )
                     }
-
-                    if (availableVoices.isEmpty()) {
-                        item(key = EMPTY_VOICES_NOTE_KEY, contentType = "voice-note") {
-                            Text(
-                                text = stringResource(Res.string.settings_voice_no_extras_note),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = palette.textMuted,
-                                modifier = Modifier.padding(top = 4.dp),
-                            )
-                        }
-                    }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun VoicePickerHeaderSubtitle(
+    onOpenSystemVoiceSettings: () -> Unit,
+) {
+    val palette = LocalAppPalette.current
+    val baseSubtitle = stringResource(Res.string.settings_voice_sheet_subtitle)
+    val prefix = stringResource(Res.string.settings_voice_download_disclaimer_prefix)
+    val linkLabel = stringResource(Res.string.settings_voice_download_disclaimer_link)
+    val suffix = stringResource(Res.string.settings_voice_download_disclaimer_suffix)
+
+    val combinedSubtitle = buildAnnotatedString {
+        append(baseSubtitle)
+        append(' ')
+        append(prefix)
+        withLink(
+            LinkAnnotation.Clickable(
+                tag = SYSTEM_SETTINGS_LINK_TAG,
+                styles = TextLinkStyles(
+                    style = SpanStyle(
+                        color = palette.primary,
+                        fontWeight = FontWeight.SemiBold,
+                        textDecoration = TextDecoration.Underline,
+                    ),
+                ),
+                linkInteractionListener = { onOpenSystemVoiceSettings() },
+            ),
+        ) {
+            append(linkLabel)
+        }
+        append(suffix)
+    }
+
+    Text(
+        text = combinedSubtitle,
+        style = MaterialTheme.typography.bodyMedium,
+        color = palette.textMuted,
+    )
 }
 
 @Composable
@@ -332,6 +375,7 @@ private fun VoicePickerBottomSheetPreview() {
                 isLoadingVoices = false,
                 onSelectVoice = {},
                 onPreviewVoice = {},
+                onOpenSystemVoiceSettings = {},
                 onDismiss = {},
             )
         }

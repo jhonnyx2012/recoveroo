@@ -22,67 +22,75 @@ fun appFontFamily(): FontFamily = FontFamily(
 )
 
 @Composable
-fun appTypography(): Typography {
+fun appTypography(scale: Float = 1f): Typography {
     val nunito = appFontFamily()
+    val clampedScale = scale.coerceIn(1f, 1.15f)
     return Typography(
         displayLarge = TextStyle(
             fontFamily = nunito,
             fontWeight = FontWeight.Bold,
-            fontSize = 44.sp,
-            lineHeight = 50.sp,
+            fontSize = (44f * clampedScale).sp,
+            lineHeight = (50f * clampedScale).sp,
             fontFeatureSettings = "tnum",
         ),
         headlineLarge = TextStyle(
             fontFamily = nunito,
             fontWeight = FontWeight.Bold,
-            fontSize = 28.sp,
-            lineHeight = 34.sp,
+            fontSize = (28f * clampedScale).sp,
+            lineHeight = (34f * clampedScale).sp,
         ),
         headlineMedium = TextStyle(
             fontFamily = nunito,
             fontWeight = FontWeight.Bold,
-            fontSize = 24.sp,
-            lineHeight = 30.sp,
+            fontSize = (24f * clampedScale).sp,
+            lineHeight = (30f * clampedScale).sp,
         ),
         titleLarge = TextStyle(
             fontFamily = nunito,
             fontWeight = FontWeight.Bold,
-            fontSize = 20.sp,
-            lineHeight = 26.sp,
+            fontSize = (20f * clampedScale).sp,
+            lineHeight = (26f * clampedScale).sp,
         ),
         titleMedium = TextStyle(
             fontFamily = nunito,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 17.sp,
-            lineHeight = 23.sp,
+            fontSize = (17f * clampedScale).sp,
+            lineHeight = (23f * clampedScale).sp,
             fontFeatureSettings = "tnum",
         ),
         bodyLarge = TextStyle(
             fontFamily = nunito,
             fontWeight = FontWeight.Normal,
-            fontSize = 16.sp,
-            lineHeight = 23.sp,
+            fontSize = (16f * clampedScale).sp,
+            lineHeight = (23f * clampedScale).sp,
             fontFeatureSettings = "tnum",
         ),
         bodyMedium = TextStyle(
             fontFamily = nunito,
             fontWeight = FontWeight.Normal,
-            fontSize = 14.sp,
-            lineHeight = 20.sp,
+            fontSize = (14f * clampedScale).sp,
+            lineHeight = (20f * clampedScale).sp,
             fontFeatureSettings = "tnum",
         ),
         labelLarge = TextStyle(
             fontFamily = nunito,
             fontWeight = FontWeight.Bold,
-            fontSize = 16.sp,
-            lineHeight = 20.sp,
+            fontSize = (16f * clampedScale).sp,
+            lineHeight = (20f * clampedScale).sp,
             fontFeatureSettings = "tnum",
         ),
         labelMedium = TextStyle(
             fontFamily = nunito,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 14.sp,
-            lineHeight = 18.sp,
+            fontSize = (14f * clampedScale).sp,
+            lineHeight = (18f * clampedScale).sp,
+            fontFeatureSettings = "tnum",
+        ),
+        labelSmall = TextStyle(
+            fontFamily = nunito,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = (12f * clampedScale).sp,
+            lineHeight = (16f * clampedScale).sp,
             fontFeatureSettings = "tnum",
         ),
     )

@@ -204,6 +204,15 @@ class AppleAudioCueService : AudioCueService {
         }
     }
 
+    override fun stopVoicePreview() {
+        runOnMainQueue {
+            ++speechGeneration
+            pendingSpeech = null
+            stopActiveSpeechOnly()
+            restoreAudioSessionIfIdle()
+        }
+    }
+
     override suspend fun getAvailableVoices(): List<VoiceOption> {
         val (systemLanguageTag, allVoices) = withContext(Dispatchers.Main) {
             AVSpeechSynthesisVoice.currentLanguageCode() to AVSpeechSynthesisVoice.speechVoices()
@@ -228,7 +237,9 @@ class AppleAudioCueService : AudioCueService {
 
             if (languageVoices.isEmpty()) return@withContext emptyList()
 
-            val highQualityVoices = languageVoices.filter { it.quality >= AVSpeechSynthesisVoiceQualityEnhanced }
+            val highQualityVoices = languageVoices.filter { voice ->
+                voice.quality >= AVSpeechSynthesisVoiceQualityEnhanced || isSiriVoice(voice)
+            }
             val qualityFiltered = if (highQualityVoices.isNotEmpty()) highQualityVoices else languageVoices
 
             // Keep only the single highest-quality tier (Premium > Enhanced) per voice name + locale.
@@ -241,7 +252,7 @@ class AppleAudioCueService : AudioCueService {
                 .sortedWith(
                     compareByDescending<AVSpeechSynthesisVoice> { it.quality }
                         .thenByDescending { it.language.equals(activeTag, ignoreCase = true) }
-                        .thenByDescending { it.identifier.contains("siri", ignoreCase = true) }
+                        .thenByDescending { isSiriVoice(it) }
                         .thenBy { it.name }
                         .thenBy { it.language },
                 )
@@ -250,7 +261,7 @@ class AppleAudioCueService : AudioCueService {
                         id = voice.identifier,
                         displayName = voice.name,
                         localeTag = voice.language,
-                        isEnhancedQuality = voice.quality >= AVSpeechSynthesisVoiceQualityEnhanced,
+                        isEnhancedQuality = voice.quality >= AVSpeechSynthesisVoiceQualityEnhanced || isSiriVoice(voice),
                     )
                 }
         }
@@ -362,13 +373,28 @@ class AppleAudioCueService : AudioCueService {
         voiceId: String?,
         token: Long,
     ) {
-        val utterance = AVSpeechUtterance.speechUtteranceWithString(text).apply {
-            rate = AVSpeechUtteranceDefaultSpeechRate * AudioCueSpeech.VOICE_SPEECH_RATE
-            voice = resolvePreferredVoice(voiceId)
+        val segments = text
+            .split('\n')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+        if (segments.isEmpty()) {
+            finishSpeechIfCurrent(token)
+            return
         }
 
+        val resolvedVoice = resolvePreferredVoice(voiceId)
+        val totalSegments = segments.size
+        var completedSegments = 0
         val delegate = SpeechCompletionDelegate(
             onFinished = {
+                runOnMainQueue {
+                    completedSegments += 1
+                    if (completedSegments >= totalSegments) {
+                        finishSpeechIfCurrent(token)
+                    }
+                }
+            },
+            onCancelled = {
                 runOnMainQueue {
                     finishSpeechIfCurrent(token)
                 }
@@ -376,7 +402,16 @@ class AppleAudioCueService : AudioCueService {
         )
         speechDelegate = delegate
         speechSynthesizer.delegate = delegate
-        speechSynthesizer.speakUtterance(utterance)
+        segments.forEachIndexed { index, segment ->
+            val utterance = AVSpeechUtterance.speechUtteranceWithString(segment).apply {
+                rate = AVSpeechUtteranceDefaultSpeechRate * AudioCueSpeech.VOICE_SPEECH_RATE
+                voice = resolvedVoice
+                if (index < segments.lastIndex) {
+                    postUtteranceDelay = TTS_SEGMENT_PAUSE_SECONDS
+                }
+            }
+            speechSynthesizer.speakUtterance(utterance)
+        }
     }
 
     private fun resolvePreferredVoice(voiceId: String?): AVSpeechSynthesisVoice? {
@@ -455,6 +490,10 @@ class AppleAudioCueService : AudioCueService {
             "en" -> listOf("en-US", "en-GB")
             else -> emptyList()
         }
+
+    private fun isSiriVoice(voice: AVSpeechSynthesisVoice): Boolean =
+        voice.identifier.contains("siri", ignoreCase = true) ||
+            voice.name.contains("siri", ignoreCase = true)
 
     private fun isNoveltyOrRoboticVoice(voice: AVSpeechSynthesisVoice): Boolean {
         val normalizedId = voice.identifier.lowercase()
@@ -599,6 +638,7 @@ class AppleAudioCueService : AudioCueService {
 
     private class SpeechCompletionDelegate(
         private val onFinished: () -> Unit,
+        private val onCancelled: () -> Unit = onFinished,
     ) : NSObject(), AVSpeechSynthesizerDelegateProtocol {
         @ObjCSignatureOverride
         override fun speechSynthesizer(
@@ -613,7 +653,7 @@ class AppleAudioCueService : AudioCueService {
             synthesizer: AVSpeechSynthesizer,
             didCancelSpeechUtterance: AVSpeechUtterance,
         ) {
-            onFinished()
+            onCancelled()
         }
     }
 
@@ -630,8 +670,9 @@ class AppleAudioCueService : AudioCueService {
         const val CHIME_COMPLETION_BUFFER_SECONDS = 0.06
         const val NANOSECONDS_PER_SECOND = 1_000_000_000L
         const val MIN_CHIME_FALLBACK_NANOSECONDS = 120_000_000L
-        const val AMBIENT_NORMAL_GAIN = 1.0f
-        const val AMBIENT_DUCKED_GAIN = 0.28f
+        const val TTS_SEGMENT_PAUSE_SECONDS = 0.38
+        const val AMBIENT_NORMAL_GAIN = 0.58f
+        const val AMBIENT_DUCKED_GAIN = 0.16f
         const val AMBIENT_DUCK_FADE_SECONDS = 0.08
         const val AMBIENT_RESTORE_FADE_SECONDS = 0.30
         val SUPPORTED_AUDIO_EXTENSIONS = listOf("m4a", "wav", "mp3")

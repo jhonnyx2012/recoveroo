@@ -94,7 +94,7 @@ data class RoutineEditorState(
     val isSaving: Boolean = false,
 ) {
     val canSave: Boolean
-        get() = !isSaving
+        get() = !isSaving && exercises.isNotEmpty()
 
     val requiredEquipment: List<ExerciseEquipment>
         get() = ExerciseChoreographyCatalog.requiredEquipmentForMediaKeys(

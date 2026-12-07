@@ -237,4 +237,57 @@ class SettingsViewModelTest {
         viewModel.onIntent(SettingsIntent.SelectAppLanguage(AppLanguage.SPANISH))
         assertEquals("es-mx-paulina", viewModel.state.value.selectedVoiceId)
     }
+
+    @Test
+    fun openingVoicePickerAndForegroundRefreshReloadNewlyDownloadedVoices() = runTest {
+        val dynamicVoices = mutableListOf(sampleVoices.first())
+        val audioCueService = FakeAudioCueService().apply {
+            voicesProvider = { dynamicVoices.toList() }
+        }
+        val viewModel = SettingsViewModel(
+            userPreferencesRepository = FakeUserPreferencesRepository(),
+            audioCueService = audioCueService,
+        )
+
+        assertEquals(listOf(sampleVoices.first()), viewModel.state.value.availableVoices)
+
+        // Simulate user downloading a new voice in system settings, then returning to foreground.
+        val siriVoice = VoiceOption(
+            id = "com.apple.voice.compact.en-US.Siri",
+            displayName = "Siri",
+            localeTag = "en-US",
+            isEnhancedQuality = true,
+        )
+        dynamicVoices += siriVoice
+
+        viewModel.onIntent(SettingsIntent.RefreshVoices)
+        assertEquals(listOf(sampleVoices.first(), siriVoice), viewModel.state.value.availableVoices)
+
+        // Opening the voice picker also reloads voices without waiting for a restart.
+        dynamicVoices += sampleVoices[1]
+        viewModel.onIntent(SettingsIntent.OpenVoicePicker)
+        assertEquals(listOf(sampleVoices.first(), siriVoice, sampleVoices[1]), viewModel.state.value.availableVoices)
+    }
+
+    @Test
+    fun leavingVoicePickerOrSettingsStopsActiveVoicePreview() = runTest {
+        val audioCueService = FakeAudioCueService(availableVoices = sampleVoices)
+        val viewModel = SettingsViewModel(
+            userPreferencesRepository = FakeUserPreferencesRepository(),
+            audioCueService = audioCueService,
+        )
+
+        viewModel.onIntent(SettingsIntent.OpenVoicePicker)
+        viewModel.onIntent(SettingsIntent.PreviewVoice("en-us-calm", "Hello"))
+        assertEquals(0, audioCueService.stopVoicePreviewCallCount)
+
+        viewModel.onIntent(SettingsIntent.DismissVoicePicker)
+        assertEquals(1, audioCueService.stopVoicePreviewCallCount)
+
+        viewModel.onIntent(SettingsIntent.StopVoicePreview)
+        assertEquals(2, audioCueService.stopVoicePreviewCallCount)
+
+        viewModel.onIntent(SettingsIntent.SelectVoice("en-gb-warm"))
+        assertEquals(3, audioCueService.stopVoicePreviewCallCount)
+    }
 }

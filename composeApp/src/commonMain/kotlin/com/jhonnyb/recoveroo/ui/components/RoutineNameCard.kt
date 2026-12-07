@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -68,7 +69,7 @@ fun RoutineNameCard(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -77,7 +78,10 @@ fun RoutineNameCard(
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                     ),
-                    color = palette.textMuted,
+                    color = palette.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
                 Text(
                     text = stringResource(
@@ -90,6 +94,8 @@ fun RoutineNameCard(
                         fontFeatureSettings = "tnum",
                     ),
                     color = if (isNearLimit) palette.secondary else palette.textMuted,
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
             Box(modifier = Modifier.fillMaxWidth()) {
@@ -97,7 +103,9 @@ fun RoutineNameCard(
                     Text(
                         text = stringResource(Res.string.routine_editor_name_placeholder),
                         style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
-                        color = palette.textMuted,
+                        color = palette.textHint,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 BasicTextField(

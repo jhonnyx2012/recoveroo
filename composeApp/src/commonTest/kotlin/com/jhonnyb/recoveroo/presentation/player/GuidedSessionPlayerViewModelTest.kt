@@ -312,7 +312,7 @@ class GuidedSessionPlayerViewModelTest {
             listOf(
                 RecordedAudioCue(
                     "",
-                    "Starting Lower Back Recovery routine. Get into position. Up next: Bird Dog. 2 reps per side.",
+                    "Starting Lower Back Recovery routine. Get into position.\nUp next: Bird Dog. 2 reps per side.",
                     null,
                 ),
                 RecordedAudioCue("", "Let's go. Perform Bird Dog with steady control.", null),
@@ -373,7 +373,7 @@ class GuidedSessionPlayerViewModelTest {
         assertEquals(
             RecordedAudioCue(
                 cueKey = "",
-                spokenText = "Starting Morning Flow routine. Get into position. Up next: Glute Bridge. 1 rep.",
+                spokenText = "Starting Morning Flow routine. Get into position.\nUp next: Glute Bridge. 1 rep.",
                 voiceId = "en-us-calm-voice",
             ),
             fakeAudio.playedCues.single(),

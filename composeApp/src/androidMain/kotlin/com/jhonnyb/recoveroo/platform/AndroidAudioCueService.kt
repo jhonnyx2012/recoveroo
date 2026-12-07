@@ -213,6 +213,14 @@ class AndroidAudioCueService(
         }
     }
 
+    override fun stopVoicePreview() {
+        speechGeneration.incrementAndGet()
+        playbackExecutor.execute {
+            stopActiveSpeechLocked()
+            restoreAudioIfIdleLocked()
+        }
+    }
+
     override fun setPreferredLanguageTag(languageTag: String?) {
         val normalized = languageTag?.trim()?.takeIf { it.isNotEmpty() }
         if (preferredLanguageTag == normalized) return
@@ -503,7 +511,16 @@ class AndroidAudioCueService(
                 applyVoice(tts, voiceId, forceApply = forceApplyVoice)
             }
 
-            val utteranceId = "$UTTERANCE_PREFIX$token"
+            val segments = text
+                .split('\n')
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+            if (segments.isEmpty()) {
+                finishSpeechIfCurrent(token)
+                return
+            }
+
+            val finalUtteranceId = "$UTTERANCE_PREFIX$token"
             synchronized(playbackLock) {
                 if (speechGeneration.get() != token) return
                 pendingSpeechTimeoutFuture?.cancel(false)
@@ -514,9 +531,24 @@ class AndroidAudioCueService(
                 )
             }
 
-            val result = tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
-            if (result != TextToSpeech.SUCCESS) {
-                Log.w(LOG_TAG, "TextToSpeech.speak returned status=$result")
+            var speakStatus = TextToSpeech.SUCCESS
+            segments.forEachIndexed { index, segment ->
+                val isFirst = index == 0
+                val isLast = index == segments.lastIndex
+                val queueMode = if (isFirst) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
+                val segmentUtteranceId = if (isLast) finalUtteranceId else "${UTTERANCE_SEGMENT_PREFIX}${token}_$index"
+                speakStatus = tts.speak(segment, queueMode, null, segmentUtteranceId)
+                if (speakStatus != TextToSpeech.SUCCESS) return@forEachIndexed
+                if (!isLast) {
+                    tts.playSilentUtterance(
+                        TTS_SEGMENT_PAUSE_MILLISECONDS,
+                        TextToSpeech.QUEUE_ADD,
+                        "${UTTERANCE_PAUSE_PREFIX}${token}_$index",
+                    )
+                }
+            }
+            if (speakStatus != TextToSpeech.SUCCESS) {
+                Log.w(LOG_TAG, "TextToSpeech.speak returned status=$speakStatus")
                 finishSpeechIfCurrent(token)
             }
         }.onFailure { error ->
@@ -940,15 +972,18 @@ class AndroidAudioCueService(
         const val LOG_TAG = "AppAudioCue"
         const val AUDIO_ASSET_DIRECTORY = "audio"
         const val UTTERANCE_PREFIX = "app-cue-"
+        const val UTTERANCE_SEGMENT_PREFIX = "app-cue-seg-"
+        const val UTTERANCE_PAUSE_PREFIX = "app-cue-pause-"
         const val WARMUP_UTTERANCE_ID = "app-tts-warmup"
         const val VOICE_ID_UNSET = "__unset__"
         const val DEFAULT_MIN_BUFFER_BYTES = 4_096
         const val AMBIENT_STREAM_CHUNK_SAMPLES = 4_096
         const val CHIME_CLEANUP_BUFFER_MILLISECONDS = 280L
+        const val TTS_SEGMENT_PAUSE_MILLISECONDS = 380L
         const val TTS_INIT_TIMEOUT_MILLISECONDS = 3_000L
         const val TTS_SAFETY_TIMEOUT_MILLISECONDS = 12_000L
-        const val AMBIENT_NORMAL_GAIN = 1.0f
-        const val AMBIENT_DUCKED_GAIN = 0.28f
+        const val AMBIENT_NORMAL_GAIN = 0.58f
+        const val AMBIENT_DUCKED_GAIN = 0.16f
         val SUPPORTED_AUDIO_EXTENSIONS = listOf("m4a", "wav", "mp3")
     }
 }

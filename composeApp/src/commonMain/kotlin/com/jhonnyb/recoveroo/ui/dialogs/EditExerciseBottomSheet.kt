@@ -554,7 +554,7 @@ private fun PractitionerNoteCard(
                     Text(
                         text = stringResource(Res.string.edit_exercise_note_placeholder),
                         style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
-                        color = palette.textMuted,
+                        color = palette.textHint,
                     )
                 }
                 BasicTextField(

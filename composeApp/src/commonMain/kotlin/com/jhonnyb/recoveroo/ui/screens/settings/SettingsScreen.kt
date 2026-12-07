@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,6 +55,8 @@ import com.jhonnyb.recoveroo.generated.resources.settings_voice_subtitle
 import com.jhonnyb.recoveroo.generated.resources.settings_voice_system_default_subtitle
 import com.jhonnyb.recoveroo.generated.resources.settings_voice_system_default_title
 import com.jhonnyb.recoveroo.navigation.TopLevelDestination
+import com.jhonnyb.recoveroo.platform.AppForegroundEffect
+import com.jhonnyb.recoveroo.platform.rememberOpenSystemVoiceSettings
 import com.jhonnyb.recoveroo.presentation.settings.SettingsIntent
 import com.jhonnyb.recoveroo.presentation.settings.SettingsState
 import com.jhonnyb.recoveroo.ui.components.BackgroundAudioSection
@@ -83,7 +86,18 @@ fun SettingsScreen(
 ) {
     val adaptiveLayout = LocalAdaptiveWindowLayout.current
     val previewSampleText = stringResource(Res.string.settings_voice_preview_sample)
+    val openSystemVoiceSettings = rememberOpenSystemVoiceSettings()
     val scrollState = rememberScrollState()
+
+    AppForegroundEffect {
+        onIntent(SettingsIntent.RefreshVoices)
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            onIntent(SettingsIntent.StopVoicePreview)
+        }
+    }
 
     LaunchedEffect(scrollToTopTrigger) {
         if (scrollToTopTrigger > 0) {
@@ -105,6 +119,7 @@ fun SettingsScreen(
                     ),
                 )
             },
+            onOpenSystemVoiceSettings = openSystemVoiceSettings,
             onDismiss = { onIntent(SettingsIntent.DismissVoicePicker) },
         )
     }

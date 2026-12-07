@@ -128,6 +128,7 @@ fun RecoverooSheetHeader(
     title: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    subtitleContent: (@Composable () -> Unit)? = null,
     trailingAction: (@Composable () -> Unit)? = null,
     onDismiss: (() -> Unit)? = null,
 ) {
@@ -155,8 +156,9 @@ fun RecoverooSheetHeader(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.semantics { heading() },
             )
-            if (!subtitle.isNullOrBlank()) {
-                Text(
+            when {
+                subtitleContent != null -> subtitleContent()
+                !subtitle.isNullOrBlank() -> Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium,
                     color = palette.textMuted,

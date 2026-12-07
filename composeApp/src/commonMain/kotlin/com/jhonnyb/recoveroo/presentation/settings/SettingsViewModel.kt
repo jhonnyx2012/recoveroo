@@ -43,10 +43,20 @@ class SettingsViewModel(
             is SettingsIntent.SelectBackgroundAudioMode -> handleSelectBackgroundAudioMode(intent.backgroundAudioMode)
             SettingsIntent.OpenVoicePicker -> {
                 mutableState.update { it.copy(isVoicePickerVisible = true) }
+                loadAvailableVoices(showLoading = mutableState.value.availableVoices.isEmpty())
             }
 
             SettingsIntent.DismissVoicePicker -> {
+                audioCueService.stopVoicePreview()
                 mutableState.update { it.copy(isVoicePickerVisible = false) }
+            }
+
+            SettingsIntent.RefreshVoices -> {
+                loadAvailableVoices(showLoading = false)
+            }
+
+            SettingsIntent.StopVoicePreview -> {
+                audioCueService.stopVoicePreview()
             }
 
             is SettingsIntent.SelectVoice -> handleSelectVoice(intent.voiceId)
@@ -79,9 +89,11 @@ class SettingsViewModel(
         }
     }
 
-    private fun loadAvailableVoices() {
+    private fun loadAvailableVoices(showLoading: Boolean = true) {
         voiceLoadJob?.cancel()
-        mutableState.update { it.copy(isLoadingVoices = true) }
+        if (showLoading) {
+            mutableState.update { it.copy(isLoadingVoices = true) }
+        }
         voiceLoadJob = viewModelScope.launch {
             val voices = runCatching { audioCueService.getAvailableVoices() }.getOrDefault(emptyList())
             mutableState.update { currentState ->
@@ -103,6 +115,7 @@ class SettingsViewModel(
 
     private fun handleSelectAppLanguage(appLanguage: AppLanguage) {
         if (mutableState.value.appLanguage == appLanguage) return
+        audioCueService.stopVoicePreview()
         lastLoadedVoicesLanguage = appLanguage
         audioCueService.setPreferredLanguageTag(appLanguage.languageTag)
         mutableState.update { it.copy(appLanguage = appLanguage) }
@@ -121,6 +134,7 @@ class SettingsViewModel(
     }
 
     private fun handleSelectVoice(voiceId: String?) {
+        audioCueService.stopVoicePreview()
         val normalizedVoiceId = UserPreferences.normalizeVoiceId(voiceId)
         val activeLanguage = mutableState.value.appLanguage
         val hasChanged = mutableState.value.selectedVoiceId != normalizedVoiceId
@@ -150,5 +164,10 @@ class SettingsViewModel(
             voiceId = UserPreferences.normalizeVoiceId(voiceId),
             sampleText = trimmedSample,
         )
+    }
+
+    override fun onCleared() {
+        audioCueService.stopVoicePreview()
+        super.onCleared()
     }
 }

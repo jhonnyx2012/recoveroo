@@ -14,6 +14,8 @@ interface AudioCueService {
         sampleText: String,
     )
 
+    fun stopVoicePreview() = Unit
+
     suspend fun getAvailableVoices(): List<VoiceOption>
 
     fun setPreferredLanguageTag(languageTag: String?) = Unit

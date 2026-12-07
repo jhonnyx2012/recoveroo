@@ -106,13 +106,12 @@ data class PlayerAdaptiveMetrics(
             val countdownRingSize = lerpDp(60.dp, 88.dp, tabletProgress)
             val bottomHudPadding = lerpDp(20.dp, 32.dp, tabletProgress)
 
-            // Reserve exact top, bottom, and horizontal clearances so the animated figure never
-            // overlaps the header title, session remaining time, top-right countdown ring, phase
-            // headline, 2-line steady form cue, or repetition counter on any screen size, while
-            // keeping top and bottom margins balanced so horizontal floor exercises stay visually
-            // centered on tall tablet screens.
-            val topHeaderClearance = headerTopPadding + headerRowHeight + lerpDp(8.dp, 26.dp, tabletProgress)
-            val reservedBottomHudHeight = bottomHudPadding + lerpDp(92.dp, 108.dp, tabletProgress)
+            // Reserve exact top, bottom, and horizontal clearances so the animated figure and mat
+            // never overlap the header title, session remaining time, top-right countdown ring,
+            // phase headline, 2-line steady form cue, side/set pills, or repetition counter on any
+            // screen size.
+            val topHeaderClearance = headerTopPadding + headerRowHeight + lerpDp(8.dp, 22.dp, tabletProgress)
+            val reservedBottomHudHeight = bottomHudPadding + lerpDp(104.dp, 126.dp, tabletProgress)
             val desiredHorizontalClearance = horizontalPadding + countdownRingSize + lerpDp(8.dp, 12.dp, tabletProgress)
             val maxSafeHorizontalPadding = (viewportWidth * 0.16f).coerceAtLeast(16.dp)
             val stageHorizontalPadding = minOf(desiredHorizontalClearance, maxSafeHorizontalPadding)

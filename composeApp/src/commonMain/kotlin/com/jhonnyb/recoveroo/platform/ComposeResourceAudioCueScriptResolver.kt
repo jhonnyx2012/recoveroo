@@ -12,14 +12,23 @@ import com.jhonnyb.recoveroo.generated.resources.audio_cue_start_session
 import com.jhonnyb.recoveroo.generated.resources.audio_cue_start_session_fallback
 import com.jhonnyb.recoveroo.generated.resources.audio_cue_start_session_routine
 import com.jhonnyb.recoveroo.generated.resources.audio_cue_switch_sides
-import com.jhonnyb.recoveroo.generated.resources.audio_cue_up_next_hold
-import com.jhonnyb.recoveroo.generated.resources.audio_cue_up_next_hold_bilateral
-import com.jhonnyb.recoveroo.generated.resources.audio_cue_up_next_hold_bilateral_singular
-import com.jhonnyb.recoveroo.generated.resources.audio_cue_up_next_hold_singular
-import com.jhonnyb.recoveroo.generated.resources.audio_cue_up_next_rep_bilateral_singular
-import com.jhonnyb.recoveroo.generated.resources.audio_cue_up_next_rep_singular
-import com.jhonnyb.recoveroo.generated.resources.audio_cue_up_next_reps
-import com.jhonnyb.recoveroo.generated.resources.audio_cue_up_next_reps_bilateral
+import com.jhonnyb.recoveroo.generated.resources.audio_cue_dosage_hold
+import com.jhonnyb.recoveroo.generated.resources.audio_cue_dosage_hold_bilateral
+import com.jhonnyb.recoveroo.generated.resources.audio_cue_dosage_hold_bilateral_singular
+import com.jhonnyb.recoveroo.generated.resources.audio_cue_dosage_hold_singular
+import com.jhonnyb.recoveroo.generated.resources.audio_cue_dosage_rep_bilateral_singular
+import com.jhonnyb.recoveroo.generated.resources.audio_cue_dosage_rep_singular
+import com.jhonnyb.recoveroo.generated.resources.audio_cue_dosage_reps
+import com.jhonnyb.recoveroo.generated.resources.audio_cue_dosage_reps_bilateral
+import com.jhonnyb.recoveroo.generated.resources.audio_cue_dosage_sets_hold
+import com.jhonnyb.recoveroo.generated.resources.audio_cue_dosage_sets_hold_bilateral
+import com.jhonnyb.recoveroo.generated.resources.audio_cue_dosage_sets_hold_bilateral_singular
+import com.jhonnyb.recoveroo.generated.resources.audio_cue_dosage_sets_hold_singular
+import com.jhonnyb.recoveroo.generated.resources.audio_cue_dosage_sets_rep_bilateral_singular
+import com.jhonnyb.recoveroo.generated.resources.audio_cue_dosage_sets_rep_singular
+import com.jhonnyb.recoveroo.generated.resources.audio_cue_dosage_sets_reps
+import com.jhonnyb.recoveroo.generated.resources.audio_cue_dosage_sets_reps_bilateral
+import com.jhonnyb.recoveroo.generated.resources.audio_cue_up_next_intro
 import com.jhonnyb.recoveroo.generated.resources.routine_editor_name_placeholder
 import com.jhonnyb.recoveroo.ui.animation.ExerciseCopyCatalog
 import com.jhonnyb.recoveroo.ui.animation.resolveLocalizedDefaultRoutineName
@@ -68,35 +77,64 @@ class ComposeResourceAudioCueScriptResolver : SessionAudioCueScriptResolver {
 
     private suspend fun resolveUpNext(exercise: GuidedExerciseItem): String {
         val localizedTitle = resolveExerciseTitle(exercise)
-        return when (exercise.mode) {
+        val intro = getString(Res.string.audio_cue_up_next_intro, localizedTitle)
+        val sets = exercise.sets.coerceAtLeast(1)
+        val dosage = when (exercise.mode) {
             ExerciseExecutionMode.TIMED_HOLD -> {
                 val seconds = exercise.holdSeconds.coerceAtLeast(1)
-                when {
-                    exercise.isBilateral && seconds == 1 ->
-                        getString(Res.string.audio_cue_up_next_hold_bilateral_singular, localizedTitle)
-                    exercise.isBilateral ->
-                        getString(Res.string.audio_cue_up_next_hold_bilateral, localizedTitle, seconds)
-                    seconds == 1 ->
-                        getString(Res.string.audio_cue_up_next_hold_singular, localizedTitle)
-                    else ->
-                        getString(Res.string.audio_cue_up_next_hold, localizedTitle, seconds)
+                if (sets > 1) {
+                    when {
+                        exercise.isBilateral && seconds == 1 ->
+                            getString(Res.string.audio_cue_dosage_sets_hold_bilateral_singular, sets)
+                        exercise.isBilateral ->
+                            getString(Res.string.audio_cue_dosage_sets_hold_bilateral, sets, seconds)
+                        seconds == 1 ->
+                            getString(Res.string.audio_cue_dosage_sets_hold_singular, sets)
+                        else ->
+                            getString(Res.string.audio_cue_dosage_sets_hold, sets, seconds)
+                    }
+                } else {
+                    when {
+                        exercise.isBilateral && seconds == 1 ->
+                            getString(Res.string.audio_cue_dosage_hold_bilateral_singular)
+                        exercise.isBilateral ->
+                            getString(Res.string.audio_cue_dosage_hold_bilateral, seconds)
+                        seconds == 1 ->
+                            getString(Res.string.audio_cue_dosage_hold_singular)
+                        else ->
+                            getString(Res.string.audio_cue_dosage_hold, seconds)
+                    }
                 }
             }
 
             ExerciseExecutionMode.REPETITIONS -> {
                 val reps = exercise.targetRepetitions.coerceAtLeast(1)
-                when {
-                    exercise.isBilateral && reps == 1 ->
-                        getString(Res.string.audio_cue_up_next_rep_bilateral_singular, localizedTitle)
-                    exercise.isBilateral ->
-                        getString(Res.string.audio_cue_up_next_reps_bilateral, localizedTitle, reps)
-                    reps == 1 ->
-                        getString(Res.string.audio_cue_up_next_rep_singular, localizedTitle)
-                    else ->
-                        getString(Res.string.audio_cue_up_next_reps, localizedTitle, reps)
+                if (sets > 1) {
+                    when {
+                        exercise.isBilateral && reps == 1 ->
+                            getString(Res.string.audio_cue_dosage_sets_rep_bilateral_singular, sets)
+                        exercise.isBilateral ->
+                            getString(Res.string.audio_cue_dosage_sets_reps_bilateral, sets, reps)
+                        reps == 1 ->
+                            getString(Res.string.audio_cue_dosage_sets_rep_singular, sets)
+                        else ->
+                            getString(Res.string.audio_cue_dosage_sets_reps, sets, reps)
+                    }
+                } else {
+                    when {
+                        exercise.isBilateral && reps == 1 ->
+                            getString(Res.string.audio_cue_dosage_rep_bilateral_singular)
+                        exercise.isBilateral ->
+                            getString(Res.string.audio_cue_dosage_reps_bilateral, reps)
+                        reps == 1 ->
+                            getString(Res.string.audio_cue_dosage_rep_singular)
+                        else ->
+                            getString(Res.string.audio_cue_dosage_reps, reps)
+                    }
                 }
             }
         }
+        return "$intro\n$dosage"
     }
 
     private suspend fun resolveExerciseTitle(exercise: GuidedExerciseItem): String {

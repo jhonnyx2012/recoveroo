@@ -2,6 +2,7 @@ package com.jhonnyb.recoveroo.ui.theme
 
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -89,6 +90,13 @@ data class AdaptiveWindowLayout(
     val navigationRailWidth: Dp
         get() = if (widthTier == WindowWidthTier.EXPANDED) 96.dp else 88.dp
 
+    val typographyScale: Float
+        get() = when (widthTier) {
+            WindowWidthTier.COMPACT -> 1.0f
+            WindowWidthTier.MEDIUM -> 1.04f
+            WindowWidthTier.EXPANDED -> 1.08f
+        }
+
     companion object {
         val MEDIUM_WIDTH_BREAKPOINT_DP: Dp = 600.dp
         val EXPANDED_WIDTH_BREAKPOINT_DP: Dp = 840.dp
@@ -136,8 +144,14 @@ fun ProvideAdaptiveWindowLayout(
         val adaptiveLayout = remember(maxWidth, maxHeight) {
             AdaptiveWindowLayout.fromSize(width = maxWidth, height = maxHeight)
         }
+        val scaledTypography = appTypography(scale = adaptiveLayout.typographyScale)
         CompositionLocalProvider(LocalAdaptiveWindowLayout provides adaptiveLayout) {
-            content()
+            MaterialTheme(
+                colorScheme = MaterialTheme.colorScheme,
+                typography = scaledTypography,
+                shapes = MaterialTheme.shapes,
+                content = content,
+            )
         }
     }
 }

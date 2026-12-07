@@ -244,7 +244,7 @@ private fun RoutineEditorTwoPaneLayout(
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
                             ),
-                            color = LocalAppPalette.current.textMuted,
+                            color = LocalAppPalette.current.textPrimary,
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
@@ -333,7 +333,7 @@ private fun RoutineEditorSingleColumnLayout(
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                 ),
-                color = LocalAppPalette.current.textMuted,
+                color = LocalAppPalette.current.textPrimary,
                 modifier = Modifier
                     .widthIn(max = maxColumnWidth)
                     .fillMaxWidth()
@@ -436,7 +436,7 @@ private fun RoutineScheduleRow(
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                     ),
-                    color = palette.textMuted,
+                    color = palette.textPrimary,
                 )
                 val dailyGoalLabels = RoutineEditorState.DAILY_GOAL_OPTIONS.map { option ->
                     stringResource(Res.string.routine_editor_daily_goal_pill, option)
@@ -466,7 +466,7 @@ private fun RoutineScheduleRow(
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                     ),
-                    color = palette.textMuted,
+                    color = palette.textPrimary,
                 )
                 val breakLabels = RoutineEditorState.BREAK_DURATION_OPTIONS.map { option ->
                     stringResource(Res.string.routine_editor_break_pill, option)

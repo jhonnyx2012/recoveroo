@@ -40,6 +40,12 @@ class FakeAudioCueService(
     var isAmbientEnabled: Boolean = false
         private set
 
+    var stopVoicePreviewCallCount: Int = 0
+        private set
+
+    var getAvailableVoicesCallCount: Int = 0
+        private set
+
     var isReleased: Boolean = false
         private set
 
@@ -62,8 +68,14 @@ class FakeAudioCueService(
         recordedPreviewsInternal += (voiceId to sampleText)
     }
 
-    override suspend fun getAvailableVoices(): List<VoiceOption> =
-        voicesProvider?.invoke(currentPreferredLanguageTag) ?: availableVoices
+    override fun stopVoicePreview() {
+        stopVoicePreviewCallCount += 1
+    }
+
+    override suspend fun getAvailableVoices(): List<VoiceOption> {
+        getAvailableVoicesCallCount += 1
+        return voicesProvider?.invoke(currentPreferredLanguageTag) ?: availableVoices
+    }
 
     override fun setPreferredLanguageTag(languageTag: String?) {
         currentPreferredLanguageTag = languageTag

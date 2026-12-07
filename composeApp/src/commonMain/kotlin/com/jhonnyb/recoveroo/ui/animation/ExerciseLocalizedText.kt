@@ -13,7 +13,7 @@ import com.jhonnyb.recoveroo.generated.resources.routine_editor_name_placeholder
 import org.jetbrains.compose.resources.stringResource
 
 private val DEFAULT_ROUTINE_NAME_PATTERN =
-    Regex("""^(?:Daily Recovery|Recuperación Diaria)(?: (\d+))?$""", RegexOption.IGNORE_CASE)
+    Regex("""^(?:Daily Recovery|Recuperación Diaria|Rutina Diaria)(?: (\d+))?$""", RegexOption.IGNORE_CASE)
 
 internal fun resolveLocalizedDefaultRoutineName(
     storedName: String,

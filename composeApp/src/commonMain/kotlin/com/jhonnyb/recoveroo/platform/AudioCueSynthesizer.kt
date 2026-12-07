@@ -38,8 +38,9 @@ object AudioCueSynthesizer {
     private const val PLUCK_THIRD_HARMONIC_WEIGHT: Double = 0.12
 
     // Track L — Rainy Window Lo-Fi (68 BPM-feel, 28s seamless 8-bar loop: Dmaj7 -> Bm7 -> Gmaj7 -> A6)
-    private const val AMBIENT_PEAK_AMPLITUDE_RATIO: Double = 0.88
-    private const val AMBIENT_LOW_PASS_ALPHA: Double = 0.34
+    // Kept at ~42% full scale (~-7.5 dBFS) so mixing with TTS/chimes never clips on emulators or low-end DACs.
+    private const val AMBIENT_PEAK_AMPLITUDE_RATIO: Double = 0.42
+    private const val AMBIENT_LOW_PASS_ALPHA: Double = 0.30
 
     private data class ToneSegment(
         val frequencyHz: Double,
@@ -146,7 +147,7 @@ object AudioCueSynthesizer {
 
         bars.forEachIndexed { barIndex, (chordNotes, melodyNotes) ->
             val barStartSeconds = barIndex * barSeconds
-            addCircularSoftPulse(target = rawSamples, startSeconds = barStartSeconds, amplitude = 0.16)
+            addCircularSoftPulse(target = rawSamples, startSeconds = barStartSeconds, amplitude = 0.085)
             addCircularBrushSnare(
                 target = rawSamples,
                 startSeconds = barStartSeconds + 2.0 * beatSeconds,
@@ -322,7 +323,7 @@ object AudioCueSynthesizer {
         var phase = 0.0
         for (i in 0 until length) {
             val timeSeconds = i.toDouble() / SAMPLE_RATE_HZ.toDouble()
-            val frequencyHz = 62.0 + 48.0 * exp(-timeSeconds / 0.035)
+            val frequencyHz = 76.0 + 42.0 * exp(-timeSeconds / 0.035)
             phase += 2.0 * PI * frequencyHz / SAMPLE_RATE_HZ.toDouble()
             val attack = if (i < 300) i.toDouble() / 300.0 else 1.0
             val envelope = attack * exp(-timeSeconds / 0.045)

@@ -89,12 +89,17 @@ class RoutineEditorViewModelTest {
         assertTrue(initialState.isNewRoutine)
         assertEquals(2, initialState.dailyTargetCount)
         assertEquals(8, initialState.breakDurationSeconds)
-        assertTrue(initialState.canSave)
+        assertFalse(initialState.canSave)
+
+        // Saving without exercises is blocked
+        viewModel.onIntent(RoutineEditorIntent.SaveRoutine())
+        assertNull(routineRepository.getRoutineById("routine-1700000000000"))
 
         viewModel.onIntent(RoutineEditorIntent.UpdateName("  lower back recovery  "))
         viewModel.onIntent(RoutineEditorIntent.SelectDailyGoal(3))
         viewModel.onIntent(RoutineEditorIntent.SelectBreakDuration(10))
         viewModel.onIntent(RoutineEditorIntent.ApplyPickedExercises(listOf("ex-bird-dog")))
+        assertTrue(viewModel.state.value.canSave)
         viewModel.onIntent(RoutineEditorIntent.SaveRoutine())
 
         val saved = routineRepository.getRoutineById("routine-1700000000000")
@@ -313,12 +318,14 @@ class RoutineEditorViewModelTest {
         )
         val viewModel = RoutineEditorViewModel(
             routineRepository = repository,
-            exerciseCatalogRepository = FakeExerciseCatalogRepository(emptyList()),
+            exerciseCatalogRepository = FakeExerciseCatalogRepository(catalog),
             routineId = null,
             currentTimeMillisProvider = { 5_000L },
         )
 
-        // Blank name is valid and auto-numbers to "Daily Recovery 2" on save
+        // Blank name is valid once at least one exercise is added, and auto-numbers to "Daily Recovery 2" on save
+        assertFalse(viewModel.state.value.canSave)
+        viewModel.onIntent(RoutineEditorIntent.ApplyPickedExercises(listOf("ex-cat-cow")))
         assertTrue(viewModel.state.value.canSave)
         viewModel.onIntent(RoutineEditorIntent.SaveRoutine())
         assertEquals("Daily Recovery 2", repository.getRoutineById("routine-5000")?.routine?.name)
