@@ -32,8 +32,8 @@ import com.jhonnyb.recoveroo.ui.theme.ProvideAdaptiveWindowLayout
 import kotlinx.coroutines.delay
 import org.koin.compose.viewmodel.koinViewModel
 
-private const val COLD_BOOT_SPLASH_MINIMUM_DURATION_MS = 650L
-private const val COLD_BOOT_SPLASH_FADE_OUT_MS = 220
+private const val COLD_BOOT_SPLASH_MINIMUM_DURATION_MS = 1_450L
+private const val COLD_BOOT_SPLASH_FADE_OUT_MS = 300
 
 @Composable
 fun AppRoot() {
