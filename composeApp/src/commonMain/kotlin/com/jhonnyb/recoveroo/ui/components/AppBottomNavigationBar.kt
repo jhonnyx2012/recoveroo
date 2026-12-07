@@ -42,6 +42,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
+import kotlin.math.abs
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
@@ -150,6 +152,7 @@ private fun NavigationTabRow(
             NavigationTabItemPill(
                 destination = destination,
                 isSelected = destination == selectedDestination,
+                pageOffsetProvider = pageOffsetProvider,
                 onSelect = { onSelectDestination(destination) },
             )
         }
@@ -160,14 +163,21 @@ private fun NavigationTabRow(
 private fun RowScope.NavigationTabItemPill(
     destination: TopLevelDestination,
     isSelected: Boolean,
+    pageOffsetProvider: (() -> Float)?,
     onSelect: () -> Unit,
 ) {
     val palette = LocalAppPalette.current
-    val contentColor by animateColorAsState(
+    val animatedFallbackColor by animateColorAsState(
         targetValue = if (isSelected) palette.onPrimary else palette.textMuted,
         animationSpec = tween(durationMillis = TAB_CONTENT_COLOR_DURATION_MS),
         label = "BottomBarTabContentColor",
     )
+    val contentColor = if (pageOffsetProvider != null) {
+        val overlapFraction = (1f - abs(pageOffsetProvider() - destination.ordinal)).coerceIn(0f, 1f)
+        lerp(palette.textMuted, palette.onPrimary, overlapFraction)
+    } else {
+        animatedFallbackColor
+    }
 
     Column(
         modifier = Modifier

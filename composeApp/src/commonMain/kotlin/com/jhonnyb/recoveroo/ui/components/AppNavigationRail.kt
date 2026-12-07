@@ -37,6 +37,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import kotlin.math.abs
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -112,6 +114,7 @@ fun AppNavigationRail(
                         NavigationRailItemPill(
                             destination = destination,
                             isSelected = destination == selectedDestination,
+                            pageOffsetProvider = pageOffsetProvider,
                             onSelect = { onSelectDestination(destination) },
                         )
                     }
@@ -126,14 +129,21 @@ fun AppNavigationRail(
 private fun NavigationRailItemPill(
     destination: TopLevelDestination,
     isSelected: Boolean,
+    pageOffsetProvider: (() -> Float)?,
     onSelect: () -> Unit,
 ) {
     val palette = LocalAppPalette.current
-    val contentColor by animateColorAsState(
+    val animatedFallbackColor by animateColorAsState(
         targetValue = if (isSelected) palette.onPrimary else palette.textMuted,
         animationSpec = tween(durationMillis = RAIL_CONTENT_COLOR_DURATION_MS),
         label = "NavigationRailTabContentColor",
     )
+    val contentColor = if (pageOffsetProvider != null) {
+        val overlapFraction = (1f - abs(pageOffsetProvider() - destination.ordinal)).coerceIn(0f, 1f)
+        lerp(palette.textMuted, palette.onPrimary, overlapFraction)
+    } else {
+        animatedFallbackColor
+    }
 
     Column(
         modifier = Modifier

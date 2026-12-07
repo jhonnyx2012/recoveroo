@@ -1,6 +1,7 @@
 package com.jhonnyb.recoveroo.ui.screens.today
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -38,6 +39,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -415,14 +422,14 @@ private fun TodayGreetingTitleBlock(greeting: TimeOfDayGreeting) {
 
     Column {
         Text(
-            text = stringResource(greetingResource),
-            style = MaterialTheme.typography.bodyMedium,
-            color = palette.textMuted,
-        )
-        Text(
             text = stringResource(Res.string.app_name),
             style = MaterialTheme.typography.headlineLarge,
             color = palette.textPrimary,
+        )
+        Text(
+            text = stringResource(greetingResource),
+            style = MaterialTheme.typography.bodyMedium,
+            color = palette.textMuted,
         )
     }
 }
@@ -448,21 +455,41 @@ private fun StreakBadge(streakDayCount: Int) {
 @Composable
 private fun SafetyInformationButton(onClick: () -> Unit) {
     val palette = LocalAppPalette.current
+    val description = stringResource(Res.string.today_safety_button_label)
 
     Box(
         modifier = Modifier
-            .size(36.dp)
+            .size(38.dp)
             .clip(CircleShape)
             .background(palette.surface)
             .border(1.dp, palette.border, CircleShape)
-            .clickable(onClick = onClick),
+            .semantics { contentDescription = description }
+            .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = stringResource(Res.string.today_safety_button_label),
-            style = MaterialTheme.typography.labelMedium,
-            color = palette.textPrimary,
-        )
+        Canvas(modifier = Modifier.size(18.dp)) {
+            val strokePx = 1.8.dp.toPx()
+            val radius = (size.minDimension - strokePx) * 0.5f
+            val center = Offset(size.width * 0.5f, size.height * 0.5f)
+            drawCircle(
+                color = palette.primary,
+                radius = radius,
+                center = center,
+                style = Stroke(width = strokePx),
+            )
+            drawCircle(
+                color = palette.primary,
+                radius = 1.15.dp.toPx(),
+                center = Offset(center.x, size.height * 0.30f),
+            )
+            drawLine(
+                color = palette.primary,
+                start = Offset(center.x, size.height * 0.46f),
+                end = Offset(center.x, size.height * 0.72f),
+                strokeWidth = strokePx,
+                cap = StrokeCap.Round,
+            )
+        }
     }
 }
 
