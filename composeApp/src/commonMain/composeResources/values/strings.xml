@@ -123,7 +123,7 @@
     <!-- Exercise Catalog Copy -->
     <string name="exercise_cat_cow_title">Cat-Cow</string>
     <string name="exercise_cat_cow_steady_cue">Arch gently through your mid-back, hold, then round smoothly</string>
-    <string name="exercise_cat_cow_setup">Start on hands and knees in neutral; arch and lift chest, then tuck and round your back.</string>
+    <string name="exercise_cat_cow_setup">Start on hands and knees in neutral. Arch and lift your chest, then tuck and round your back.</string>
     <string name="exercise_cat_cow_breathing">Inhale gently as chest lifts; exhale smoothly as belly draws in and back rounds.</string>
     <string name="exercise_cat_cow_phase_extend">Arch · Cow</string>
     <string name="exercise_cat_cow_phase_hold">Hold</string>
@@ -147,7 +147,7 @@
 
     <string name="exercise_dead_bug_title">Dead Bug</string>
     <string name="exercise_dead_bug_steady_cue">Keep lower back resting softly against the mat on every reach</string>
-    <string name="exercise_dead_bug_setup">Lie on your back with arms straight up and knees bent 90° above hips.</string>
+    <string name="exercise_dead_bug_setup">Lie on your back with arms straight up and knees bent 90 degrees above your hips.</string>
     <string name="exercise_dead_bug_breathing">Exhale slowly as arm and opposite leg lower; inhale back to tabletop.</string>
     <string name="exercise_dead_bug_phase_extend">Reach long</string>
     <string name="exercise_dead_bug_phase_hold">Hover hold</string>
@@ -227,7 +227,7 @@
 
     <string name="exercise_hip_flexor_stretch_title">Half-Kneeling Hip Flexor</string>
     <string name="exercise_hip_flexor_stretch_steady_cue">Keep torso tall and glide hips gently forward without arching your back</string>
-    <string name="exercise_hip_flexor_stretch_setup">Kneel in a tall 90/90 lunge with front foot planted and back knee cushioned.</string>
+    <string name="exercise_hip_flexor_stretch_setup">Kneel in a tall 90-degree lunge, with your front foot planted and back knee cushioned.</string>
     <string name="exercise_hip_flexor_stretch_breathing">Exhale gently as hips shift forward; breathe calmly through the front-hip stretch.</string>
     <string name="exercise_hip_flexor_stretch_phase_extend">Shift forward</string>
     <string name="exercise_hip_flexor_stretch_phase_hold">Hold stretch</string>
@@ -282,7 +282,7 @@
     <string name="exercise_pelvic_tilt_phase_return">Release gently</string>
 
     <string name="exercise_mcgill_curl_up_title">McGill Curl-Up</string>
-    <string name="exercise_mcgill_curl_up_steady_cue">Keep gaze on ceiling; lift head, shoulders, and elbows 1 to 2 inches</string>
+    <string name="exercise_mcgill_curl_up_steady_cue">Keep your gaze on the ceiling. Lift your head, shoulders, and elbows 1 to 2 inches</string>
     <string name="exercise_mcgill_curl_up_setup">Lie on your back, one knee bent and one leg straight, both hands palm-down under your low back.</string>
     <string name="exercise_mcgill_curl_up_breathing">Brace your core gently and breathe steadily while holding; lower smoothly and relax.</string>
     <string name="exercise_mcgill_curl_up_phase_extend">Brace &amp; lift</string>
@@ -541,18 +541,18 @@
     <string name="audio_cue_start_session">Starting %1$s. Get into position.</string>
     <string name="audio_cue_start_session_routine">Starting %1$s routine. Get into position.</string>
     <string name="audio_cue_start_session_fallback">Starting your session. Get into position.</string>
-    <string name="audio_cue_up_next_reps">Up next: %1$s. %2$d reps.</string>
-    <string name="audio_cue_up_next_rep_singular">Up next: %1$s. 1 rep.</string>
-    <string name="audio_cue_up_next_reps_bilateral">Up next: %1$s. %2$d reps per side.</string>
-    <string name="audio_cue_up_next_rep_bilateral_singular">Up next: %1$s. 1 rep per side.</string>
-    <string name="audio_cue_up_next_hold">Up next: %1$s. %2$d seconds hold.</string>
-    <string name="audio_cue_up_next_hold_singular">Up next: %1$s. 1 second hold.</string>
-    <string name="audio_cue_up_next_hold_bilateral">Up next: %1$s. %2$d seconds hold per side.</string>
-    <string name="audio_cue_up_next_hold_bilateral_singular">Up next: %1$s. 1 second hold per side.</string>
-    <string name="audio_cue_exercise_start_skip">Let's go.</string>
-    <string name="audio_cue_switch_sides">Switch sides.</string>
-    <string name="audio_cue_between_sets_rest">Short rest before set %1$d.</string>
-    <string name="audio_cue_session_complete">Session complete. Great job taking care of yourself.</string>
+    <string name="audio_cue_up_next_reps">Up next, %1$s. %2$d reps.</string>
+    <string name="audio_cue_up_next_rep_singular">Up next, %1$s. 1 rep.</string>
+    <string name="audio_cue_up_next_reps_bilateral">Up next, %1$s. %2$d reps per side.</string>
+    <string name="audio_cue_up_next_rep_bilateral_singular">Up next, %1$s. 1 rep per side.</string>
+    <string name="audio_cue_up_next_hold">Up next, %1$s. Hold for %2$d seconds.</string>
+    <string name="audio_cue_up_next_hold_singular">Up next, %1$s. Hold for 1 second.</string>
+    <string name="audio_cue_up_next_hold_bilateral">Up next, %1$s. Hold for %2$d seconds per side.</string>
+    <string name="audio_cue_up_next_hold_bilateral_singular">Up next, %1$s. Hold for 1 second per side.</string>
+    <string name="audio_cue_exercise_start_skip">Let's go!</string>
+    <string name="audio_cue_switch_sides">Now, switch sides.</string>
+    <string name="audio_cue_between_sets_rest">Take a quick rest before set %1$d.</string>
+    <string name="audio_cue_session_complete">All done! Nice work today!. Take a breath, and rest up.</string>
     <string name="player_ambient_on">Ambient: On</string>
     <string name="player_ambient_off">Ambient: Off</string>
     <string name="player_ambient_short_on">Ambient</string>

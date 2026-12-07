@@ -382,8 +382,8 @@ class RoutineEditorViewModel(
         val targetRoutineId = routineId ?: return
         mutableState.update { it.copy(isDeleteConfirmationVisible = false, isSaving = true) }
         viewModelScope.launch {
-            val deleted = try {
-                routineRepository.deleteRoutine(targetRoutineId)
+            val archived = try {
+                routineRepository.archiveRoutine(targetRoutineId)
                 true
             } catch (cancellation: CancellationException) {
                 throw cancellation
@@ -391,7 +391,7 @@ class RoutineEditorViewModel(
                 false
             }
             mutableState.update { it.copy(isSaving = false) }
-            if (deleted) {
+            if (archived) {
                 effectChannel.trySend(RoutineEditorEffect.NavigateBack)
             }
         }

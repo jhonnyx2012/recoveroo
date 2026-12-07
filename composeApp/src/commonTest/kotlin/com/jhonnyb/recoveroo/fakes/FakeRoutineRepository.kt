@@ -56,6 +56,9 @@ class FakeRoutineRepository(
     }
 
     override suspend fun archiveRoutine(routineId: String) {
+        if (shouldFailOnWrite) {
+            error("Simulated routine archive failure")
+        }
         routinesFlow.value = routinesFlow.value.map { item ->
             if (item.routine.id == routineId) {
                 item.copy(routine = item.routine.copy(isArchived = true))

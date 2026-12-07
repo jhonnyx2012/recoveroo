@@ -112,7 +112,27 @@ fun TodayHomeScreen(
         },
         modifier = modifier,
     ) {
-        if (useExpandedDashboard) {
+        if (state.phase == TodayScreenPhase.EMPTY_DAY_ONE) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(
+                        start = adaptiveLayout.horizontalScreenPadding,
+                        end = adaptiveLayout.horizontalScreenPadding,
+                        bottom = adaptiveLayout.verticalScreenPadding,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                TodayEmptyStateCard(
+                    onCreateFirstRoutine = { onIntent(TodayIntent.CreateFirstRoutine) },
+                    modifier = Modifier
+                        .widthIn(max = DefaultScreenMaxContentWidth)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                )
+            }
+        } else if (useExpandedDashboard) {
             TodayExpandedTwoPaneLayout(
                 state = state,
                 adaptiveLayout = adaptiveLayout,

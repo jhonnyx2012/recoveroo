@@ -73,10 +73,10 @@ Recoveroo renders every exercise natively in `commonMain` via a **14-joint `Body
 ## 2. Calm Copy & Localization Rules
 
 * **Zero Escaped Quotes/Apostrophes (`\'`, `\"`) in Compose Multiplatform XML:** Unlike legacy Android `res/values/strings.xml`, `composeApp/src/commonMain/composeResources/values*/strings.xml` renders `\'` and `\"` literally on screen. Always write plain apostrophes (`Child's Pose`, `practitioner's`, `doesn't`) and typographic quotes (`“...”`) or `&quot;` (enforced by `LocalizationParityTest`).
-* **Bilingual Parity & Natural Spanish Copy (`values/strings.xml` + `values-es/strings.xml`):**
+* **Bilingual Parity & Natural Copy (`values/strings.xml` + `values-es/strings.xml`):**
   * Every new exercise must ship with both English and Spanish copy (matching keys and format specifiers).
-  * Keep Spanish exercise titles roughly the same length as English so rows and player headers stay crisp on iPhone. Keep universally natural fitness terms (`Mat`, `Core`, `Bird Dog`, `Dead Bug`, `McGill Curl-Up`) instead of overtranslating.
-  * Because `setup` is read aloud by TTS, avoid slashes/abbreviations (`90/90`, `cm` → write `90 grados`, `centímetros`) and prefer periods `.` or commas `,` over semicolons `;` for natural breathing pauses.
+  * Use plain, everyday movement names—avoid obscure clinical/anatomical jargon that users would have to look up (e.g., `Talón a Una Pierna` instead of `Sóleo`, `Estiramiento de Glúteo` instead of `Piriforme`, `Mentón Atrás` instead of `Retracción Cervical`). Keep Spanish titles roughly the same length as English and keep universally natural fitness terms (`Mat`, `Core`, `Bird Dog`, `Dead Bug`, `McGill Curl-Up`).
+  * Because `setup` is read aloud by TTS in **both English and Spanish**, spell out spoken units (`90-degree` / `90 degrees` / `90 grados`, `centímetros` instead of `90/90`, `90°`, or `cm`) and prefer periods `.` or commas `,` over semicolons `;` for natural breathing pauses.
 * **Distance Mode Copy Budget (Floor-Readable & Unhurried):**
   * `title`: Clear, standard clinical name (e.g., `Bulgarian Split Squat`).
   * `steady_cue`: **One concise sentence (~45–65 chars)** that stays steady on screen for the whole exercise—never cram multi-step paragraphs into the live player.

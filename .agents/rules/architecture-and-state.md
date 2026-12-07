@@ -16,6 +16,7 @@ description: "Multi-module Clean Architecture boundaries (:domain, :data, :compo
   - Depends on `:domain`. Implements `:domain` repository interfaces using local data sources (Room, DataStore Preferences, bundled JSON catalogs).
   - Maps persistence DTOs/entities to `:domain` models inside `:data`—never leak database entities or DataStore keys outside `:data`.
   - Emit distinct values from repository `Flow`s (`distinctUntilChanged()`) to avoid redundant downstream recompositions.
+  - **Preserve Session History on Routine Removal:** User-initiated routine deletion must call `routineRepository.archiveRoutine(routineId)` (soft-archive `isArchived = 1`) rather than hard `deleteRoutine(routineId)`, because `session_logs` has an `ON DELETE CASCADE` foreign key to `routines`; archiving removes the routine from active tabs while keeping Progress history and routine names intact.
 - **`:composeApp` (Presentation, User Interface, Platform & Dependency Injection):**
   - Depends on `:domain` and `:data`. Hosts Model-View-Intent `ViewModel`s (`presentation/`), Compose UI (`ui/`), `navigation/`, `platform/` (`expect`/`actual` implementations of `:domain` service contracts and UI effects), and Koin graph wiring (`dependencyinjection/`).
 

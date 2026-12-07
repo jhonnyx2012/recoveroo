@@ -147,7 +147,7 @@
 
     <string name="exercise_dead_bug_title">Dead Bug</string>
     <string name="exercise_dead_bug_steady_cue">Mantén la espalda baja apoyada suavemente en el mat en cada extensión</string>
-    <string name="exercise_dead_bug_setup">Acuéstate boca arriba con brazos extendidos al techo y rodillas flexionadas a 90° sobre las caderas.</string>
+    <string name="exercise_dead_bug_setup">Acuéstate boca arriba con brazos extendidos al techo y rodillas flexionadas a 90 grados sobre las caderas.</string>
     <string name="exercise_dead_bug_breathing">Exhala lento al bajar brazo y pierna contrarios; inhala al volver al centro.</string>
     <string name="exercise_dead_bug_phase_extend">Extiende</string>
     <string name="exercise_dead_bug_phase_hold">Sostén bajo</string>
@@ -177,7 +177,7 @@
     <string name="exercise_wall_slide_phase_hold">Sostén</string>
     <string name="exercise_wall_slide_phase_return">Desliza abajo</string>
 
-    <string name="exercise_chin_tuck_title">Retracción Cervical</string>
+    <string name="exercise_chin_tuck_title">Mentón Atrás</string>
     <string name="exercise_chin_tuck_steady_cue">Mantén la mirada al frente y la mandíbula relajada al alargar la nuca</string>
     <string name="exercise_chin_tuck_setup">Siéntate erguido mirando al frente con hombros y mandíbula relajados.</string>
     <string name="exercise_chin_tuck_breathing">Respira con naturalidad mientras sostienes el suave desplazamiento horizontal.</string>
@@ -273,7 +273,7 @@
     <string name="exercise_thoracic_open_book_phase_hold">Sostén abierto</string>
     <string name="exercise_thoracic_open_book_phase_return">Cierra lento</string>
 
-    <string name="exercise_pelvic_tilt_title">Basculación Pélvica</string>
+    <string name="exercise_pelvic_tilt_title">Inclinación Pélvica</string>
     <string name="exercise_pelvic_tilt_steady_cue">Mantén las caderas apoyadas mientras aplanas suavemente la espalda baja contra el mat</string>
     <string name="exercise_pelvic_tilt_setup">Acuéstate boca arriba con rodillas flexionadas, pies apoyados y brazos relajados a los lados.</string>
     <string name="exercise_pelvic_tilt_breathing">Exhala suave al aplanar la espalda baja; inhala al soltar a posición neutra.</string>
@@ -313,7 +313,7 @@
     <string name="exercise_single_leg_hip_hinge_phase_hold">Equilibrio</string>
     <string name="exercise_single_leg_hip_hinge_phase_return">Ponte erguido</string>
 
-    <string name="exercise_soleus_heel_raise_title">Elevación de Sóleo</string>
+    <string name="exercise_soleus_heel_raise_title">Talón a Una Pierna</string>
     <string name="exercise_soleus_heel_raise_steady_cue">Mantén la rodilla de apoyo ligeramente flexionada al subir de puntas y bajar lento</string>
     <string name="exercise_soleus_heel_raise_setup">Ponte de pie sobre una pierna tras un apoyo firme con la rodilla ligeramente flexionada.</string>
     <string name="exercise_soleus_heel_raise_breathing">Exhala al subir el talón; inhala lento al controlar el descenso al suelo.</string>
@@ -337,7 +337,7 @@
     <string name="exercise_deadlift_hip_hinge_phase_hold">Pausa</string>
     <string name="exercise_deadlift_hip_hinge_phase_return">Sube firme</string>
 
-    <string name="exercise_piriformis_stretch_title">Estiramiento Piriforme</string>
+    <string name="exercise_piriformis_stretch_title">Estiramiento de Glúteo</string>
     <string name="exercise_piriformis_stretch_steady_cue">Acerca suavemente la rodilla hacia el hombro contrario para estirar el glúteo profundo</string>
     <string name="exercise_piriformis_stretch_setup">Acuéstate boca arriba con una rodilla flexionada sosteniendo el tobillo contrario cruzado encima.</string>
     <string name="exercise_piriformis_stretch_breathing">Haz respiraciones lentas y relajadas al sostener el estiramiento sin forzar.</string>
@@ -552,7 +552,7 @@
     <string name="audio_cue_exercise_start_skip">¡Vamos!</string>
     <string name="audio_cue_switch_sides">Ahora, cambia de lado.</string>
     <string name="audio_cue_between_sets_rest">Descansa un momento antes de la serie %1$d.</string>
-    <string name="audio_cue_session_complete">¡Sesión completada! Excelente trabajo cuidando de ti.</string>
+    <string name="audio_cue_session_complete">¡Listo! ¡Muy bien hecho hoy!. Respira hondo, y descansa.</string>
     <string name="player_ambient_on">Ambiente: Activo</string>
     <string name="player_ambient_off">Ambiente: Apagado</string>
     <string name="player_ambient_short_on">Ambiente</string>

@@ -19,7 +19,9 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -110,78 +112,81 @@ fun RoutinesScreen(
         },
         modifier = modifier,
     ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.TopCenter,
-        ) {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(effectiveColumns),
-                state = gridState,
+        if (!state.isLoading && state.routines.isEmpty()) {
+            Box(
                 modifier = Modifier
-                    .widthIn(max = effectiveMaxWidth)
-                    .fillMaxSize(),
-                contentPadding = PaddingValues(
-                    start = adaptiveLayout.horizontalScreenPadding,
-                    end = adaptiveLayout.horizontalScreenPadding,
-                    top = 4.dp,
-                    bottom = adaptiveLayout.verticalScreenPadding,
-                ),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(
+                        start = adaptiveLayout.horizontalScreenPadding,
+                        end = adaptiveLayout.horizontalScreenPadding,
+                        bottom = adaptiveLayout.verticalScreenPadding,
+                    ),
+                contentAlignment = Alignment.Center,
             ) {
-
-            if (state.isLoading) {
-                item(
-                    key = "routines-loading",
-                    span = { GridItemSpan(maxLineSpan) },
-                    contentType = "loading",
+                RoutinesEmptyStateCard(
+                    onCreateRoutine = { onIntent(RoutinesIntent.CreateNewRoutine) },
+                    modifier = Modifier
+                        .widthIn(max = DefaultScreenMaxContentWidth)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                )
+            }
+        } else {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.TopCenter,
+            ) {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(effectiveColumns),
+                    state = gridState,
+                    modifier = Modifier
+                        .widthIn(max = effectiveMaxWidth)
+                        .fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        start = adaptiveLayout.horizontalScreenPadding,
+                        end = adaptiveLayout.horizontalScreenPadding,
+                        top = 4.dp,
+                        bottom = adaptiveLayout.verticalScreenPadding,
+                    ),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.TopCenter,
-                    ) {
-                        CalmLoadingPlaceholder(
-                            label = stringResource(Res.string.loading_routines),
-                            modifier = Modifier
-                                .widthIn(max = DefaultScreenMaxContentWidth)
-                                .fillMaxWidth(),
-                        )
+                    if (state.isLoading) {
+                        item(
+                            key = "routines-loading",
+                            span = { GridItemSpan(maxLineSpan) },
+                            contentType = "loading",
+                        ) {
+                            Box(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentAlignment = Alignment.TopCenter,
+                            ) {
+                                CalmLoadingPlaceholder(
+                                    label = stringResource(Res.string.loading_routines),
+                                    modifier = Modifier
+                                        .widthIn(max = DefaultScreenMaxContentWidth)
+                                        .fillMaxWidth(),
+                                )
+                            }
+                        }
+                    } else {
+                        items(
+                            items = state.routines,
+                            key = { it.id },
+                            contentType = { "routine-card" },
+                        ) { routine ->
+                            RoutinePlanCard(
+                                routine = routine,
+                                useRichPresentation = state.useRichCardPresentation,
+                                onEdit = { onIntent(RoutinesIntent.EditRoutine(routine.id)) },
+                                onStartSession = { onIntent(RoutinesIntent.StartSession(routine.id)) },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
                     }
-                }
-            } else if (state.routines.isEmpty()) {
-                item(
-                    key = ROUTINES_EMPTY_KEY,
-                    span = { GridItemSpan(maxLineSpan) },
-                    contentType = "empty",
-                ) {
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment = Alignment.TopCenter,
-                    ) {
-                        RoutinesEmptyStateCard(
-                            onCreateRoutine = { onIntent(RoutinesIntent.CreateNewRoutine) },
-                            modifier = Modifier
-                                .widthIn(max = DefaultScreenMaxContentWidth)
-                                .fillMaxWidth(),
-                        )
-                    }
-                }
-            } else {
-                items(
-                    items = state.routines,
-                    key = { it.id },
-                    contentType = { "routine-card" },
-                ) { routine ->
-                    RoutinePlanCard(
-                        routine = routine,
-                        useRichPresentation = state.useRichCardPresentation,
-                        onEdit = { onIntent(RoutinesIntent.EditRoutine(routine.id)) },
-                        onStartSession = { onIntent(RoutinesIntent.StartSession(routine.id)) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
                 }
             }
-        }
         }
     }
 }

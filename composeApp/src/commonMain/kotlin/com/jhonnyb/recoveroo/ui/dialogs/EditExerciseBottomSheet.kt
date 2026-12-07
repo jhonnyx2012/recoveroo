@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -138,6 +139,7 @@ internal fun EditExerciseSheetContent(
     onRemove: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    val palette = LocalAppPalette.current
     val copy = remember(draft.mediaKey) { ExerciseCopyCatalog.resolveOrNull(draft.mediaKey) }
     val requiredEquipment = remember(draft.mediaKey) {
         ExerciseChoreographyCatalog.requiredEquipmentForMediaKeys(listOf(draft.mediaKey))
@@ -151,46 +153,61 @@ internal fun EditExerciseSheetContent(
             modifier = Modifier
                 .widthIn(max = CompactFormMaxContentWidth)
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .navigationBarsPadding(),
         ) {
-            EditExerciseSheetHeader(
-                draft = draft,
-                onDismiss = onDismiss,
-            )
-            if (draft.mediaKey.isNotBlank()) {
-                ExerciseAnimationPreviewCard(draft = draft)
-            }
-            if (requiredEquipment.isNotEmpty()) {
-                RoutineEquipmentRow(
-                    equipment = requiredEquipment,
-                    modifier = Modifier.fillMaxWidth(),
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                EditExerciseSheetHeader(
+                    draft = draft,
+                    onDismiss = onDismiss,
                 )
-            }
-            EditExerciseStepperList(
-                draft = draft,
-                onAdjustRepetitions = onAdjustRepetitions,
-                onAdjustSets = onAdjustSets,
-                onAdjustHoldSeconds = onAdjustHoldSeconds,
-                onAdjustRepetitionPaceSeconds = onAdjustRepetitionPaceSeconds,
-            )
-            PractitionerNoteCard(
-                note = draft.practitionerNote,
-                onNoteChange = onUpdatePractitionerNote,
-            )
-            if (copy != null) {
-                ExerciseSetupGuidanceCard(
-                    setupText = stringResource(copy.setupInstruction),
-                    breathingText = stringResource(copy.breathingCue),
-                    modifier = Modifier.fillMaxWidth(),
+                if (draft.mediaKey.isNotBlank()) {
+                    ExerciseAnimationPreviewCard(draft = draft)
+                }
+                if (requiredEquipment.isNotEmpty()) {
+                    RoutineEquipmentRow(
+                        equipment = requiredEquipment,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                EditExerciseStepperList(
+                    draft = draft,
+                    onAdjustRepetitions = onAdjustRepetitions,
+                    onAdjustSets = onAdjustSets,
+                    onAdjustHoldSeconds = onAdjustHoldSeconds,
+                    onAdjustRepetitionPaceSeconds = onAdjustRepetitionPaceSeconds,
                 )
+                PractitionerNoteCard(
+                    note = draft.practitionerNote,
+                    onNoteChange = onUpdatePractitionerNote,
+                )
+                if (copy != null) {
+                    ExerciseSetupGuidanceCard(
+                        setupText = stringResource(copy.setupInstruction),
+                        breathingText = stringResource(copy.breathingCue),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                if (isAlreadyInRoutine) {
+                    RecoverooDestructiveButton(
+                        text = stringResource(Res.string.edit_exercise_remove_action),
+                        onClick = onRemove,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp),
+                    )
+                }
             }
-            EditExerciseSheetActions(
+            HorizontalDivider(color = palette.border, thickness = 1.dp)
+            EditExerciseStickyPrimaryAction(
                 isAlreadyInRoutine = isAlreadyInRoutine,
                 onSave = onSave,
-                onRemove = onRemove,
             )
         }
     }
@@ -558,17 +575,14 @@ private fun PractitionerNoteCard(
 }
 
 @Composable
-private fun EditExerciseSheetActions(
+private fun EditExerciseStickyPrimaryAction(
     isAlreadyInRoutine: Boolean,
     onSave: () -> Unit,
-    onRemove: () -> Unit,
 ) {
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 4.dp, bottom = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(horizontal = 20.dp, vertical = 12.dp),
     ) {
         RecoverooPrimaryButton(
             text = stringResource(
@@ -581,13 +595,6 @@ private fun EditExerciseSheetActions(
             onClick = onSave,
             modifier = Modifier.fillMaxWidth(),
         )
-        if (isAlreadyInRoutine) {
-            RecoverooDestructiveButton(
-                text = stringResource(Res.string.edit_exercise_remove_action),
-                onClick = onRemove,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
     }
 }
 

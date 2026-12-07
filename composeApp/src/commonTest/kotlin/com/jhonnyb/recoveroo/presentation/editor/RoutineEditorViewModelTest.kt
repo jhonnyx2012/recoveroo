@@ -11,6 +11,7 @@ import com.jhonnyb.recoveroo.fakes.FakeExerciseCatalogRepository
 import com.jhonnyb.recoveroo.fakes.FakeRoutineRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -234,7 +235,8 @@ class RoutineEditorViewModelTest {
 
         viewModel.onIntent(RoutineEditorIntent.ConfirmDeleteRoutine)
         assertFalse(viewModel.state.value.isDeleteConfirmationVisible)
-        assertNull(routineRepository.getRoutineById("routine-delete"))
+        assertTrue(routineRepository.getRoutineById("routine-delete")?.routine?.isArchived == true)
+        assertTrue(routineRepository.getActiveRoutines().first().none { it.routine.id == "routine-delete" })
         assertEquals<List<RoutineEditorEffect>>(listOf(RoutineEditorEffect.NavigateBack), emittedEffects)
         collector.cancel()
     }
