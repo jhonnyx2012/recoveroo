@@ -15,10 +15,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +29,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -70,6 +74,9 @@ import com.jhonnyb.recoveroo.generated.resources.progress_month_oct
 import com.jhonnyb.recoveroo.generated.resources.progress_month_sep
 import com.jhonnyb.recoveroo.generated.resources.progress_pain_day_value
 import com.jhonnyb.recoveroo.generated.resources.progress_pain_decimal
+import com.jhonnyb.recoveroo.generated.resources.progress_pain_legend_high
+import com.jhonnyb.recoveroo.generated.resources.progress_pain_legend_low
+import com.jhonnyb.recoveroo.generated.resources.progress_pain_legend_moderate
 import com.jhonnyb.recoveroo.generated.resources.progress_pain_no_scores
 import com.jhonnyb.recoveroo.generated.resources.progress_pain_scale
 import com.jhonnyb.recoveroo.generated.resources.progress_pain_score_average
@@ -124,6 +131,7 @@ fun ProgressScreen(
     state: ProgressState,
     onIntent: (ProgressIntent) -> Unit,
     modifier: Modifier = Modifier,
+    scrollToTopTrigger: Int = 0,
 ) {
     val adaptiveLayout = LocalAdaptiveWindowLayout.current
     Column(
@@ -164,17 +172,29 @@ fun ProgressScreen(
                     onRetry = { onIntent(ProgressIntent.Refresh) },
                 )
             }
-            is ProgressState.Ready -> ProgressHistory(state)
+            is ProgressState.Ready -> ProgressHistory(state, scrollToTopTrigger)
         }
     }
 }
 
 @Composable
-private fun ProgressHistory(state: ProgressState.Ready) {
+private fun ProgressHistory(
+    state: ProgressState.Ready,
+    scrollToTopTrigger: Int,
+) {
     val adaptiveLayout = LocalAdaptiveWindowLayout.current
     val sideBySide = adaptiveLayout.windowWidth >= 680.dp
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(scrollToTopTrigger) {
+        if (scrollToTopTrigger > 0) {
+            listState.animateScrollToItem(0)
+        }
+    }
+
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
+            state = listState,
             modifier = Modifier.widthIn(max = if (sideBySide) 960.dp else DefaultScreenMaxContentWidth).fillMaxSize(),
             contentPadding = PaddingValues(
                 start = adaptiveLayout.horizontalScreenPadding,
@@ -276,15 +296,7 @@ private fun PainTrendCard(days: List<PainTrendDay>, modifier: Modifier = Modifie
                 Text(dateLabel(days.first().date), color = palette.textMuted, style = MaterialTheme.typography.bodyMedium)
                 Text(dateLabel(days.last().date), color = palette.textMuted, style = MaterialTheme.typography.bodyMedium)
             }
-            Text(
-                text = stringResource(
-                    Res.string.progress_pain_scale,
-                    SessionLog.MINIMUM_PAIN_SCORE,
-                    SessionLog.MAXIMUM_PAIN_SCORE,
-                ),
-                color = palette.textMuted,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            PainTrendLegend(modifier = Modifier.padding(top = 4.dp))
         } else {
             Text(
                 text = stringResource(Res.string.progress_pain_no_scores),
@@ -316,29 +328,88 @@ private fun PainTrendPlot(days: List<PainTrendDay>, modifier: Modifier = Modifie
         dateLabel(days.last().date),
         dailyDescriptions.joinToString(" "),
     )
+    val lowPainColor = palette.primary
+    val moderatePainColor = if (palette.isDark) Color(0xFFE5B567) else Color(0xFFC98B2B)
+    val highPainColor = if (palette.isDark) Color(0xFFE07A68) else Color(0xFFC95A47)
+
     Canvas(
-        modifier = modifier.fillMaxWidth().height(84.dp)
+        modifier = modifier.fillMaxWidth().height(92.dp)
             .clearAndSetSemantics { contentDescription = description },
     ) {
         val maximum = SessionLog.MAXIMUM_PAIN_SCORE.toFloat()
         val slotWidth = size.width / days.size
-        val barWidth = minOf(slotWidth * 0.60f, 22.dp.toPx())
-        val baseline = size.height - 0.5.dp.toPx()
-        val scaleHeight = baseline - 0.5.dp.toPx()
+        val barWidth = minOf(slotWidth * 0.62f, 22.dp.toPx())
+        val minLoggedBarHeight = 12.dp.toPx()
+        val baseline = size.height - 1.dp.toPx()
+        val scaleHeight = baseline - 4.dp.toPx()
         for (score in SessionLog.MINIMUM_PAIN_SCORE..SessionLog.MAXIMUM_PAIN_SCORE) {
             val y = baseline - scaleHeight * score / maximum
-            drawLine(palette.border, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
+            drawLine(palette.border.copy(alpha = 0.55f), Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
         }
         days.forEachIndexed { index, day ->
-            val score = day.averagePainScore ?: return@forEachIndexed
-            val barHeight = scaleHeight * score.toFloat() / maximum
-            drawRoundRect(
-                color = palette.primary,
-                topLeft = Offset((index + 0.5f) * slotWidth - barWidth / 2f, baseline - barHeight),
-                size = Size(barWidth, barHeight),
-                cornerRadius = CornerRadius(3.dp.toPx()),
-            )
+            val centerX = (index + 0.5f) * slotWidth
+            val score = day.averagePainScore
+            if (score == null) {
+                drawCircle(
+                    color = palette.border,
+                    radius = 2.5.dp.toPx(),
+                    center = Offset(centerX, baseline - 3.dp.toPx()),
+                )
+            } else {
+                val barHeight = maxOf(
+                    minLoggedBarHeight,
+                    scaleHeight * score.toFloat() / maximum,
+                )
+                val barColor = when {
+                    score <= 1.5 -> lowPainColor
+                    score <= 3.2 -> moderatePainColor
+                    else -> highPainColor
+                }
+                drawRoundRect(
+                    color = barColor,
+                    topLeft = Offset(centerX - barWidth / 2f, baseline - barHeight),
+                    size = Size(barWidth, barHeight),
+                    cornerRadius = CornerRadius(4.dp.toPx()),
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun PainTrendLegend(modifier: Modifier = Modifier) {
+    val palette = LocalAppPalette.current
+    val moderatePainColor = if (palette.isDark) Color(0xFFE5B567) else Color(0xFFC98B2B)
+    val highPainColor = if (palette.isDark) Color(0xFFE07A68) else Color(0xFFC95A47)
+
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PainLegendChip(color = palette.primary, label = stringResource(Res.string.progress_pain_legend_low))
+        PainLegendChip(color = moderatePainColor, label = stringResource(Res.string.progress_pain_legend_moderate))
+        PainLegendChip(color = highPainColor, label = stringResource(Res.string.progress_pain_legend_high))
+    }
+}
+
+@Composable
+private fun PainLegendChip(color: Color, label: String) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .background(color),
+        )
+        Text(
+            text = label,
+            color = LocalAppPalette.current.textMuted,
+            style = MaterialTheme.typography.labelSmall,
+        )
     }
 }
 

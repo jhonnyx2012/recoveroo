@@ -27,8 +27,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -552,6 +554,9 @@ private fun MainTabsRoute(
         pageCount = { destinations.size },
     )
     val latestSelectedDestination by rememberUpdatedState(selectedDestination)
+    var scrollToTopCounts by remember {
+        mutableStateOf(destinations.associateWith { 0 })
+    }
 
     LaunchedEffect(selectedDestination) {
         val targetPage = selectedDestination.ordinal
@@ -576,7 +581,12 @@ private fun MainTabsRoute(
     MainNavigationScaffold(
         selectedDestination = selectedDestination,
         onSelectDestination = { destination ->
-            onShellIntent(ApplicationShellIntent.SelectTopLevelDestination(destination))
+            if (destination == latestSelectedDestination) {
+                val currentCount = scrollToTopCounts[destination] ?: 0
+                scrollToTopCounts = scrollToTopCounts + (destination to (currentCount + 1))
+            } else {
+                onShellIntent(ApplicationShellIntent.SelectTopLevelDestination(destination))
+            }
         },
         pageOffsetProvider = {
             (pagerState.currentPage + pagerState.currentPageOffsetFraction)
@@ -592,20 +602,24 @@ private fun MainTabsRoute(
                 TopLevelDestination.TODAY -> TodayHomeScreen(
                     state = todayState,
                     onIntent = todayViewModel::onIntent,
+                    scrollToTopTrigger = scrollToTopCounts[TopLevelDestination.TODAY] ?: 0,
                 )
 
                 TopLevelDestination.ROUTINES -> RoutinesScreen(
                     state = routinesState,
                     onIntent = routinesViewModel::onIntent,
+                    scrollToTopTrigger = scrollToTopCounts[TopLevelDestination.ROUTINES] ?: 0,
                 )
 
                 TopLevelDestination.PROGRESS -> ProgressRoute(
+                    scrollToTopTrigger = scrollToTopCounts[TopLevelDestination.PROGRESS] ?: 0,
                     onGoToToday = {
                         onShellIntent(ApplicationShellIntent.SelectTopLevelDestination(TopLevelDestination.TODAY))
                     },
                 )
 
                 TopLevelDestination.SETTINGS -> SettingsRoute(
+                    scrollToTopTrigger = scrollToTopCounts[TopLevelDestination.SETTINGS] ?: 0,
                     onOpenSafetyNotice = {
                         onShellIntent(ApplicationShellIntent.OpenSafetyDialog)
                     },
@@ -616,7 +630,10 @@ private fun MainTabsRoute(
 }
 
 @Composable
-private fun SettingsRoute(onOpenSafetyNotice: () -> Unit) {
+private fun SettingsRoute(
+    scrollToTopTrigger: Int,
+    onOpenSafetyNotice: () -> Unit,
+) {
     val viewModel: SettingsViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) {
@@ -626,11 +643,18 @@ private fun SettingsRoute(onOpenSafetyNotice: () -> Unit) {
             }
         }
     }
-    SettingsScreen(state = state, onIntent = viewModel::onIntent)
+    SettingsScreen(
+        state = state,
+        onIntent = viewModel::onIntent,
+        scrollToTopTrigger = scrollToTopTrigger,
+    )
 }
 
 @Composable
-private fun ProgressRoute(onGoToToday: () -> Unit) {
+private fun ProgressRoute(
+    scrollToTopTrigger: Int,
+    onGoToToday: () -> Unit,
+) {
     val viewModel: ProgressViewModel = koinViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onIntent(ProgressIntent.Refresh) }
@@ -641,5 +665,9 @@ private fun ProgressRoute(onGoToToday: () -> Unit) {
             }
         }
     }
-    ProgressScreen(state = state, onIntent = viewModel::onIntent)
+    ProgressScreen(
+        state = state,
+        onIntent = viewModel::onIntent,
+        scrollToTopTrigger = scrollToTopTrigger,
+    )
 }

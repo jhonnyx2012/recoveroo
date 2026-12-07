@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -27,6 +28,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -82,10 +84,18 @@ fun RoutinesScreen(
     state: RoutinesState,
     onIntent: (RoutinesIntent) -> Unit,
     modifier: Modifier = Modifier,
+    scrollToTopTrigger: Int = 0,
 ) {
     val adaptiveLayout = LocalAdaptiveWindowLayout.current
     val effectiveColumns = if (state.routines.size <= 1) 1 else adaptiveLayout.routineCardColumns
     val effectiveMaxWidth = if (state.routines.size <= 1) 680.dp else adaptiveLayout.routineListMaxWidth
+    val gridState = rememberLazyGridState()
+
+    LaunchedEffect(scrollToTopTrigger) {
+        if (scrollToTopTrigger > 0) {
+            gridState.animateScrollToItem(0)
+        }
+    }
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -93,6 +103,7 @@ fun RoutinesScreen(
     ) {
         LazyVerticalGrid(
             columns = GridCells.Fixed(effectiveColumns),
+            state = gridState,
             modifier = Modifier
                 .widthIn(max = effectiveMaxWidth)
                 .fillMaxSize(),

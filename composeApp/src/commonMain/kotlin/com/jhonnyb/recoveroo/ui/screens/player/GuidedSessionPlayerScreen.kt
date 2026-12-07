@@ -330,7 +330,14 @@ fun GuidedSessionPlayerScreen(
         BoxWithConstraints(
             modifier = Modifier.fillMaxSize(),
         ) {
-            val safeDrawingInsets = WindowInsets.safeDrawing.asPaddingValues()
+            val layoutDirection = LocalLayoutDirection.current
+            val rawSafeInsets = WindowInsets.safeDrawing.asPaddingValues()
+            val playerEdgeInsets = PaddingValues(
+                start = (rawSafeInsets.calculateStartPadding(layoutDirection) * 0.42f).coerceAtMost(24.dp),
+                end = (rawSafeInsets.calculateEndPadding(layoutDirection) * 0.42f).coerceAtMost(24.dp),
+                top = rawSafeInsets.calculateTopPadding(),
+                bottom = (rawSafeInsets.calculateBottomPadding() * 0.65f).coerceAtMost(18.dp),
+            )
             val adaptiveMetrics = remember(maxWidth, maxHeight) {
                 PlayerAdaptiveMetrics.compute(viewportWidth = maxWidth, viewportHeight = maxHeight)
             }
@@ -338,7 +345,7 @@ fun GuidedSessionPlayerScreen(
             MorphingAnimationStageContainer(
                 fullWidth = maxWidth,
                 fullHeight = maxHeight,
-                safeDrawingInsets = safeDrawingInsets,
+                safeDrawingInsets = playerEdgeInsets,
                 adaptiveMetrics = adaptiveMetrics,
                 isBreakMode = state.isUpNextBreak,
                 mediaKey = activeExercise.mediaKey,
@@ -352,7 +359,7 @@ fun GuidedSessionPlayerScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .safeDrawingPadding(),
+                    .padding(playerEdgeInsets),
             ) {
                 SessionProgressSegmentsRow(
                     totalExercises = state.totalExercises,

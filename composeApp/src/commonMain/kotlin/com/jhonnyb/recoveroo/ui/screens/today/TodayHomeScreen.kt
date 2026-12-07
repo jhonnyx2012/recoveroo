@@ -21,7 +21,9 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -84,6 +87,7 @@ fun TodayHomeScreen(
     state: TodayState,
     onIntent: (TodayIntent) -> Unit,
     modifier: Modifier = Modifier,
+    scrollToTopTrigger: Int = 0,
 ) {
     val adaptiveLayout = LocalAdaptiveWindowLayout.current
     val useExpandedDashboard = adaptiveLayout.useTwoPaneLayout &&
@@ -94,6 +98,7 @@ fun TodayHomeScreen(
             state = state,
             adaptiveLayout = adaptiveLayout,
             onIntent = onIntent,
+            scrollToTopTrigger = scrollToTopTrigger,
             modifier = modifier,
         )
     } else {
@@ -101,6 +106,7 @@ fun TodayHomeScreen(
             state = state,
             adaptiveLayout = adaptiveLayout,
             onIntent = onIntent,
+            scrollToTopTrigger = scrollToTopTrigger,
             modifier = modifier,
         )
     }
@@ -111,8 +117,18 @@ private fun TodayExpandedTwoPaneLayout(
     state: TodayState,
     adaptiveLayout: AdaptiveWindowLayout,
     onIntent: (TodayIntent) -> Unit,
+    scrollToTopTrigger: Int,
     modifier: Modifier = Modifier,
 ) {
+    val leftScrollState = rememberScrollState()
+    val rightListState = rememberLazyListState()
+
+    LaunchedEffect(scrollToTopTrigger) {
+        if (scrollToTopTrigger > 0) {
+            leftScrollState.animateScrollTo(0)
+            rightListState.animateScrollToItem(0)
+        }
+    }
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter,
@@ -143,7 +159,7 @@ private fun TodayExpandedTwoPaneLayout(
                     modifier = Modifier
                         .weight(0.38f)
                         .fillMaxHeight()
-                        .verticalScroll(rememberScrollState()),
+                        .verticalScroll(leftScrollState),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     CompanionStreakCard(
@@ -161,6 +177,7 @@ private fun TodayExpandedTwoPaneLayout(
                     }
                 }
                 LazyColumn(
+                    state = rightListState,
                     modifier = Modifier
                         .weight(0.62f)
                         .fillMaxHeight(),
@@ -194,9 +211,17 @@ private fun TodayStackedAdaptiveLayout(
     state: TodayState,
     adaptiveLayout: AdaptiveWindowLayout,
     onIntent: (TodayIntent) -> Unit,
+    scrollToTopTrigger: Int,
     modifier: Modifier = Modifier,
 ) {
     val gridColumns = if (adaptiveLayout.isMultiColumnSupported && state.routines.size >= 2) 2 else 1
+    val gridState = rememberLazyGridState()
+
+    LaunchedEffect(scrollToTopTrigger) {
+        if (scrollToTopTrigger > 0) {
+            gridState.animateScrollToItem(0)
+        }
+    }
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -204,6 +229,7 @@ private fun TodayStackedAdaptiveLayout(
     ) {
         LazyVerticalGrid(
             columns = GridCells.Fixed(gridColumns),
+            state = gridState,
             modifier = Modifier
                 .widthIn(max = adaptiveLayout.contentMaxWidth)
                 .fillMaxSize(),

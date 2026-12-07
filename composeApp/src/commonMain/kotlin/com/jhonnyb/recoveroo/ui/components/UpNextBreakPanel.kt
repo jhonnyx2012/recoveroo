@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.jhonnyb.recoveroo.domain.model.RoutineOverview
@@ -155,7 +157,7 @@ fun UpNextBreakPanel(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             OutlinedButton(
                 onClick = { onIntent(GuidedSessionPlayerIntent.TogglePause) },
@@ -168,6 +170,7 @@ fun UpNextBreakPanel(
                     containerColor = if (state.isPaused) palette.primarySoft else palette.surface,
                     contentColor = if (state.isPaused) palette.primary else palette.textPrimary,
                 ),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                 modifier = Modifier.height(adaptiveMetrics.upNextButtonHeight),
             ) {
                 Text(
@@ -181,6 +184,9 @@ fun UpNextBreakPanel(
                     style = MaterialTheme.typography.labelLarge.copy(
                         fontSize = adaptiveMetrics.upNextButtonFontSize,
                     ),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
             OutlinedButton(
@@ -191,6 +197,7 @@ fun UpNextBreakPanel(
                     containerColor = palette.surface,
                     contentColor = palette.textPrimary,
                 ),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                 modifier = Modifier.height(adaptiveMetrics.upNextButtonHeight),
             ) {
                 Text(
@@ -198,6 +205,8 @@ fun UpNextBreakPanel(
                     style = MaterialTheme.typography.labelLarge.copy(
                         fontSize = adaptiveMetrics.upNextButtonFontSize,
                     ),
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
             Button(
@@ -207,6 +216,7 @@ fun UpNextBreakPanel(
                     containerColor = palette.primary,
                     contentColor = palette.onPrimary,
                 ),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                 modifier = Modifier
                     .weight(1f)
                     .height(adaptiveMetrics.upNextButtonHeight),
@@ -216,6 +226,9 @@ fun UpNextBreakPanel(
                     style = MaterialTheme.typography.labelLarge.copy(
                         fontSize = adaptiveMetrics.upNextButtonFontSize,
                     ),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

@@ -1,5 +1,6 @@
 package com.jhonnyb.recoveroo.ui.components
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -34,6 +35,7 @@ fun ResponsiveScrollableColumn(
     modifier: Modifier = Modifier,
     maxContentWidth: Dp = DefaultScreenMaxContentWidth,
     applySafeDrawingInsets: Boolean = false,
+    scrollState: ScrollState = rememberScrollState(),
     contentPadding: PaddingValues = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
     verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(16.dp),
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
@@ -45,7 +47,7 @@ fun ResponsiveScrollableColumn(
         modifier = modifier
             .fillMaxSize()
             .then(insetModifier)
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(scrollState),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = verticalArrangement,
     ) {

@@ -95,7 +95,7 @@
     <string name="player_break_meta_single_set_format">%1$d reps · 1 set</string>
     <string name="player_session_remaining_format">%1$s left</string>
     <string name="player_break_add_five_seconds">+5s</string>
-    <string name="player_break_skip_action">Skip Break →</string>
+    <string name="player_break_skip_action">Skip →</string>
     <string name="player_switch_sides_badge">HALFWAY · %1$s</string>
     <string name="player_switch_sides_heading">Switch to %1$s</string>
     <string name="player_switch_sides_countdown">Starting in %1$ds · %2$d reps to go</string>
@@ -402,6 +402,9 @@
     <string name="progress_pain_trend">Pain trend</string>
     <string name="progress_pain_window">Last %1$d days</string>
     <string name="progress_pain_scale">%1$d = no pain · %2$d = high pain</string>
+    <string name="progress_pain_legend_low">0–1 Calm</string>
+    <string name="progress_pain_legend_moderate">2–3 Mild</string>
+    <string name="progress_pain_legend_high">4–5 High</string>
     <string name="progress_pain_no_scores">No pain scores recorded.</string>
     <string name="progress_pain_score_average">Average pain scores from %1$s to %2$s. Dates without a score are omitted. %3$s</string>
     <string name="progress_pain_day_value">%1$s, %2$s out of %3$d.</string>
