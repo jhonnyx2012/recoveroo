@@ -22,15 +22,101 @@ enum class ExerciseBilateralMode {
     HORIZONTAL_MIRROR,
 }
 
-enum class ExerciseStageProp {
+enum class StageSurface {
+    NONE,
     FLOOR_MAT,
     PERSPECTIVE_MAT,
-    PERSPECTIVE_BALL,
     ISOMETRIC_CORNER_MAT,
     WALL_LEFT,
     BENCH_SEATED,
     BENCH_REAR,
-    DUMBBELLS,
+    STEP_LOW,
+}
+
+enum class StageAnchorJoint {
+    HEAD,
+    SHOULDER,
+    SPINE_CONTROL,
+    HIP,
+    NEAR_ELBOW,
+    NEAR_WRIST,
+    FAR_ELBOW,
+    FAR_WRIST,
+    NEAR_KNEE,
+    NEAR_ANKLE,
+    NEAR_FOOT,
+    FAR_KNEE,
+    FAR_ANKLE,
+    FAR_FOOT,
+}
+
+sealed interface StagePropAnchor {
+    data class Joint(val joint: StageAnchorJoint) : StagePropAnchor
+
+    data class JointWithOffset(
+        val joint: StageAnchorJoint,
+        val offsetX: Float = 0f,
+        val offsetY: Float = 0f,
+    ) : StagePropAnchor
+
+    data class FixedPoint(
+        val x: Float,
+        val y: Float,
+    ) : StagePropAnchor
+}
+
+sealed interface StageEquipmentProp {
+    data class MobilityBall(
+        val anchor: StagePropAnchor = StagePropAnchor.JointWithOffset(
+            joint = StageAnchorJoint.HIP,
+            offsetX = 1f,
+            offsetY = 8.5f,
+        ),
+        val radius: Float = 7.5f,
+    ) : StageEquipmentProp
+
+    data class Dumbbells(
+        val showFarWrist: Boolean = true,
+        val showNearWrist: Boolean = true,
+    ) : StageEquipmentProp
+
+    data class ResistanceBand(
+        val startAnchor: StagePropAnchor,
+        val endAnchor: StagePropAnchor,
+        val isLoop: Boolean = false,
+    ) : StageEquipmentProp
+
+    data class FoamRoller(
+        val centerAnchor: StagePropAnchor,
+        val radius: Float = 9.5f,
+        val isLengthwise: Boolean = false,
+        val length: Float = 54f,
+    ) : StageEquipmentProp
+
+    data class TowelOrStrap(
+        val startAnchor: StagePropAnchor,
+        val endAnchor: StagePropAnchor? = null,
+        val foldedWidth: Float = 22f,
+        val foldedHeight: Float = 7.5f,
+    ) : StageEquipmentProp
+
+    data class StepOrStairs(
+        val leftX: Float = DEFAULT_STEP_LEFT_X,
+        val topY: Float = DEFAULT_STEP_TOP_Y,
+        val width: Float = DEFAULT_STEP_WIDTH,
+    ) : StageEquipmentProp {
+        companion object {
+            const val DEFAULT_STEP_LEFT_X: Float = 130f
+            const val DEFAULT_STEP_TOP_Y: Float = 136f
+            const val DEFAULT_STEP_WIDTH: Float = 56f
+        }
+    }
+
+    data class DowelOrCane(
+        val startAnchor: StagePropAnchor,
+        val endAnchor: StagePropAnchor,
+        val extensionPastEnds: Float = 12f,
+    ) : StageEquipmentProp
 }
 
 enum class ExerciseBodyPart {
@@ -93,12 +179,13 @@ data class ExerciseAnimationSpec(
     val mediaKey: String,
     val scaleGroup: ExerciseScaleGroup,
     val bilateralMode: ExerciseBilateralMode,
-    val stageProp: ExerciseStageProp,
+    val stageSurface: StageSurface,
     val breathTarget: ExerciseBreathTarget,
     val restPose: BodyPose,
     val peakPose: BodyPose,
     val activeBodyParts: Set<ExerciseBodyPart>,
     val lockNeutralNeck: Boolean = false,
+    val equipmentProps: List<StageEquipmentProp> = emptyList(),
 )
 
 data class StageBoundingBox(
@@ -118,6 +205,7 @@ data class EvaluatedExerciseFrame(
     val holdProgress: Float,
     val holdSpanRatio: Float,
     val shouldMirrorHorizontally: Boolean,
+    val isLimbSwapped: Boolean = false,
 )
 
 data class GuidedExerciseItem(

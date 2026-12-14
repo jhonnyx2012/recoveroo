@@ -9,9 +9,12 @@ import com.jhonnyb.recoveroo.domain.model.ExerciseBreathTarget
 import com.jhonnyb.recoveroo.domain.model.ExercisePhase
 import com.jhonnyb.recoveroo.domain.model.ExerciseScaleGroup
 import com.jhonnyb.recoveroo.domain.model.ExerciseSide
-import com.jhonnyb.recoveroo.domain.model.ExerciseStageProp
 import com.jhonnyb.recoveroo.domain.model.JointPoint
+import com.jhonnyb.recoveroo.domain.model.StageAnchorJoint
 import com.jhonnyb.recoveroo.domain.model.StageBoundingBox
+import com.jhonnyb.recoveroo.domain.model.StageEquipmentProp
+import com.jhonnyb.recoveroo.domain.model.StagePropAnchor
+import com.jhonnyb.recoveroo.domain.model.StageSurface
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -210,7 +213,25 @@ object ExercisePoseEvaluator {
             holdSpanRatio = holdSpan,
             shouldMirrorHorizontally = spec.bilateralMode == ExerciseBilateralMode.HORIZONTAL_MIRROR &&
                 activeSide == ExerciseSide.RIGHT,
+            isLimbSwapped = swapLimbs,
         )
+    }
+
+    fun resolvePropAnchor(
+        anchor: StagePropAnchor,
+        pose: BodyPose,
+        swapNearAndFar: Boolean = false,
+    ): JointPoint = when (anchor) {
+        is StagePropAnchor.FixedPoint -> JointPoint(anchor.x, anchor.y)
+        is StagePropAnchor.Joint -> pose.pointFor(
+            if (swapNearAndFar) swapAnchorJoint(anchor.joint) else anchor.joint,
+        )
+        is StagePropAnchor.JointWithOffset -> {
+            val base = pose.pointFor(
+                if (swapNearAndFar) swapAnchorJoint(anchor.joint) else anchor.joint,
+            )
+            JointPoint(base.x + anchor.offsetX, base.y + anchor.offsetY)
+        }
     }
 
     fun computeSampledBounds(spec: ExerciseAnimationSpec): StageBoundingBox {
@@ -234,12 +255,13 @@ object ExercisePoseEvaluator {
 
         sidesToSample.forEach { side ->
             for (step in 0..40) {
-                val pose = evaluateFrame(
+                val frame = evaluateFrame(
                     spec = spec,
                     cycleProgress = step / 40f,
                     peakHoldRatio = 0.25f,
                     activeSide = side,
-                ).pose
+                )
+                val pose = frame.pose
                 include(pose.head.x, pose.head.y, HEAD_BOUNDING_RADIUS)
                 include(pose.shoulder.x, pose.shoulder.y, LIMB_BOUNDING_RADIUS)
                 include(pose.hip.x, pose.hip.y, LIMB_BOUNDING_RADIUS)
@@ -265,46 +287,63 @@ object ExercisePoseEvaluator {
                         fraction * fraction * pose.shoulder.y
                     include(curveX, curveY, 8f)
                 }
+
+                spec.equipmentProps.forEach { prop ->
+                    includeEquipmentPropBounds(
+                        prop = prop,
+                        pose = pose,
+                        swapNearAndFar = frame.isLimbSwapped,
+                        include = ::include,
+                    )
+                }
             }
         }
 
-        when (spec.stageProp) {
-            ExerciseStageProp.PERSPECTIVE_MAT,
-            ExerciseStageProp.PERSPECTIVE_BALL,
-            -> {
+        when (spec.stageSurface) {
+            StageSurface.PERSPECTIVE_MAT -> {
                 minimumY = min(minimumY, 96f)
                 maximumY = max(maximumY, 168f)
                 minimumX -= 6f
                 maximumX += 6f
             }
 
-            ExerciseStageProp.ISOMETRIC_CORNER_MAT -> {
+            StageSurface.ISOMETRIC_CORNER_MAT -> {
                 minimumX = min(minimumX, 50f)
                 maximumX = max(maximumX, 268f)
                 minimumY = min(minimumY, 72f)
                 maximumY = max(maximumY, 178f)
             }
 
-            ExerciseStageProp.WALL_LEFT -> {
+            StageSurface.WALL_LEFT -> {
                 minimumX = min(minimumX, 94f)
                 maximumY = max(maximumY, FLOOR_MAT_BASELINE_Y + 7f)
             }
 
-            ExerciseStageProp.BENCH_SEATED -> {
+            StageSurface.BENCH_SEATED -> {
                 minimumX = min(minimumX, 116f)
                 maximumY = max(maximumY, FLOOR_MAT_BASELINE_Y + 7f)
             }
 
-            ExerciseStageProp.BENCH_REAR -> {
+            StageSurface.BENCH_REAR -> {
                 minimumX = min(minimumX, 74f)
                 maximumY = max(maximumY, FLOOR_MAT_BASELINE_Y + 7f)
             }
 
-            ExerciseStageProp.FLOOR_MAT,
-            ExerciseStageProp.DUMBBELLS,
-            -> {
+            StageSurface.STEP_LOW -> {
+                minimumX = min(minimumX, StageEquipmentProp.StepOrStairs.DEFAULT_STEP_LEFT_X)
+                maximumX = max(
+                    maximumX,
+                    StageEquipmentProp.StepOrStairs.DEFAULT_STEP_LEFT_X + StageEquipmentProp.StepOrStairs.DEFAULT_STEP_WIDTH,
+                )
+                minimumY = min(minimumY, StageEquipmentProp.StepOrStairs.DEFAULT_STEP_TOP_Y)
                 maximumY = max(maximumY, FLOOR_MAT_BASELINE_Y + 7f)
             }
+
+            StageSurface.FLOOR_MAT -> {
+                maximumY = max(maximumY, FLOOR_MAT_BASELINE_Y + 7f)
+            }
+
+            StageSurface.NONE -> Unit
         }
 
         return StageBoundingBox(
@@ -428,4 +467,112 @@ object ExercisePoseEvaluator {
 
     private fun distance(first: JointPoint, second: JointPoint): Float =
         hypot(second.x - first.x, second.y - first.y)
+
+    private fun includeEquipmentPropBounds(
+        prop: StageEquipmentProp,
+        pose: BodyPose,
+        swapNearAndFar: Boolean,
+        include: (x: Float, y: Float, radius: Float) -> Unit,
+    ) {
+        when (prop) {
+            is StageEquipmentProp.MobilityBall -> {
+                val center = resolvePropAnchor(prop.anchor, pose, swapNearAndFar)
+                include(center.x, center.y, prop.radius + 1f)
+            }
+
+            is StageEquipmentProp.Dumbbells -> {
+                if (prop.showFarWrist) {
+                    include(pose.farWrist.x, pose.farWrist.y + 2f, 9f)
+                }
+                if (prop.showNearWrist) {
+                    include(pose.nearWrist.x, pose.nearWrist.y + 2f, 10f)
+                }
+            }
+
+            is StageEquipmentProp.ResistanceBand -> {
+                val start = resolvePropAnchor(prop.startAnchor, pose, swapNearAndFar)
+                val end = resolvePropAnchor(prop.endAnchor, pose, swapNearAndFar)
+                include(start.x, start.y, 5f)
+                include(end.x, end.y, 5f)
+            }
+
+            is StageEquipmentProp.FoamRoller -> {
+                val center = resolvePropAnchor(prop.centerAnchor, pose, swapNearAndFar)
+                if (prop.isLengthwise) {
+                    val halfLength = prop.length * 0.5f
+                    include(center.x - halfLength, center.y, prop.radius + 1f)
+                    include(center.x + halfLength, center.y, prop.radius + 1f)
+                } else {
+                    include(center.x, center.y, prop.radius + 1f)
+                }
+            }
+
+            is StageEquipmentProp.TowelOrStrap -> {
+                val start = resolvePropAnchor(prop.startAnchor, pose, swapNearAndFar)
+                if (prop.endAnchor != null) {
+                    val end = resolvePropAnchor(prop.endAnchor, pose, swapNearAndFar)
+                    include(start.x, start.y, 5f)
+                    include(end.x, end.y, 6f)
+                } else {
+                    val halfWidth = prop.foldedWidth * 0.5f
+                    val halfHeight = prop.foldedHeight * 0.5f
+                    include(start.x - halfWidth, start.y - halfHeight, 1.5f)
+                    include(start.x + halfWidth, start.y + halfHeight, 1.5f)
+                }
+            }
+
+            is StageEquipmentProp.StepOrStairs -> {
+                include(prop.leftX, prop.topY, 1f)
+                include(prop.leftX + prop.width, FLOOR_MAT_BASELINE_Y, 1f)
+            }
+
+            is StageEquipmentProp.DowelOrCane -> {
+                val start = resolvePropAnchor(prop.startAnchor, pose, swapNearAndFar)
+                val end = resolvePropAnchor(prop.endAnchor, pose, swapNearAndFar)
+                val dx = end.x - start.x
+                val dy = end.y - start.y
+                val length = hypot(dx, dy).coerceAtLeast(0.001f)
+                val ux = dx / length
+                val uy = dy / length
+                val ext = prop.extensionPastEnds.coerceAtLeast(0f)
+                include(start.x - ux * ext, start.y - uy * ext, 4f)
+                include(end.x + ux * ext, end.y + uy * ext, 4f)
+            }
+        }
+    }
+
+    private fun BodyPose.pointFor(joint: StageAnchorJoint): JointPoint = when (joint) {
+        StageAnchorJoint.HEAD -> head
+        StageAnchorJoint.SHOULDER -> shoulder
+        StageAnchorJoint.SPINE_CONTROL -> spineControl
+        StageAnchorJoint.HIP -> hip
+        StageAnchorJoint.NEAR_ELBOW -> nearElbow
+        StageAnchorJoint.NEAR_WRIST -> nearWrist
+        StageAnchorJoint.FAR_ELBOW -> farElbow
+        StageAnchorJoint.FAR_WRIST -> farWrist
+        StageAnchorJoint.NEAR_KNEE -> nearKnee
+        StageAnchorJoint.NEAR_ANKLE -> nearAnkle
+        StageAnchorJoint.NEAR_FOOT -> nearFoot
+        StageAnchorJoint.FAR_KNEE -> farKnee
+        StageAnchorJoint.FAR_ANKLE -> farAnkle
+        StageAnchorJoint.FAR_FOOT -> farFoot
+    }
+
+    private fun swapAnchorJoint(joint: StageAnchorJoint): StageAnchorJoint = when (joint) {
+        StageAnchorJoint.NEAR_ELBOW -> StageAnchorJoint.FAR_ELBOW
+        StageAnchorJoint.FAR_ELBOW -> StageAnchorJoint.NEAR_ELBOW
+        StageAnchorJoint.NEAR_WRIST -> StageAnchorJoint.FAR_WRIST
+        StageAnchorJoint.FAR_WRIST -> StageAnchorJoint.NEAR_WRIST
+        StageAnchorJoint.NEAR_KNEE -> StageAnchorJoint.FAR_KNEE
+        StageAnchorJoint.FAR_KNEE -> StageAnchorJoint.NEAR_KNEE
+        StageAnchorJoint.NEAR_ANKLE -> StageAnchorJoint.FAR_ANKLE
+        StageAnchorJoint.FAR_ANKLE -> StageAnchorJoint.NEAR_ANKLE
+        StageAnchorJoint.NEAR_FOOT -> StageAnchorJoint.FAR_FOOT
+        StageAnchorJoint.FAR_FOOT -> StageAnchorJoint.NEAR_FOOT
+        StageAnchorJoint.HEAD,
+        StageAnchorJoint.SHOULDER,
+        StageAnchorJoint.SPINE_CONTROL,
+        StageAnchorJoint.HIP,
+        -> joint
+    }
 }

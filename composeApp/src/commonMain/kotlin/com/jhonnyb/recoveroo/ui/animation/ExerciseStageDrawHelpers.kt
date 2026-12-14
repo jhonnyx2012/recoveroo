@@ -12,9 +12,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import com.jhonnyb.recoveroo.domain.model.BodyPose
 import com.jhonnyb.recoveroo.domain.model.ExerciseAnimationSpec
 import com.jhonnyb.recoveroo.domain.model.ExerciseBodyPart
-import com.jhonnyb.recoveroo.domain.model.ExerciseStageProp
 import com.jhonnyb.recoveroo.domain.model.JointPoint
 import com.jhonnyb.recoveroo.domain.model.StageBoundingBox
+import com.jhonnyb.recoveroo.domain.model.StageEquipmentProp
+import com.jhonnyb.recoveroo.domain.model.StageSurface
 import com.jhonnyb.recoveroo.domain.usecase.ExercisePoseEvaluator
 import com.jhonnyb.recoveroo.ui.theme.AppPalette
 import kotlin.math.acos
@@ -32,10 +33,9 @@ private val BallOutlineStroke = Stroke(width = 1.1f)
 private val TorsoJoinStroke = Stroke(width = 9.5f, join = StrokeJoin.Round, cap = StrokeCap.Round)
 private val PullArrowStroke = Stroke(width = 2.2f, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
-internal fun DrawScope.drawStagePropBackground(
+internal fun DrawScope.drawStageSurfaceBackground(
     spec: ExerciseAnimationSpec,
     bounds: StageBoundingBox,
-    pose: BodyPose,
     visibleLeft: Float,
     visibleRight: Float,
     visibleTop: Float,
@@ -43,17 +43,14 @@ internal fun DrawScope.drawStagePropBackground(
     palette: AppPalette,
 ) {
     val matBaselineY = ExercisePoseEvaluator.FLOOR_MAT_BASELINE_Y
-    when (spec.stageProp) {
-        ExerciseStageProp.PERSPECTIVE_MAT -> {
+    when (spec.stageSurface) {
+        StageSurface.NONE -> Unit
+
+        StageSurface.PERSPECTIVE_MAT -> {
             drawPerspectiveMat(bounds = bounds, reusablePath = reusablePath, palette = palette)
         }
 
-        ExerciseStageProp.PERSPECTIVE_BALL -> {
-            drawPerspectiveMat(bounds = bounds, reusablePath = reusablePath, palette = palette)
-            drawSageReleaseBall(hip = pose.hip, palette = palette)
-        }
-
-        ExerciseStageProp.ISOMETRIC_CORNER_MAT -> {
+        StageSurface.ISOMETRIC_CORNER_MAT -> {
             reusablePath.reset()
             reusablePath.moveTo(96f, 86f)
             reusablePath.lineTo(268f, 120f)
@@ -63,13 +60,11 @@ internal fun DrawScope.drawStagePropBackground(
             drawPath(path = reusablePath, color = palette.matFill)
         }
 
-        ExerciseStageProp.FLOOR_MAT,
-        ExerciseStageProp.DUMBBELLS,
-        -> {
+        StageSurface.FLOOR_MAT -> {
             drawFloorMatLine(visibleLeft, visibleRight, matBaselineY, palette)
         }
 
-        ExerciseStageProp.WALL_LEFT -> {
+        StageSurface.WALL_LEFT -> {
             drawArchitecturalWall(
                 visibleLeft = visibleLeft,
                 visibleTop = visibleTop,
@@ -79,7 +74,7 @@ internal fun DrawScope.drawStagePropBackground(
             drawFloorMatLine(visibleLeft, visibleRight, matBaselineY, palette)
         }
 
-        ExerciseStageProp.BENCH_SEATED -> {
+        StageSurface.BENCH_SEATED -> {
             drawFloorMatLine(visibleLeft, visibleRight, matBaselineY, palette)
             drawUnifiedBench(
                 leftX = 118f,
@@ -90,12 +85,23 @@ internal fun DrawScope.drawStagePropBackground(
             )
         }
 
-        ExerciseStageProp.BENCH_REAR -> {
+        StageSurface.BENCH_REAR -> {
             drawFloorMatLine(visibleLeft, visibleRight, matBaselineY, palette)
             drawUnifiedBench(
                 leftX = 74f,
                 topY = 118f,
                 width = 40f,
+                matBaselineY = matBaselineY,
+                palette = palette,
+            )
+        }
+
+        StageSurface.STEP_LOW -> {
+            drawFloorMatLine(visibleLeft, visibleRight, matBaselineY, palette)
+            drawRehabStepPlatform(
+                leftX = StageEquipmentProp.StepOrStairs.DEFAULT_STEP_LEFT_X,
+                topY = StageEquipmentProp.StepOrStairs.DEFAULT_STEP_TOP_Y,
+                width = StageEquipmentProp.StepOrStairs.DEFAULT_STEP_WIDTH,
                 matBaselineY = matBaselineY,
                 palette = palette,
             )
@@ -152,17 +158,18 @@ private fun DrawScope.drawArchitecturalWall(
     )
 }
 
-private fun DrawScope.drawSageReleaseBall(
-    hip: JointPoint,
+internal fun DrawScope.drawSageReleaseBall(
+    center: JointPoint,
+    radius: Float,
     palette: AppPalette,
 ) {
-    val center = Offset(hip.x + 1f, hip.y + 8.5f)
-    drawCircle(color = palette.primary, radius = 7.5f, center = center)
-    drawCircle(color = palette.figureOutline, radius = 7.5f, center = center, style = BallOutlineStroke)
+    val offset = Offset(center.x, center.y)
+    drawCircle(color = palette.primary, radius = radius, center = offset)
+    drawCircle(color = palette.figureOutline, radius = radius, center = offset, style = BallOutlineStroke)
     drawCircle(
         color = palette.canvas.copy(alpha = 0.42f),
-        radius = 1.8f,
-        center = Offset(center.x - 2.2f, center.y - 2.2f),
+        radius = (radius * 0.24f).coerceAtLeast(1.4f),
+        center = Offset(offset.x - radius * 0.29f, offset.y - radius * 0.29f),
     )
 }
 
@@ -239,23 +246,37 @@ internal fun DrawScope.drawDumbbellAtWrist(
         strokeWidth = 3.2f,
         cap = StrokeCap.Round,
     )
-    for (sign in intArrayOf(-1, 1)) {
-        val left = wrist.x + sign * barSpan - plateWidth * 0.5f
-        val top = centerY - plateHeight * 0.5f
-        drawRoundRect(
-            color = plateFill,
-            topLeft = Offset(left, top),
-            size = Size(plateWidth, plateHeight),
-            cornerRadius = CornerRadius(2.2f, 2.2f),
-        )
-        drawRoundRect(
-            color = plateBorder,
-            topLeft = Offset(left, top),
-            size = Size(plateWidth, plateHeight),
-            cornerRadius = CornerRadius(2.2f, 2.2f),
-            style = DumbbellOutlineStroke,
-        )
-    }
+    val leftPlateX = wrist.x - barSpan - plateWidth * 0.5f
+    val rightPlateX = wrist.x + barSpan - plateWidth * 0.5f
+    val plateTop = centerY - plateHeight * 0.5f
+    val plateSize = Size(plateWidth, plateHeight)
+    val plateCorner = CornerRadius(2.2f, 2.2f)
+    drawRoundRect(
+        color = plateFill,
+        topLeft = Offset(leftPlateX, plateTop),
+        size = plateSize,
+        cornerRadius = plateCorner,
+    )
+    drawRoundRect(
+        color = plateBorder,
+        topLeft = Offset(leftPlateX, plateTop),
+        size = plateSize,
+        cornerRadius = plateCorner,
+        style = DumbbellOutlineStroke,
+    )
+    drawRoundRect(
+        color = plateFill,
+        topLeft = Offset(rightPlateX, plateTop),
+        size = plateSize,
+        cornerRadius = plateCorner,
+    )
+    drawRoundRect(
+        color = plateBorder,
+        topLeft = Offset(rightPlateX, plateTop),
+        size = plateSize,
+        cornerRadius = plateCorner,
+        style = DumbbellOutlineStroke,
+    )
 }
 
 internal fun DrawScope.drawBalancedAnatomicalFoot(

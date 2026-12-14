@@ -2,6 +2,8 @@ package com.jhonnyb.recoveroo.ui.animation
 
 import com.jhonnyb.recoveroo.domain.model.ExerciseScaleGroup
 import com.jhonnyb.recoveroo.domain.model.ExerciseSide
+import com.jhonnyb.recoveroo.domain.model.StageEquipmentProp
+import com.jhonnyb.recoveroo.domain.model.StageSurface
 import com.jhonnyb.recoveroo.domain.usecase.ExercisePoseEvaluator
 import kotlin.math.abs
 import kotlin.math.hypot
@@ -134,5 +136,16 @@ class ExerciseChoreographyCatalogTest {
                 "Expected conservative hold/pace (<=24s) for ${item.identifier}, got ${item.repetitionPaceSeconds}",
             )
         }
+    }
+
+    @Test
+    fun legacyEquipmentExercisesComposeExpectedSurfacesAndEquipmentProps() {
+        val seatedRelease = ExerciseChoreographyCatalog.resolveSpec(ExerciseMediaKeys.SEATED_GLUTE_RELEASE)
+        assertEquals(StageSurface.PERSPECTIVE_MAT, seatedRelease.stageSurface)
+        assertTrue(seatedRelease.equipmentProps.any { it is StageEquipmentProp.MobilityBall })
+
+        val deadlift = ExerciseChoreographyCatalog.resolveSpec(ExerciseMediaKeys.DEADLIFT_HIP_HINGE)
+        assertEquals(StageSurface.FLOOR_MAT, deadlift.stageSurface)
+        assertTrue(deadlift.equipmentProps.any { it is StageEquipmentProp.Dumbbells })
     }
 }

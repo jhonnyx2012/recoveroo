@@ -20,16 +20,19 @@ import com.jhonnyb.recoveroo.domain.model.BodyPose
 import com.jhonnyb.recoveroo.domain.model.ExerciseAnimationSpec
 import com.jhonnyb.recoveroo.domain.model.ExerciseBodyPart
 import com.jhonnyb.recoveroo.domain.model.ExerciseSide
-import com.jhonnyb.recoveroo.domain.model.ExerciseStageProp
 import com.jhonnyb.recoveroo.domain.model.JointPoint
+import com.jhonnyb.recoveroo.domain.model.StageEquipmentProp
+import com.jhonnyb.recoveroo.domain.model.StageSurface
 import com.jhonnyb.recoveroo.domain.usecase.ExercisePoseEvaluator
 import com.jhonnyb.recoveroo.ui.animation.ExerciseChoreographyCatalog
 import com.jhonnyb.recoveroo.ui.animation.ExerciseMediaKeys
 import com.jhonnyb.recoveroo.ui.animation.drawBalancedAnatomicalFoot
-import com.jhonnyb.recoveroo.ui.animation.drawDumbbellAtWrist
+import com.jhonnyb.recoveroo.ui.animation.drawEquipmentPropsBehindFigure
+import com.jhonnyb.recoveroo.ui.animation.drawEquipmentPropsBetweenLimbs
+import com.jhonnyb.recoveroo.ui.animation.drawEquipmentPropsInFrontOfFigure
 import com.jhonnyb.recoveroo.ui.animation.drawIsometricCornerFigure
 import com.jhonnyb.recoveroo.ui.animation.drawIsometricPullArrow
-import com.jhonnyb.recoveroo.ui.animation.drawStagePropBackground
+import com.jhonnyb.recoveroo.ui.animation.drawStageSurfaceBackground
 import com.jhonnyb.recoveroo.ui.theme.AppPalette
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
@@ -92,18 +95,23 @@ fun ExerciseAnimationStage(
                 val mirrorPivot = Offset(figureCenterX, 0f)
                 val horizontalScale = if (frame.shouldMirrorHorizontally) -1f else 1f
                 scale(scaleX = horizontalScale, scaleY = 1f, pivot = mirrorPivot) {
-                    drawStagePropBackground(
+                    drawStageSurfaceBackground(
                         spec = spec,
                         bounds = bounds,
-                        pose = frame.pose,
                         visibleLeft = -translateX / uniformScale + 8f,
                         visibleRight = (canvasWidth - translateX) / uniformScale - 8f,
                         visibleTop = -translateY / uniformScale + 4f,
                         reusablePath = reusablePath,
                         palette = palette,
                     )
+                    drawEquipmentPropsBehindFigure(
+                        props = spec.equipmentProps,
+                        pose = frame.pose,
+                        isLimbSwapped = frame.isLimbSwapped,
+                        palette = palette,
+                    )
 
-                    if (spec.stageProp == ExerciseStageProp.ISOMETRIC_CORNER_MAT) {
+                    if (spec.stageSurface == StageSurface.ISOMETRIC_CORNER_MAT) {
                         translate(left = SHADOW_OFFSET_X, top = SHADOW_OFFSET_Y) {
                             drawIsometricCornerFigure(
                                 pose = frame.pose,
@@ -159,9 +167,11 @@ fun ExerciseAnimationStage(
                                 }
                             },
                         )
-                        if (spec.stageProp == ExerciseStageProp.DUMBBELLS) {
-                            drawDumbbellAtWrist(wrist = frame.pose.farWrist, isFar = true, palette = palette)
-                        }
+                        drawEquipmentPropsBetweenLimbs(
+                            props = spec.equipmentProps,
+                            pose = frame.pose,
+                            palette = palette,
+                        )
                         drawNearLimbs(
                             pose = frame.pose,
                             widthBoost = FOREGROUND_OUTLINE_BOOST,
@@ -176,10 +186,15 @@ fun ExerciseAnimationStage(
                                 if (part in frame.activeBodyParts) palette.secondary else palette.figureBody
                             },
                         )
-                        if (spec.stageProp == ExerciseStageProp.DUMBBELLS) {
-                            drawDumbbellAtWrist(wrist = frame.pose.nearWrist, isFar = false, palette = palette)
-                        }
-                        if (spec.stageProp == ExerciseStageProp.PERSPECTIVE_MAT) {
+                        drawEquipmentPropsInFrontOfFigure(
+                            props = spec.equipmentProps,
+                            pose = frame.pose,
+                            isLimbSwapped = frame.isLimbSwapped,
+                            palette = palette,
+                        )
+                        if (spec.stageSurface == StageSurface.PERSPECTIVE_MAT &&
+                            spec.equipmentProps.none { it is StageEquipmentProp.MobilityBall }
+                        ) {
                             drawCircle(
                                 color = palette.primary,
                                 radius = 3.4f,
@@ -198,24 +213,22 @@ private fun DrawScope.drawContactShadow(
     pose: BodyPose,
     palette: AppPalette,
 ) {
-    val isGroundedStanding = spec.stageProp == ExerciseStageProp.WALL_LEFT ||
-        spec.stageProp == ExerciseStageProp.BENCH_SEATED ||
-        spec.stageProp == ExerciseStageProp.BENCH_REAR ||
-        spec.stageProp == ExerciseStageProp.DUMBBELLS
-    val centerX = when (spec.stageProp) {
-        ExerciseStageProp.BENCH_SEATED -> 160f
-        ExerciseStageProp.BENCH_REAR -> 168f
-        ExerciseStageProp.WALL_LEFT -> 150f
-        ExerciseStageProp.DUMBBELLS -> pose.nearAnkle.x
-        ExerciseStageProp.FLOOR_MAT,
-        ExerciseStageProp.PERSPECTIVE_MAT,
-        ExerciseStageProp.PERSPECTIVE_BALL,
-        ExerciseStageProp.ISOMETRIC_CORNER_MAT,
-        -> (pose.hip.x + pose.shoulder.x) * 0.5f
+    val hasDumbbells = spec.equipmentProps.any { it is StageEquipmentProp.Dumbbells }
+    val hasStepProp = spec.equipmentProps.any { it is StageEquipmentProp.StepOrStairs }
+    val isGroundedStanding = spec.stageSurface == StageSurface.WALL_LEFT ||
+        spec.stageSurface == StageSurface.BENCH_SEATED ||
+        spec.stageSurface == StageSurface.BENCH_REAR ||
+        spec.stageSurface == StageSurface.STEP_LOW ||
+        hasDumbbells ||
+        hasStepProp
+    val centerX = when {
+        spec.stageSurface == StageSurface.BENCH_SEATED -> 160f
+        spec.stageSurface == StageSurface.BENCH_REAR -> 168f
+        spec.stageSurface == StageSurface.WALL_LEFT && !hasStepProp -> 150f
+        spec.stageSurface == StageSurface.STEP_LOW || hasDumbbells || hasStepProp -> pose.nearAnkle.x
+        else -> (pose.hip.x + pose.shoulder.x) * 0.5f
     }
-    val centerY = if (spec.stageProp == ExerciseStageProp.PERSPECTIVE_MAT ||
-        spec.stageProp == ExerciseStageProp.PERSPECTIVE_BALL
-    ) {
+    val centerY = if (spec.stageSurface == StageSurface.PERSPECTIVE_MAT) {
         max(pose.hip.y, pose.shoulder.y) + 10f
     } else {
         ExercisePoseEvaluator.FLOOR_MAT_BASELINE_Y + 1f

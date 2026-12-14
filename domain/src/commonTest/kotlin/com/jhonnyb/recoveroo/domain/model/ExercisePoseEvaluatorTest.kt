@@ -29,7 +29,7 @@ class ExercisePoseEvaluatorTest {
         mediaKey = "bird_dog",
         scaleGroup = ExerciseScaleGroup.FLOOR,
         bilateralMode = ExerciseBilateralMode.OPPOSITE_LIMB_SWAP,
-        stageProp = ExerciseStageProp.FLOOR_MAT,
+        stageSurface = StageSurface.FLOOR_MAT,
         breathTarget = ExerciseBreathTarget.NONE,
         restPose = quadrupedBase,
         peakPose = quadrupedBase.copy(
@@ -99,7 +99,7 @@ class ExercisePoseEvaluatorTest {
         val clamshellSpec = birdDogSpec.copy(
             mediaKey = "clamshell",
             bilateralMode = ExerciseBilateralMode.HORIZONTAL_MIRROR,
-            stageProp = ExerciseStageProp.PERSPECTIVE_MAT,
+            stageSurface = StageSurface.PERSPECTIVE_MAT,
         )
 
         val leftFrame = ExercisePoseEvaluator.evaluateFrame(
@@ -154,7 +154,8 @@ class ExercisePoseEvaluatorTest {
             mediaKey = "deadlift_hip_hinge",
             scaleGroup = ExerciseScaleGroup.VERTICAL,
             bilateralMode = ExerciseBilateralMode.NONE,
-            stageProp = ExerciseStageProp.DUMBBELLS,
+            stageSurface = StageSurface.FLOOR_MAT,
+            equipmentProps = listOf(StageEquipmentProp.Dumbbells()),
             restPose = restStanding,
             peakPose = peakHinge,
             lockNeutralNeck = true,
@@ -190,7 +191,7 @@ class ExercisePoseEvaluatorTest {
             mediaKey = "soleus_heel_raise",
             scaleGroup = ExerciseScaleGroup.VERTICAL,
             bilateralMode = ExerciseBilateralMode.NONE,
-            stageProp = ExerciseStageProp.WALL_LEFT,
+            stageSurface = StageSurface.WALL_LEFT,
             restPose = restRaise,
             peakPose = peakRaise,
         )
@@ -205,5 +206,107 @@ class ExercisePoseEvaluatorTest {
         assertEquals(147.5f, midRaise.nearFoot.x, 0.01f)
         assertEquals(155.5f, midRaise.nearFoot.y, 0.01f)
         assertTrue(midRaise.nearAnkle.y < restRaise.nearAnkle.y)
+    }
+
+    @Test
+    fun propAnchorResolutionHandlesJointOffsetFixedPointAndOppositeLimbSwap() {
+        val nearWristAnchor = StagePropAnchor.Joint(StageAnchorJoint.NEAR_WRIST)
+        val offsetHipAnchor = StagePropAnchor.JointWithOffset(
+            joint = StageAnchorJoint.HIP,
+            offsetX = 1f,
+            offsetY = 8.5f,
+        )
+        val wallAnchor = StagePropAnchor.FixedPoint(x = 88f, y = 92f)
+
+        assertEquals(
+            quadrupedBase.nearWrist,
+            ExercisePoseEvaluator.resolvePropAnchor(nearWristAnchor, quadrupedBase, swapNearAndFar = false),
+        )
+        assertEquals(
+            quadrupedBase.farWrist,
+            ExercisePoseEvaluator.resolvePropAnchor(nearWristAnchor, quadrupedBase, swapNearAndFar = true),
+        )
+        assertEquals(
+            JointPoint(quadrupedBase.hip.x + 1f, quadrupedBase.hip.y + 8.5f),
+            ExercisePoseEvaluator.resolvePropAnchor(offsetHipAnchor, quadrupedBase, swapNearAndFar = true),
+        )
+        assertEquals(
+            JointPoint(88f, 92f),
+            ExercisePoseEvaluator.resolvePropAnchor(wallAnchor, quadrupedBase, swapNearAndFar = true),
+        )
+
+        val leftFrame = ExercisePoseEvaluator.evaluateFrame(birdDogSpec, 0.5f, 0.35f, ExerciseSide.LEFT)
+        val rightFrame = ExercisePoseEvaluator.evaluateFrame(birdDogSpec, 0.5f, 0.35f, ExerciseSide.RIGHT)
+        assertFalse(leftFrame.isLimbSwapped)
+        assertTrue(rightFrame.isLimbSwapped)
+    }
+
+    @Test
+    fun computeSampledBoundsExpandsForComposableSurfacesAndAllFiveNewProps() {
+        val bareSpec = birdDogSpec.copy(
+            mediaKey = "bare_test",
+            bilateralMode = ExerciseBilateralMode.NONE,
+            stageSurface = StageSurface.NONE,
+            peakPose = quadrupedBase,
+            equipmentProps = emptyList(),
+        )
+        val bareBounds = ExercisePoseEvaluator.computeSampledBounds(bareSpec)
+
+        val bandSpec = bareSpec.copy(
+            equipmentProps = listOf(
+                StageEquipmentProp.ResistanceBand(
+                    startAnchor = StagePropAnchor.FixedPoint(x = 20f, y = 90f),
+                    endAnchor = StagePropAnchor.Joint(StageAnchorJoint.NEAR_WRIST),
+                ),
+            ),
+        )
+        val bandBounds = ExercisePoseEvaluator.computeSampledBounds(bandSpec)
+        assertTrue(bandBounds.left < 20f, "Expected band fixed anchor to pull bounds left past 20f")
+
+        val lengthwiseRollerSpec = bareSpec.copy(
+            equipmentProps = listOf(
+                StageEquipmentProp.FoamRoller(
+                    centerAnchor = StagePropAnchor.Joint(StageAnchorJoint.HIP),
+                    radius = 9.5f,
+                    isLengthwise = true,
+                    length = 160f,
+                ),
+            ),
+        )
+        val rollerBounds = ExercisePoseEvaluator.computeSampledBounds(lengthwiseRollerSpec)
+        assertTrue(rollerBounds.width > bareBounds.width)
+
+        val towelAndStepSpec = bareSpec.copy(
+            stageSurface = StageSurface.WALL_LEFT,
+            equipmentProps = listOf(
+                StageEquipmentProp.StepOrStairs(leftX = 40f, topY = 136f, width = 56f),
+                StageEquipmentProp.TowelOrStrap(
+                    startAnchor = StagePropAnchor.JointWithOffset(StageAnchorJoint.HEAD, offsetY = 12f),
+                    endAnchor = null,
+                    foldedWidth = 30f,
+                    foldedHeight = 8f,
+                ),
+                StageEquipmentProp.TowelOrStrap(
+                    startAnchor = StagePropAnchor.Joint(StageAnchorJoint.NEAR_WRIST),
+                    endAnchor = StagePropAnchor.FixedPoint(x = 270f, y = 120f),
+                ),
+            ),
+        )
+        val towelAndStepBounds = ExercisePoseEvaluator.computeSampledBounds(towelAndStepSpec)
+        assertTrue(towelAndStepBounds.left < 40f)
+        assertTrue(towelAndStepBounds.left + towelAndStepBounds.width > 270f)
+
+        val dowelSpec = bareSpec.copy(
+            stageSurface = StageSurface.STEP_LOW,
+            equipmentProps = listOf(
+                StageEquipmentProp.DowelOrCane(
+                    startAnchor = StagePropAnchor.Joint(StageAnchorJoint.FAR_WRIST),
+                    endAnchor = StagePropAnchor.Joint(StageAnchorJoint.NEAR_WRIST),
+                    extensionPastEnds = 60f,
+                ),
+            ),
+        )
+        val dowelBounds = ExercisePoseEvaluator.computeSampledBounds(dowelSpec)
+        assertTrue(dowelBounds.left + dowelBounds.width > bareBounds.left + bareBounds.width + 20f)
     }
 }
