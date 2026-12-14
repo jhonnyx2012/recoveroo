@@ -27,7 +27,11 @@ class ExerciseCatalogParityTest {
         val seededMediaKeys = entries.map { it.mediaKey }
         val seededIds = entries.map { it.id }
 
-        assertEquals(expectedMediaKeys.size, entries.size, "Expected 29 exercises in exercises.json")
+        assertEquals(
+            expectedMediaKeys.size,
+            entries.size,
+            "Expected ${expectedMediaKeys.size} exercises in exercises.json",
+        )
         assertEquals(seededIds.size, seededIds.toSet().size, "Duplicate exercise id detected in exercises.json")
         assertEquals(seededMediaKeys.size, seededMediaKeys.toSet().size, "Duplicate mediaKey detected in exercises.json")
         assertEquals(expectedMediaKeys, seededMediaKeys.toSet(), "exercises.json mediaKeys drifted from ExerciseChoreographyCatalog")
@@ -73,12 +77,22 @@ class ExerciseCatalogParityTest {
                         !member.variantLabel.isNullOrBlank(),
                         "Multi-variant family '$familyId' member '${member.id}' must define a non-blank variantLabel",
                     )
+                    assertTrue(
+                        resolveVariantLabelResource(member.variantLabel) != null,
+                        "Variant label '${member.variantLabel}' on '${member.id}' must map to a localized resource in resolveVariantLabelResource",
+                    )
                 }
             }
         }
 
         assertEquals(
-            setOf("ex-glute-bridge", "ex-hamstring-bridge"),
+            setOf(
+                "ex-glute-bridge",
+                "ex-hamstring-bridge",
+                "ex-single-leg-glute-bridge",
+                "ex-marching-glute-bridge",
+                "ex-banded-glute-bridge",
+            ),
             entriesByFamily["fam-glute-bridge"]?.map { it.id }?.toSet(),
         )
         assertEquals(
@@ -86,7 +100,7 @@ class ExerciseCatalogParityTest {
             entriesByFamily["fam-calf-raise"]?.map { it.id }?.toSet(),
         )
         assertEquals(
-            setOf("ex-deadlift-hip-hinge", "ex-single-leg-hip-hinge"),
+            setOf("ex-deadlift-hip-hinge", "ex-single-leg-hip-hinge", "ex-b-stance-rdl"),
             entriesByFamily["fam-hip-hinge"]?.map { it.id }?.toSet(),
         )
     }

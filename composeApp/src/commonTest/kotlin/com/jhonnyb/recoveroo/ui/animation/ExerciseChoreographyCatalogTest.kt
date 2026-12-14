@@ -50,7 +50,7 @@ class ExerciseChoreographyCatalogTest {
 
     @Test
     fun allCatalogSpecsResolveToDedicatedCopyResourcesAndBounds() {
-        assertEquals(29, ExerciseChoreographyCatalog.allSpecs.size)
+        assertEquals(89, ExerciseChoreographyCatalog.allSpecs.size)
         val birdDogTitle = ExerciseCopyCatalog.resolve(ExerciseMediaKeys.BIRD_DOG).title
 
         ExerciseChoreographyCatalog.allSpecs.forEach { spec ->
@@ -80,28 +80,53 @@ class ExerciseChoreographyCatalogTest {
         ExerciseChoreographyCatalog.allSpecs.forEach { spec ->
             listOf(ExerciseSide.LEFT, ExerciseSide.RIGHT).forEach { side ->
                 listOf(0f, 0.15f, 0.3f, 0.5f, 0.85f, 1f).forEach { progress ->
-                    val pose = ExercisePoseEvaluator.evaluateFrame(
-                        spec = spec,
-                        cycleProgress = progress,
-                        peakHoldRatio = 0.30f,
-                        activeSide = side,
-                    ).pose
-                    val nearFootLength = hypot(
-                        pose.nearFoot.x - pose.nearAnkle.x,
-                        pose.nearFoot.y - pose.nearAnkle.y,
-                    )
-                    val farFootLength = hypot(
-                        pose.farFoot.x - pose.farAnkle.x,
-                        pose.farFoot.y - pose.farAnkle.y,
-                    )
-                    assertTrue(
-                        nearFootLength in 6.5f..13.5f,
-                        "Expected anatomical nearFoot length for ${spec.mediaKey} ($side, t=$progress), got $nearFootLength",
-                    )
-                    assertTrue(
-                        farFootLength in 6.5f..13.5f,
-                        "Expected anatomical farFoot length for ${spec.mediaKey} ($side, t=$progress), got $farFootLength",
-                    )
+                    if (spec.isFrontalRig) {
+                        val pose = ExercisePoseEvaluator.evaluateFrontalFrame(
+                            spec = spec,
+                            cycleProgress = progress,
+                            peakHoldRatio = 0.30f,
+                            activeSide = side,
+                        ).pose
+                        val leftFootLength = hypot(
+                            pose.leftFoot.x - pose.leftAnkle.x,
+                            pose.leftFoot.y - pose.leftAnkle.y,
+                        )
+                        val rightFootLength = hypot(
+                            pose.rightFoot.x - pose.rightAnkle.x,
+                            pose.rightFoot.y - pose.rightAnkle.y,
+                        )
+                        assertTrue(
+                            leftFootLength in 6.5f..13.5f,
+                            "Expected anatomical leftFoot length for ${spec.mediaKey} ($side, t=$progress), got $leftFootLength",
+                        )
+                        assertTrue(
+                            rightFootLength in 6.5f..13.5f,
+                            "Expected anatomical rightFoot length for ${spec.mediaKey} ($side, t=$progress), got $rightFootLength",
+                        )
+                    } else {
+                        val pose = ExercisePoseEvaluator.evaluateFrame(
+                            spec = spec,
+                            cycleProgress = progress,
+                            peakHoldRatio = 0.30f,
+                            activeSide = side,
+                        ).pose
+                        val nearFootLength = hypot(
+                            pose.nearFoot.x - pose.nearAnkle.x,
+                            pose.nearFoot.y - pose.nearAnkle.y,
+                        )
+                        val farFootLength = hypot(
+                            pose.farFoot.x - pose.farAnkle.x,
+                            pose.farFoot.y - pose.farAnkle.y,
+                        )
+                        assertTrue(
+                            nearFootLength in 6.5f..13.5f,
+                            "Expected anatomical nearFoot length for ${spec.mediaKey} ($side, t=$progress), got $nearFootLength",
+                        )
+                        assertTrue(
+                            farFootLength in 6.5f..13.5f,
+                            "Expected anatomical farFoot length for ${spec.mediaKey} ($side, t=$progress), got $farFootLength",
+                        )
+                    }
                 }
             }
         }

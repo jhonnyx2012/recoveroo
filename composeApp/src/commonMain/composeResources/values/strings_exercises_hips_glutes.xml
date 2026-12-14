@@ -63,4 +63,196 @@
     <string name="exercise_seated_glute_release_phase_extend">Lean gently</string>
     <string name="exercise_seated_glute_release_phase_hold">Hold &amp; breathe</string>
     <string name="exercise_seated_glute_release_phase_return">Ease off</string>
+
+    <string name="exercise_single_leg_glute_bridge_title">Single-Leg Glute Bridge</string>
+    <string name="exercise_single_leg_glute_bridge_steady_cue">Drive through your planted heel keeping both hips level at the top</string>
+    <string name="exercise_single_leg_glute_bridge_setup">Lie on your back with one foot flat and the opposite leg extended straight out.</string>
+    <string name="exercise_single_leg_glute_bridge_breathing">Exhale as hips lift smoothly. Inhale slowly as you lower with control.</string>
+    <string name="exercise_single_leg_glute_bridge_phase_extend">Press &amp; lift</string>
+    <string name="exercise_single_leg_glute_bridge_phase_hold">Hold level</string>
+    <string name="exercise_single_leg_glute_bridge_phase_return">Lower slowly</string>
+
+    <string name="exercise_marching_glute_bridge_title">Marching Glute Bridge</string>
+    <string name="exercise_marching_glute_bridge_steady_cue">Hold bridge height steady while lifting one knee smoothly off the mat</string>
+    <string name="exercise_marching_glute_bridge_setup">Lie on your back, lift into a steady glute bridge, and brace your midsection.</string>
+    <string name="exercise_marching_glute_bridge_breathing">Exhale as one knee lifts gently toward your chest. Inhale as your foot returns.</string>
+    <string name="exercise_marching_glute_bridge_phase_extend">March knee</string>
+    <string name="exercise_marching_glute_bridge_phase_hold">Hold steady</string>
+    <string name="exercise_marching_glute_bridge_phase_return">Place foot</string>
+
+    <string name="exercise_banded_glute_bridge_title">Banded Glute Bridge</string>
+    <string name="exercise_banded_glute_bridge_steady_cue">Press knees gently outward into the band as your hips lift smoothly</string>
+    <string name="exercise_banded_glute_bridge_setup">Lie on your back with a loop band above your knees and feet hip-width apart.</string>
+    <string name="exercise_banded_glute_bridge_breathing">Exhale as you press out and lift hips. Inhale slowly as you lower down.</string>
+    <string name="exercise_banded_glute_bridge_phase_extend">Press &amp; lift</string>
+    <string name="exercise_banded_glute_bridge_phase_hold">Hold bridge</string>
+    <string name="exercise_banded_glute_bridge_phase_return">Lower slowly</string>
+
+    <string name="exercise_banded_clamshell_title">Banded Clamshell</string>
+    <string name="exercise_banded_clamshell_steady_cue">Open your top knee smoothly against the band without rolling hips back</string>
+    <string name="exercise_banded_clamshell_setup">Lie on your side with a loop band above your knees, knees bent, and heels stacked.</string>
+    <string name="exercise_banded_clamshell_breathing">Exhale as your top knee lifts against tension. Inhale as you close smoothly.</string>
+    <string name="exercise_banded_clamshell_phase_extend">Open knee</string>
+    <string name="exercise_banded_clamshell_phase_hold">Hold steady</string>
+    <string name="exercise_banded_clamshell_phase_return">Lower slowly</string>
+
+    <string name="exercise_side_lying_hip_abd_title">Side-Lying Leg Lift</string>
+    <string name="exercise_side_lying_hip_abd_steady_cue">Lead with your top heel slightly back while keeping hips stacked tall</string>
+    <string name="exercise_side_lying_hip_abd_setup">Lie straight on your side with bottom arm supporting your head and hips stacked.</string>
+    <string name="exercise_side_lying_hip_abd_breathing">Exhale as your top straight leg lifts smoothly. Inhale slowly back down.</string>
+    <string name="exercise_side_lying_hip_abd_phase_extend">Lift leg</string>
+    <string name="exercise_side_lying_hip_abd_phase_hold">Hold top</string>
+    <string name="exercise_side_lying_hip_abd_phase_return">Lower slowly</string>
+
+    <string name="exercise_standing_banded_hip_abd_title">Standing Banded Hip Abduction</string>
+    <string name="exercise_standing_banded_hip_abd_steady_cue">Stand tall and sweep one leg smoothly outward without leaning sideways</string>
+    <string name="exercise_standing_banded_hip_abd_setup">Stand tall with a loop band around your ankles and toes pointing straight ahead.</string>
+    <string name="exercise_standing_banded_hip_abd_breathing">Exhale as your leg presses smoothly outward. Inhale as you return upright.</string>
+    <string name="exercise_standing_banded_hip_abd_phase_extend">Press out</string>
+    <string name="exercise_standing_banded_hip_abd_phase_hold">Hold balance</string>
+    <string name="exercise_standing_banded_hip_abd_phase_return">Return slow</string>
+
+    <string name="exercise_lateral_band_walk_title">Lateral Band Step</string>
+    <string name="exercise_lateral_band_walk_steady_cue">Stay low in a gentle mini-squat and step smoothly sideways against tension</string>
+    <string name="exercise_lateral_band_walk_setup">Place a loop band above your knees, bend knees slightly, and keep toes forward.</string>
+    <string name="exercise_lateral_band_walk_breathing">Exhale as you step smoothly to the side. Inhale as you reset with control.</string>
+    <string name="exercise_lateral_band_walk_phase_extend">Step wide</string>
+    <string name="exercise_lateral_band_walk_phase_hold">Hold tension</string>
+    <string name="exercise_lateral_band_walk_phase_return">Step back</string>
+
+    <string name="exercise_wall_glute_med_iso_title">Wall Glute Medius Push</string>
+    <string name="exercise_wall_glute_med_iso_steady_cue">Press your lifted knee gently into the wall while your standing hip stays tall</string>
+    <string name="exercise_wall_glute_med_iso_setup">Stand sideways near a wall, lift your inside knee, and rest it gently against the wall.</string>
+    <string name="exercise_wall_glute_med_iso_breathing">Breathe calmly while pressing gently into the wall and engaging your outer hip.</string>
+    <string name="exercise_wall_glute_med_iso_phase_extend">Press gently</string>
+    <string name="exercise_wall_glute_med_iso_phase_hold">Hold steady</string>
+    <string name="exercise_wall_glute_med_iso_phase_return">Release</string>
+
+    <string name="exercise_copenhagen_short_lever_title">Copenhagen Adductor (Knee)</string>
+    <string name="exercise_copenhagen_short_lever_steady_cue">Press your top knee smoothly into the bench and lift hips into a level line</string>
+    <string name="exercise_copenhagen_short_lever_setup">Lie on your side propped on your forearm with your top knee resting on a sturdy bench.</string>
+    <string name="exercise_copenhagen_short_lever_breathing">Exhale as hips lift cleanly off the mat. Breathe calmly throughout the hold.</string>
+    <string name="exercise_copenhagen_short_lever_phase_extend">Lift hips</string>
+    <string name="exercise_copenhagen_short_lever_phase_hold">Hold steady</string>
+    <string name="exercise_copenhagen_short_lever_phase_return">Lower gently</string>
+
+    <string name="exercise_copenhagen_long_lever_title">Copenhagen Adductor (Ankle)</string>
+    <string name="exercise_copenhagen_long_lever_steady_cue">Keep torso aligned and lift hips smoothly using your inner thigh</string>
+    <string name="exercise_copenhagen_long_lever_setup">Lie on your side propped on your forearm with your top ankle resting on a bench.</string>
+    <string name="exercise_copenhagen_long_lever_breathing">Exhale as hips lift into one straight line. Inhale smoothly as you lower.</string>
+    <string name="exercise_copenhagen_long_lever_phase_extend">Lift strong</string>
+    <string name="exercise_copenhagen_long_lever_phase_hold">Hold line</string>
+    <string name="exercise_copenhagen_long_lever_phase_return">Lower slowly</string>
+
+    <string name="exercise_supine_adductor_squeeze_title">Supine Ball Adductor Squeeze</string>
+    <string name="exercise_supine_adductor_squeeze_steady_cue">Squeeze the ball evenly between both knees with calm, steady effort</string>
+    <string name="exercise_supine_adductor_squeeze_setup">Lie on your back with knees bent, feet flat, and a soft ball placed between knees.</string>
+    <string name="exercise_supine_adductor_squeeze_breathing">Exhale gently as you squeeze inward. Inhale smoothly as you release tension.</string>
+    <string name="exercise_supine_adductor_squeeze_phase_extend">Squeeze ball</string>
+    <string name="exercise_supine_adductor_squeeze_phase_hold">Hold steady</string>
+    <string name="exercise_supine_adductor_squeeze_phase_return">Release soft</string>
+
+    <string name="exercise_side_lying_hip_add_title">Side-Lying Inner-Thigh Lift</string>
+    <string name="exercise_side_lying_hip_add_steady_cue">Lift your straight bottom leg smoothly upward using your inner thigh</string>
+    <string name="exercise_side_lying_hip_add_setup">Lie on your side with your top foot planted forward and bottom leg straight.</string>
+    <string name="exercise_side_lying_hip_add_breathing">Exhale as your bottom leg rises cleanly. Inhale slowly as it lowers back down.</string>
+    <string name="exercise_side_lying_hip_add_phase_extend">Lift leg</string>
+    <string name="exercise_side_lying_hip_add_phase_hold">Hold top</string>
+    <string name="exercise_side_lying_hip_add_phase_return">Lower slowly</string>
+
+    <string name="exercise_donkey_kick_title">Quadruped Donkey Kick</string>
+    <string name="exercise_donkey_kick_steady_cue">Keep your knee bent and press your heel gently skyward without arching</string>
+    <string name="exercise_donkey_kick_setup">Start on hands and knees with a neutral spine and your core lightly braced.</string>
+    <string name="exercise_donkey_kick_breathing">Exhale as your heel presses upward. Inhale smoothly as your knee returns down.</string>
+    <string name="exercise_donkey_kick_phase_extend">Press heel up</string>
+    <string name="exercise_donkey_kick_phase_hold">Squeeze glute</string>
+    <string name="exercise_donkey_kick_phase_return">Lower knee</string>
+
+    <string name="exercise_fire_hydrant_title">Quadruped Fire Hydrant</string>
+    <string name="exercise_fire_hydrant_steady_cue">Lift one bent knee smoothly out to the side without shifting your weight</string>
+    <string name="exercise_fire_hydrant_setup">Start on hands and knees with shoulders stacked over wrists and spine level.</string>
+    <string name="exercise_fire_hydrant_breathing">Exhale as your knee opens outward. Inhale calmly as you return with control.</string>
+    <string name="exercise_fire_hydrant_phase_extend">Open hip</string>
+    <string name="exercise_fire_hydrant_phase_hold">Hold level</string>
+    <string name="exercise_fire_hydrant_phase_return">Lower slowly</string>
+
+    <string name="exercise_couch_stretch_mod_title">Rear-Foot Elevated Hip Flexor</string>
+    <string name="exercise_couch_stretch_mod_steady_cue">Tuck your pelvis lightly and glide forward for a calm front-thigh stretch</string>
+    <string name="exercise_couch_stretch_mod_setup">Kneel ahead of a bench with your back foot resting behind you and front foot flat.</string>
+    <string name="exercise_couch_stretch_mod_breathing">Exhale gently as hips shift slightly forward. Breathe slowly throughout the hold.</string>
+    <string name="exercise_couch_stretch_mod_phase_extend">Tuck &amp; glide</string>
+    <string name="exercise_couch_stretch_mod_phase_hold">Hold stretch</string>
+    <string name="exercise_couch_stretch_mod_phase_return">Ease back</string>
+
+    <string name="exercise_thomas_stretch_edge_title">Bench-Edge Hip Flexor Stretch</string>
+    <string name="exercise_thomas_stretch_edge_steady_cue">Hug one knee gently in while letting your opposite thigh soften downward</string>
+    <string name="exercise_thomas_stretch_edge_setup">Lie back near the edge of a sturdy bench hugging one knee softly to your chest.</string>
+    <string name="exercise_thomas_stretch_edge_breathing">Take slow, unhurried breaths while letting gravity open your front hip.</string>
+    <string name="exercise_thomas_stretch_edge_phase_extend">Hug &amp; relax</string>
+    <string name="exercise_thomas_stretch_edge_phase_hold">Hold stretch</string>
+    <string name="exercise_thomas_stretch_edge_phase_return">Ease off</string>
+
+    <string name="exercise_supine_strap_hamstring_title">Supine Strap Hamstring Stretch</string>
+    <string name="exercise_supine_strap_hamstring_steady_cue">Guide your straight leg gently upward with the strap keeping shoulders soft</string>
+    <string name="exercise_supine_strap_hamstring_setup">Lie on your back with a strap or towel looped comfortably around your forefoot.</string>
+    <string name="exercise_supine_strap_hamstring_breathing">Exhale smoothly as your leg lifts to a gentle stretch. Breathe calmly in the hold.</string>
+    <string name="exercise_supine_strap_hamstring_phase_extend">Guide leg up</string>
+    <string name="exercise_supine_strap_hamstring_phase_hold">Hold stretch</string>
+    <string name="exercise_supine_strap_hamstring_phase_return">Lower gently</string>
+
+    <string name="exercise_standing_bench_hamstring_title">Standing Bench Hamstring Stretch</string>
+    <string name="exercise_standing_bench_hamstring_steady_cue">Rest your heel on the bench and hinge forward smoothly with a flat back</string>
+    <string name="exercise_standing_bench_hamstring_setup">Stand tall facing a low bench and rest one heel comfortably on top with toes up.</string>
+    <string name="exercise_standing_bench_hamstring_breathing">Exhale as you hinge slightly forward from your hips. Breathe steadily as you hold.</string>
+    <string name="exercise_standing_bench_hamstring_phase_extend">Hinge forward</string>
+    <string name="exercise_standing_bench_hamstring_phase_hold">Hold stretch</string>
+    <string name="exercise_standing_bench_hamstring_phase_return">Stand tall</string>
+
+    <string name="exercise_b_stance_rdl_title">Kickstand Hip Hinge</string>
+    <string name="exercise_b_stance_rdl_steady_cue">Keep most weight on your front foot as hips hinge smoothly straight back</string>
+    <string name="exercise_b_stance_rdl_setup">Stand tall with your back toes lightly resting behind you for gentle balance.</string>
+    <string name="exercise_b_stance_rdl_breathing">Inhale as hips hinge backward cleanly. Exhale as your front glute drives up.</string>
+    <string name="exercise_b_stance_rdl_phase_extend">Hinge back</string>
+    <string name="exercise_b_stance_rdl_phase_hold">Pause</string>
+    <string name="exercise_b_stance_rdl_phase_return">Drive up</string>
+
+    <string name="exercise_hip_rotation_switches_title">Seated Hip Rotation Switches</string>
+    <string name="exercise_hip_rotation_switches_steady_cue">Rotate both knees smoothly to one side while keeping your chest upright</string>
+    <string name="exercise_hip_rotation_switches_setup">Sit on the mat supported lightly by your hands with knees bent wide in front.</string>
+    <string name="exercise_hip_rotation_switches_breathing">Exhale calmly as both knees lower smoothly to the side. Inhale back to center.</string>
+    <string name="exercise_hip_rotation_switches_phase_extend">Rotate hips</string>
+    <string name="exercise_hip_rotation_switches_phase_hold">Pause gentle</string>
+    <string name="exercise_hip_rotation_switches_phase_return">Switch back</string>
+
+    <string name="exercise_frog_stretch_rocks_title">Frog Adductor Rock-Backs</string>
+    <string name="exercise_frog_stretch_rocks_steady_cue">Keep spine long as hips glide gently back to open your inner thighs</string>
+    <string name="exercise_frog_stretch_rocks_setup">Kneel comfortably wide on the mat supported on your forearms with feet relaxed.</string>
+    <string name="exercise_frog_stretch_rocks_breathing">Exhale softly as hips rock gently backward. Inhale smoothly forward again.</string>
+    <string name="exercise_frog_stretch_rocks_phase_extend">Rock back</string>
+    <string name="exercise_frog_stretch_rocks_phase_hold">Hold open</string>
+    <string name="exercise_frog_stretch_rocks_phase_return">Ease forward</string>
+
+    <string name="exercise_hip_thrust_bench_title">Bench Glute Hip Thrust</string>
+    <string name="exercise_hip_thrust_bench_steady_cue">Press evenly through both heels to lift hips level with shoulders</string>
+    <string name="exercise_hip_thrust_bench_setup">Rest your upper back comfortably against a sturdy bench with knees bent and feet flat.</string>
+    <string name="exercise_hip_thrust_bench_breathing">Exhale as glutes drive hips up smoothly. Inhale as you lower with control.</string>
+    <string name="exercise_hip_thrust_bench_phase_extend">Drive hips up</string>
+    <string name="exercise_hip_thrust_bench_phase_hold">Hold top</string>
+    <string name="exercise_hip_thrust_bench_phase_return">Lower slowly</string>
+
+    <string name="exercise_hip_hitch_step_title">Standing Hip Hitch on Step</string>
+    <string name="exercise_hip_hitch_step_steady_cue">Keep your standing leg straight and lift your free hip smoothly level</string>
+    <string name="exercise_hip_hitch_step_setup">Stand sideways on a low step with one foot resting comfortably off the edge.</string>
+    <string name="exercise_hip_hitch_step_breathing">Exhale as your standing hip lifts the free pelvis level. Inhale as it lowers.</string>
+    <string name="exercise_hip_hitch_step_phase_extend">Hitch hip up</string>
+    <string name="exercise_hip_hitch_step_phase_hold">Hold level</string>
+    <string name="exercise_hip_hitch_step_phase_return">Lower slow</string>
+
+    <string name="exercise_banded_hip_flexor_march_title">Banded Hip Flexor March</string>
+    <string name="exercise_banded_hip_flexor_march_steady_cue">Drive one knee smoothly toward your chest against the foot band</string>
+    <string name="exercise_banded_hip_flexor_march_setup">Lie on your back with legs straight and a loop band wrapped around both feet.</string>
+    <string name="exercise_banded_hip_flexor_march_breathing">Exhale as one knee drives smoothly past your hip. Inhale as it extends back.</string>
+    <string name="exercise_banded_hip_flexor_march_phase_extend">Drive knee</string>
+    <string name="exercise_banded_hip_flexor_march_phase_hold">Hold steady</string>
+    <string name="exercise_banded_hip_flexor_march_phase_return">Extend leg</string>
 </resources>

@@ -31,4 +31,148 @@
     <string name="exercise_mcgill_curl_up_phase_extend">Activa y eleva</string>
     <string name="exercise_mcgill_curl_up_phase_hold">Sostén firme</string>
     <string name="exercise_mcgill_curl_up_phase_return">Baja y relaja</string>
+
+    <string name="exercise_full_side_plank_title">Plancha Lateral Completa</string>
+    <string name="exercise_full_side_plank_steady_cue">Alinea hombro sobre codo y mantén una línea recta hasta los pies</string>
+    <string name="exercise_full_side_plank_setup">Acuéstate de lado apoyado en un antebrazo con ambas piernas rectas y juntas.</string>
+    <string name="exercise_full_side_plank_breathing">Exhala al elevar la cadera del mat. Respira con calma al sostener.</string>
+    <string name="exercise_full_side_plank_phase_extend">Eleva cadera</string>
+    <string name="exercise_full_side_plank_phase_hold">Sostén línea</string>
+    <string name="exercise_full_side_plank_phase_return">Baja suave</string>
+
+    <string name="exercise_side_plank_clamshell_title">Plancha Lateral Almeja</string>
+    <string name="exercise_side_plank_clamshell_steady_cue">Eleva la cadera con control mientras abres la rodilla superior</string>
+    <string name="exercise_side_plank_clamshell_setup">Acuéstate de lado sobre el antebrazo con rodillas flexionadas y talones juntos.</string>
+    <string name="exercise_side_plank_clamshell_breathing">Exhala al subir la cadera y abrir la rodilla. Inhala al bajar lento.</string>
+    <string name="exercise_side_plank_clamshell_phase_extend">Sube y abre</string>
+    <string name="exercise_side_plank_clamshell_phase_hold">Sostén firme</string>
+    <string name="exercise_side_plank_clamshell_phase_return">Baja lento</string>
+
+    <string name="exercise_wall_plank_title">Plancha en Pared</string>
+    <string name="exercise_wall_plank_steady_cue">Mantén costillas firmes y cuerpo recto apoyado suavemente en la pared</string>
+    <string name="exercise_wall_plank_setup">Ponte frente a una pared dando un paso atrás y apoya ambos antebrazos.</string>
+    <string name="exercise_wall_plank_breathing">Respira suave por la nariz manteniendo el abdomen ligeramente activo.</string>
+    <string name="exercise_wall_plank_phase_extend">Activa y apoya</string>
+    <string name="exercise_wall_plank_phase_hold">Sostén firme</string>
+    <string name="exercise_wall_plank_phase_return">Relaja</string>
+
+    <string name="exercise_incline_forearm_plank_title">Plancha Inclinada en Banco</string>
+    <string name="exercise_incline_forearm_plank_steady_cue">Forma una línea diagonal firme desde hombros hasta talones sin hundirte</string>
+    <string name="exercise_incline_forearm_plank_setup">Apoya ambos antebrazos en un banco firme y da pasos atrás formando línea recta.</string>
+    <string name="exercise_incline_forearm_plank_breathing">Haz respiraciones constantes manteniendo las costillas ligeramente adentro.</string>
+    <string name="exercise_incline_forearm_plank_phase_extend">Activa core</string>
+    <string name="exercise_incline_forearm_plank_phase_hold">Sostén firme</string>
+    <string name="exercise_incline_forearm_plank_phase_return">Relaja</string>
+
+    <string name="exercise_forearm_front_plank_title">Plancha Frontal en Suelo</string>
+    <string name="exercise_forearm_front_plank_steady_cue">Activa suave el abdomen y mantén la cadera alineada con los hombros</string>
+    <string name="exercise_forearm_front_plank_setup">Apoya antebrazos en el mat con codos bajo hombros y puntas de los pies firmes.</string>
+    <string name="exercise_forearm_front_plank_breathing">Exhala al elevar a plancha. Mantén una respiración fluida al sostener.</string>
+    <string name="exercise_forearm_front_plank_phase_extend">Sube y activa</string>
+    <string name="exercise_forearm_front_plank_phase_hold">Sostén línea</string>
+    <string name="exercise_forearm_front_plank_phase_return">Baja rodillas</string>
+
+    <string name="exercise_bear_plank_hover_title">Plancha Oso Suspendida</string>
+    <string name="exercise_bear_plank_hover_steady_cue">Despega las rodillas unos centímetros del mat con la espalda neutra</string>
+    <string name="exercise_bear_plank_hover_setup">Colócate en cuatro apoyos con puntas apoyadas y hombros sobre muñecas.</string>
+    <string name="exercise_bear_plank_hover_breathing">Exhala al despegar ligeramente las rodillas. Respira con calma al sostener.</string>
+    <string name="exercise_bear_plank_hover_phase_extend">Eleva rodillas</string>
+    <string name="exercise_bear_plank_hover_phase_hold">Sostén recto</string>
+    <string name="exercise_bear_plank_hover_phase_return">Baja suave</string>
+
+    <string name="exercise_dead_bug_heel_taps_title">Toques de Talón en Mesa</string>
+    <string name="exercise_dead_bug_heel_taps_steady_cue">Mantén la zona lumbar apoyada mientras un talón baja suave al mat</string>
+    <string name="exercise_dead_bug_heel_taps_setup">Acuéstate boca arriba con brazos abajo y rodillas a 90 grados sobre caderas.</string>
+    <string name="exercise_dead_bug_heel_taps_breathing">Exhala al bajar un talón con control. Inhala al volver la rodilla arriba.</string>
+    <string name="exercise_dead_bug_heel_taps_phase_extend">Baja talón</string>
+    <string name="exercise_dead_bug_heel_taps_phase_hold">Toque suave</string>
+    <string name="exercise_dead_bug_heel_taps_phase_return">Sube rodilla</string>
+
+    <string name="exercise_dead_bug_band_press_title">Dead Bug con Banda</string>
+    <string name="exercise_dead_bug_band_press_steady_cue">Mantén tensión constante en la banda al extender la pierna contraria</string>
+    <string name="exercise_dead_bug_band_press_setup">Acuéstate boca arriba sosteniendo una banda anclada sobre el pecho con piernas en mesa.</string>
+    <string name="exercise_dead_bug_band_press_breathing">Exhala lento al extender una pierna con abdomen firme. Inhala al volver.</string>
+    <string name="exercise_dead_bug_band_press_phase_extend">Empuja y alarga</string>
+    <string name="exercise_dead_bug_band_press_phase_hold">Sostén firme</string>
+    <string name="exercise_dead_bug_band_press_phase_return">Regresa</string>
+
+    <string name="exercise_bird_dog_leg_only_title">Extensión de Pierna en Apoyos</string>
+    <string name="exercise_bird_dog_leg_only_steady_cue">Mantén ambas manos firmes y cadera nivelada al estirar una pierna atrás</string>
+    <string name="exercise_bird_dog_leg_only_setup">Colócate en cuatro apoyos con columna neutra y abdomen ligeramente activo.</string>
+    <string name="exercise_bird_dog_leg_only_breathing">Exhala al extender una pierna recta atrás. Inhala suave al regresar.</string>
+    <string name="exercise_bird_dog_leg_only_phase_extend">Extiende pierna</string>
+    <string name="exercise_bird_dog_leg_only_phase_hold">Sostén nivelado</string>
+    <string name="exercise_bird_dog_leg_only_phase_return">Regresa</string>
+
+    <string name="exercise_tra_abdominal_brace_title">Activación de Core Profundo</string>
+    <string name="exercise_tra_abdominal_brace_steady_cue">Activa suavemente tu faja abdominal sin contener la respiración</string>
+    <string name="exercise_tra_abdominal_brace_setup">Acuéstate boca arriba con rodillas flexionadas y yemas sobre el abdomen.</string>
+    <string name="exercise_tra_abdominal_brace_breathing">Exhala suave al activar el abdomen profundo y respira tranquilo al sostener.</string>
+    <string name="exercise_tra_abdominal_brace_phase_extend">Activa suave</string>
+    <string name="exercise_tra_abdominal_brace_phase_hold">Sostén y respira</string>
+    <string name="exercise_tra_abdominal_brace_phase_return">Suelta</string>
+
+    <string name="exercise_supine_heel_slide_core_title">Talón Deslizado con Core</string>
+    <string name="exercise_supine_heel_slide_core_steady_cue">Desliza un talón hacia afuera sin dejar que se arquee la espalda baja</string>
+    <string name="exercise_supine_heel_slide_core_setup">Acuéstate boca arriba con rodillas flexionadas, pies apoyados y abdomen firme.</string>
+    <string name="exercise_supine_heel_slide_core_breathing">Exhala al deslizar el talón hasta extender. Inhala lento al recogerlo.</string>
+    <string name="exercise_supine_heel_slide_core_phase_extend">Desliza afuera</string>
+    <string name="exercise_supine_heel_slide_core_phase_hold">Sostén plano</string>
+    <string name="exercise_supine_heel_slide_core_phase_return">Regresa talón</string>
+
+    <string name="exercise_supine_bent_knee_fallout_title">Apertura Controlada de Rodilla</string>
+    <string name="exercise_supine_bent_knee_fallout_steady_cue">Abre una rodilla suavemente hacia afuera manteniendo la pelvis nivelada</string>
+    <string name="exercise_supine_bent_knee_fallout_setup">Acuéstate boca arriba con rodillas flexionadas y dedos apoyados en la cadera.</string>
+    <string name="exercise_supine_bent_knee_fallout_breathing">Exhala al abrir la rodilla con control. Inhala suavemente al cerrar.</string>
+    <string name="exercise_supine_bent_knee_fallout_phase_extend">Abre rodilla</string>
+    <string name="exercise_supine_bent_knee_fallout_phase_hold">Pausa nivelada</string>
+    <string name="exercise_supine_bent_knee_fallout_phase_return">Regresa arriba</string>
+
+    <string name="exercise_pallof_press_standing_title">Press Pallof de Pie</string>
+    <string name="exercise_pallof_press_standing_steady_cue">Empuja la banda al frente resistiendo el giro hacia el anclaje</string>
+    <string name="exercise_pallof_press_standing_setup">Ponte de costado a una banda anclada sosteniéndola frente al centro del pecho.</string>
+    <string name="exercise_pallof_press_standing_breathing">Exhala al extender los brazos al frente. Inhala lento al volver al pecho.</string>
+    <string name="exercise_pallof_press_standing_phase_extend">Empuja frente</string>
+    <string name="exercise_pallof_press_standing_phase_hold">Resiste giro</string>
+    <string name="exercise_pallof_press_standing_phase_return">Vuelve pecho</string>
+
+    <string name="exercise_pallof_press_overhead_title">Press Pallof Sobre Cabeza</string>
+    <string name="exercise_pallof_press_overhead_steady_cue">Mantén costillas calmas y torso erguido al subir la banda sobre la cabeza</string>
+    <string name="exercise_pallof_press_overhead_setup">Ponte erguido de costado a una banda anclada con ambas manos frente al pecho.</string>
+    <string name="exercise_pallof_press_overhead_breathing">Exhala al elevar los brazos arriba. Inhala lento al bajar al pecho.</string>
+    <string name="exercise_pallof_press_overhead_phase_extend">Sube banda</string>
+    <string name="exercise_pallof_press_overhead_phase_hold">Sostén firme</string>
+    <string name="exercise_pallof_press_overhead_phase_return">Baja pecho</string>
+
+    <string name="exercise_suitcase_hold_title">Sostén Maleta a Un Brazo</string>
+    <string name="exercise_suitcase_hold_steady_cue">Mantente erguido cargando peso en una mano sin inclinarte de lado</string>
+    <string name="exercise_suitcase_hold_setup">Ponte de pie al ancho de caderas sosteniendo una mancuerna a un costado.</string>
+    <string name="exercise_suitcase_hold_breathing">Respira parejo y calmo manteniendo hombros nivelados y columna larga.</string>
+    <string name="exercise_suitcase_hold_phase_extend">Activa erguido</string>
+    <string name="exercise_suitcase_hold_phase_hold">Sostén nivelado</string>
+    <string name="exercise_suitcase_hold_phase_return">Relaja</string>
+
+    <string name="exercise_farmers_hold_title">Sostén Granjero Dos Manos</string>
+    <string name="exercise_farmers_hold_steady_cue">Mantén hombros abajo y torso firme mientras sostienes ambos pesos</string>
+    <string name="exercise_farmers_hold_setup">Ponte de pie sosteniendo pesos ligeros en ambas manos con mirada al frente.</string>
+    <string name="exercise_farmers_hold_breathing">Haz respiraciones constantes hacia las costillas manteniendo buena postura.</string>
+    <string name="exercise_farmers_hold_phase_extend">Ponte erguido</string>
+    <string name="exercise_farmers_hold_phase_hold">Sostén firme</string>
+    <string name="exercise_farmers_hold_phase_return">Descansa</string>
+
+    <string name="exercise_half_kneeling_chop_title">Diagonal con Banda en Rodilla</string>
+    <string name="exercise_half_kneeling_chop_steady_cue">Jala la banda en diagonal cruzando el pecho sin mover la cadera</string>
+    <string name="exercise_half_kneeling_chop_setup">Colócate en media rodilla sosteniendo con ambas manos una banda anclada arriba.</string>
+    <string name="exercise_half_kneeling_chop_breathing">Exhala al jalar en diagonal hacia la cadera. Inhala lento al volver arriba.</string>
+    <string name="exercise_half_kneeling_chop_phase_extend">Jala diagonal</string>
+    <string name="exercise_half_kneeling_chop_phase_hold">Sostén firme</string>
+    <string name="exercise_half_kneeling_chop_phase_return">Regresa lento</string>
+
+    <string name="exercise_hollow_body_tuck_title">Sostén Hueco Agrupado</string>
+    <string name="exercise_hollow_body_tuck_steady_cue">Apoya suave la zona lumbar en el mat con rodillas flexionadas y brazos largos</string>
+    <string name="exercise_hollow_body_tuck_setup">Acuéstate boca arriba con rodillas flexionadas listo para agrupar y elevar hombros.</string>
+    <string name="exercise_hollow_body_tuck_breathing">Exhala al activar y mantén respiraciones cortas y fluidas sin forzar el cuello.</string>
+    <string name="exercise_hollow_body_tuck_phase_extend">Agrupa y sube</string>
+    <string name="exercise_hollow_body_tuck_phase_hold">Sostén firme</string>
+    <string name="exercise_hollow_body_tuck_phase_return">Baja suave</string>
 </resources>

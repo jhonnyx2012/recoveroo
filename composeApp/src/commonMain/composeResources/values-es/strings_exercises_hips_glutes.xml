@@ -63,4 +63,196 @@
     <string name="exercise_seated_glute_release_phase_extend">Inclina suave</string>
     <string name="exercise_seated_glute_release_phase_hold">Sostén y respira</string>
     <string name="exercise_seated_glute_release_phase_return">Alivia presión</string>
+
+    <string name="exercise_single_leg_glute_bridge_title">Puente a Una Pierna</string>
+    <string name="exercise_single_leg_glute_bridge_steady_cue">Empuja con el talón apoyado manteniendo ambas caderas niveladas arriba</string>
+    <string name="exercise_single_leg_glute_bridge_setup">Acuéstate boca arriba con un pie apoyado y la otra pierna extendida recta.</string>
+    <string name="exercise_single_leg_glute_bridge_breathing">Exhala al elevar la cadera con suavidad. Inhala lento al bajar con control.</string>
+    <string name="exercise_single_leg_glute_bridge_phase_extend">Empuja y sube</string>
+    <string name="exercise_single_leg_glute_bridge_phase_hold">Sostén nivelado</string>
+    <string name="exercise_single_leg_glute_bridge_phase_return">Baja lento</string>
+
+    <string name="exercise_marching_glute_bridge_title">Puente con Marcha</string>
+    <string name="exercise_marching_glute_bridge_steady_cue">Mantén el puente firme mientras elevas una rodilla suavemente</string>
+    <string name="exercise_marching_glute_bridge_setup">Acuéstate boca arriba, sube a puente de glúteos y activa suavemente el abdomen.</string>
+    <string name="exercise_marching_glute_bridge_breathing">Exhala al acercar una rodilla al pecho. Inhala al volver a apoyar el pie.</string>
+    <string name="exercise_marching_glute_bridge_phase_extend">Sube rodilla</string>
+    <string name="exercise_marching_glute_bridge_phase_hold">Sostén firme</string>
+    <string name="exercise_marching_glute_bridge_phase_return">Apoya pie</string>
+
+    <string name="exercise_banded_glute_bridge_title">Puente con Banda</string>
+    <string name="exercise_banded_glute_bridge_steady_cue">Empuja suavemente las rodillas contra la banda al elevar la cadera</string>
+    <string name="exercise_banded_glute_bridge_setup">Acuéstate boca arriba con una banda elástica sobre las rodillas y pies firmes.</string>
+    <string name="exercise_banded_glute_bridge_breathing">Exhala al empujar afuera y elevar cadera. Inhala lento al bajar.</string>
+    <string name="exercise_banded_glute_bridge_phase_extend">Abre y sube</string>
+    <string name="exercise_banded_glute_bridge_phase_hold">Sostén puente</string>
+    <string name="exercise_banded_glute_bridge_phase_return">Baja lento</string>
+
+    <string name="exercise_banded_clamshell_title">Almeja con Banda</string>
+    <string name="exercise_banded_clamshell_steady_cue">Abre la rodilla superior contra la banda sin girar la cadera atrás</string>
+    <string name="exercise_banded_clamshell_setup">Acuéstate de lado con banda sobre las rodillas, rodillas flexionadas y talones juntos.</string>
+    <string name="exercise_banded_clamshell_breathing">Exhala al abrir la rodilla contra la tensión. Inhala al cerrar lento.</string>
+    <string name="exercise_banded_clamshell_phase_extend">Abre rodilla</string>
+    <string name="exercise_banded_clamshell_phase_hold">Sostén firme</string>
+    <string name="exercise_banded_clamshell_phase_return">Baja lento</string>
+
+    <string name="exercise_side_lying_hip_abd_title">Elevación Lateral de Pierna</string>
+    <string name="exercise_side_lying_hip_abd_steady_cue">Dirige el talón superior ligeramente atrás manteniendo caderas alineadas</string>
+    <string name="exercise_side_lying_hip_abd_setup">Acuéstate recto de lado apoyando la cabeza en el brazo inferior y caderas firmes.</string>
+    <string name="exercise_side_lying_hip_abd_breathing">Exhala al subir la pierna recta con control. Inhala lento al bajar.</string>
+    <string name="exercise_side_lying_hip_abd_phase_extend">Sube pierna</string>
+    <string name="exercise_side_lying_hip_abd_phase_hold">Sostén arriba</string>
+    <string name="exercise_side_lying_hip_abd_phase_return">Baja lento</string>
+
+    <string name="exercise_standing_banded_hip_abd_title">Abducción de Cadera con Banda</string>
+    <string name="exercise_standing_banded_hip_abd_steady_cue">Mantente erguido y abre una pierna hacia afuera sin inclinarte de lado</string>
+    <string name="exercise_standing_banded_hip_abd_setup">Ponte erguido con una banda en los tobillos y puntas mirando al frente.</string>
+    <string name="exercise_standing_banded_hip_abd_breathing">Exhala al empujar la pierna afuera. Inhala al regresar con control.</string>
+    <string name="exercise_standing_banded_hip_abd_phase_extend">Abre pierna</string>
+    <string name="exercise_standing_banded_hip_abd_phase_hold">Equilibrio</string>
+    <string name="exercise_standing_banded_hip_abd_phase_return">Regresa lento</string>
+
+    <string name="exercise_lateral_band_walk_title">Paso Lateral con Banda</string>
+    <string name="exercise_lateral_band_walk_steady_cue">Mantén una leve flexión de rodillas y da un paso firme de costado</string>
+    <string name="exercise_lateral_band_walk_setup">Coloca una banda sobre las rodillas, flexiona ligeramente y apunta pies al frente.</string>
+    <string name="exercise_lateral_band_walk_breathing">Exhala al dar un paso lateral suave. Inhala al regresar con control.</string>
+    <string name="exercise_lateral_band_walk_phase_extend">Paso lateral</string>
+    <string name="exercise_lateral_band_walk_phase_hold">Sostén tensión</string>
+    <string name="exercise_lateral_band_walk_phase_return">Regresa paso</string>
+
+    <string name="exercise_wall_glute_med_iso_title">Empuje de Glúteo en Pared</string>
+    <string name="exercise_wall_glute_med_iso_steady_cue">Presiona suavemente la rodilla contra la pared manteniendo tu cadera firme</string>
+    <string name="exercise_wall_glute_med_iso_setup">Ponte de costado junto a una pared, sube la rodilla interior y apóyala suave.</string>
+    <string name="exercise_wall_glute_med_iso_breathing">Respira tranquilo presionando suave la pared mientras trabaja la cadera de apoyo.</string>
+    <string name="exercise_wall_glute_med_iso_phase_extend">Presiona suave</string>
+    <string name="exercise_wall_glute_med_iso_phase_hold">Sostén firme</string>
+    <string name="exercise_wall_glute_med_iso_phase_return">Suelta</string>
+
+    <string name="exercise_copenhagen_short_lever_title">Aductor Copenhague (Rodilla)</string>
+    <string name="exercise_copenhagen_short_lever_steady_cue">Presiona la rodilla superior en el banco y eleva la cadera en línea</string>
+    <string name="exercise_copenhagen_short_lever_setup">Acuéstate de lado sobre el antebrazo apoyando la rodilla superior en un banco.</string>
+    <string name="exercise_copenhagen_short_lever_breathing">Exhala al elevar la cadera del mat. Respira parejo mientras sostienes.</string>
+    <string name="exercise_copenhagen_short_lever_phase_extend">Eleva cadera</string>
+    <string name="exercise_copenhagen_short_lever_phase_hold">Sostén firme</string>
+    <string name="exercise_copenhagen_short_lever_phase_return">Baja suave</string>
+
+    <string name="exercise_copenhagen_long_lever_title">Aductor Copenhague (Tobillo)</string>
+    <string name="exercise_copenhagen_long_lever_steady_cue">Mantén el torso alineado y eleva la cadera activando el muslo interno</string>
+    <string name="exercise_copenhagen_long_lever_setup">Acuéstate de lado sobre el antebrazo apoyando el tobillo superior en un banco.</string>
+    <string name="exercise_copenhagen_long_lever_breathing">Exhala al subir en línea recta. Inhala lento al bajar con control.</string>
+    <string name="exercise_copenhagen_long_lever_phase_extend">Sube firme</string>
+    <string name="exercise_copenhagen_long_lever_phase_hold">Sostén línea</string>
+    <string name="exercise_copenhagen_long_lever_phase_return">Baja lento</string>
+
+    <string name="exercise_supine_adductor_squeeze_title">Compresión de Pelota entre Rodillas</string>
+    <string name="exercise_supine_adductor_squeeze_steady_cue">Presiona la pelota por igual con ambas rodillas con esfuerzo constante</string>
+    <string name="exercise_supine_adductor_squeeze_setup">Acuéstate boca arriba con rodillas flexionadas y una pelota suave entre ellas.</string>
+    <string name="exercise_supine_adductor_squeeze_breathing">Exhala suave al presionar hacia adentro. Inhala al soltar con calma.</string>
+    <string name="exercise_supine_adductor_squeeze_phase_extend">Presiona pelota</string>
+    <string name="exercise_supine_adductor_squeeze_phase_hold">Sostén firme</string>
+    <string name="exercise_supine_adductor_squeeze_phase_return">Suelta suave</string>
+
+    <string name="exercise_side_lying_hip_add_title">Elevación de Aductor de Lado</string>
+    <string name="exercise_side_lying_hip_add_steady_cue">Eleva suavemente la pierna inferior recta activando la cara interna del muslo</string>
+    <string name="exercise_side_lying_hip_add_setup">Acuéstate de lado con el pie superior apoyado adelante y la pierna inferior recta.</string>
+    <string name="exercise_side_lying_hip_add_breathing">Exhala al elevar la pierna inferior. Inhala lento al bajar con control.</string>
+    <string name="exercise_side_lying_hip_add_phase_extend">Eleva pierna</string>
+    <string name="exercise_side_lying_hip_add_phase_hold">Sostén arriba</string>
+    <string name="exercise_side_lying_hip_add_phase_return">Baja lento</string>
+
+    <string name="exercise_donkey_kick_title">Patada de Glúteo en Apoyos</string>
+    <string name="exercise_donkey_kick_steady_cue">Mantén la rodilla doblada y empuja el talón arriba sin arquear la espalda</string>
+    <string name="exercise_donkey_kick_setup">Colócate en cuatro apoyos con columna neutra y abdomen ligeramente activo.</string>
+    <string name="exercise_donkey_kick_breathing">Exhala al empujar el talón al techo. Inhala lento al volver la rodilla.</string>
+    <string name="exercise_donkey_kick_phase_extend">Empuja talón</string>
+    <string name="exercise_donkey_kick_phase_hold">Activa glúteo</string>
+    <string name="exercise_donkey_kick_phase_return">Baja rodilla</string>
+
+    <string name="exercise_fire_hydrant_title">Apertura Lateral en Cuatro Apoyos</string>
+    <string name="exercise_fire_hydrant_steady_cue">Eleva una rodilla flexionada de costado sin inclinar tu peso</string>
+    <string name="exercise_fire_hydrant_setup">Colócate en cuatro apoyos con hombros sobre muñecas y espalda nivelada.</string>
+    <string name="exercise_fire_hydrant_breathing">Exhala al abrir la rodilla hacia afuera. Inhala lento al bajar con control.</string>
+    <string name="exercise_fire_hydrant_phase_extend">Abre cadera</string>
+    <string name="exercise_fire_hydrant_phase_hold">Sostén nivelado</string>
+    <string name="exercise_fire_hydrant_phase_return">Baja lento</string>
+
+    <string name="exercise_couch_stretch_mod_title">Flexor de Cadera con Pie Elevado</string>
+    <string name="exercise_couch_stretch_mod_steady_cue">Inclina suave la pelvis y avanza ligeramente para abrir el muslo delantero</string>
+    <string name="exercise_couch_stretch_mod_setup">Arrodíllate delante de un banco apoyando el pie trasero encima y el delantero plano.</string>
+    <string name="exercise_couch_stretch_mod_breathing">Exhala suave al llevar la cadera adelante. Respira tranquilo durante el sostén.</string>
+    <string name="exercise_couch_stretch_mod_phase_extend">Inclina y avanza</string>
+    <string name="exercise_couch_stretch_mod_phase_hold">Sostén</string>
+    <string name="exercise_couch_stretch_mod_phase_return">Regresa suave</string>
+
+    <string name="exercise_thomas_stretch_edge_title">Estiramiento de Cadera en Banco</string>
+    <string name="exercise_thomas_stretch_edge_steady_cue">Abraza suavemente una rodilla mientras el otro muslo cae relajado</string>
+    <string name="exercise_thomas_stretch_edge_setup">Acuéstate boca arriba al borde de un banco firme abrazando una rodilla al pecho.</string>
+    <string name="exercise_thomas_stretch_edge_breathing">Respira lento y amplio dejando que la gravedad estire suave la cadera.</string>
+    <string name="exercise_thomas_stretch_edge_phase_extend">Abraza y relaja</string>
+    <string name="exercise_thomas_stretch_edge_phase_hold">Sostén</string>
+    <string name="exercise_thomas_stretch_edge_phase_return">Suelta suave</string>
+
+    <string name="exercise_supine_strap_hamstring_title">Isquiotibiales con Cinta</string>
+    <string name="exercise_supine_strap_hamstring_steady_cue">Guía suavemente la pierna recta arriba con la cinta y hombros relajados</string>
+    <string name="exercise_supine_strap_hamstring_setup">Acuéstate boca arriba pasando una cinta o toalla alrededor de la planta del pie.</string>
+    <string name="exercise_supine_strap_hamstring_breathing">Exhala suave al subir la pierna hasta un estiramiento cómodo. Respira calmo.</string>
+    <string name="exercise_supine_strap_hamstring_phase_extend">Guía pierna</string>
+    <string name="exercise_supine_strap_hamstring_phase_hold">Sostén</string>
+    <string name="exercise_supine_strap_hamstring_phase_return">Baja suave</string>
+
+    <string name="exercise_standing_bench_hamstring_title">Isquiotibiales en Banco</string>
+    <string name="exercise_standing_bench_hamstring_steady_cue">Apoya el talón en el banco e inclínate suave adelante con espalda recta</string>
+    <string name="exercise_standing_bench_hamstring_setup">Ponte frente a un banco bajo apoyando un talón encima con la punta hacia arriba.</string>
+    <string name="exercise_standing_bench_hamstring_breathing">Exhala al inclinarte desde la cadera. Respira constante al sostener.</string>
+    <string name="exercise_standing_bench_hamstring_phase_extend">Inclina adelante</string>
+    <string name="exercise_standing_bench_hamstring_phase_hold">Sostén</string>
+    <string name="exercise_standing_bench_hamstring_phase_return">Vuelve erguido</string>
+
+    <string name="exercise_b_stance_rdl_title">Bisagra Escalonada</string>
+    <string name="exercise_b_stance_rdl_steady_cue">Carga el peso en tu pie delantero mientras llevas la cadera atrás</string>
+    <string name="exercise_b_stance_rdl_setup">Ponte erguido apoyando ligeramente las puntas del pie trasero para equilibrio.</string>
+    <string name="exercise_b_stance_rdl_breathing">Inhala al llevar la cadera atrás con espalda plana. Exhala al subir firme.</string>
+    <string name="exercise_b_stance_rdl_phase_extend">Cadera atrás</string>
+    <string name="exercise_b_stance_rdl_phase_hold">Pausa</string>
+    <string name="exercise_b_stance_rdl_phase_return">Sube firme</string>
+
+    <string name="exercise_hip_rotation_switches_title">Rotaciones de Cadera Sentado</string>
+    <string name="exercise_hip_rotation_switches_steady_cue">Baja ambas rodillas con fluidez hacia un lado manteniendo el pecho alto</string>
+    <string name="exercise_hip_rotation_switches_setup">Siéntate en el mat apoyado suavemente en tus manos con rodillas separadas.</string>
+    <string name="exercise_hip_rotation_switches_breathing">Exhala con calma al bajar las rodillas al lado. Inhala al volver al centro.</string>
+    <string name="exercise_hip_rotation_switches_phase_extend">Rota caderas</string>
+    <string name="exercise_hip_rotation_switches_phase_hold">Pausa suave</string>
+    <string name="exercise_hip_rotation_switches_phase_return">Cambia suave</string>
+
+    <string name="exercise_frog_stretch_rocks_title">Balanceo de Rana para Aductores</string>
+    <string name="exercise_frog_stretch_rocks_steady_cue">Mantén la espalda larga al llevar la cadera atrás abriendo los muslos</string>
+    <string name="exercise_frog_stretch_rocks_setup">Arrodíllate cómodo con rodillas separadas en el mat apoyado en antebrazos.</string>
+    <string name="exercise_frog_stretch_rocks_breathing">Exhala suave al llevar la cadera atrás. Inhala al regresar adelante.</string>
+    <string name="exercise_frog_stretch_rocks_phase_extend">Lleva atrás</string>
+    <string name="exercise_frog_stretch_rocks_phase_hold">Sostén abierto</string>
+    <string name="exercise_frog_stretch_rocks_phase_return">Vuelve adelante</string>
+
+    <string name="exercise_hip_thrust_bench_title">Empuje de Cadera en Banco</string>
+    <string name="exercise_hip_thrust_bench_steady_cue">Empuja parejo con ambos talones hasta alinear caderas y hombros</string>
+    <string name="exercise_hip_thrust_bench_setup">Apoya la espalda alta en un banco firme con rodillas flexionadas y pies planos.</string>
+    <string name="exercise_hip_thrust_bench_breathing">Exhala al elevar la cadera con glúteos firmes. Inhala al bajar con control.</string>
+    <string name="exercise_hip_thrust_bench_phase_extend">Eleva cadera</string>
+    <string name="exercise_hip_thrust_bench_phase_hold">Sostén arriba</string>
+    <string name="exercise_hip_thrust_bench_phase_return">Baja lento</string>
+
+    <string name="exercise_hip_hitch_step_title">Nivelación de Cadera en Escalón</string>
+    <string name="exercise_hip_hitch_step_steady_cue">Mantén la pierna de apoyo recta y eleva la cadera libre hasta nivelar</string>
+    <string name="exercise_hip_hitch_step_setup">Ponte de costado en un escalón bajo dejando un pie suspendido fuera del borde.</string>
+    <string name="exercise_hip_hitch_step_breathing">Exhala al elevar la pelvis libre con tu cadera de apoyo. Inhala al bajar.</string>
+    <string name="exercise_hip_hitch_step_phase_extend">Eleva cadera</string>
+    <string name="exercise_hip_hitch_step_phase_hold">Sostén nivelado</string>
+    <string name="exercise_hip_hitch_step_phase_return">Baja lento</string>
+
+    <string name="exercise_banded_hip_flexor_march_title">Marcha de Flexor con Banda</string>
+    <string name="exercise_banded_hip_flexor_march_steady_cue">Acerca una rodilla suavemente al pecho contra la tensión de la banda</string>
+    <string name="exercise_banded_hip_flexor_march_setup">Acuéstate boca arriba con piernas rectas y una banda rodeando ambos pies.</string>
+    <string name="exercise_banded_hip_flexor_march_breathing">Exhala al llevar una rodilla hacia el pecho. Inhala al extenderla con calma.</string>
+    <string name="exercise_banded_hip_flexor_march_phase_extend">Acerca rodilla</string>
+    <string name="exercise_banded_hip_flexor_march_phase_hold">Sostén firme</string>
+    <string name="exercise_banded_hip_flexor_march_phase_return">Extiende pierna</string>
 </resources>

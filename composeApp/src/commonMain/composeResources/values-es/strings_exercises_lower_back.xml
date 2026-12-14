@@ -39,4 +39,148 @@
     <string name="exercise_pelvic_tilt_phase_extend">Inclina y apoya</string>
     <string name="exercise_pelvic_tilt_phase_hold">Sostén plano</string>
     <string name="exercise_pelvic_tilt_phase_return">Suelta suave</string>
+
+    <string name="exercise_double_knee_to_chest_title">Ambas Rodillas al Pecho</string>
+    <string name="exercise_double_knee_to_chest_steady_cue">Abraza suavemente ambas rodillas al pecho manteniendo hombros relajados</string>
+    <string name="exercise_double_knee_to_chest_setup">Acuéstate boca arriba con rodillas flexionadas y pies apoyados en el mat.</string>
+    <string name="exercise_double_knee_to_chest_breathing">Exhala con calma al acercar ambas rodillas. Respira lento hacia la espalda baja.</string>
+    <string name="exercise_double_knee_to_chest_phase_extend">Acerca rodillas</string>
+    <string name="exercise_double_knee_to_chest_phase_hold">Sostén suave</string>
+    <string name="exercise_double_knee_to_chest_phase_return">Baja pies</string>
+
+    <string name="exercise_prone_elbows_sphinx_title">Apoyo en Codos</string>
+    <string name="exercise_prone_elbows_sphinx_steady_cue">Descansa cómodo sobre los antebrazos y deja la cadera pesada en el mat</string>
+    <string name="exercise_prone_elbows_sphinx_setup">Acuéstate boca abajo con codos bajo los hombros y antebrazos apoyados en el mat.</string>
+    <string name="exercise_prone_elbows_sphinx_breathing">Haz respiraciones lentas y relajadas dejando que la zona lumbar se afloje.</string>
+    <string name="exercise_prone_elbows_sphinx_phase_extend">Apoya suave</string>
+    <string name="exercise_prone_elbows_sphinx_phase_hold">Relaja y sostén</string>
+    <string name="exercise_prone_elbows_sphinx_phase_return">Baja lento</string>
+
+    <string name="exercise_standing_lumbar_ext_title">Extensión Lumbar de Pie</string>
+    <string name="exercise_standing_lumbar_ext_steady_cue">Apoya las manos en tu espalda baja e inclínate suavemente hacia atrás</string>
+    <string name="exercise_standing_lumbar_ext_setup">Ponte de pie al ancho de caderas con ambas manos apoyadas en tu espalda baja.</string>
+    <string name="exercise_standing_lumbar_ext_breathing">Exhala suave al inclinarte hacia atrás. Inhala al volver erguido.</string>
+    <string name="exercise_standing_lumbar_ext_phase_extend">Inclina atrás</string>
+    <string name="exercise_standing_lumbar_ext_phase_hold">Pausa</string>
+    <string name="exercise_standing_lumbar_ext_phase_return">Vuelve erguido</string>
+
+    <string name="exercise_childs_pose_lat_reach_title">Niño con Alcance Lateral</string>
+    <string name="exercise_childs_pose_lat_reach_steady_cue">Camina ambas manos hacia un lado y respira hacia el costado abierto</string>
+    <string name="exercise_childs_pose_lat_reach_setup">Lleva la cadera a los talones en postura del niño y alcanza suave hacia un lado.</string>
+    <string name="exercise_childs_pose_lat_reach_breathing">Inhala lento hacia el lado estirado de tu espalda y suelta tensión al exhalar.</string>
+    <string name="exercise_childs_pose_lat_reach_phase_extend">Alcanza al lado</string>
+    <string name="exercise_childs_pose_lat_reach_phase_hold">Respira amplio</string>
+    <string name="exercise_childs_pose_lat_reach_phase_return">Vuelve al centro</string>
+
+    <string name="exercise_seated_pelvic_tilt_title">Inclinación Pélvica Sentada</string>
+    <string name="exercise_seated_pelvic_tilt_steady_cue">Balancea la pelvis adelante y atrás sin tensar los hombros</string>
+    <string name="exercise_seated_pelvic_tilt_setup">Siéntate erguido cerca del borde de una silla firme con pies apoyados.</string>
+    <string name="exercise_seated_pelvic_tilt_breathing">Exhala al redondear suave la espalda baja. Inhala al volver erguido.</string>
+    <string name="exercise_seated_pelvic_tilt_phase_extend">Inclina suave</string>
+    <string name="exercise_seated_pelvic_tilt_phase_hold">Sostén suave</string>
+    <string name="exercise_seated_pelvic_tilt_phase_return">Siéntate alto</string>
+
+    <string name="exercise_supine_knee_rocks_title">Balanceo Lumbar de Rodillas</string>
+    <string name="exercise_supine_knee_rocks_steady_cue">Balancea las rodillas juntas hacia un lado manteniendo hombros relajados</string>
+    <string name="exercise_supine_knee_rocks_setup">Acuéstate boca arriba con rodillas flexionadas juntas, pies apoyados y brazos abiertos.</string>
+    <string name="exercise_supine_knee_rocks_breathing">Exhala suave al bajar las rodillas al lado. Inhala lento al volver al centro.</string>
+    <string name="exercise_supine_knee_rocks_phase_extend">Balancea suave</string>
+    <string name="exercise_supine_knee_rocks_phase_hold">Pausa</string>
+    <string name="exercise_supine_knee_rocks_phase_return">Vuelve al centro</string>
+
+    <string name="exercise_supine_spinal_twist_title">Giro Lumbar Boca Arriba</string>
+    <string name="exercise_supine_spinal_twist_steady_cue">Deja caer suave las rodillas hacia un lado manteniendo el pecho abierto</string>
+    <string name="exercise_supine_spinal_twist_setup">Acuéstate boca arriba con los brazos abiertos y ambas rodillas flexionadas.</string>
+    <string name="exercise_supine_spinal_twist_breathing">Respira profundo hacia las costillas laterales dejando que la espalda se relaje.</string>
+    <string name="exercise_supine_spinal_twist_phase_extend">Baja rodillas</string>
+    <string name="exercise_supine_spinal_twist_phase_hold">Sostén y respira</string>
+    <string name="exercise_supine_spinal_twist_phase_return">Regresa suave</string>
+
+    <string name="exercise_chair_legs_decomp_title">Alivio Lumbar en Silla</string>
+    <string name="exercise_chair_legs_decomp_steady_cue">Apoya las pantorrillas en la silla y deja descansar tu espalda baja</string>
+    <string name="exercise_chair_legs_decomp_setup">Acuéstate boca arriba en el mat con ambas pantorrillas descansando sobre una silla.</string>
+    <string name="exercise_chair_legs_decomp_breathing">Inhala lento por la nariz y deja que tu zona lumbar se suavice al exhalar.</string>
+    <string name="exercise_chair_legs_decomp_phase_extend">Acomódate</string>
+    <string name="exercise_chair_legs_decomp_phase_hold">Respira calmo</string>
+    <string name="exercise_chair_legs_decomp_phase_return">Descansa</string>
+
+    <string name="exercise_seated_lumbar_flexion_title">Flexión Sentada de Alivio</string>
+    <string name="exercise_seated_lumbar_flexion_steady_cue">Inclínate suave entre las rodillas y deja que el cuello se relaje</string>
+    <string name="exercise_seated_lumbar_flexion_setup">Siéntate erguido en una silla firme con rodillas separadas y pies apoyados.</string>
+    <string name="exercise_seated_lumbar_flexion_breathing">Exhala con calma al doblarte adelante. Respira suave hacia la espalda baja.</string>
+    <string name="exercise_seated_lumbar_flexion_phase_extend">Inclina adelante</string>
+    <string name="exercise_seated_lumbar_flexion_phase_hold">Sostén y relaja</string>
+    <string name="exercise_seated_lumbar_flexion_phase_return">Sube lento</string>
+
+    <string name="exercise_countertop_lumbar_unload_title">Descarga Lumbar Apoyada</string>
+    <string name="exercise_countertop_lumbar_unload_steady_cue">Apoya las manos, suaviza las rodillas y lleva la cadera hacia atrás</string>
+    <string name="exercise_countertop_lumbar_unload_setup">Ponte de pie frente a un banco o mostrador firme apoyando ambas manos encima.</string>
+    <string name="exercise_countertop_lumbar_unload_breathing">Exhala al llevar la cadera atrás alargando tu columna sin forzar.</string>
+    <string name="exercise_countertop_lumbar_unload_phase_extend">Cadera atrás</string>
+    <string name="exercise_countertop_lumbar_unload_phase_hold">Descarga suave</string>
+    <string name="exercise_countertop_lumbar_unload_phase_return">Incorpora lento</string>
+
+    <string name="exercise_prone_swimming_alt_title">Elevación Alterna Boca Abajo</string>
+    <string name="exercise_prone_swimming_alt_steady_cue">Eleva brazo y pierna contrarios unos centímetros mirando al mat</string>
+    <string name="exercise_prone_swimming_alt_setup">Acuéstate boca abajo con brazos extendidos adelante y piernas rectas en el mat.</string>
+    <string name="exercise_prone_swimming_alt_breathing">Exhala suave al elevar brazo y pierna contrarios. Inhala al bajar.</string>
+    <string name="exercise_prone_swimming_alt_phase_extend">Eleva y alarga</string>
+    <string name="exercise_prone_swimming_alt_phase_hold">Sostén firme</string>
+    <string name="exercise_prone_swimming_alt_phase_return">Baja suave</string>
+
+    <string name="exercise_prone_superman_dart_title">Extensión Dorsal en Dardo</string>
+    <string name="exercise_prone_superman_dart_steady_cue">Mantén el cuello largo al elevar ligeramente pecho y piernas del mat</string>
+    <string name="exercise_prone_superman_dart_setup">Acuéstate boca abajo con los brazos a los lados y la mirada hacia el mat.</string>
+    <string name="exercise_prone_superman_dart_breathing">Exhala al elevarte en línea larga. Inhala al bajar con control.</string>
+    <string name="exercise_prone_superman_dart_phase_extend">Eleva largo</string>
+    <string name="exercise_prone_superman_dart_phase_hold">Sostén firme</string>
+    <string name="exercise_prone_superman_dart_phase_return">Baja lento</string>
+
+    <string name="exercise_prone_hip_ext_lumbar_title">Elevación de Pierna Boca Abajo</string>
+    <string name="exercise_prone_hip_ext_lumbar_steady_cue">Activa el glúteo suave para elevar una pierna recta sin arquear</string>
+    <string name="exercise_prone_hip_ext_lumbar_setup">Acuéstate boca abajo con las manos cerca de la cabeza y ambas piernas rectas.</string>
+    <string name="exercise_prone_hip_ext_lumbar_breathing">Exhala al elevar una pierna recta. Inhala al bajarla suavemente al mat.</string>
+    <string name="exercise_prone_hip_ext_lumbar_phase_extend">Eleva pierna</string>
+    <string name="exercise_prone_hip_ext_lumbar_phase_hold">Sostén firme</string>
+    <string name="exercise_prone_hip_ext_lumbar_phase_return">Baja lento</string>
+
+    <string name="exercise_standing_ql_stretch_title">Estiramiento Lateral de Pie</string>
+    <string name="exercise_standing_ql_stretch_steady_cue">Lleva un brazo arriba e inclínate suave de costado sin rotar</string>
+    <string name="exercise_standing_ql_stretch_setup">Ponte de pie con pies al ancho de caderas y hombros relajados.</string>
+    <string name="exercise_standing_ql_stretch_breathing">Inhala hacia las costillas estiradas y exhala suavemente al sostener.</string>
+    <string name="exercise_standing_ql_stretch_phase_extend">Alcanza al lado</string>
+    <string name="exercise_standing_ql_stretch_phase_hold">Sostén</string>
+    <string name="exercise_standing_ql_stretch_phase_return">Vuelve erguido</string>
+
+    <string name="exercise_seated_ql_stretch_title">Estiramiento Lateral Sentado</string>
+    <string name="exercise_seated_ql_stretch_steady_cue">Mantén ambas caderas apoyadas en la silla al inclinarte de lado</string>
+    <string name="exercise_seated_ql_stretch_setup">Siéntate erguido en una silla firme con pies apoyados y cadera pareja.</string>
+    <string name="exercise_seated_ql_stretch_breathing">Haz respiraciones lentas hacia el costado abierto mientras sostienes.</string>
+    <string name="exercise_seated_ql_stretch_phase_extend">Inclina al lado</string>
+    <string name="exercise_seated_ql_stretch_phase_hold">Sostén</string>
+    <string name="exercise_seated_ql_stretch_phase_return">Siéntate alto</string>
+
+    <string name="exercise_quadruped_rock_backs_title">Balanceo Atrás en Cuatro Apoyos</string>
+    <string name="exercise_quadruped_rock_backs_steady_cue">Mantén la espalda neutra al llevar la cadera suavemente atrás</string>
+    <string name="exercise_quadruped_rock_backs_setup">Colócate en cuatro apoyos con muñecas bajo hombros y columna neutra.</string>
+    <string name="exercise_quadruped_rock_backs_breathing">Inhala al llevar la cadera hacia atrás. Exhala al regresar adelante.</string>
+    <string name="exercise_quadruped_rock_backs_phase_extend">Lleva atrás</string>
+    <string name="exercise_quadruped_rock_backs_phase_hold">Pausa</string>
+    <string name="exercise_quadruped_rock_backs_phase_return">Vuelve adelante</string>
+
+    <string name="exercise_wall_lateral_shift_title">Deslizamiento Lateral en Pared</string>
+    <string name="exercise_wall_lateral_shift_steady_cue">Mantén el hombro en la pared y desliza la cadera suavemente hacia ella</string>
+    <string name="exercise_wall_lateral_shift_setup">Ponte de costado junto a una pared apoyando el codo flexionado como guía.</string>
+    <string name="exercise_wall_lateral_shift_breathing">Exhala con calma al deslizar la cadera hacia la pared. Inhala al volver.</string>
+    <string name="exercise_wall_lateral_shift_phase_extend">Desliza cadera</string>
+    <string name="exercise_wall_lateral_shift_phase_hold">Sostén suave</string>
+    <string name="exercise_wall_lateral_shift_phase_return">Vuelve erguido</string>
+
+    <string name="exercise_dowel_spine_hinge_title">Bisagra con Bastón en Espalda</string>
+    <string name="exercise_dowel_spine_hinge_steady_cue">Mantén el bastón tocando cabeza, espalda alta y cadera al inclinar</string>
+    <string name="exercise_dowel_spine_hinge_setup">Ponte de pie sosteniendo un bastón a lo largo de tu columna con rodillas suaves.</string>
+    <string name="exercise_dowel_spine_hinge_breathing">Inhala al llevar la cadera atrás con espalda recta. Exhala al subir.</string>
+    <string name="exercise_dowel_spine_hinge_phase_extend">Cadera atrás</string>
+    <string name="exercise_dowel_spine_hinge_phase_hold">Sostén recto</string>
+    <string name="exercise_dowel_spine_hinge_phase_return">Vuelve erguido</string>
 </resources>

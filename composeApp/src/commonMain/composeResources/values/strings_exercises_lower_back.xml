@@ -39,4 +39,148 @@
     <string name="exercise_pelvic_tilt_phase_extend">Tilt &amp; flatten</string>
     <string name="exercise_pelvic_tilt_phase_hold">Hold flat</string>
     <string name="exercise_pelvic_tilt_phase_return">Release gently</string>
+
+    <string name="exercise_double_knee_to_chest_title">Double Knee-to-Chest</string>
+    <string name="exercise_double_knee_to_chest_steady_cue">Hug both knees gently toward your chest while shoulders stay soft</string>
+    <string name="exercise_double_knee_to_chest_setup">Lie on your back with knees bent and feet flat on the mat.</string>
+    <string name="exercise_double_knee_to_chest_breathing">Exhale calmly as both knees draw in. Breathe slowly into your lower back.</string>
+    <string name="exercise_double_knee_to_chest_phase_extend">Draw knees in</string>
+    <string name="exercise_double_knee_to_chest_phase_hold">Hold gently</string>
+    <string name="exercise_double_knee_to_chest_phase_return">Lower feet</string>
+
+    <string name="exercise_prone_elbows_sphinx_title">Prone on Elbows</string>
+    <string name="exercise_prone_elbows_sphinx_steady_cue">Rest comfortably on forearms and let hips stay heavy on the mat</string>
+    <string name="exercise_prone_elbows_sphinx_setup">Lie face down with elbows under shoulders and forearms flat on the mat.</string>
+    <string name="exercise_prone_elbows_sphinx_breathing">Take slow, relaxed breaths while letting your lower back soften.</string>
+    <string name="exercise_prone_elbows_sphinx_phase_extend">Prop gently</string>
+    <string name="exercise_prone_elbows_sphinx_phase_hold">Relax &amp; hold</string>
+    <string name="exercise_prone_elbows_sphinx_phase_return">Lower slowly</string>
+
+    <string name="exercise_standing_lumbar_ext_title">Standing Back Extension</string>
+    <string name="exercise_standing_lumbar_ext_steady_cue">Support your low back with hands and lean gently backward over hips</string>
+    <string name="exercise_standing_lumbar_ext_setup">Stand tall with feet hip-width apart and hands resting on your lower back.</string>
+    <string name="exercise_standing_lumbar_ext_breathing">Exhale smoothly as you lean gently back. Inhale as you stand tall.</string>
+    <string name="exercise_standing_lumbar_ext_phase_extend">Lean back</string>
+    <string name="exercise_standing_lumbar_ext_phase_hold">Pause</string>
+    <string name="exercise_standing_lumbar_ext_phase_return">Stand tall</string>
+
+    <string name="exercise_childs_pose_lat_reach_title">Child's Pose Side Reach</string>
+    <string name="exercise_childs_pose_lat_reach_steady_cue">Walk both hands to one side and breathe into your open side ribs</string>
+    <string name="exercise_childs_pose_lat_reach_setup">Sink hips back toward heels in child's pose, then reach hands softly to one side.</string>
+    <string name="exercise_childs_pose_lat_reach_breathing">Inhale slowly into the stretched side of your back and exhale tension away.</string>
+    <string name="exercise_childs_pose_lat_reach_phase_extend">Reach across</string>
+    <string name="exercise_childs_pose_lat_reach_phase_hold">Breathe wide</string>
+    <string name="exercise_childs_pose_lat_reach_phase_return">Return center</string>
+
+    <string name="exercise_seated_pelvic_tilt_title">Seated Pelvic Tilt</string>
+    <string name="exercise_seated_pelvic_tilt_steady_cue">Rock your pelvis gently forward and back without tensing shoulders</string>
+    <string name="exercise_seated_pelvic_tilt_setup">Sit tall near the front of a sturdy chair with feet flat and hands on thighs.</string>
+    <string name="exercise_seated_pelvic_tilt_breathing">Exhale as your lower back softly rounds. Inhale as you sit tall again.</string>
+    <string name="exercise_seated_pelvic_tilt_phase_extend">Tuck gently</string>
+    <string name="exercise_seated_pelvic_tilt_phase_hold">Hold soft</string>
+    <string name="exercise_seated_pelvic_tilt_phase_return">Sit tall</string>
+
+    <string name="exercise_supine_knee_rocks_title">Supine Lumbar Knee Rocks</string>
+    <string name="exercise_supine_knee_rocks_steady_cue">Sway bent knees gently to one side while keeping shoulders relaxed</string>
+    <string name="exercise_supine_knee_rocks_setup">Lie on your back with knees bent together, feet flat, and arms relaxed wide.</string>
+    <string name="exercise_supine_knee_rocks_breathing">Exhale softly as knees lower to the side. Inhale smoothly back to center.</string>
+    <string name="exercise_supine_knee_rocks_phase_extend">Sway gently</string>
+    <string name="exercise_supine_knee_rocks_phase_hold">Pause</string>
+    <string name="exercise_supine_knee_rocks_phase_return">Return center</string>
+
+    <string name="exercise_supine_spinal_twist_title">Supine Spinal Twist</string>
+    <string name="exercise_supine_spinal_twist_steady_cue">Let bent knees rest gently to one side while your chest stays open</string>
+    <string name="exercise_supine_spinal_twist_setup">Lie on your back with arms resting wide and both knees bent comfortably.</string>
+    <string name="exercise_supine_spinal_twist_breathing">Breathe deeply into your side ribs while letting your lower back unwind.</string>
+    <string name="exercise_supine_spinal_twist_phase_extend">Lower knees</string>
+    <string name="exercise_supine_spinal_twist_phase_hold">Hold &amp; breathe</string>
+    <string name="exercise_supine_spinal_twist_phase_return">Ease back</string>
+
+    <string name="exercise_chair_legs_decomp_title">Legs-on-Chair Back Relief</string>
+    <string name="exercise_chair_legs_decomp_steady_cue">Rest calves comfortably on the chair and let your low back unwind</string>
+    <string name="exercise_chair_legs_decomp_setup">Lie on your back on the mat with both calves resting flat on a sturdy chair seat.</string>
+    <string name="exercise_chair_legs_decomp_breathing">Inhale slowly through your nose and let your lower back soften on each exhale.</string>
+    <string name="exercise_chair_legs_decomp_phase_extend">Settle in</string>
+    <string name="exercise_chair_legs_decomp_phase_hold">Breathe calm</string>
+    <string name="exercise_chair_legs_decomp_phase_return">Rest easy</string>
+
+    <string name="exercise_seated_lumbar_flexion_title">Seated Forward Fold Relief</string>
+    <string name="exercise_seated_lumbar_flexion_steady_cue">Fold forward smoothly between your knees and let your neck soften</string>
+    <string name="exercise_seated_lumbar_flexion_setup">Sit tall on a sturdy chair with knees comfortably wide and feet grounded.</string>
+    <string name="exercise_seated_lumbar_flexion_breathing">Exhale calmly as you fold forward. Breathe gently into your lower back.</string>
+    <string name="exercise_seated_lumbar_flexion_phase_extend">Fold forward</string>
+    <string name="exercise_seated_lumbar_flexion_phase_hold">Hold &amp; relax</string>
+    <string name="exercise_seated_lumbar_flexion_phase_return">Roll up slow</string>
+
+    <string name="exercise_countertop_lumbar_unload_title">Supported Back Unloading</string>
+    <string name="exercise_countertop_lumbar_unload_steady_cue">Rest hands on support, soften knees, and let hips glide back gently</string>
+    <string name="exercise_countertop_lumbar_unload_setup">Stand facing a sturdy bench or counter with palms resting comfortably on top.</string>
+    <string name="exercise_countertop_lumbar_unload_breathing">Exhale as hips soften backward and lengthen your spine without strain.</string>
+    <string name="exercise_countertop_lumbar_unload_phase_extend">Glide back</string>
+    <string name="exercise_countertop_lumbar_unload_phase_hold">Unload spine</string>
+    <string name="exercise_countertop_lumbar_unload_phase_return">Stand gently</string>
+
+    <string name="exercise_prone_swimming_alt_title">Prone Alternating Lift</string>
+    <string name="exercise_prone_swimming_alt_steady_cue">Lift opposite arm and leg just a few inches with your gaze down</string>
+    <string name="exercise_prone_swimming_alt_setup">Lie face down with arms reached overhead and legs straight on the mat.</string>
+    <string name="exercise_prone_swimming_alt_breathing">Exhale smoothly as opposite arm and leg lift. Inhale as you lower down.</string>
+    <string name="exercise_prone_swimming_alt_phase_extend">Lift &amp; reach</string>
+    <string name="exercise_prone_swimming_alt_phase_hold">Hold steady</string>
+    <string name="exercise_prone_swimming_alt_phase_return">Lower softly</string>
+
+    <string name="exercise_prone_superman_dart_title">Prone Back Extension Dart</string>
+    <string name="exercise_prone_superman_dart_steady_cue">Keep your neck long as chest and legs hover lightly off the mat</string>
+    <string name="exercise_prone_superman_dart_setup">Lie face down with arms resting along your sides and gaze toward the mat.</string>
+    <string name="exercise_prone_superman_dart_breathing">Exhale as you lift gently into a long line. Inhale as you lower back down.</string>
+    <string name="exercise_prone_superman_dart_phase_extend">Lift long</string>
+    <string name="exercise_prone_superman_dart_phase_hold">Hold steady</string>
+    <string name="exercise_prone_superman_dart_phase_return">Lower slowly</string>
+
+    <string name="exercise_prone_hip_ext_lumbar_title">Prone Straight-Leg Lift</string>
+    <string name="exercise_prone_hip_ext_lumbar_steady_cue">Squeeze your glute gently to lift one straight leg without arching</string>
+    <string name="exercise_prone_hip_ext_lumbar_setup">Lie face down with hands resting near your head and both legs straight.</string>
+    <string name="exercise_prone_hip_ext_lumbar_breathing">Exhale as one straight leg lifts lightly. Inhale as it lowers to the mat.</string>
+    <string name="exercise_prone_hip_ext_lumbar_phase_extend">Lift leg</string>
+    <string name="exercise_prone_hip_ext_lumbar_phase_hold">Hold steady</string>
+    <string name="exercise_prone_hip_ext_lumbar_phase_return">Lower down</string>
+
+    <string name="exercise_standing_ql_stretch_title">Standing Side-Bend Stretch</string>
+    <string name="exercise_standing_ql_stretch_steady_cue">Reach one arm overhead and bend smoothly to the side without twisting</string>
+    <string name="exercise_standing_ql_stretch_setup">Stand tall with feet hip-width apart and shoulders relaxed down.</string>
+    <string name="exercise_standing_ql_stretch_breathing">Inhale into your stretched side ribs and exhale softly as you hold.</string>
+    <string name="exercise_standing_ql_stretch_phase_extend">Reach &amp; bend</string>
+    <string name="exercise_standing_ql_stretch_phase_hold">Hold stretch</string>
+    <string name="exercise_standing_ql_stretch_phase_return">Return tall</string>
+
+    <string name="exercise_seated_ql_stretch_title">Seated Side-Bend Stretch</string>
+    <string name="exercise_seated_ql_stretch_steady_cue">Keep both hips grounded on the chair as you reach gently up and over</string>
+    <string name="exercise_seated_ql_stretch_setup">Sit tall on a sturdy chair with feet flat and hips evenly planted.</string>
+    <string name="exercise_seated_ql_stretch_breathing">Take slow breaths into your open side waist while holding smoothly.</string>
+    <string name="exercise_seated_ql_stretch_phase_extend">Reach over</string>
+    <string name="exercise_seated_ql_stretch_phase_hold">Hold stretch</string>
+    <string name="exercise_seated_ql_stretch_phase_return">Sit tall</string>
+
+    <string name="exercise_quadruped_rock_backs_title">Quadruped Hip Rock-Backs</string>
+    <string name="exercise_quadruped_rock_backs_steady_cue">Keep your back flat as hips rock smoothly back toward your heels</string>
+    <string name="exercise_quadruped_rock_backs_setup">Start on hands and knees with wrists under shoulders and spine neutral.</string>
+    <string name="exercise_quadruped_rock_backs_breathing">Inhale as you rock hips back smoothly. Exhale as you return forward.</string>
+    <string name="exercise_quadruped_rock_backs_phase_extend">Rock back</string>
+    <string name="exercise_quadruped_rock_backs_phase_hold">Pause</string>
+    <string name="exercise_quadruped_rock_backs_phase_return">Shift forward</string>
+
+    <string name="exercise_wall_lateral_shift_title">Wall Side-Shift Glide</string>
+    <string name="exercise_wall_lateral_shift_steady_cue">Keep your shoulder against the wall and glide hips smoothly inward</string>
+    <string name="exercise_wall_lateral_shift_setup">Stand sideways next to a wall with your elbow bent against it for support.</string>
+    <string name="exercise_wall_lateral_shift_breathing">Exhale calmly as hips glide gently toward the wall. Inhale back upright.</string>
+    <string name="exercise_wall_lateral_shift_phase_extend">Glide hips</string>
+    <string name="exercise_wall_lateral_shift_phase_hold">Hold gently</string>
+    <string name="exercise_wall_lateral_shift_phase_return">Return tall</string>
+
+    <string name="exercise_dowel_spine_hinge_title">Dowel Neutral-Spine Hinge</string>
+    <string name="exercise_dowel_spine_hinge_steady_cue">Keep the dowel touching head, upper back, and hips as you hinge</string>
+    <string name="exercise_dowel_spine_hinge_setup">Stand tall holding a dowel along your spine with knees slightly soft.</string>
+    <string name="exercise_dowel_spine_hinge_breathing">Inhale as hips hinge backward cleanly. Exhale as you return upright.</string>
+    <string name="exercise_dowel_spine_hinge_phase_extend">Hinge back</string>
+    <string name="exercise_dowel_spine_hinge_phase_hold">Hold flat</string>
+    <string name="exercise_dowel_spine_hinge_phase_return">Stand tall</string>
 </resources>

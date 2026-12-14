@@ -31,4 +31,148 @@
     <string name="exercise_mcgill_curl_up_phase_extend">Brace &amp; lift</string>
     <string name="exercise_mcgill_curl_up_phase_hold">Hold steady</string>
     <string name="exercise_mcgill_curl_up_phase_return">Lower &amp; relax</string>
+
+    <string name="exercise_full_side_plank_title">Full Side Plank</string>
+    <string name="exercise_full_side_plank_steady_cue">Stack shoulder over elbow and hold one straight line to your feet</string>
+    <string name="exercise_full_side_plank_setup">Lie on your side propped on one forearm with both legs straight and stacked.</string>
+    <string name="exercise_full_side_plank_breathing">Exhale as hips lift off the mat. Breathe calmly and evenly as you hold.</string>
+    <string name="exercise_full_side_plank_phase_extend">Lift hips</string>
+    <string name="exercise_full_side_plank_phase_hold">Hold line</string>
+    <string name="exercise_full_side_plank_phase_return">Lower softly</string>
+
+    <string name="exercise_side_plank_clamshell_title">Side Plank Clamshell</string>
+    <string name="exercise_side_plank_clamshell_steady_cue">Lift hips steadily off the mat as your top knee opens with control</string>
+    <string name="exercise_side_plank_clamshell_setup">Lie on your side propped on your forearm with knees bent and heels stacked.</string>
+    <string name="exercise_side_plank_clamshell_breathing">Exhale as hips rise and top knee opens. Inhale as you lower smoothly.</string>
+    <string name="exercise_side_plank_clamshell_phase_extend">Lift &amp; open</string>
+    <string name="exercise_side_plank_clamshell_phase_hold">Hold steady</string>
+    <string name="exercise_side_plank_clamshell_phase_return">Lower slowly</string>
+
+    <string name="exercise_wall_plank_title">Wall Forearm Plank</string>
+    <string name="exercise_wall_plank_steady_cue">Keep ribs tucked and body straight while leaning lightly into the wall</string>
+    <string name="exercise_wall_plank_setup">Stand facing a wall a short step back and rest both forearms comfortably against it.</string>
+    <string name="exercise_wall_plank_breathing">Breathe smoothly through your nose while keeping your midsection gently braced.</string>
+    <string name="exercise_wall_plank_phase_extend">Brace &amp; lean</string>
+    <string name="exercise_wall_plank_phase_hold">Hold tall</string>
+    <string name="exercise_wall_plank_phase_return">Ease back</string>
+
+    <string name="exercise_incline_forearm_plank_title">Incline Bench Plank</string>
+    <string name="exercise_incline_forearm_plank_steady_cue">Form a calm diagonal line from shoulders to heels without sagging</string>
+    <string name="exercise_incline_forearm_plank_setup">Rest both forearms on a sturdy bench and step feet back into a straight line.</string>
+    <string name="exercise_incline_forearm_plank_breathing">Take steady, unhurried breaths while keeping your ribs softly drawn in.</string>
+    <string name="exercise_incline_forearm_plank_phase_extend">Brace core</string>
+    <string name="exercise_incline_forearm_plank_phase_hold">Hold steady</string>
+    <string name="exercise_incline_forearm_plank_phase_return">Relax</string>
+
+    <string name="exercise_forearm_front_plank_title">Forearm Front Plank</string>
+    <string name="exercise_forearm_front_plank_steady_cue">Brace gently through your center and keep hips level with shoulders</string>
+    <string name="exercise_forearm_front_plank_setup">Rest forearms flat on the mat with elbows under shoulders and toes tucked.</string>
+    <string name="exercise_forearm_front_plank_breathing">Exhale as hips lift into plank. Keep breathing smoothly throughout the hold.</string>
+    <string name="exercise_forearm_front_plank_phase_extend">Lift &amp; brace</string>
+    <string name="exercise_forearm_front_plank_phase_hold">Hold line</string>
+    <string name="exercise_forearm_front_plank_phase_return">Lower knees</string>
+
+    <string name="exercise_bear_plank_hover_title">Bear Plank Knee Hover</string>
+    <string name="exercise_bear_plank_hover_steady_cue">Hover knees just an inch off the mat while keeping your spine flat</string>
+    <string name="exercise_bear_plank_hover_setup">Start on hands and knees with toes tucked under and shoulders stacked over wrists.</string>
+    <string name="exercise_bear_plank_hover_breathing">Exhale as knees lift lightly off the floor. Breathe calmly as you hold.</string>
+    <string name="exercise_bear_plank_hover_phase_extend">Hover knees</string>
+    <string name="exercise_bear_plank_hover_phase_hold">Hold flat</string>
+    <string name="exercise_bear_plank_hover_phase_return">Lower gently</string>
+
+    <string name="exercise_dead_bug_heel_taps_title">Supine Marching Heel Taps</string>
+    <string name="exercise_dead_bug_heel_taps_steady_cue">Keep lower back resting softly as one heel taps lightly toward the mat</string>
+    <string name="exercise_dead_bug_heel_taps_setup">Lie on your back with arms resting down and knees bent 90 degrees over hips.</string>
+    <string name="exercise_dead_bug_heel_taps_breathing">Exhale smoothly as one heel lowers. Inhale as your knee returns to tabletop.</string>
+    <string name="exercise_dead_bug_heel_taps_phase_extend">Lower heel</string>
+    <string name="exercise_dead_bug_heel_taps_phase_hold">Light tap</string>
+    <string name="exercise_dead_bug_heel_taps_phase_return">Return up</string>
+
+    <string name="exercise_dead_bug_band_press_title">Dead Bug with Band Hold</string>
+    <string name="exercise_dead_bug_band_press_steady_cue">Hold steady band tension overhead as your opposite leg extends long</string>
+    <string name="exercise_dead_bug_band_press_setup">Lie on your back holding an anchored band above your chest with knees in tabletop.</string>
+    <string name="exercise_dead_bug_band_press_breathing">Exhale calmly while extending one leg against steady core brace. Inhale back.</string>
+    <string name="exercise_dead_bug_band_press_phase_extend">Press &amp; reach</string>
+    <string name="exercise_dead_bug_band_press_phase_hold">Hold steady</string>
+    <string name="exercise_dead_bug_band_press_phase_return">Return</string>
+
+    <string name="exercise_bird_dog_leg_only_title">Quadruped Leg Extension</string>
+    <string name="exercise_bird_dog_leg_only_steady_cue">Keep both hands grounded and hips level as one leg reaches straight back</string>
+    <string name="exercise_bird_dog_leg_only_setup">Start on hands and knees with spine neutral and midsection gently braced.</string>
+    <string name="exercise_bird_dog_leg_only_breathing">Exhale as one leg extends straight behind you. Inhale smoothly back down.</string>
+    <string name="exercise_bird_dog_leg_only_phase_extend">Reach leg</string>
+    <string name="exercise_bird_dog_leg_only_phase_hold">Hold level</string>
+    <string name="exercise_bird_dog_leg_only_phase_return">Return</string>
+
+    <string name="exercise_tra_abdominal_brace_title">Deep Core Abdominal Brace</string>
+    <string name="exercise_tra_abdominal_brace_steady_cue">Gently tighten around your waist without holding your breath</string>
+    <string name="exercise_tra_abdominal_brace_setup">Lie on your back with knees bent, feet flat, and fingertips resting on your belly.</string>
+    <string name="exercise_tra_abdominal_brace_breathing">Exhale softly as your deep core engages, then breathe steadily while holding.</string>
+    <string name="exercise_tra_abdominal_brace_phase_extend">Engage gently</string>
+    <string name="exercise_tra_abdominal_brace_phase_hold">Hold &amp; breathe</string>
+    <string name="exercise_tra_abdominal_brace_phase_return">Release</string>
+
+    <string name="exercise_supine_heel_slide_core_title">Core-Braced Heel Slide</string>
+    <string name="exercise_supine_heel_slide_core_steady_cue">Slide one heel smoothly out without letting your lower back arch</string>
+    <string name="exercise_supine_heel_slide_core_setup">Lie on your back with both knees bent, feet flat, and core softly braced.</string>
+    <string name="exercise_supine_heel_slide_core_breathing">Exhale as your heel glides straight out. Inhale smoothly as it slides back.</string>
+    <string name="exercise_supine_heel_slide_core_phase_extend">Slide out</string>
+    <string name="exercise_supine_heel_slide_core_phase_hold">Hold flat</string>
+    <string name="exercise_supine_heel_slide_core_phase_return">Slide back</string>
+
+    <string name="exercise_supine_bent_knee_fallout_title">Bent-Knee Fallout</string>
+    <string name="exercise_supine_bent_knee_fallout_steady_cue">Lower one knee gently outward while keeping your pelvis completely level</string>
+    <string name="exercise_supine_bent_knee_fallout_setup">Lie on your back with knees bent, feet flat, and fingertips resting on hip bones.</string>
+    <string name="exercise_supine_bent_knee_fallout_breathing">Exhale as one knee opens gently out. Inhale smoothly back to upright.</string>
+    <string name="exercise_supine_bent_knee_fallout_phase_extend">Open knee</string>
+    <string name="exercise_supine_bent_knee_fallout_phase_hold">Pause level</string>
+    <string name="exercise_supine_bent_knee_fallout_phase_return">Return up</string>
+
+    <string name="exercise_pallof_press_standing_title">Standing Pallof Press</string>
+    <string name="exercise_pallof_press_standing_steady_cue">Press the band straight ahead and resist twisting toward the anchor</string>
+    <string name="exercise_pallof_press_standing_setup">Stand sideways to an anchored band holding it centered against your chest.</string>
+    <string name="exercise_pallof_press_standing_breathing">Exhale as arms press straight forward. Inhale smoothly back to your chest.</string>
+    <string name="exercise_pallof_press_standing_phase_extend">Press out</string>
+    <string name="exercise_pallof_press_standing_phase_hold">Resist twist</string>
+    <string name="exercise_pallof_press_standing_phase_return">Draw back</string>
+
+    <string name="exercise_pallof_press_overhead_title">Overhead Pallof Press</string>
+    <string name="exercise_pallof_press_overhead_steady_cue">Keep ribs calm and torso tall as you press the band smoothly overhead</string>
+    <string name="exercise_pallof_press_overhead_setup">Stand tall sideways to an anchored band with both hands centered at your chest.</string>
+    <string name="exercise_pallof_press_overhead_breathing">Exhale while pressing straight overhead. Inhale as hands lower to your chest.</string>
+    <string name="exercise_pallof_press_overhead_phase_extend">Press up</string>
+    <string name="exercise_pallof_press_overhead_phase_hold">Hold steady</string>
+    <string name="exercise_pallof_press_overhead_phase_return">Lower back</string>
+
+    <string name="exercise_suitcase_hold_title">Single-Arm Suitcase Hold</string>
+    <string name="exercise_suitcase_hold_steady_cue">Stand tall holding weight in one hand without leaning to either side</string>
+    <string name="exercise_suitcase_hold_setup">Stand upright with feet hip-width apart holding one weight smoothly at your side.</string>
+    <string name="exercise_suitcase_hold_breathing">Breathe calmly and evenly while keeping shoulders level and spine long.</string>
+    <string name="exercise_suitcase_hold_phase_extend">Brace tall</string>
+    <string name="exercise_suitcase_hold_phase_hold">Hold level</string>
+    <string name="exercise_suitcase_hold_phase_return">Relax</string>
+
+    <string name="exercise_farmers_hold_title">Two-Hand Farmer's Hold</string>
+    <string name="exercise_farmers_hold_steady_cue">Keep shoulders relaxed down and torso upright while holding steady</string>
+    <string name="exercise_farmers_hold_setup">Stand tall holding light weights evenly at both sides with gaze forward.</string>
+    <string name="exercise_farmers_hold_breathing">Take steady, unhurried breaths through your ribs while holding posture.</string>
+    <string name="exercise_farmers_hold_phase_extend">Stand tall</string>
+    <string name="exercise_farmers_hold_phase_hold">Hold steady</string>
+    <string name="exercise_farmers_hold_phase_return">Ease off</string>
+
+    <string name="exercise_half_kneeling_chop_title">Half-Kneeling Band Woodchop</string>
+    <string name="exercise_half_kneeling_chop_steady_cue">Pull the band diagonally across your torso while hips stay steady</string>
+    <string name="exercise_half_kneeling_chop_setup">Kneel tall in a half-kneeling stance gripping a high anchored band with both hands.</string>
+    <string name="exercise_half_kneeling_chop_breathing">Exhale as hands pull diagonally down across your body. Inhale smoothly back.</string>
+    <string name="exercise_half_kneeling_chop_phase_extend">Pull across</string>
+    <string name="exercise_half_kneeling_chop_phase_hold">Hold control</string>
+    <string name="exercise_half_kneeling_chop_phase_return">Return slowly</string>
+
+    <string name="exercise_hollow_body_tuck_title">Tucked Hollow Body Hold</string>
+    <string name="exercise_hollow_body_tuck_steady_cue">Press lower back gently into the mat with knees tucked and arms reaching</string>
+    <string name="exercise_hollow_body_tuck_setup">Lie on your back with knees bent, then prepare to tuck knees and lift shoulders slightly.</string>
+    <string name="exercise_hollow_body_tuck_breathing">Exhale into the hold and keep taking steady shallow breaths without straining.</string>
+    <string name="exercise_hollow_body_tuck_phase_extend">Tuck &amp; lift</string>
+    <string name="exercise_hollow_body_tuck_phase_hold">Hold steady</string>
+    <string name="exercise_hollow_body_tuck_phase_return">Lower softly</string>
 </resources>
