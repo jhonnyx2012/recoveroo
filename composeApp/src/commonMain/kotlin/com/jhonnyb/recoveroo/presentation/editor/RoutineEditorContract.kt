@@ -50,6 +50,14 @@ fun decodePickedExercisesResult(raw: String): PickedExercisesResult? =
     }
 
 @Immutable
+data class ExerciseVariantOptionUiModel(
+    val exerciseId: String,
+    val mediaKey: String,
+    val fallbackName: String,
+    val variantLabel: String?,
+)
+
+@Immutable
 data class EditableRoutineExerciseUiModel(
     val id: String,
     val exerciseId: String,
@@ -63,6 +71,7 @@ data class EditableRoutineExerciseUiModel(
     val repetitionPaceSeconds: Int,
     val practitionerNote: String = "",
     val mediaKey: String = "",
+    val familyId: String = exerciseId,
     val requiredEquipment: List<ExerciseEquipment> = emptyList(),
 )
 
@@ -80,7 +89,9 @@ data class ExerciseEditDraft(
     val repetitionPaceSeconds: Int,
     val practitionerNote: String,
     val mediaKey: String = "",
+    val familyId: String = exerciseId,
     val requiredEquipment: List<ExerciseEquipment> = emptyList(),
+    val availableVariants: List<ExerciseVariantOptionUiModel> = emptyList(),
 )
 
 @Immutable
@@ -178,6 +189,7 @@ sealed interface RoutineEditorIntent {
     ) : RoutineEditorIntent
     data class OpenExerciseEditor(val itemId: String) : RoutineEditorIntent
     data object DismissExerciseEditor : RoutineEditorIntent
+    data class SelectDraftVariation(val exerciseId: String) : RoutineEditorIntent
     data class AdjustDraftRepetitions(val delta: Int) : RoutineEditorIntent
     data class AdjustDraftSets(val delta: Int) : RoutineEditorIntent
     data class AdjustDraftHoldSeconds(val delta: Int) : RoutineEditorIntent

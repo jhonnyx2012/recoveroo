@@ -47,8 +47,9 @@ import com.jhonnyb.recoveroo.domain.model.BodyArea
 import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
 import com.jhonnyb.recoveroo.generated.resources.Res
 import com.jhonnyb.recoveroo.generated.resources.exercise_picker_add_action
-import com.jhonnyb.recoveroo.generated.resources.loading_exercise_library
 import com.jhonnyb.recoveroo.generated.resources.exercise_picker_added_action
+import com.jhonnyb.recoveroo.generated.resources.exercise_picker_added_count
+import com.jhonnyb.recoveroo.generated.resources.loading_exercise_library
 import com.jhonnyb.recoveroo.generated.resources.exercise_picker_clear_filters
 import com.jhonnyb.recoveroo.generated.resources.exercise_picker_clear_search
 import com.jhonnyb.recoveroo.generated.resources.exercise_picker_done
@@ -68,6 +69,7 @@ import com.jhonnyb.recoveroo.generated.resources.exercise_picker_sets_plural
 import com.jhonnyb.recoveroo.generated.resources.exercise_picker_sets_singular
 import com.jhonnyb.recoveroo.generated.resources.exercise_picker_subtitle
 import com.jhonnyb.recoveroo.generated.resources.exercise_picker_title
+import com.jhonnyb.recoveroo.generated.resources.exercise_picker_variations_count
 import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerIntent
 import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerState
 import com.jhonnyb.recoveroo.presentation.picker.ExercisePickerItemUiModel
@@ -86,6 +88,7 @@ import com.jhonnyb.recoveroo.ui.theme.LocalAdaptiveWindowLayout
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
 import com.jhonnyb.recoveroo.ui.theme.ProvideAdaptiveWindowLayout
 import com.jhonnyb.recoveroo.ui.theme.labelResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val PICKER_HEADER_KEY = "picker-header"
@@ -212,7 +215,7 @@ fun ExerciseLibraryPickerScreen(
             } else {
                 items(
                     items = state.exercises,
-                    key = { it.id },
+                    key = { it.familyId },
                     contentType = { "exercise-row" },
                 ) { exercise ->
                     ExerciseCatalogRow(
@@ -234,6 +237,9 @@ fun ExerciseLibraryPickerScreen(
         EditExerciseBottomSheet(
             draft = previewDraft,
             isAlreadyInRoutine = state.isPreviewingExerciseSelected,
+            onSelectVariant = { exerciseId ->
+                onIntent(ExerciseLibraryPickerIntent.SelectPreviewVariation(exerciseId))
+            },
             onAdjustRepetitions = { delta ->
                 onIntent(ExerciseLibraryPickerIntent.AdjustPreviewRepetitions(delta))
             },
@@ -457,15 +463,38 @@ private fun ExerciseCatalogRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    text = stringResource(Res.string.exercise_picker_preview_hint),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = palette.primary,
-                    maxLines = 1,
-                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(Res.string.exercise_picker_preview_hint),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = palette.primary,
+                        maxLines = 1,
+                    )
+                    if (exercise.variantCount > 1) {
+                        Text(
+                            text = pluralStringResource(
+                                Res.plurals.exercise_picker_variations_count,
+                                exercise.variantCount,
+                                exercise.variantCount,
+                            ),
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            color = palette.primary,
+                            maxLines = 1,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(9.dp))
+                                .background(palette.primarySoft)
+                                .border(1.dp, palette.border, RoundedCornerShape(9.dp))
+                                .padding(horizontal = 8.dp, vertical = 2.dp),
+                        )
+                    }
+                }
             }
             SelectionTogglePill(
                 isSelected = exercise.isSelected,
+                selectedVariantCount = exercise.selectedVariantCount,
                 onClick = onToggle,
             )
         }
@@ -475,6 +504,7 @@ private fun ExerciseCatalogRow(
 @Composable
 private fun SelectionTogglePill(
     isSelected: Boolean,
+    selectedVariantCount: Int,
     onClick: () -> Unit,
 ) {
     val palette = LocalAppPalette.current
@@ -500,13 +530,14 @@ private fun SelectionTogglePill(
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = stringResource(
-                if (isSelected) {
-                    Res.string.exercise_picker_added_action
-                } else {
-                    Res.string.exercise_picker_add_action
-                },
-            ),
+            text = when {
+                selectedVariantCount > 1 -> stringResource(
+                    Res.string.exercise_picker_added_count,
+                    selectedVariantCount,
+                )
+                isSelected -> stringResource(Res.string.exercise_picker_added_action)
+                else -> stringResource(Res.string.exercise_picker_add_action)
+            },
             style = MaterialTheme.typography.labelMedium.copy(
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
@@ -636,16 +667,19 @@ private fun ExerciseLibraryPickerScreenPreview() {
                             isSelected = true,
                         ),
                         ExercisePickerItemUiModel(
-                            id = "ex-pelvic-tilt",
-                            name = "Pelvic Tilt",
-                            bodyArea = BodyArea.LOWER_BACK,
-                            mediaKey = ExerciseMediaKeys.PELVIC_TILT,
+                            id = "ex-glute-bridge",
+                            name = "Glute Bridge",
+                            bodyArea = BodyArea.HIPS_GLUTES,
+                            mediaKey = ExerciseMediaKeys.GLUTE_BRIDGE,
                             isBilateral = false,
                             defaultMode = ExerciseExecutionMode.REPETITIONS,
-                            defaultRepetitions = 12,
-                            defaultSets = 2,
-                            defaultHoldSeconds = 0,
+                            defaultRepetitions = 6,
+                            defaultSets = 1,
+                            defaultHoldSeconds = 3,
                             isSelected = false,
+                            familyId = "fam-glute-bridge",
+                            variantCount = 2,
+                            selectedVariantCount = 0,
                         ),
                     ),
                 ),

@@ -21,6 +21,9 @@ data class ExercisePickerItemUiModel(
     val defaultRepetitionPaceSeconds: Float = 5.0f,
     val requiredEquipment: List<ExerciseEquipment> = emptyList(),
     val isSelected: Boolean,
+    val familyId: String = id,
+    val variantCount: Int = 1,
+    val selectedVariantCount: Int = if (isSelected) 1 else 0,
 )
 
 @Immutable
@@ -46,6 +49,7 @@ sealed interface ExerciseLibraryPickerIntent {
     data class ToggleExerciseSelection(val exerciseId: String) : ExerciseLibraryPickerIntent
     data class OpenExercisePreview(val exerciseId: String) : ExerciseLibraryPickerIntent
     data object DismissExercisePreview : ExerciseLibraryPickerIntent
+    data class SelectPreviewVariation(val exerciseId: String) : ExerciseLibraryPickerIntent
     data class AdjustPreviewRepetitions(val delta: Int) : ExerciseLibraryPickerIntent
     data class AdjustPreviewSets(val delta: Int) : ExerciseLibraryPickerIntent
     data class AdjustPreviewHoldSeconds(val delta: Int) : ExerciseLibraryPickerIntent

@@ -73,13 +73,14 @@ import com.jhonnyb.recoveroo.generated.resources.exercise_preview_add_action
 import com.jhonnyb.recoveroo.generated.resources.exercise_preview_breathing_label
 import com.jhonnyb.recoveroo.generated.resources.exercise_preview_setup_label
 import com.jhonnyb.recoveroo.presentation.editor.ExerciseEditDraft
+import com.jhonnyb.recoveroo.presentation.editor.ExerciseVariantOptionUiModel
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorState
-import com.jhonnyb.recoveroo.ui.animation.ExerciseChoreographyCatalog
 import com.jhonnyb.recoveroo.ui.animation.ExerciseCopyCatalog
 import com.jhonnyb.recoveroo.ui.animation.ExerciseMediaKeys
 import com.jhonnyb.recoveroo.ui.animation.localizedExerciseTitle
 import com.jhonnyb.recoveroo.ui.components.CompactFormMaxContentWidth
 import com.jhonnyb.recoveroo.ui.components.ExerciseAnimationStage
+import com.jhonnyb.recoveroo.ui.components.ExerciseVariationChipRow
 import com.jhonnyb.recoveroo.ui.components.RecoverooDestructiveButton
 import com.jhonnyb.recoveroo.ui.components.RecoverooModalBottomSheet
 import com.jhonnyb.recoveroo.ui.components.RecoverooPrimaryButton
@@ -99,6 +100,7 @@ private const val MAX_PREVIEW_CYCLE_MS = 6_500
 fun EditExerciseBottomSheet(
     draft: ExerciseEditDraft,
     isAlreadyInRoutine: Boolean,
+    onSelectVariant: (String) -> Unit = {},
     onAdjustRepetitions: (Int) -> Unit,
     onAdjustSets: (Int) -> Unit,
     onAdjustHoldSeconds: (Int) -> Unit,
@@ -114,6 +116,7 @@ fun EditExerciseBottomSheet(
         EditExerciseSheetContent(
             draft = draft,
             isAlreadyInRoutine = isAlreadyInRoutine,
+            onSelectVariant = onSelectVariant,
             onAdjustRepetitions = onAdjustRepetitions,
             onAdjustSets = onAdjustSets,
             onAdjustHoldSeconds = onAdjustHoldSeconds,
@@ -130,6 +133,7 @@ fun EditExerciseBottomSheet(
 internal fun EditExerciseSheetContent(
     draft: ExerciseEditDraft,
     isAlreadyInRoutine: Boolean = true,
+    onSelectVariant: (String) -> Unit = {},
     onAdjustRepetitions: (Int) -> Unit = {},
     onAdjustSets: (Int) -> Unit = {},
     onAdjustHoldSeconds: (Int) -> Unit = {},
@@ -168,6 +172,14 @@ internal fun EditExerciseSheetContent(
                 )
                 if (draft.mediaKey.isNotBlank()) {
                     ExerciseAnimationPreviewCard(draft = draft)
+                }
+                if (draft.availableVariants.size > 1) {
+                    ExerciseVariationChipRow(
+                        selectedExerciseId = draft.exerciseId,
+                        variants = draft.availableVariants,
+                        onSelectVariant = onSelectVariant,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
                 if (requiredEquipment.isNotEmpty()) {
                     RoutineEquipmentRow(
@@ -608,18 +620,33 @@ private fun EditExerciseBottomSheetPreview() {
             EditExerciseSheetContent(
                 draft = ExerciseEditDraft(
                     itemId = "preview-1",
-                    exerciseId = "ex-bird-dog",
-                    name = "Bird Dog",
-                    bodyArea = BodyArea.CORE,
-                    isBilateral = true,
+                    exerciseId = "ex-glute-bridge",
+                    name = "Glute Bridge",
+                    bodyArea = BodyArea.HIPS_GLUTES,
+                    isBilateral = false,
                     mode = ExerciseExecutionMode.REPETITIONS,
-                    targetRepetitions = 8,
+                    targetRepetitions = 6,
                     sets = 1,
                     holdSeconds = 3,
-                    repetitionPaceSeconds = 4,
-                    practitionerNote = "Keep hips level. Stop if lower back pinches.",
-                    mediaKey = ExerciseMediaKeys.BIRD_DOG,
+                    repetitionPaceSeconds = 6,
+                    practitionerNote = "Press gently through heels.",
+                    mediaKey = ExerciseMediaKeys.GLUTE_BRIDGE,
+                    familyId = "fam-glute-bridge",
                     requiredEquipment = listOf(ExerciseEquipment.FLOOR_MAT),
+                    availableVariants = listOf(
+                        ExerciseVariantOptionUiModel(
+                            exerciseId = "ex-glute-bridge",
+                            mediaKey = ExerciseMediaKeys.GLUTE_BRIDGE,
+                            fallbackName = "Glute Bridge",
+                            variantLabel = "Standard",
+                        ),
+                        ExerciseVariantOptionUiModel(
+                            exerciseId = "ex-hamstring-bridge",
+                            mediaKey = ExerciseMediaKeys.HAMSTRING_BRIDGE,
+                            fallbackName = "Hamstring Bridge",
+                            variantLabel = "Hamstring",
+                        ),
+                    ),
                 ),
                 isAlreadyInRoutine = true,
             )

@@ -87,6 +87,7 @@ import org.jetbrains.compose.resources.stringResource
 private const val EDITOR_TOP_BAR_KEY = "editor-top-bar"
 private const val EDITOR_NAME_KEY = "editor-name"
 private const val EDITOR_SCHEDULE_KEY = "editor-schedule"
+private const val EDITOR_EQUIPMENT_KEY = "editor-equipment"
 private const val EDITOR_EXERCISES_HEADING_KEY = "editor-exercises-heading"
 private const val EDITOR_EXERCISES_EMPTY_KEY = "editor-exercises-empty"
 private const val EDITOR_FOOTER_KEY = "editor-footer"
@@ -106,6 +107,9 @@ fun RoutineEditorScreen(
         EditExerciseBottomSheet(
             draft = draft,
             isAlreadyInRoutine = true,
+            onSelectVariant = { exerciseId ->
+                onIntent(RoutineEditorIntent.SelectDraftVariation(exerciseId))
+            },
             onAdjustRepetitions = { delta -> onIntent(RoutineEditorIntent.AdjustDraftRepetitions(delta)) },
             onAdjustSets = { delta -> onIntent(RoutineEditorIntent.AdjustDraftSets(delta)) },
             onAdjustHoldSeconds = { delta -> onIntent(RoutineEditorIntent.AdjustDraftHoldSeconds(delta)) },
@@ -324,6 +328,17 @@ private fun RoutineEditorSingleColumnLayout(
                     .widthIn(max = maxColumnWidth)
                     .fillMaxWidth(),
             )
+        }
+
+        if (state.requiredEquipment.isNotEmpty()) {
+            item(key = EDITOR_EQUIPMENT_KEY, contentType = "equipment") {
+                RoutineEquipmentRow(
+                    equipment = state.requiredEquipment,
+                    modifier = Modifier
+                        .widthIn(max = maxColumnWidth)
+                        .fillMaxWidth(),
+                )
+            }
         }
 
         item(key = EDITOR_EXERCISES_HEADING_KEY, contentType = "section-heading") {

@@ -5,11 +5,15 @@ import androidx.lifecycle.viewModelScope
 import com.jhonnyb.recoveroo.domain.model.BodyArea
 import com.jhonnyb.recoveroo.domain.model.Exercise
 import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
+import com.jhonnyb.recoveroo.domain.model.ExerciseFamily
+import com.jhonnyb.recoveroo.domain.model.groupIntoExerciseFamilies
 import com.jhonnyb.recoveroo.domain.repository.ExerciseCatalogRepository
 import com.jhonnyb.recoveroo.presentation.editor.ExerciseEditDraft
+import com.jhonnyb.recoveroo.presentation.editor.ExerciseVariantOptionUiModel
 import com.jhonnyb.recoveroo.presentation.editor.PickedExerciseConfiguration
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorState
 import com.jhonnyb.recoveroo.ui.animation.ExerciseCopyCatalog
+import com.jhonnyb.recoveroo.ui.animation.resolveVariantLabelResource
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,10 +34,17 @@ class ExerciseLibraryPickerViewModel(
             runCatching { getString(copy.title) }.getOrNull()
         }
     },
+    private val localizedVariantLabelResolver: suspend (String) -> String? = { rawLabel ->
+        resolveVariantLabelResource(rawLabel)?.let { resource ->
+            runCatching { getString(resource) }.getOrNull()
+        } ?: rawLabel
+    },
 ) : ViewModel() {
 
     private var allExercises: List<Exercise> = emptyList()
+    private var exerciseFamilies: List<ExerciseFamily> = emptyList()
     private var localizedTitlesByExerciseId: Map<String, String> = emptyMap()
+    private var localizedVariantLabelsByExerciseId: Map<String, String> = emptyMap()
     private val configurationsByExerciseId: MutableMap<String, PickedExerciseConfiguration> =
         initialConfigurations.associateBy { it.exerciseId }.toMutableMap()
 
@@ -50,8 +61,17 @@ class ExerciseLibraryPickerViewModel(
     init {
         viewModelScope.launch {
             allExercises = exerciseCatalogRepository.getAllExercises()
+            exerciseFamilies = groupIntoExerciseFamilies(allExercises)
             localizedTitlesByExerciseId = allExercises.mapNotNull { exercise ->
                 localizedTitleResolver(exercise.mediaKey)
+                    ?.trim()
+                    ?.takeIf { it.isNotEmpty() }
+                    ?.let { resolved -> exercise.id to resolved }
+            }.toMap()
+            localizedVariantLabelsByExerciseId = allExercises.mapNotNull { exercise ->
+                val rawLabel = exercise.variantLabel?.trim()?.takeIf { it.isNotEmpty() }
+                    ?: return@mapNotNull null
+                localizedVariantLabelResolver(rawLabel)
                     ?.trim()
                     ?.takeIf { it.isNotEmpty() }
                     ?.let { resolved -> exercise.id to resolved }
@@ -104,6 +124,10 @@ class ExerciseLibraryPickerViewModel(
                         isPreviewingExerciseSelected = false,
                     )
                 }
+            }
+
+            is ExerciseLibraryPickerIntent.SelectPreviewVariation -> {
+                handleSelectPreviewVariation(intent.exerciseId)
             }
 
             is ExerciseLibraryPickerIntent.AdjustPreviewRepetitions -> {
@@ -226,33 +250,72 @@ class ExerciseLibraryPickerViewModel(
 
     private fun handleOpenPreview(exerciseId: String) {
         val targetExercise = allExercises.firstOrNull { it.id == exerciseId } ?: return
-        val existingConfig = configurationsByExerciseId[exerciseId]
+        val draft = buildPreviewDraft(targetExercise = targetExercise, fallbackNote = "")
+        mutableState.update { currentState ->
+            currentState.copy(
+                previewingExerciseDraft = draft,
+                isPreviewingExerciseSelected = exerciseId in currentState.selectedExerciseIds,
+            )
+        }
+    }
+
+    private fun handleSelectPreviewVariation(targetExerciseId: String) {
+        val currentDraft = mutableState.value.previewingExerciseDraft ?: return
+        if (currentDraft.exerciseId == targetExerciseId) return
+        val targetExercise = allExercises.firstOrNull {
+            it.id == targetExerciseId && it.familyId == currentDraft.familyId
+        } ?: return
+        val updatedDraft = buildPreviewDraft(
+            targetExercise = targetExercise,
+            fallbackNote = currentDraft.practitionerNote,
+        )
+        mutableState.update { currentState ->
+            currentState.copy(
+                previewingExerciseDraft = updatedDraft,
+                isPreviewingExerciseSelected = targetExerciseId in currentState.selectedExerciseIds,
+            )
+        }
+    }
+
+    private fun buildPreviewDraft(
+        targetExercise: Exercise,
+        fallbackNote: String,
+    ): ExerciseEditDraft {
+        val existingConfig = configurationsByExerciseId[targetExercise.id]
         val defaultPace = targetExercise.defaultRepetitionPaceSeconds
             .roundToInt()
             .coerceIn(
                 RoutineEditorState.MIN_REPETITION_PACE_SECONDS,
                 RoutineEditorState.MAX_REPETITION_PACE_SECONDS,
             )
-        mutableState.update { currentState ->
-            currentState.copy(
-                previewingExerciseDraft = ExerciseEditDraft(
-                    itemId = targetExercise.id,
-                    exerciseId = targetExercise.id,
-                    name = targetExercise.name,
-                    bodyArea = targetExercise.bodyArea,
-                    isBilateral = targetExercise.isBilateral,
-                    mode = targetExercise.defaultMode,
-                    targetRepetitions = existingConfig?.targetRepetitions ?: targetExercise.defaultRepetitions,
-                    sets = existingConfig?.sets ?: targetExercise.defaultSets,
-                    holdSeconds = existingConfig?.holdSeconds ?: targetExercise.defaultHoldSeconds,
-                    repetitionPaceSeconds = existingConfig?.repetitionPaceSeconds ?: defaultPace,
-                    practitionerNote = existingConfig?.practitionerNote.orEmpty(),
-                    mediaKey = targetExercise.mediaKey,
-                    requiredEquipment = targetExercise.requiredEquipment,
-                ),
-                isPreviewingExerciseSelected = exerciseId in currentState.selectedExerciseIds,
-            )
-        }
+        val familyVariants = exerciseFamilies
+            .firstOrNull { it.familyId == targetExercise.familyId }
+            ?.variants
+            ?: listOf(targetExercise)
+        return ExerciseEditDraft(
+            itemId = targetExercise.id,
+            exerciseId = targetExercise.id,
+            name = targetExercise.name,
+            bodyArea = targetExercise.bodyArea,
+            isBilateral = targetExercise.isBilateral,
+            mode = targetExercise.defaultMode,
+            targetRepetitions = existingConfig?.targetRepetitions ?: targetExercise.defaultRepetitions,
+            sets = existingConfig?.sets ?: targetExercise.defaultSets,
+            holdSeconds = existingConfig?.holdSeconds ?: targetExercise.defaultHoldSeconds,
+            repetitionPaceSeconds = existingConfig?.repetitionPaceSeconds ?: defaultPace,
+            practitionerNote = existingConfig?.practitionerNote ?: fallbackNote,
+            mediaKey = targetExercise.mediaKey,
+            familyId = targetExercise.familyId,
+            requiredEquipment = targetExercise.requiredEquipment,
+            availableVariants = familyVariants.map { variant ->
+                ExerciseVariantOptionUiModel(
+                    exerciseId = variant.id,
+                    mediaKey = variant.mediaKey,
+                    fallbackName = variant.name,
+                    variantLabel = variant.variantLabel,
+                )
+            },
+        )
     }
 
     private fun handleSavePreviewDraft() {
@@ -316,25 +379,67 @@ class ExerciseLibraryPickerViewModel(
     ): List<ExercisePickerItemUiModel> {
         val normalizedQuery = normalizeForSearch(searchQuery)
         val selectedIdSet = selectedExerciseIds.toSet()
-        return allExercises
-            .asSequence()
-            .filter { exercise ->
-                selectedBodyArea == null || exercise.bodyArea == selectedBodyArea
+        return exerciseFamilies.mapNotNull { family ->
+            val areaVariants = if (selectedBodyArea == null) {
+                family.variants
+            } else {
+                family.variants.filter { it.bodyArea == selectedBodyArea }
             }
-            .filter { exercise ->
-                if (normalizedQuery.isEmpty()) return@filter true
-                val localizedTitle = localizedTitlesByExerciseId[exercise.id].orEmpty()
-                normalizeForSearch(exercise.name).contains(normalizedQuery) ||
-                    normalizeForSearch(localizedTitle).contains(normalizedQuery) ||
-                    normalizeForSearch(exercise.bodyArea.searchableLabel()).contains(normalizedQuery)
+            if (areaVariants.isEmpty()) return@mapNotNull null
+
+            val matchingVariants = if (normalizedQuery.isEmpty()) {
+                areaVariants
+            } else {
+                areaVariants.filter { variant ->
+                    matchesExerciseText(variant, normalizedQuery) ||
+                        normalizeForSearch(variant.bodyArea.searchableLabel()).contains(normalizedQuery)
+                }
             }
-            .map { exercise ->
-                exercise.toPickerItemUiModel(isSelected = exercise.id in selectedIdSet)
+            if (matchingVariants.isEmpty()) return@mapNotNull null
+
+            val focusedExercise = if (normalizedQuery.isNotEmpty()) {
+                val textMatches = matchingVariants.filter { variant ->
+                    matchesExerciseText(variant, normalizedQuery)
+                }
+                val defaultMatchesText = matchesExerciseText(family.defaultVariant, normalizedQuery)
+                textMatches.firstOrNull { !it.isDefaultFamilyVariant }
+                    ?.takeIf { !defaultMatchesText }
+                    ?: textMatches.firstOrNull()
+                    ?: matchingVariants.firstOrNull { it.id in selectedIdSet }
+                    ?: matchingVariants.first()
+            } else {
+                matchingVariants.firstOrNull { it.id in selectedIdSet }
+                    ?: matchingVariants.firstOrNull { it.isDefaultFamilyVariant }
+                    ?: matchingVariants.first()
             }
-            .toList()
+
+            val selectedVariantCount = family.variants.count { it.id in selectedIdSet }
+            focusedExercise.toPickerItemUiModel(
+                familyId = family.familyId,
+                variantCount = family.variants.size,
+                selectedVariantCount = selectedVariantCount,
+            )
+        }
     }
 
-    private fun Exercise.toPickerItemUiModel(isSelected: Boolean): ExercisePickerItemUiModel {
+    private fun matchesExerciseText(
+        exercise: Exercise,
+        normalizedQuery: String,
+    ): Boolean {
+        val localizedTitle = localizedTitlesByExerciseId[exercise.id].orEmpty()
+        val rawVariant = exercise.variantLabel.orEmpty()
+        val localizedVariant = localizedVariantLabelsByExerciseId[exercise.id].orEmpty()
+        return normalizeForSearch(exercise.name).contains(normalizedQuery) ||
+            normalizeForSearch(localizedTitle).contains(normalizedQuery) ||
+            normalizeForSearch(rawVariant).contains(normalizedQuery) ||
+            normalizeForSearch(localizedVariant).contains(normalizedQuery)
+    }
+
+    private fun Exercise.toPickerItemUiModel(
+        familyId: String,
+        variantCount: Int,
+        selectedVariantCount: Int,
+    ): ExercisePickerItemUiModel {
         val customConfig = configurationsByExerciseId[id]
         return ExercisePickerItemUiModel(
             id = id,
@@ -349,7 +454,10 @@ class ExerciseLibraryPickerViewModel(
             defaultRepetitionPaceSeconds = customConfig?.repetitionPaceSeconds?.toFloat()
                 ?: defaultRepetitionPaceSeconds,
             requiredEquipment = requiredEquipment,
-            isSelected = isSelected,
+            isSelected = selectedVariantCount > 0,
+            familyId = familyId,
+            variantCount = variantCount,
+            selectedVariantCount = selectedVariantCount,
         )
     }
 

@@ -2,6 +2,7 @@ package com.jhonnyb.recoveroo.presentation.editor
 
 import com.jhonnyb.recoveroo.domain.model.BodyArea
 import com.jhonnyb.recoveroo.domain.model.Exercise
+import com.jhonnyb.recoveroo.domain.model.ExerciseEquipment
 import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
 import com.jhonnyb.recoveroo.domain.model.Routine
 import com.jhonnyb.recoveroo.domain.model.RoutineExercise
@@ -341,22 +342,167 @@ class RoutineEditorViewModelTest {
         assertEquals(RoutineEditorState.MAX_ROUTINE_NAME_LENGTH, viewModel.state.value.routineName.length)
     }
 
+    @Test
+    fun switchingVariationInEditorLiveUpdatesPreviewEquipmentAndPersistsNewExerciseId() = runTest {
+        val twoLegHinge = sampleExercise(
+            id = "ex-deadlift-hip-hinge",
+            name = "Hip Hinge (Deadlift)",
+            bodyArea = BodyArea.HIPS_GLUTES,
+            mediaKey = "deadlift_hip_hinge",
+            isBilateral = false,
+            defaultRepetitions = 6,
+            defaultSets = 1,
+            familyId = "fam-hip-hinge",
+            variantLabel = "Two-Leg",
+            isDefaultFamilyVariant = true,
+            requiredEquipment = listOf(ExerciseEquipment.DUMBBELLS),
+        )
+        val singleLegHinge = sampleExercise(
+            id = "ex-single-leg-hip-hinge",
+            name = "Single-Leg Hip Hinge",
+            bodyArea = BodyArea.HIPS_GLUTES,
+            mediaKey = "single_leg_hip_hinge",
+            isBilateral = true,
+            defaultRepetitions = 5,
+            defaultSets = 1,
+            familyId = "fam-hip-hinge",
+            variantLabel = "Single-Leg",
+            isDefaultFamilyVariant = false,
+            requiredEquipment = listOf(ExerciseEquipment.FLOOR_MAT),
+        )
+        val familyCatalog = listOf(twoLegHinge, singleLegHinge)
+        val routineRepository = FakeRoutineRepository(exercisesById = familyCatalog.associateBy { it.id })
+        val viewModel = RoutineEditorViewModel(
+            routineRepository = routineRepository,
+            exerciseCatalogRepository = FakeExerciseCatalogRepository(familyCatalog),
+            routineId = null,
+            currentTimeMillisProvider = { 9_000L },
+        )
+
+        viewModel.onIntent(
+            RoutineEditorIntent.ApplyPickedExercises(
+                selectedExerciseIds = listOf("ex-deadlift-hip-hinge"),
+                configurations = listOf(
+                    PickedExerciseConfiguration(
+                        exerciseId = "ex-deadlift-hip-hinge",
+                        targetRepetitions = 10,
+                        sets = 3,
+                        holdSeconds = 2,
+                        repetitionPaceSeconds = 5,
+                        practitionerNote = "Keep spine neutral",
+                    ),
+                ),
+            ),
+        )
+        assertEquals(listOf(ExerciseEquipment.DUMBBELLS), viewModel.state.value.requiredEquipment)
+
+        val itemId = viewModel.state.value.exercises.single().id
+        viewModel.onIntent(RoutineEditorIntent.OpenExerciseEditor(itemId))
+        val openedDraft = viewModel.state.value.editingExerciseDraft
+        assertNotNull(openedDraft)
+        assertEquals(
+            listOf("ex-deadlift-hip-hinge", "ex-single-leg-hip-hinge"),
+            openedDraft.availableVariants.map { it.exerciseId },
+        )
+
+        // Switching within same mode (REPETITIONS) updates exercise, animation & equipment while keeping dosage + note
+        viewModel.onIntent(RoutineEditorIntent.SelectDraftVariation("ex-single-leg-hip-hinge"))
+        val switchedDraft = viewModel.state.value.editingExerciseDraft
+        assertNotNull(switchedDraft)
+        assertEquals("ex-single-leg-hip-hinge", switchedDraft.exerciseId)
+        assertEquals("single_leg_hip_hinge", switchedDraft.mediaKey)
+        assertTrue(switchedDraft.isBilateral)
+        assertEquals(listOf(ExerciseEquipment.FLOOR_MAT), switchedDraft.requiredEquipment)
+        assertEquals(10, switchedDraft.targetRepetitions)
+        assertEquals(3, switchedDraft.sets)
+        assertEquals("Keep spine neutral", switchedDraft.practitionerNote)
+
+        viewModel.onIntent(RoutineEditorIntent.SaveExerciseDraft)
+        assertEquals("ex-single-leg-hip-hinge", viewModel.state.value.exercises.single().exerciseId)
+        assertEquals(listOf(ExerciseEquipment.FLOOR_MAT), viewModel.state.value.requiredEquipment)
+
+        viewModel.onIntent(RoutineEditorIntent.SaveRoutine())
+        val persisted = routineRepository.getRoutineById("routine-9000")
+        assertNotNull(persisted)
+        assertEquals(listOf("ex-single-leg-hip-hinge"), persisted.exercises.map { it.exercise.id })
+        assertEquals(10, persisted.exercises.single().routineExercise.targetRepetitions)
+        assertEquals("Keep spine neutral", persisted.exercises.single().routineExercise.practitionerNote)
+    }
+
+    @Test
+    fun switchingVariationAcrossExecutionModesAdoptsTargetModeDefaultsAndPreservesNote() = runTest {
+        val dynamicPlank = sampleExercise(
+            id = "ex-plank-reps",
+            name = "Plank Shoulder Taps",
+            bodyArea = BodyArea.CORE,
+            mediaKey = "plank_taps",
+            defaultMode = ExerciseExecutionMode.REPETITIONS,
+            defaultRepetitions = 10,
+            defaultSets = 2,
+            defaultHoldSeconds = 1,
+            familyId = "fam-plank",
+            variantLabel = "Dynamic",
+            isDefaultFamilyVariant = true,
+            requiredEquipment = listOf(ExerciseEquipment.FLOOR_MAT),
+        )
+        val holdPlank = sampleExercise(
+            id = "ex-plank-hold",
+            name = "Forearm Plank",
+            bodyArea = BodyArea.CORE,
+            mediaKey = "forearm_plank",
+            defaultMode = ExerciseExecutionMode.TIMED_HOLD,
+            defaultRepetitions = 1,
+            defaultSets = 1,
+            defaultHoldSeconds = 30,
+            defaultRepetitionPaceSeconds = 34.0f,
+            familyId = "fam-plank",
+            variantLabel = "Hold",
+            isDefaultFamilyVariant = false,
+            requiredEquipment = listOf(ExerciseEquipment.FLOOR_MAT),
+        )
+        val familyCatalog = listOf(dynamicPlank, holdPlank)
+        val viewModel = RoutineEditorViewModel(
+            routineRepository = FakeRoutineRepository(exercisesById = familyCatalog.associateBy { it.id }),
+            exerciseCatalogRepository = FakeExerciseCatalogRepository(familyCatalog),
+            routineId = null,
+        )
+
+        viewModel.onIntent(RoutineEditorIntent.ApplyPickedExercises(listOf("ex-plank-reps")))
+        val itemId = viewModel.state.value.exercises.single().id
+        viewModel.onIntent(RoutineEditorIntent.OpenExerciseEditor(itemId))
+        viewModel.onIntent(RoutineEditorIntent.UpdateDraftPractitionerNote("Stop on pinch"))
+        viewModel.onIntent(RoutineEditorIntent.SelectDraftVariation("ex-plank-hold"))
+
+        val draft = viewModel.state.value.editingExerciseDraft
+        assertNotNull(draft)
+        assertEquals(ExerciseExecutionMode.TIMED_HOLD, draft.mode)
+        assertEquals(1, draft.targetRepetitions)
+        assertEquals(1, draft.sets)
+        assertEquals(30, draft.holdSeconds)
+        assertEquals("Stop on pinch", draft.practitionerNote)
+    }
+
     private fun sampleExercise(
         id: String,
         name: String,
         bodyArea: BodyArea,
+        mediaKey: String = "cat_cow",
         isBilateral: Boolean = false,
         defaultMode: ExerciseExecutionMode = ExerciseExecutionMode.REPETITIONS,
         defaultRepetitions: Int = 8,
         defaultSets: Int = 2,
         defaultHoldSeconds: Int = 3,
         defaultRepetitionPaceSeconds: Float = 5.0f,
+        familyId: String = id,
+        variantLabel: String? = null,
+        isDefaultFamilyVariant: Boolean = true,
+        requiredEquipment: List<ExerciseEquipment> = emptyList(),
     ): Exercise = Exercise(
         id = id,
         name = name,
         bodyArea = bodyArea,
-        mediaKey = "cat_cow",
-        audioCueKey = "cue_cat_cow",
+        mediaKey = mediaKey,
+        audioCueKey = "cue_$mediaKey",
         isBilateral = isBilateral,
         defaultMode = defaultMode,
         defaultRepetitions = defaultRepetitions,
@@ -364,5 +510,9 @@ class RoutineEditorViewModelTest {
         defaultHoldSeconds = defaultHoldSeconds,
         defaultRepetitionPaceSeconds = defaultRepetitionPaceSeconds,
         cues = emptyList(),
+        familyId = familyId,
+        variantLabel = variantLabel,
+        isDefaultFamilyVariant = isDefaultFamilyVariant,
+        requiredEquipment = requiredEquipment,
     )
 }

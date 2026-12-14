@@ -33,6 +33,7 @@ class RoutineEditorViewModel(
 
     private var existingCreatedAtEpochMilliseconds: Long? = null
     private var nextLocalExerciseCounter: Int = 0
+    private val familyVariantsCache: MutableMap<String, List<Exercise>> = mutableMapOf()
 
     private val mutableState = MutableStateFlow(
         RoutineEditorState(
@@ -104,6 +105,10 @@ class RoutineEditorViewModel(
 
             RoutineEditorIntent.DismissExerciseEditor -> {
                 mutableState.update { it.copy(editingExerciseDraft = null) }
+            }
+
+            is RoutineEditorIntent.SelectDraftVariation -> {
+                handleSelectDraftVariation(intent.exerciseId)
             }
 
             is RoutineEditorIntent.AdjustDraftRepetitions -> {
@@ -270,6 +275,7 @@ class RoutineEditorViewModel(
 
     private fun handleOpenExerciseEditor(itemId: String) {
         val target = mutableState.value.exercises.firstOrNull { it.id == itemId } ?: return
+        val cachedVariants = familyVariantsCache[target.familyId].orEmpty()
         mutableState.update {
             it.copy(
                 editingExerciseDraft = ExerciseEditDraft(
@@ -285,7 +291,94 @@ class RoutineEditorViewModel(
                     repetitionPaceSeconds = target.repetitionPaceSeconds,
                     practitionerNote = target.practitionerNote,
                     mediaKey = target.mediaKey,
+                    familyId = target.familyId,
                     requiredEquipment = target.requiredEquipment,
+                    availableVariants = cachedVariants.toVariantOptionUiModels(),
+                ),
+            )
+        }
+        if (target.familyId !in familyVariantsCache) {
+            viewModelScope.launch {
+                val loadedVariants = exerciseCatalogRepository.getExercisesByFamilyId(target.familyId)
+                familyVariantsCache[target.familyId] = loadedVariants
+                val optionModels = loadedVariants.toVariantOptionUiModels()
+                mutableState.update { currentState ->
+                    val currentDraft = currentState.editingExerciseDraft
+                    if (currentDraft != null && currentDraft.itemId == target.id && currentDraft.familyId == target.familyId) {
+                        currentState.copy(
+                            editingExerciseDraft = currentDraft.copy(availableVariants = optionModels),
+                        )
+                    } else {
+                        currentState
+                    }
+                }
+            }
+        }
+    }
+
+    private fun handleSelectDraftVariation(targetExerciseId: String) {
+        val currentDraft = mutableState.value.editingExerciseDraft ?: return
+        if (currentDraft.exerciseId == targetExerciseId) return
+        val targetExercise = familyVariantsCache[currentDraft.familyId]
+            ?.firstOrNull { it.id == targetExerciseId }
+            ?: return
+
+        val modeChanged = targetExercise.defaultMode != currentDraft.mode
+        val defaultPace = targetExercise.defaultRepetitionPaceSeconds
+            .roundToInt()
+            .coerceIn(
+                RoutineEditorState.MIN_REPETITION_PACE_SECONDS,
+                RoutineEditorState.MAX_REPETITION_PACE_SECONDS,
+            )
+        val minHold = if (targetExercise.defaultMode == ExerciseExecutionMode.TIMED_HOLD) {
+            RoutineEditorState.MIN_TIMED_HOLD_SECONDS
+        } else {
+            RoutineEditorState.MIN_PEAK_HOLD_SECONDS
+        }
+        val maxHold = if (targetExercise.defaultMode == ExerciseExecutionMode.TIMED_HOLD) {
+            RoutineEditorState.MAX_TIMED_HOLD_SECONDS
+        } else {
+            RoutineEditorState.MAX_PEAK_HOLD_SECONDS
+        }
+
+        mutableState.update { currentState ->
+            val draft = currentState.editingExerciseDraft ?: return@update currentState
+            if (draft.itemId != currentDraft.itemId) return@update currentState
+            currentState.copy(
+                editingExerciseDraft = draft.copy(
+                    exerciseId = targetExercise.id,
+                    name = targetExercise.name,
+                    bodyArea = targetExercise.bodyArea,
+                    isBilateral = targetExercise.isBilateral,
+                    mode = targetExercise.defaultMode,
+                    targetRepetitions = if (modeChanged) {
+                        targetExercise.defaultRepetitions.coerceIn(
+                            RoutineEditorState.MIN_REPETITIONS,
+                            RoutineEditorState.MAX_REPETITIONS,
+                        )
+                    } else {
+                        draft.targetRepetitions
+                    },
+                    sets = if (modeChanged) {
+                        targetExercise.defaultSets.coerceIn(
+                            RoutineEditorState.MIN_SETS,
+                            RoutineEditorState.MAX_SETS,
+                        )
+                    } else {
+                        draft.sets
+                    },
+                    holdSeconds = if (modeChanged) {
+                        targetExercise.defaultHoldSeconds.coerceIn(minHold, maxHold)
+                    } else {
+                        draft.holdSeconds.coerceIn(minHold, maxHold)
+                    },
+                    repetitionPaceSeconds = if (modeChanged) {
+                        defaultPace
+                    } else {
+                        draft.repetitionPaceSeconds
+                    },
+                    mediaKey = targetExercise.mediaKey,
+                    requiredEquipment = targetExercise.requiredEquipment,
                 ),
             )
         }
@@ -297,11 +390,19 @@ class RoutineEditorViewModel(
             val updatedExercises = currentState.exercises.map { item ->
                 if (item.id == draft.itemId) {
                     item.copy(
+                        exerciseId = draft.exerciseId,
+                        name = draft.name,
+                        bodyArea = draft.bodyArea,
+                        isBilateral = draft.isBilateral,
+                        mode = draft.mode,
                         targetRepetitions = draft.targetRepetitions,
                         sets = draft.sets,
                         holdSeconds = draft.holdSeconds,
                         repetitionPaceSeconds = draft.repetitionPaceSeconds,
                         practitionerNote = draft.practitionerNote.trim(),
+                        mediaKey = draft.mediaKey,
+                        familyId = draft.familyId,
+                        requiredEquipment = draft.requiredEquipment,
                     )
                 } else {
                     item
@@ -424,6 +525,7 @@ class RoutineEditorViewModel(
                 ),
             practitionerNote = routineExercise.practitionerNote.orEmpty(),
             mediaKey = exercise.mediaKey,
+            familyId = exercise.familyId,
             requiredEquipment = exercise.requiredEquipment,
         )
 
@@ -446,7 +548,18 @@ class RoutineEditorViewModel(
                     RoutineEditorState.MAX_REPETITION_PACE_SECONDS,
                 ),
             mediaKey = mediaKey,
+            familyId = familyId,
             requiredEquipment = requiredEquipment,
         )
     }
+
+    private fun List<Exercise>.toVariantOptionUiModels(): List<ExerciseVariantOptionUiModel> =
+        map { variant ->
+            ExerciseVariantOptionUiModel(
+                exerciseId = variant.id,
+                mediaKey = variant.mediaKey,
+                fallbackName = variant.name,
+                variantLabel = variant.variantLabel,
+            )
+        }
 }

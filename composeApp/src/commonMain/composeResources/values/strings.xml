@@ -515,7 +515,20 @@
     <string name="body_area_elbow_wrist_hand">Elbow &amp; Wrist</string>
     <string name="exercise_picker_add_action">+ Add</string>
     <string name="exercise_picker_added_action">✓ Added</string>
+    <string name="exercise_picker_added_count">✓ %1$d Added</string>
     <string name="exercise_picker_preview_hint">Tap to preview</string>
+    <plurals name="exercise_picker_variations_count">
+        <item quantity="one">%1$d variation</item>
+        <item quantity="other">%1$d variations</item>
+    </plurals>
+    <string name="edit_exercise_variation_label">Variation</string>
+    <string name="variant_label_standard">Standard</string>
+    <string name="variant_label_hamstring">Hamstring</string>
+    <string name="variant_label_standing">Standing</string>
+    <string name="variant_label_bent_knee">Bent-Knee</string>
+    <string name="variant_label_two_leg">Two-Leg</string>
+    <string name="variant_label_single_leg">Single-Leg</string>
+    <string name="variant_label_modified">Modified</string>
     <string name="exercise_preview_setup_label">How to set up</string>
     <string name="exercise_preview_breathing_label">Breathing</string>
     <string name="exercise_preview_add_action">Add to Routine</string>

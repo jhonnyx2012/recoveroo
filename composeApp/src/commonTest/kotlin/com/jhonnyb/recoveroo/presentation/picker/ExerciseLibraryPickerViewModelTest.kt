@@ -2,6 +2,7 @@ package com.jhonnyb.recoveroo.presentation.picker
 
 import com.jhonnyb.recoveroo.domain.model.BodyArea
 import com.jhonnyb.recoveroo.domain.model.Exercise
+import com.jhonnyb.recoveroo.domain.model.ExerciseEquipment
 import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
 import com.jhonnyb.recoveroo.fakes.FakeExerciseCatalogRepository
 import com.jhonnyb.recoveroo.presentation.editor.PickedExerciseConfiguration
@@ -240,23 +241,168 @@ class ExerciseLibraryPickerViewModelTest {
         collector.cancel()
     }
 
+    @Test
+    fun movementFamilyGroupsIntoSingleCardSearchPreFocusesMatchingVariationAndFiltersEighthBodyArea() = runTest {
+        val gluteBridge = sampleExercise(
+            id = "ex-glute-bridge",
+            name = "Glute Bridge",
+            bodyArea = BodyArea.HIPS_GLUTES,
+            mediaKey = "glute_bridge",
+            familyId = "fam-glute-bridge",
+            variantLabel = "Standard",
+            isDefaultFamilyVariant = true,
+            requiredEquipment = listOf(ExerciseEquipment.FLOOR_MAT),
+        )
+        val hamstringBridge = sampleExercise(
+            id = "ex-hamstring-bridge",
+            name = "Hamstring Bridge",
+            bodyArea = BodyArea.HIPS_GLUTES,
+            mediaKey = "hamstring_bridge",
+            familyId = "fam-glute-bridge",
+            variantLabel = "Hamstring",
+            isDefaultFamilyVariant = false,
+            requiredEquipment = listOf(ExerciseEquipment.FLOOR_MAT, ExerciseEquipment.FOAM_ROLLER),
+        )
+        val wristCurl = sampleExercise(
+            id = "ex-wrist-curl",
+            name = "Wrist Flexor Curl",
+            bodyArea = BodyArea.ELBOW_WRIST_HAND,
+            mediaKey = "wrist_flexor_curl",
+            requiredEquipment = listOf(ExerciseEquipment.DUMBBELLS),
+        )
+        val spanishVariantLabels = mapOf(
+            "Standard" to "Estándar",
+            "Hamstring" to "Isquiotibiales",
+        )
+        val viewModel = ExerciseLibraryPickerViewModel(
+            exerciseCatalogRepository = FakeExerciseCatalogRepository(
+                listOf(hamstringBridge, gluteBridge, wristCurl),
+            ),
+            localizedVariantLabelResolver = { raw -> spanishVariantLabels[raw] ?: raw },
+        )
+
+        // 2 exercises in fam-glute-bridge collapse to 1 calm card defaulting to Glute Bridge
+        val initialCards = viewModel.state.value.exercises
+        assertEquals(listOf("fam-glute-bridge", "ex-wrist-curl"), initialCards.map { it.familyId })
+        val bridgeCard = initialCards.first()
+        assertEquals("ex-glute-bridge", bridgeCard.id)
+        assertEquals(2, bridgeCard.variantCount)
+        assertEquals(0, bridgeCard.selectedVariantCount)
+
+        // Searching a non-default variant (EN or ES localized variant label) pre-focuses that variant
+        viewModel.onIntent(ExerciseLibraryPickerIntent.UpdateSearchQuery("isquiotibiales"))
+        val searchedCard = viewModel.state.value.exercises.single()
+        assertEquals("fam-glute-bridge", searchedCard.familyId)
+        assertEquals("ex-hamstring-bridge", searchedCard.id)
+
+        // Filtering by the 8th body area (ELBOW_WRIST_HAND) works cleanly
+        viewModel.onIntent(ExerciseLibraryPickerIntent.ClearFilters)
+        viewModel.onIntent(ExerciseLibraryPickerIntent.SelectBodyArea(BodyArea.ELBOW_WRIST_HAND))
+        assertEquals(listOf("ex-wrist-curl"), viewModel.state.value.exercises.map { it.id })
+    }
+
+    @Test
+    fun previewVariationSwitchUpdatesMediaEquipmentAndTracksMultiVariantSelection() = runTest {
+        val twoLegHinge = sampleExercise(
+            id = "ex-deadlift-hip-hinge",
+            name = "Hip Hinge (Deadlift)",
+            bodyArea = BodyArea.HIPS_GLUTES,
+            mediaKey = "deadlift_hip_hinge",
+            isBilateral = false,
+            defaultRepetitions = 6,
+            familyId = "fam-hip-hinge",
+            variantLabel = "Two-Leg",
+            isDefaultFamilyVariant = true,
+            requiredEquipment = listOf(ExerciseEquipment.DUMBBELLS),
+        )
+        val singleLegHinge = sampleExercise(
+            id = "ex-single-leg-hip-hinge",
+            name = "Single-Leg Hip Hinge",
+            bodyArea = BodyArea.HIPS_GLUTES,
+            mediaKey = "single_leg_hip_hinge",
+            isBilateral = true,
+            defaultRepetitions = 5,
+            familyId = "fam-hip-hinge",
+            variantLabel = "Single-Leg",
+            isDefaultFamilyVariant = false,
+            requiredEquipment = listOf(ExerciseEquipment.FLOOR_MAT),
+        )
+        val viewModel = ExerciseLibraryPickerViewModel(
+            exerciseCatalogRepository = FakeExerciseCatalogRepository(listOf(twoLegHinge, singleLegHinge)),
+        )
+
+        viewModel.onIntent(ExerciseLibraryPickerIntent.OpenExercisePreview("ex-deadlift-hip-hinge"))
+        val initialDraft = viewModel.state.value.previewingExerciseDraft
+        assertEquals("deadlift_hip_hinge", initialDraft?.mediaKey)
+        assertEquals(listOf(ExerciseEquipment.DUMBBELLS), initialDraft?.requiredEquipment)
+        assertEquals(
+            listOf("ex-deadlift-hip-hinge", "ex-single-leg-hip-hinge"),
+            initialDraft?.availableVariants?.map { it.exerciseId },
+        )
+
+        // Type a note then switch variation -> preview live-updates media, equipment, bilateral, and defaults
+        viewModel.onIntent(ExerciseLibraryPickerIntent.UpdatePreviewPractitionerNote("Keep pelvis level"))
+        viewModel.onIntent(ExerciseLibraryPickerIntent.SelectPreviewVariation("ex-single-leg-hip-hinge"))
+        val switchedDraft = viewModel.state.value.previewingExerciseDraft
+        assertEquals("ex-single-leg-hip-hinge", switchedDraft?.exerciseId)
+        assertEquals("single_leg_hip_hinge", switchedDraft?.mediaKey)
+        assertEquals(true, switchedDraft?.isBilateral)
+        assertEquals(5, switchedDraft?.targetRepetitions)
+        assertEquals(listOf(ExerciseEquipment.FLOOR_MAT), switchedDraft?.requiredEquipment)
+        assertEquals("Keep pelvis level", switchedDraft?.practitionerNote)
+
+        // Unknown / cross-family variation ID is ignored safely
+        viewModel.onIntent(ExerciseLibraryPickerIntent.SelectPreviewVariation("ex-unknown"))
+        assertEquals("ex-single-leg-hip-hinge", viewModel.state.value.previewingExerciseDraft?.exerciseId)
+
+        // Save Single-Leg -> card shows 1 selected and focuses selected variant
+        viewModel.onIntent(ExerciseLibraryPickerIntent.SavePreviewDraft)
+        assertEquals(listOf("ex-single-leg-hip-hinge"), viewModel.state.value.selectedExerciseIds)
+        val afterFirstSave = viewModel.state.value.exercises.single()
+        assertEquals("ex-single-leg-hip-hinge", afterFirstSave.id)
+        assertEquals(1, afterFirstSave.selectedVariantCount)
+
+        // Open preview again, switch to Two-Leg, and save -> both variants tracked on the same family card
+        viewModel.onIntent(ExerciseLibraryPickerIntent.OpenExercisePreview("ex-single-leg-hip-hinge"))
+        assertTrue(viewModel.state.value.isPreviewingExerciseSelected)
+        viewModel.onIntent(ExerciseLibraryPickerIntent.SelectPreviewVariation("ex-deadlift-hip-hinge"))
+        assertFalse(viewModel.state.value.isPreviewingExerciseSelected)
+        viewModel.onIntent(ExerciseLibraryPickerIntent.SavePreviewDraft)
+
+        assertEquals(
+            listOf("ex-single-leg-hip-hinge", "ex-deadlift-hip-hinge"),
+            viewModel.state.value.selectedExerciseIds,
+        )
+        assertEquals(2, viewModel.state.value.exercises.single().selectedVariantCount)
+    }
+
     private fun sampleExercise(
         id: String,
         name: String,
         bodyArea: BodyArea,
+        mediaKey: String = "cat_cow",
         isBilateral: Boolean = false,
+        defaultRepetitions: Int = 8,
+        familyId: String = id,
+        variantLabel: String? = null,
+        isDefaultFamilyVariant: Boolean = true,
+        requiredEquipment: List<ExerciseEquipment> = emptyList(),
     ): Exercise = Exercise(
         id = id,
         name = name,
         bodyArea = bodyArea,
-        mediaKey = "cat_cow",
-        audioCueKey = "cue_cat_cow",
+        mediaKey = mediaKey,
+        audioCueKey = "cue_$mediaKey",
         isBilateral = isBilateral,
         defaultMode = ExerciseExecutionMode.REPETITIONS,
-        defaultRepetitions = 8,
+        defaultRepetitions = defaultRepetitions,
         defaultSets = 2,
         defaultHoldSeconds = 3,
         defaultRepetitionPaceSeconds = 5.0f,
         cues = emptyList(),
+        familyId = familyId,
+        variantLabel = variantLabel,
+        isDefaultFamilyVariant = isDefaultFamilyVariant,
+        requiredEquipment = requiredEquipment,
     )
 }

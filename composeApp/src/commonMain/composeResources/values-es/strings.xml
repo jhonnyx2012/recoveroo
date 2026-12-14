@@ -515,7 +515,20 @@
     <string name="body_area_elbow_wrist_hand">Codo y muñeca</string>
     <string name="exercise_picker_add_action">+ Agregar</string>
     <string name="exercise_picker_added_action">✓ Agregado</string>
+    <string name="exercise_picker_added_count">✓ %1$d agregados</string>
     <string name="exercise_picker_preview_hint">Toca para previsualizar</string>
+    <plurals name="exercise_picker_variations_count">
+        <item quantity="one">%1$d variación</item>
+        <item quantity="other">%1$d variaciones</item>
+    </plurals>
+    <string name="edit_exercise_variation_label">Variación</string>
+    <string name="variant_label_standard">Estándar</string>
+    <string name="variant_label_hamstring">Isquiotibiales</string>
+    <string name="variant_label_standing">De pie</string>
+    <string name="variant_label_bent_knee">Rodilla flexionada</string>
+    <string name="variant_label_two_leg">Dos piernas</string>
+    <string name="variant_label_single_leg">Una pierna</string>
+    <string name="variant_label_modified">Modificada</string>
     <string name="exercise_preview_setup_label">Cómo colocarte</string>
     <string name="exercise_preview_breathing_label">Respiración</string>
     <string name="exercise_preview_add_action">Agregar a la rutina</string>

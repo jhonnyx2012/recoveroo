@@ -10,6 +10,14 @@ import com.jhonnyb.recoveroo.generated.resources.exercise_target_reps
 import com.jhonnyb.recoveroo.generated.resources.exercise_target_reps_bilateral
 import com.jhonnyb.recoveroo.generated.resources.exercise_target_with_sets
 import com.jhonnyb.recoveroo.generated.resources.routine_editor_name_placeholder
+import com.jhonnyb.recoveroo.generated.resources.variant_label_bent_knee
+import com.jhonnyb.recoveroo.generated.resources.variant_label_hamstring
+import com.jhonnyb.recoveroo.generated.resources.variant_label_modified
+import com.jhonnyb.recoveroo.generated.resources.variant_label_single_leg
+import com.jhonnyb.recoveroo.generated.resources.variant_label_standard
+import com.jhonnyb.recoveroo.generated.resources.variant_label_standing
+import com.jhonnyb.recoveroo.generated.resources.variant_label_two_leg
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val DEFAULT_ROUTINE_NAME_PATTERN =
@@ -42,6 +50,31 @@ internal fun localizedExerciseTitle(
 ): String {
     val copy = ExerciseCopyCatalog.resolveOrNull(mediaKey)
     return if (copy != null) stringResource(copy.title) else fallbackName
+}
+
+internal fun resolveVariantLabelResource(rawLabel: String?): StringResource? =
+    when (rawLabel?.trim()?.lowercase()) {
+        "standard" -> Res.string.variant_label_standard
+        "hamstring" -> Res.string.variant_label_hamstring
+        "standing" -> Res.string.variant_label_standing
+        "bent-knee" -> Res.string.variant_label_bent_knee
+        "two-leg" -> Res.string.variant_label_two_leg
+        "single-leg" -> Res.string.variant_label_single_leg
+        "modified" -> Res.string.variant_label_modified
+        else -> null
+    }
+
+@Composable
+internal fun localizedVariantLabel(
+    variantLabel: String?,
+    mediaKey: String,
+    fallbackName: String,
+): String {
+    val resource = resolveVariantLabelResource(variantLabel)
+    if (resource != null) return stringResource(resource)
+    val trimmed = variantLabel?.trim().orEmpty()
+    if (trimmed.isNotEmpty()) return trimmed
+    return localizedExerciseTitle(mediaKey = mediaKey, fallbackName = fallbackName)
 }
 
 @Composable
