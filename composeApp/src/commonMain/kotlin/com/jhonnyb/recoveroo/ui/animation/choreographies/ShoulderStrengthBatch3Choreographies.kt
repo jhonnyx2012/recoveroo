@@ -476,8 +476,8 @@ internal val shoulderStrengthBatch3Specs: List<ExerciseAnimationSpec> = listOf(
             rightWrist = JointPoint(145f, 92f),
         ),
         peakPose = frontalStandingBasePose.copy(
-            rightElbow = JointPoint(194f, 42f),
-            rightWrist = JointPoint(214f, 30f),
+            rightElbow = JointPoint(190f, 44f),
+            rightWrist = JointPoint(210f, 32f),
         ),
         activeBodyParts = setOf(FrontalBodyPart.RIGHT_ARM, FrontalBodyPart.TORSO),
     ),

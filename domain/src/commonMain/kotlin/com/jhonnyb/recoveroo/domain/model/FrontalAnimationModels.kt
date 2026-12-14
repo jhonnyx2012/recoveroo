@@ -69,6 +69,10 @@ data class FrontalRigSpec(
     val restPose: FrontalBodyPose,
     val peakPose: FrontalBodyPose,
     val activeBodyParts: Set<FrontalBodyPart>,
+    val armsBehindTorso: Boolean = false,
+    val pinWorkingHandToHeadCrown: Boolean = false,
+    val leftHandPosture: HandPosture = HandPosture.AUTO,
+    val rightHandPosture: HandPosture = HandPosture.AUTO,
 )
 
 data class EvaluatedFrontalFrame(

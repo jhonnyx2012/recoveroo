@@ -298,6 +298,7 @@
     <string name="variant_label_modified">Modified</string>
     <string name="variant_label_both_legs">Both Legs</string>
     <string name="variant_label_press_up">Press-Up</string>
+    <string name="variant_label_cobra">Cobra</string>
     <string name="variant_label_on_elbows">On Elbows</string>
     <string name="variant_label_side_reach">Side Reach</string>
     <string name="variant_label_supine">Supine</string>
@@ -309,6 +310,7 @@
     <string name="variant_label_supported_lean">Supported Lean</string>
     <string name="variant_label_alternating">Alternating</string>
     <string name="variant_label_dart_hold">Dart Hold</string>
+    <string name="variant_label_superman">Superman</string>
     <string name="variant_label_single_leg_lift">Single-Leg Lift</string>
     <string name="variant_label_full">Full</string>
     <string name="variant_label_clamshell">Clamshell</string>

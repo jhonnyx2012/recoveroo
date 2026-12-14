@@ -22,6 +22,20 @@ enum class ExerciseBilateralMode {
     HORIZONTAL_MIRROR,
 }
 
+enum class HandPosture {
+    AUTO,
+    OPEN_PALM_DOWN,
+    OPEN_PALM_UP,
+    FLAT_SURFACE,
+    GRIP_FIST,
+    PRAYER_PRESSED,
+}
+
+enum class ExerciseMotionCurve {
+    SMOOTH_CUBIC,
+    GRAVITY_HOP,
+}
+
 enum class StageSurface {
     NONE,
     FLOOR_MAT,
@@ -92,6 +106,7 @@ sealed interface StageEquipmentProp {
         val radius: Float = 9.5f,
         val isLengthwise: Boolean = false,
         val length: Float = 54f,
+        val isVertical: Boolean = false,
     ) : StageEquipmentProp
 
     data class TowelOrStrap(
@@ -192,6 +207,10 @@ data class ExerciseAnimationSpec(
     val lockNeutralNeck: Boolean = false,
     val equipmentProps: List<StageEquipmentProp> = emptyList(),
     val frontalRig: FrontalRigSpec? = null,
+    val nearHandPosture: HandPosture = HandPosture.AUTO,
+    val farHandPosture: HandPosture = HandPosture.AUTO,
+    val motionCurve: ExerciseMotionCurve = ExerciseMotionCurve.SMOOTH_CUBIC,
+    val rigidKneelingFold: Boolean = false,
 ) {
     val isFrontalRig: Boolean
         get() = frontalRig != null
@@ -222,6 +241,11 @@ data class ExerciseAnimationSpec(
             peakPose: FrontalBodyPose,
             activeBodyParts: Set<FrontalBodyPart>,
             equipmentProps: List<StageEquipmentProp> = emptyList(),
+            armsBehindTorso: Boolean = false,
+            pinWorkingHandToHeadCrown: Boolean = false,
+            leftHandPosture: HandPosture = HandPosture.AUTO,
+            rightHandPosture: HandPosture = HandPosture.AUTO,
+            motionCurve: ExerciseMotionCurve = ExerciseMotionCurve.SMOOTH_CUBIC,
         ): ExerciseAnimationSpec = ExerciseAnimationSpec(
             mediaKey = mediaKey,
             scaleGroup = scaleGroup,
@@ -232,10 +256,15 @@ data class ExerciseAnimationSpec(
             peakPose = EMPTY_PROFILE_POSE,
             activeBodyParts = emptySet(),
             equipmentProps = equipmentProps,
+            motionCurve = motionCurve,
             frontalRig = FrontalRigSpec(
                 restPose = restPose,
                 peakPose = peakPose,
                 activeBodyParts = activeBodyParts,
+                armsBehindTorso = armsBehindTorso,
+                pinWorkingHandToHeadCrown = pinWorkingHandToHeadCrown,
+                leftHandPosture = leftHandPosture,
+                rightHandPosture = rightHandPosture,
             ),
         )
     }
@@ -246,6 +275,7 @@ data class StageBoundingBox(
     val top: Float,
     val width: Float,
     val height: Float,
+    val coreCenterX: Float = left + width * 0.5f,
 ) {
     val centerX: Float
         get() = left + width * 0.5f

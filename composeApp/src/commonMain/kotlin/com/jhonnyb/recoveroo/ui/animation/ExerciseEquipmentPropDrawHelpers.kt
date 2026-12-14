@@ -49,6 +49,7 @@ internal fun DrawScope.drawEquipmentPropsBehindFigure(
                     center = center,
                     radius = prop.radius,
                     isLengthwise = prop.isLengthwise,
+                    isVertical = prop.isVertical,
                     length = prop.length,
                     palette = palette,
                 )
@@ -189,6 +190,7 @@ internal fun DrawScope.drawFrontalEquipmentPropsBehindFigure(
                     center = center,
                     radius = prop.radius,
                     isLengthwise = prop.isLengthwise,
+                    isVertical = prop.isVertical,
                     length = prop.length,
                     palette = palette,
                 )
@@ -374,10 +376,38 @@ private fun DrawScope.drawFoamRoller(
     center: JointPoint,
     radius: Float,
     isLengthwise: Boolean,
+    isVertical: Boolean,
     length: Float,
     palette: AppPalette,
 ) {
     val safeRadius = radius.coerceAtLeast(4f)
+    if (isLengthwise && isVertical) {
+        val safeLength = length.coerceAtLeast(safeRadius * 2f)
+        val diameter = safeRadius * 2f
+        val left = center.x - safeRadius
+        val top = center.y - safeLength * 0.5f
+        drawRoundRect(
+            color = palette.primary,
+            topLeft = Offset(left, top),
+            size = Size(diameter, safeLength),
+            cornerRadius = RollerCornerRadius,
+        )
+        drawRoundRect(
+            color = palette.figureOutline,
+            topLeft = Offset(left, top),
+            size = Size(diameter, safeLength),
+            cornerRadius = RollerCornerRadius,
+            style = PropOutlineStroke,
+        )
+        drawLine(
+            color = palette.canvas.copy(alpha = 0.34f),
+            start = Offset(center.x - safeRadius * 0.38f, top + safeRadius),
+            end = Offset(center.x - safeRadius * 0.38f, top + safeLength - safeRadius),
+            strokeWidth = 1.6f,
+            cap = StrokeCap.Round,
+        )
+        return
+    }
     if (isLengthwise) {
         val safeLength = length.coerceAtLeast(safeRadius * 2f)
         val left = center.x - safeLength * 0.5f

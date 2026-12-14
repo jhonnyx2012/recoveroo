@@ -309,4 +309,124 @@ class ExercisePoseEvaluatorTest {
         val dowelBounds = ExercisePoseEvaluator.computeSampledBounds(dowelSpec)
         assertTrue(dowelBounds.left + dowelBounds.width > bareBounds.left + bareBounds.width + 20f)
     }
+
+    @Test
+    fun pairedPlantedLimbsStaySynchronizedWithoutDivergingIntoSeparateIkBranches() {
+        // Seated-to-standing style pose where a slight 2px parallax offset on farKnee near full
+        // extension previously flipped raw cross2d and split nearLeg (IK) vs farLeg (lerp).
+        val sitToStandLike = ExerciseAnimationSpec(
+            mediaKey = "sync_sit_stand_test",
+            scaleGroup = ExerciseScaleGroup.VERTICAL,
+            bilateralMode = ExerciseBilateralMode.NONE,
+            stageSurface = StageSurface.BENCH_SEATED,
+            breathTarget = ExerciseBreathTarget.NONE,
+            restPose = BodyPose(
+                head = JointPoint(148f, 44f),
+                shoulder = JointPoint(140f, 68f),
+                spineControl = JointPoint(138f, 92f),
+                hip = JointPoint(140f, 115f),
+                nearElbow = JointPoint(150f, 92f),
+                nearWrist = JointPoint(174f, 92f),
+                farElbow = JointPoint(146f, 91f),
+                farWrist = JointPoint(170f, 91f),
+                nearKnee = JointPoint(178f, 117f),
+                nearAnkle = JointPoint(174f, 153f),
+                farKnee = JointPoint(173f, 116f),
+                farAnkle = JointPoint(169f, 151f),
+            ),
+            peakPose = BodyPose(
+                head = JointPoint(170f, 28f),
+                shoulder = JointPoint(170f, 48f),
+                spineControl = JointPoint(170f, 70f),
+                hip = JointPoint(170f, 92f),
+                nearElbow = JointPoint(172f, 72f),
+                nearWrist = JointPoint(176f, 96f),
+                farElbow = JointPoint(168f, 71f),
+                farWrist = JointPoint(172f, 95f),
+                nearKnee = JointPoint(173f, 123f),
+                nearAnkle = JointPoint(174f, 153f),
+                farKnee = JointPoint(168f, 122f),
+                farAnkle = JointPoint(169f, 151f),
+            ),
+            activeBodyParts = setOf(ExerciseBodyPart.NEAR_THIGH, ExerciseBodyPart.FAR_THIGH),
+        )
+
+        for (step in 1..9) {
+            val frame = ExercisePoseEvaluator.evaluateFrame(sitToStandLike, step * 0.04f, 0.25f, ExerciseSide.LEFT)
+            val kneeGap = kotlin.math.hypot(
+                frame.pose.nearKnee.x - frame.pose.farKnee.x,
+                frame.pose.nearKnee.y - frame.pose.farKnee.y,
+            )
+            assertTrue(
+                kneeGap < 12f,
+                "Expected paired near/far knees to stay synchronized (gap=$kneeGap at step=$step)",
+            )
+        }
+    }
+
+    @Test
+    fun rigidKneelingFoldConservesBoneLengthsAndCoreCenterTracksTorso() {
+        val foldSpec = ExerciseAnimationSpec(
+            mediaKey = "rigid_fold_test",
+            scaleGroup = ExerciseScaleGroup.FLOOR,
+            bilateralMode = ExerciseBilateralMode.NONE,
+            stageSurface = StageSurface.FLOOR_MAT,
+            breathTarget = ExerciseBreathTarget.SPINE,
+            rigidKneelingFold = true,
+            restPose = quadrupedBase,
+            peakPose = BodyPose(
+                head = JointPoint(175.5f, 146f),
+                shoulder = JointPoint(152.7f, 142f),
+                spineControl = JointPoint(117f, 133f),
+                hip = JointPoint(82.4f, 137f),
+                nearElbow = JointPoint(177.3f, 147.8f),
+                nearWrist = JointPoint(202.0f, 153.5f),
+                farElbow = JointPoint(173.3f, 146.8f),
+                farWrist = JointPoint(198.0f, 152.5f),
+                nearKnee = JointPoint(128f, 152f),
+                nearAnkle = JointPoint(96f, 153f),
+                farKnee = JointPoint(123f, 150f),
+                farAnkle = JointPoint(92f, 151f),
+            ),
+            activeBodyParts = setOf(ExerciseBodyPart.SPINE),
+        )
+
+        val startThigh = kotlin.math.hypot(
+            quadrupedBase.hip.x - quadrupedBase.nearKnee.x,
+            quadrupedBase.hip.y - quadrupedBase.nearKnee.y,
+        )
+        val startTorso = kotlin.math.hypot(
+            quadrupedBase.shoulder.x - quadrupedBase.hip.x,
+            quadrupedBase.shoulder.y - quadrupedBase.hip.y,
+        )
+        for (step in 0..10) {
+            val pose = ExercisePoseEvaluator.evaluateFrame(foldSpec, step * 0.035f, 0.30f, ExerciseSide.LEFT).pose
+            val thigh = kotlin.math.hypot(pose.hip.x - pose.nearKnee.x, pose.hip.y - pose.nearKnee.y)
+            val torso = kotlin.math.hypot(pose.shoulder.x - pose.hip.x, pose.shoulder.y - pose.hip.y)
+            assertTrue(
+                kotlin.math.abs(thigh - startThigh) < 2.0f,
+                "Expected rigid fold thigh length to stay constant ($thigh vs $startThigh)",
+            )
+            assertTrue(
+                kotlin.math.abs(torso - startTorso) < 2.0f,
+                "Expected rigid fold torso length to stay constant ($torso vs $startTorso)",
+            )
+            assertTrue(pose.farWrist.y <= pose.nearWrist.y + 0.1f)
+        }
+
+        val asymmetricSpec = birdDogSpec.copy(
+            bilateralMode = ExerciseBilateralMode.NONE,
+            peakPose = quadrupedBase.copy(
+                farKnee = JointPoint(84f, 104f),
+                farAnkle = JointPoint(48f, 104f),
+                farFoot = JointPoint(46f, 114f),
+            ),
+        )
+        val bounds = ExercisePoseEvaluator.computeSampledBounds(asymmetricSpec)
+        val torsoMid = (quadrupedBase.hip.x + quadrupedBase.shoulder.x) * 0.5f
+        assertTrue(
+            kotlin.math.abs(bounds.coreCenterX - torsoMid) < 4.0f,
+            "Expected coreCenterX (${bounds.coreCenterX}) to anchor near torso ($torsoMid), not extreme leg reach",
+        )
+    }
 }

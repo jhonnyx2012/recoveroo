@@ -39,9 +39,11 @@ import com.jhonnyb.recoveroo.generated.resources.variant_label_chair_back
 import com.jhonnyb.recoveroo.generated.resources.variant_label_chest_stretch
 import com.jhonnyb.recoveroo.generated.resources.variant_label_clamshell
 import com.jhonnyb.recoveroo.generated.resources.variant_label_clock_reach
+import com.jhonnyb.recoveroo.generated.resources.variant_label_cobra
 import com.jhonnyb.recoveroo.generated.resources.variant_label_core_brace
 import com.jhonnyb.recoveroo.generated.resources.variant_label_cross_body
 import com.jhonnyb.recoveroo.generated.resources.variant_label_dart_hold
+import com.jhonnyb.recoveroo.generated.resources.variant_label_superman
 import com.jhonnyb.recoveroo.generated.resources.variant_label_diagonal_band
 import com.jhonnyb.recoveroo.generated.resources.variant_label_donkey_kick
 import com.jhonnyb.recoveroo.generated.resources.variant_label_extensor
@@ -204,6 +206,7 @@ internal fun resolveVariantLabelResource(rawLabel: String?): StringResource? =
         "modified" -> Res.string.variant_label_modified
         "both legs" -> Res.string.variant_label_both_legs
         "press-up" -> Res.string.variant_label_press_up
+        "cobra" -> Res.string.variant_label_cobra
         "on elbows" -> Res.string.variant_label_on_elbows
         "side reach" -> Res.string.variant_label_side_reach
         "supine" -> Res.string.variant_label_supine
@@ -215,6 +218,7 @@ internal fun resolveVariantLabelResource(rawLabel: String?): StringResource? =
         "supported lean" -> Res.string.variant_label_supported_lean
         "alternating" -> Res.string.variant_label_alternating
         "dart hold" -> Res.string.variant_label_dart_hold
+        "superman" -> Res.string.variant_label_superman
         "single-leg lift" -> Res.string.variant_label_single_leg_lift
         "full" -> Res.string.variant_label_full
         "clamshell" -> Res.string.variant_label_clamshell

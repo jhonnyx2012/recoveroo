@@ -578,4 +578,75 @@ class ExerciseChoreographyCatalogTest {
             "Found ${issues.size} floor-mat penetrations:\n" + issues.joinToString("\n"),
         )
     }
+
+    @Test
+    fun allCatalogExercisesKeepBilateralPlantedLimbsInSync() {
+        val issues = mutableListOf<String>()
+        ExerciseChoreographyCatalog.allSpecs.forEach { spec ->
+            if (spec.isFrontalRig) return@forEach
+            val rp = spec.restPose
+            val pp = spec.peakPose
+
+            fun checkPairedLimbs(
+                limbName: String,
+                startNearMid: com.jhonnyb.recoveroo.domain.model.JointPoint,
+                startFarMid: com.jhonnyb.recoveroo.domain.model.JointPoint,
+                endNearMid: com.jhonnyb.recoveroo.domain.model.JointPoint,
+                endFarMid: com.jhonnyb.recoveroo.domain.model.JointPoint,
+                startNearEnd: com.jhonnyb.recoveroo.domain.model.JointPoint,
+                startFarEnd: com.jhonnyb.recoveroo.domain.model.JointPoint,
+                endNearEnd: com.jhonnyb.recoveroo.domain.model.JointPoint,
+                endFarEnd: com.jhonnyb.recoveroo.domain.model.JointPoint,
+                selectMids: (com.jhonnyb.recoveroo.domain.model.BodyPose) -> Pair<com.jhonnyb.recoveroo.domain.model.JointPoint, com.jhonnyb.recoveroo.domain.model.JointPoint>,
+            ) {
+                val nearPlanted = hypot(endNearEnd.x - startNearEnd.x, endNearEnd.y - startNearEnd.y) < 3.0f
+                val farPlanted = hypot(endFarEnd.x - startFarEnd.x, endFarEnd.y - startFarEnd.y) < 3.0f
+                if (!nearPlanted || !farPlanted) return
+                val startGap = hypot(startNearMid.x - startFarMid.x, startNearMid.y - startFarMid.y)
+                val endGap = hypot(endNearMid.x - endFarMid.x, endNearMid.y - endFarMid.y)
+                val endDistalGap = hypot(startNearEnd.x - startFarEnd.x, startNearEnd.y - startFarEnd.y)
+                if (startGap > 14f || endGap > 14f || endDistalGap > 20f) return
+
+                val allowedMidGap = kotlin.math.max(startGap, endGap) + 7.5f
+                for (step in 1..9) {
+                    val pose = ExercisePoseEvaluator.evaluateFrame(spec, step * 0.035f, 0.30f, ExerciseSide.LEFT).pose
+                    val (nearMid, farMid) = selectMids(pose)
+                    val gap = hypot(nearMid.x - farMid.x, nearMid.y - farMid.y)
+                    if (gap > allowedMidGap) {
+                        issues += "PROFILE ${spec.mediaKey} [$limbName] desynced mid-motion: gap=${gap.toInt()}px > allowed=${allowedMidGap.toInt()}px"
+                        break
+                    }
+                }
+            }
+
+            checkPairedLimbs(
+                limbName = "knees",
+                startNearMid = rp.nearKnee,
+                startFarMid = rp.farKnee,
+                endNearMid = pp.nearKnee,
+                endFarMid = pp.farKnee,
+                startNearEnd = rp.nearAnkle,
+                startFarEnd = rp.farAnkle,
+                endNearEnd = pp.nearAnkle,
+                endFarEnd = pp.farAnkle,
+                selectMids = { it.nearKnee to it.farKnee },
+            )
+            checkPairedLimbs(
+                limbName = "elbows",
+                startNearMid = rp.nearElbow,
+                startFarMid = rp.farElbow,
+                endNearMid = pp.nearElbow,
+                endFarMid = pp.farElbow,
+                startNearEnd = rp.nearWrist,
+                startFarEnd = rp.farWrist,
+                endNearEnd = pp.nearWrist,
+                endFarEnd = pp.farWrist,
+                selectMids = { it.nearElbow to it.farElbow },
+            )
+        }
+        assertTrue(
+            issues.isEmpty(),
+            "Found ${issues.size} bilateral limb desynchronizations:\n" + issues.joinToString("\n"),
+        )
+    }
 }

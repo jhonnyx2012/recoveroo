@@ -8,6 +8,7 @@ import com.jhonnyb.recoveroo.domain.model.ExerciseBreathTarget
 import com.jhonnyb.recoveroo.domain.model.ExerciseScaleGroup
 import com.jhonnyb.recoveroo.domain.model.FrontalBodyPart
 import com.jhonnyb.recoveroo.domain.model.FrontalBodyPose
+import com.jhonnyb.recoveroo.domain.model.HandPosture
 import com.jhonnyb.recoveroo.domain.model.JointPoint
 import com.jhonnyb.recoveroo.domain.model.StageAnchorJoint
 import com.jhonnyb.recoveroo.domain.model.StageEquipmentProp
@@ -165,15 +166,19 @@ internal val lowerBackBatch1Specs: List<ExerciseAnimationSpec> = listOf(
         bilateralMode = ExerciseBilateralMode.HORIZONTAL_MIRROR,
         stageSurface = StageSurface.PERSPECTIVE_MAT,
         breathTarget = ExerciseBreathTarget.SPINE,
+        nearHandPosture = HandPosture.FLAT_SURFACE,
+        farHandPosture = HandPosture.FLAT_SURFACE,
         restPose = BodyPose(
-            head = JointPoint(170f, 142f),
-            shoulder = JointPoint(148f, 134f),
-            spineControl = JointPoint(122f, 124f),
-            hip = JointPoint(98f, 136f),
-            nearElbow = JointPoint(174f, 146f),
-            nearWrist = JointPoint(200f, 152f),
-            farElbow = JointPoint(169f, 142f),
-            farWrist = JointPoint(195f, 148f),
+            head = JointPoint(174f, 144f),
+            shoulder = JointPoint(152f, 138f),
+            spineControl = JointPoint(122f, 131f),
+            hip = JointPoint(88f, 138f),
+            nearElbow = JointPoint(176f, 145f),
+            nearWrist = JointPoint(201f, 152f),
+            nearHand = JointPoint(208.5f, 152f),
+            farElbow = JointPoint(172f, 142f),
+            farWrist = JointPoint(197f, 149f),
+            farHand = JointPoint(204.5f, 149f),
             nearKnee = JointPoint(128f, 152f),
             nearAnkle = JointPoint(96f, 153f),
             farKnee = JointPoint(123f, 149f),
@@ -182,14 +187,16 @@ internal val lowerBackBatch1Specs: List<ExerciseAnimationSpec> = listOf(
             farFoot = JointPoint(81.5f, 152f),
         ),
         peakPose = BodyPose(
-            head = JointPoint(172f, 132f),
-            shoulder = JointPoint(150f, 122f),
-            spineControl = JointPoint(124f, 114f),
-            hip = JointPoint(98f, 136f),
-            nearElbow = JointPoint(180f, 128f),
-            nearWrist = JointPoint(210f, 126f),
-            farElbow = JointPoint(174f, 120f),
-            farWrist = JointPoint(204f, 118f),
+            head = JointPoint(175f, 134f),
+            shoulder = JointPoint(154f, 128f),
+            spineControl = JointPoint(124f, 122f),
+            hip = JointPoint(88f, 138f),
+            nearElbow = JointPoint(180f, 130f),
+            nearWrist = JointPoint(207f, 128f),
+            nearHand = JointPoint(214.5f, 128f),
+            farElbow = JointPoint(175f, 123f),
+            farWrist = JointPoint(202f, 121f),
+            farHand = JointPoint(209.5f, 121f),
             nearKnee = JointPoint(128f, 152f),
             nearAnkle = JointPoint(96f, 153f),
             farKnee = JointPoint(123f, 149f),

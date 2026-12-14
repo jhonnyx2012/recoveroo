@@ -76,6 +76,8 @@ internal fun DrawScope.drawStageSurfaceBackground(
 
         StageSurface.WALL_BACK -> {
             drawBackArchitecturalWall(
+                visibleLeft = visibleLeft,
+                visibleRight = visibleRight,
                 visibleTop = visibleTop,
                 matBaselineY = matBaselineY,
                 palette = palette,
@@ -168,27 +170,53 @@ private fun DrawScope.drawArchitecturalWall(
 }
 
 private fun DrawScope.drawBackArchitecturalWall(
+    visibleLeft: Float,
+    visibleRight: Float,
     visibleTop: Float,
     matBaselineY: Float,
     palette: AppPalette,
 ) {
+    // Full-width subtle architectural back wall with delicate panel seams and baseboard
+    // (avoids the dark-box "hole in wall" look on Standing Wall Angels).
     val wallFill = if (palette.isDark) {
-        palette.surface.copy(alpha = 0.72f)
+        Color(0x28FFFFFF)
     } else {
-        palette.surface.copy(alpha = 0.88f)
+        palette.surface.copy(alpha = 0.90f)
     }
-    val wallLeft = 72f
-    val wallWidth = 176f
-    val wallHeight = (matBaselineY - visibleTop).coerceAtLeast(40f)
+    val seamColor = if (palette.isDark) {
+        Color(0x16FFFFFF)
+    } else {
+        palette.figureOutline.copy(alpha = 0.12f)
+    }
+    val wallLeft = visibleLeft - 16f
+    val wallWidth = (visibleRight - visibleLeft + 32f).coerceAtLeast(180f)
+    val wallHeight = (matBaselineY - visibleTop + 4f).coerceAtLeast(40f)
     drawRect(
         color = wallFill,
-        topLeft = Offset(wallLeft, visibleTop),
+        topLeft = Offset(wallLeft, visibleTop - 4f),
         size = Size(wallWidth, wallHeight),
     )
+    // Subtle vertical architectural wall seams
+    val seamOffsets = floatArrayOf(84f, 160f, 236f)
+    for (seamX in seamOffsets) {
+        drawLine(
+            color = seamColor,
+            start = Offset(seamX, visibleTop - 4f),
+            end = Offset(seamX, matBaselineY - 8f),
+            strokeWidth = 1.0f,
+        )
+    }
+    // Full-width architectural baseboard right above floor mat
     drawRect(
-        color = palette.matFill,
+        color = palette.matFill.copy(alpha = 0.62f),
         topLeft = Offset(wallLeft, matBaselineY - 8f),
         size = Size(wallWidth, 8f),
+    )
+    drawLine(
+        color = seamColor,
+        start = Offset(wallLeft, matBaselineY - 8f),
+        end = Offset(wallLeft + wallWidth, matBaselineY - 8f),
+        strokeWidth = 1.1f,
     )
 }
 
@@ -360,53 +388,6 @@ internal fun DrawScope.drawBalancedAnatomicalFoot(
     drawCircle(color = color, radius = toeRadius, center = Offset(footX, footY))
 }
 
-internal fun DrawScope.drawBalancedAnatomicalHand(
-    wrist: JointPoint,
-    rawHand: JointPoint,
-    wristRadius: Float,
-    fingerRadius: Float,
-    color: Color,
-    reusablePath: Path,
-) {
-    val rawDx = rawHand.x - wrist.x
-    val rawDy = rawHand.y - wrist.y
-    val rawDistance = hypot(rawDx, rawDy)
-    if (rawDistance < 0.001f) {
-        drawCircle(color = color, radius = wristRadius, center = Offset(wrist.x, wrist.y))
-        return
-    }
-    val handLength = rawDistance.coerceAtMost(9.5f)
-    val handX = wrist.x + (rawDx / rawDistance) * handLength
-    val handY = wrist.y + (rawDy / rawDistance) * handLength
-
-    val angle = atan2(rawDy.toDouble(), rawDx.toDouble())
-    val cosAlpha = ((wristRadius - fingerRadius) / handLength).coerceIn(-0.99f, 0.99f).toDouble()
-    val alpha = acos(cosAlpha)
-
-    val topAngle = angle + alpha
-    val bottomAngle = angle - alpha
-
-    val p1x = wrist.x + (cos(topAngle) * wristRadius).toFloat()
-    val p1y = wrist.y + (sin(topAngle) * wristRadius).toFloat()
-    val p2x = handX + (cos(topAngle) * fingerRadius).toFloat()
-    val p2y = handY + (sin(topAngle) * fingerRadius).toFloat()
-    val p3x = handX + (cos(bottomAngle) * fingerRadius).toFloat()
-    val p3y = handY + (sin(bottomAngle) * fingerRadius).toFloat()
-    val p4x = wrist.x + (cos(bottomAngle) * wristRadius).toFloat()
-    val p4y = wrist.y + (sin(bottomAngle) * wristRadius).toFloat()
-
-    reusablePath.reset()
-    reusablePath.moveTo(p1x, p1y)
-    reusablePath.lineTo(p2x, p2y)
-    reusablePath.lineTo(p3x, p3y)
-    reusablePath.lineTo(p4x, p4y)
-    reusablePath.close()
-
-    drawPath(path = reusablePath, color = color)
-    drawCircle(color = color, radius = wristRadius, center = Offset(wrist.x, wrist.y))
-    drawCircle(color = color, radius = fingerRadius, center = Offset(handX, handY))
-}
-
 internal fun DrawScope.drawIsometricCornerFigure(
     pose: BodyPose,
     activeBodyParts: Set<ExerciseBodyPart>,
@@ -440,13 +421,45 @@ internal fun DrawScope.drawIsometricCornerFigure(
     drawPath(path = reusablePath, color = bodyColor, style = TorsoJoinStroke)
     drawCircle(color = bodyColor, radius = 11.2f, center = Offset(pose.head.x, pose.head.y))
 
-    // Resting near arm in foreground bright tone (swapped for clear left/right distinction)
+    // Resting near arm in foreground bright tone with tapered forearm & Option 1 hand
+    val nearHandTip = pose.nearHand ?: deriveDefaultHandTip(pose.nearElbow, pose.nearWrist, 6.8f)
     if (!isShadow) {
-        drawLineSegment(nearShoulder, pose.nearElbow, 9.5f + outlineBoost, palette.figureOutline)
-        drawLineSegment(pose.nearElbow, pose.nearWrist, 8.5f + outlineBoost, palette.figureOutline)
+        drawLineSegment(nearShoulder, pose.nearElbow, 9.2f + outlineBoost, palette.figureOutline)
+        drawTaperedCapsule(
+            pose.nearElbow,
+            pose.nearWrist,
+            4.1f + outlineBoost * 0.5f,
+            2.5f + outlineBoost * 0.5f,
+            palette.figureOutline,
+            reusablePath,
+        )
+        drawOptionOneHand(
+            wrist = pose.nearWrist,
+            handTip = nearHandTip,
+            posture = com.jhonnyb.recoveroo.domain.model.HandPosture.OPEN_PALM_UP,
+            wristRadius = 2.5f,
+            handLength = 6.8f,
+            palmSign = 1f,
+            fillColor = palette.figureOutline,
+            contourCueColor = null,
+            outlineBoost = outlineBoost,
+            reusablePath = reusablePath,
+        )
     }
-    drawLineSegment(nearShoulder, pose.nearElbow, 9.5f, bodyColor)
-    drawLineSegment(pose.nearElbow, pose.nearWrist, 8.5f, bodyColor)
+    drawLineSegment(nearShoulder, pose.nearElbow, 9.2f, bodyColor)
+    drawTaperedCapsule(pose.nearElbow, pose.nearWrist, 4.1f, 2.5f, bodyColor, reusablePath)
+    drawOptionOneHand(
+        wrist = pose.nearWrist,
+        handTip = nearHandTip,
+        posture = com.jhonnyb.recoveroo.domain.model.HandPosture.OPEN_PALM_UP,
+        wristRadius = 2.5f,
+        handLength = 6.8f,
+        palmSign = 1f,
+        fillColor = bodyColor,
+        contourCueColor = palmContourColorFor(false, isShadow, palette),
+        outlineBoost = 0f,
+        reusablePath = reusablePath,
+    )
 
     // Projected soft shadow onto torso/mat below the lifted working leg
     if (!isShadow) {
@@ -474,13 +487,45 @@ internal fun DrawScope.drawIsometricCornerFigure(
     drawLineSegment(pose.nearKnee, pose.nearAnkle, 9.5f, workingLegColor)
     drawBalancedAnatomicalFoot(pose.nearAnkle, pose.nearFoot, 4.0f, 2.0f, workingLegColor, reusablePath)
 
-    // Opposite (far) pulling arm in muted tone gripping the knee
+    // Opposite (far) pulling arm in muted tone gripping the knee with tapered forearm & Option 1 hand
+    val farHandTip = pose.farHand ?: deriveDefaultHandTip(pose.farElbow, pose.farWrist, 6.6f)
     if (!isShadow) {
-        drawLineSegment(farShoulder, pose.farElbow, 9.5f + outlineBoost, palette.figureOutline)
-        drawLineSegment(pose.farElbow, pose.farWrist, 8.5f + outlineBoost, palette.figureOutline)
+        drawLineSegment(farShoulder, pose.farElbow, 9.2f + outlineBoost, palette.figureOutline)
+        drawTaperedCapsule(
+            pose.farElbow,
+            pose.farWrist,
+            4.0f + outlineBoost * 0.5f,
+            2.4f + outlineBoost * 0.5f,
+            palette.figureOutline,
+            reusablePath,
+        )
+        drawOptionOneHand(
+            wrist = pose.farWrist,
+            handTip = farHandTip,
+            posture = com.jhonnyb.recoveroo.domain.model.HandPosture.OPEN_PALM_DOWN,
+            wristRadius = 2.4f,
+            handLength = 6.6f,
+            palmSign = 1f,
+            fillColor = palette.figureOutline,
+            contourCueColor = null,
+            outlineBoost = outlineBoost,
+            reusablePath = reusablePath,
+        )
     }
-    drawLineSegment(farShoulder, pose.farElbow, 9.5f, backColor)
-    drawLineSegment(pose.farElbow, pose.farWrist, 8.5f, backColor)
+    drawLineSegment(farShoulder, pose.farElbow, 9.2f, backColor)
+    drawTaperedCapsule(pose.farElbow, pose.farWrist, 4.0f, 2.4f, backColor, reusablePath)
+    drawOptionOneHand(
+        wrist = pose.farWrist,
+        handTip = farHandTip,
+        posture = com.jhonnyb.recoveroo.domain.model.HandPosture.OPEN_PALM_DOWN,
+        wristRadius = 2.4f,
+        handLength = 6.6f,
+        palmSign = 1f,
+        fillColor = backColor,
+        contourCueColor = palmContourColorFor(false, isShadow, palette),
+        outlineBoost = 0f,
+        reusablePath = reusablePath,
+    )
 }
 
 internal fun DrawScope.drawIsometricPullArrow(

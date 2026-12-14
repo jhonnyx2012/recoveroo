@@ -9,9 +9,12 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.lerp
 import com.jhonnyb.recoveroo.domain.model.EvaluatedFrontalFrame
+import com.jhonnyb.recoveroo.domain.model.ExerciseAnimationSpec
 import com.jhonnyb.recoveroo.domain.model.FrontalBodyPart
 import com.jhonnyb.recoveroo.domain.model.FrontalBodyPose
+import com.jhonnyb.recoveroo.domain.model.HandPosture
 import com.jhonnyb.recoveroo.domain.model.JointPoint
 import com.jhonnyb.recoveroo.domain.usecase.ExercisePoseEvaluator
 import com.jhonnyb.recoveroo.ui.theme.AppPalette
@@ -20,58 +23,67 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 
-private const val FRONTAL_HEAD_RADIUS = 10.8f
-private const val FRONTAL_OUTLINE_BOOST = 1.4f
-private const val FRONTAL_SHADOW_OFFSET_X = 1.5f
+private const val FRONTAL_HEAD_RADIUS = 9.5f
+private const val FRONTAL_OUTLINE_BOOST = 1.25f
+private const val FRONTAL_SHADOW_OFFSET_X = 1.6f
 private const val FRONTAL_SHADOW_OFFSET_Y = 2.2f
-private const val FRONTAL_WAIST_TAPER_RATIO = 0.13f
+private const val FRONTAL_UPPER_ARM_WIDTH = 5.8f
+private const val FRONTAL_FOREARM_ELBOW_RADIUS = 2.82f
+private const val FRONTAL_FOREARM_WRIST_RADIUS = 1.95f
+private const val FRONTAL_HAND_LENGTH = 6.5f
 
-private val FrontalTorsoEdgeStroke = Stroke(
-    width = 4.2f,
+private val FrontalTorsoJoinStroke = Stroke(
+    width = 1.5f,
     join = StrokeJoin.Round,
     cap = StrokeCap.Round,
 )
-private val FrontalHeadMeridianStroke = Stroke(width = 1.45f, cap = StrokeCap.Round)
+private val HorizontalTorsoJoinStroke = Stroke(
+    width = 3.2f,
+    join = StrokeJoin.Round,
+    cap = StrokeCap.Round,
+)
+private val FrontalHeadMeridianStroke = Stroke(width = 1.4f, cap = StrokeCap.Round)
 
 internal val frontalStandingBasePose: FrontalBodyPose = FrontalBodyPose(
-    head = JointPoint(160f, 34f),
-    neckBase = JointPoint(160f, 49f),
-    leftShoulder = JointPoint(147f, 54f),
-    rightShoulder = JointPoint(173f, 54f),
-    leftElbow = JointPoint(140f, 78f),
-    leftWrist = JointPoint(138f, 101f),
-    rightElbow = JointPoint(180f, 78f),
-    rightWrist = JointPoint(182f, 101f),
-    leftHip = JointPoint(151f, 96f),
-    rightHip = JointPoint(169f, 96f),
-    leftKnee = JointPoint(149f, 126f),
-    leftAnkle = JointPoint(149f, 153.5f),
-    leftFoot = JointPoint(141f, 155.5f),
-    rightKnee = JointPoint(171f, 126f),
-    rightAnkle = JointPoint(171f, 153.5f),
-    rightFoot = JointPoint(179f, 155.5f),
+    head = JointPoint(160f, 34.5f),
+    neckBase = JointPoint(160f, 50.5f),
+    leftShoulder = JointPoint(148.4f, 57.5f),
+    rightShoulder = JointPoint(171.6f, 57.5f),
+    leftElbow = JointPoint(146.4f, 79.5f),
+    leftWrist = JointPoint(146.0f, 99.0f),
+    rightElbow = JointPoint(173.6f, 79.5f),
+    rightWrist = JointPoint(174.0f, 99.0f),
+    leftHip = JointPoint(154.2f, 95.5f),
+    rightHip = JointPoint(165.8f, 95.5f),
+    leftKnee = JointPoint(153.8f, 125.0f),
+    leftAnkle = JointPoint(154.2f, 153.5f),
+    leftFoot = JointPoint(148.0f, 155.5f),
+    rightKnee = JointPoint(166.2f, 125.0f),
+    rightAnkle = JointPoint(165.8f, 153.5f),
+    rightFoot = JointPoint(172.0f, 155.5f),
 )
 
 internal val frontalSeatedBasePose: FrontalBodyPose = FrontalBodyPose(
-    head = JointPoint(160f, 46f),
-    neckBase = JointPoint(160f, 60f),
-    leftShoulder = JointPoint(147f, 65f),
-    rightShoulder = JointPoint(173f, 65f),
-    leftElbow = JointPoint(139f, 88f),
-    leftWrist = JointPoint(144f, 108f),
-    rightElbow = JointPoint(181f, 88f),
-    rightWrist = JointPoint(176f, 108f),
-    leftHip = JointPoint(150f, 108f),
-    rightHip = JointPoint(170f, 108f),
-    leftKnee = JointPoint(148f, 122f),
-    leftAnkle = JointPoint(148f, 152.5f),
-    leftFoot = JointPoint(141.5f, 155f),
-    rightKnee = JointPoint(172f, 122f),
-    rightAnkle = JointPoint(172f, 152.5f),
-    rightFoot = JointPoint(178.5f, 155f),
+    head = JointPoint(160f, 46.5f),
+    neckBase = JointPoint(160f, 61.0f),
+    leftShoulder = JointPoint(148.4f, 67.5f),
+    rightShoulder = JointPoint(171.6f, 67.5f),
+    leftElbow = JointPoint(145.6f, 89.0f),
+    leftWrist = JointPoint(148.0f, 108.5f),
+    rightElbow = JointPoint(174.4f, 89.0f),
+    rightWrist = JointPoint(172.0f, 108.5f),
+    leftHip = JointPoint(154.0f, 107.5f),
+    rightHip = JointPoint(166.0f, 107.5f),
+    leftKnee = JointPoint(152.5f, 122.0f),
+    leftAnkle = JointPoint(152.5f, 152.5f),
+    leftFoot = JointPoint(146.5f, 155.0f),
+    rightKnee = JointPoint(167.5f, 122.0f),
+    rightAnkle = JointPoint(167.5f, 152.5f),
+    rightFoot = JointPoint(173.5f, 155.0f),
 )
 
 internal fun DrawScope.drawFrontalFigure(
+    spec: ExerciseAnimationSpec,
     frame: EvaluatedFrontalFrame,
     reusablePath: Path,
     palette: AppPalette,
@@ -94,15 +106,16 @@ internal fun DrawScope.drawFrontalFigure(
         maxShadowX = max(maxShadowX, max(pose.leftElbow.x, pose.leftWrist.x))
     }
     val shadowCenterX = (minShadowX + maxShadowX) * 0.5f
-    val shadowRadiusX = ((maxShadowX - minShadowX) * 0.5f + 14f).coerceAtLeast(22f)
+    val shadowRadiusX = ((maxShadowX - minShadowX) * 0.5f + 13f).coerceAtLeast(19f)
     drawOval(
         color = palette.figureShadow,
-        topLeft = Offset(shadowCenterX - shadowRadiusX, ExercisePoseEvaluator.FLOOR_MAT_BASELINE_Y - 2.6f),
-        size = Size(shadowRadiusX * 2f, 7.0f),
+        topLeft = Offset(shadowCenterX - shadowRadiusX, ExercisePoseEvaluator.FLOOR_MAT_BASELINE_Y - 2.4f),
+        size = Size(shadowRadiusX * 2f, 6.4f),
     )
 
     translate(left = FRONTAL_SHADOW_OFFSET_X, top = FRONTAL_SHADOW_OFFSET_Y) {
         drawFrontalBodyPass(
+            spec = spec,
             pose = pose,
             activeBodyParts = frame.activeBodyParts,
             isShadow = true,
@@ -112,6 +125,7 @@ internal fun DrawScope.drawFrontalFigure(
     }
 
     drawFrontalBodyPass(
+        spec = spec,
         pose = pose,
         activeBodyParts = frame.activeBodyParts,
         isShadow = false,
@@ -121,23 +135,31 @@ internal fun DrawScope.drawFrontalFigure(
 }
 
 private fun DrawScope.drawFrontalBodyPass(
+    spec: ExerciseAnimationSpec,
     pose: FrontalBodyPose,
     activeBodyParts: Set<FrontalBodyPart>,
     isShadow: Boolean,
     reusablePath: Path,
     palette: AppPalette,
 ) {
-    fun colorFor(part: FrontalBodyPart, isRecessed: Boolean = false): Color = when {
+    val softMutedArmColor = lerp(palette.figureBody, palette.figureBack, 0.28f)
+    val partShadowColor = palette.figureShadow.copy(alpha = 0.22f)
+
+    fun colorFor(part: FrontalBodyPart, isRecessed: Boolean = false, isSoftRecessed: Boolean = false): Color = when {
         isShadow -> palette.figureShadow
         part in activeBodyParts -> palette.secondary
         isRecessed -> palette.figureBack
+        isSoftRecessed -> softMutedArmColor
         else -> palette.figureBody
     }
 
     val isHorizontalSideLying = abs(pose.leftShoulder.x - pose.leftHip.x) >
         abs(pose.leftShoulder.y - pose.leftHip.y)
+    val forceArmsBehind = spec.frontalRig?.armsBehindTorso == true
+    val leftHandPosture = resolveFrontalHandPosture(spec, pose, isLeft = true)
+    val rightHandPosture = resolveFrontalHandPosture(spec, pose, isLeft = false)
 
-    // Back / bottom leg (matte continuous silhouette matching Profile — zero knee seam rings)
+    // 1. Legs cleanly inside pelvis
     val rightThighColor = colorFor(FrontalBodyPart.RIGHT_THIGH, isRecessed = isHorizontalSideLying)
     val rightShinColor = colorFor(FrontalBodyPart.RIGHT_SHIN, isRecessed = isHorizontalSideLying)
     drawFrontalLegChain(
@@ -151,8 +173,6 @@ private fun DrawScope.drawFrontalBodyPass(
         reusablePath = reusablePath,
     )
 
-    // Left / top leg — seamless matte in upright stance, or subtle 2-pass silhouette when stacked
-    // horizontally (Side Plank / Copenhagen / Side-Lying ER) so stacked legs separate cleanly.
     val leftThighColor = colorFor(FrontalBodyPart.LEFT_THIGH)
     val leftShinColor = colorFor(FrontalBodyPart.LEFT_SHIN)
     drawFrontalLegChain(
@@ -166,34 +186,121 @@ private fun DrawScope.drawFrontalBodyPass(
         reusablePath = reusablePath,
     )
 
-    // Bottom support arm in horizontal side-lying renders behind torso in muted tone
-    val rightArmColor = colorFor(FrontalBodyPart.RIGHT_ARM, isRecessed = isHorizontalSideLying)
+    // Determine arm depth layering:
+    // - Option 2B upright/seated: resting/overhead arms tuck cleanly BEHIND the torso in a subtle
+    //   muted shade; arms crossing over the torso or reaching onto the head automatically draw IN FRONT!
+    // - Horizontal side-lying: bottom arm behind torso, top arm in front.
+    val leftArmInFront: Boolean
+    val rightArmInFront: Boolean
     if (isHorizontalSideLying) {
+        leftArmInFront = true
+        rightArmInFront = false
+    } else if (forceArmsBehind) {
+        leftArmInFront = false
+        rightArmInFront = false
+    } else {
+        leftArmInFront = shouldLayerUprightArmInFront(
+            pose = pose,
+            wrist = pose.leftWrist,
+            isLeft = true,
+            pinWorkingHandToCrown = spec.frontalRig?.pinWorkingHandToHeadCrown == true,
+        )
+        rightArmInFront = shouldLayerUprightArmInFront(
+            pose = pose,
+            wrist = pose.rightWrist,
+            isLeft = false,
+            pinWorkingHandToCrown = spec.frontalRig?.pinWorkingHandToHeadCrown == true,
+        )
+    }
+
+    // 2. Back-layered arms (recessed behind torso — Option 2B)
+    if (!leftArmInFront) {
+        val leftColor = colorFor(
+            part = FrontalBodyPart.LEFT_ARM,
+            isRecessed = forceArmsBehind,
+            isSoftRecessed = !forceArmsBehind,
+        )
+        drawFrontalArmChain(
+            shoulder = pose.leftShoulder,
+            elbow = pose.leftElbow,
+            wrist = pose.leftWrist,
+            hand = pose.leftHand,
+            posture = leftHandPosture,
+            palmSign = -1f,
+            fillColor = leftColor,
+            outlineColor = null,
+            contourCueColor = palmContourColorFor(FrontalBodyPart.LEFT_ARM in activeBodyParts, isShadow, palette),
+            isHorizontalSideLying = isHorizontalSideLying,
+            reusablePath = reusablePath,
+        )
+    }
+    if (!rightArmInFront) {
+        val rightColor = colorFor(
+            part = FrontalBodyPart.RIGHT_ARM,
+            isRecessed = isHorizontalSideLying || forceArmsBehind,
+            isSoftRecessed = !isHorizontalSideLying && !forceArmsBehind,
+        )
         drawFrontalArmChain(
             shoulder = pose.rightShoulder,
             elbow = pose.rightElbow,
             wrist = pose.rightWrist,
             hand = pose.rightHand,
-            fillColor = rightArmColor,
+            posture = rightHandPosture,
+            palmSign = 1f,
+            fillColor = rightColor,
             outlineColor = null,
+            contourCueColor = palmContourColorFor(FrontalBodyPart.RIGHT_ARM in activeBodyParts, isShadow, palette),
+            isHorizontalSideLying = isHorizontalSideLying,
             reusablePath = reusablePath,
         )
     }
 
-    // Smooth organic matte torso + neck + head (identical visual DNA to Profile & Isometric Corner)
-    drawContouredFrontalTorso(
-        pose = pose,
-        fillColor = colorFor(FrontalBodyPart.TORSO),
-        reusablePath = reusablePath,
-    )
+    // 3. Soft torso-edge cast shadow onto recessed arms + Option 2B balanced athletic torso
+    if (isHorizontalSideLying) {
+        drawHorizontalSideLyingTorso(
+            pose = pose,
+            fillColor = colorFor(FrontalBodyPart.TORSO),
+            reusablePath = reusablePath,
+        )
+    } else {
+        if (!isShadow) {
+            translate(left = 0.7f, top = 0.8f) {
+                drawBalancedUprightTorso(
+                    pose = pose,
+                    fillColor = partShadowColor,
+                    isShadowOverlay = true,
+                    reusablePath = reusablePath,
+                )
+            }
+        }
+        drawBalancedUprightTorso(
+            pose = pose,
+            fillColor = colorFor(FrontalBodyPart.TORSO),
+            isShadowOverlay = false,
+            reusablePath = reusablePath,
+        )
+    }
 
+    // 4. Neck + chin cast shadow onto neck + proportional head
     val neckColor = colorFor(FrontalBodyPart.HEAD_NECK)
     drawFrontalSegment(
         start = pose.neckBase,
         end = pose.head,
-        strokeWidth = 7.8f,
+        strokeWidth = 6.6f,
         color = neckColor,
     )
+    if (!isShadow) {
+        val neckDx = pose.neckBase.x - pose.head.x
+        val neckDy = pose.neckBase.y - pose.head.y
+        val neckLen = hypot(neckDx, neckDy).coerceAtLeast(1f)
+        val chinShadowX = pose.head.x + (neckDx / neckLen) * (FRONTAL_HEAD_RADIUS + 0.3f) + 0.5f
+        val chinShadowY = pose.head.y + (neckDy / neckLen) * (FRONTAL_HEAD_RADIUS + 0.3f)
+        drawOval(
+            color = partShadowColor,
+            topLeft = Offset(chinShadowX - 3.9f, chinShadowY - 2.2f),
+            size = Size(7.8f, 4.4f),
+        )
+    }
     drawCircle(
         color = neckColor,
         radius = FRONTAL_HEAD_RADIUS,
@@ -207,29 +314,94 @@ private fun DrawScope.drawFrontalBodyPass(
         )
     }
 
-    // Foreground arms — Profile's exact 2-pass seamless contour (zero elbow seam rings!)
-    val leftArmColor = colorFor(FrontalBodyPart.LEFT_ARM)
+    // 5. Foreground arms (crossing over torso, reaching onto head, or top arm in horizontal side-lying)
     val armOutlineColor = if (isShadow) null else palette.figureOutline
-    drawFrontalArmChain(
-        shoulder = pose.leftShoulder,
-        elbow = pose.leftElbow,
-        wrist = pose.leftWrist,
-        hand = pose.leftHand,
-        fillColor = leftArmColor,
-        outlineColor = armOutlineColor,
-        reusablePath = reusablePath,
-    )
-    if (!isHorizontalSideLying) {
+    if (leftArmInFront) {
+        if (!isShadow) {
+            translate(left = 1.2f, top = 1.9f) {
+                drawFrontalArmChain(
+                    shoulder = pose.leftShoulder,
+                    elbow = pose.leftElbow,
+                    wrist = pose.leftWrist,
+                    hand = pose.leftHand,
+                    posture = leftHandPosture,
+                    palmSign = if (isHorizontalSideLying) 1f else -1f,
+                    fillColor = partShadowColor,
+                    outlineColor = null,
+                    contourCueColor = null,
+                    isHorizontalSideLying = isHorizontalSideLying,
+                    reusablePath = reusablePath,
+                )
+            }
+        }
+        drawFrontalArmChain(
+            shoulder = pose.leftShoulder,
+            elbow = pose.leftElbow,
+            wrist = pose.leftWrist,
+            hand = pose.leftHand,
+            posture = leftHandPosture,
+            palmSign = if (isHorizontalSideLying) 1f else -1f,
+            fillColor = colorFor(FrontalBodyPart.LEFT_ARM),
+            outlineColor = armOutlineColor,
+            contourCueColor = palmContourColorFor(FrontalBodyPart.LEFT_ARM in activeBodyParts, isShadow, palette),
+            isHorizontalSideLying = isHorizontalSideLying,
+            reusablePath = reusablePath,
+        )
+    }
+    if (rightArmInFront) {
+        if (!isShadow) {
+            translate(left = 1.2f, top = 1.9f) {
+                drawFrontalArmChain(
+                    shoulder = pose.rightShoulder,
+                    elbow = pose.rightElbow,
+                    wrist = pose.rightWrist,
+                    hand = pose.rightHand,
+                    posture = rightHandPosture,
+                    palmSign = 1f,
+                    fillColor = partShadowColor,
+                    outlineColor = null,
+                    contourCueColor = null,
+                    isHorizontalSideLying = isHorizontalSideLying,
+                    reusablePath = reusablePath,
+                )
+            }
+        }
         drawFrontalArmChain(
             shoulder = pose.rightShoulder,
             elbow = pose.rightElbow,
             wrist = pose.rightWrist,
             hand = pose.rightHand,
-            fillColor = rightArmColor,
+            posture = rightHandPosture,
+            palmSign = 1f,
+            fillColor = colorFor(FrontalBodyPart.RIGHT_ARM),
             outlineColor = armOutlineColor,
+            contourCueColor = palmContourColorFor(FrontalBodyPart.RIGHT_ARM in activeBodyParts, isShadow, palette),
+            isHorizontalSideLying = isHorizontalSideLying,
             reusablePath = reusablePath,
         )
     }
+}
+
+private fun shouldLayerUprightArmInFront(
+    pose: FrontalBodyPose,
+    wrist: JointPoint,
+    isLeft: Boolean,
+    pinWorkingHandToCrown: Boolean,
+): Boolean {
+    val torsoMinX = min(pose.leftShoulder.x, pose.rightShoulder.x) + 2.5f
+    val torsoMaxX = max(pose.leftShoulder.x, pose.rightShoulder.x) - 2.5f
+    val torsoTopY = min(pose.leftShoulder.y, pose.rightShoulder.y) - 4f
+    val torsoBotY = max(pose.leftHip.y, pose.rightHip.y) + 8f
+    val crossesTorso = wrist.x in torsoMinX..torsoMaxX && wrist.y in torsoTopY..torsoBotY
+    if (crossesTorso) return true
+    if (pinWorkingHandToCrown && wrist.y < pose.neckBase.y + 4f) {
+        return true
+    }
+    // Keep external-rotation forearm sweeping smoothly in front when elbow is tucked at waist
+    val elbow = if (isLeft) pose.leftElbow else pose.rightElbow
+    val shoulder = if (isLeft) pose.leftShoulder else pose.rightShoulder
+    val tuckedAtRibs = abs(elbow.x - shoulder.x) < 6f && elbow.y > shoulder.y + 14f && abs(wrist.y - elbow.y) < 10f
+    return tuckedAtRibs
 }
 
 private fun DrawScope.drawFrontalLegChain(
@@ -243,24 +415,24 @@ private fun DrawScope.drawFrontalLegChain(
     reusablePath: Path,
 ) {
     if (outlineColor != null) {
-        drawFrontalSegment(hip, knee, 9.8f + FRONTAL_OUTLINE_BOOST, outlineColor)
-        drawFrontalSegment(knee, ankle, 8.4f + FRONTAL_OUTLINE_BOOST, outlineColor)
+        drawFrontalSegment(hip, knee, 7.8f + FRONTAL_OUTLINE_BOOST, outlineColor)
+        drawFrontalSegment(knee, ankle, 6.8f + FRONTAL_OUTLINE_BOOST, outlineColor)
         drawBalancedAnatomicalFoot(
             ankle = ankle,
             rawFoot = foot,
-            heelRadius = 3.8f + FRONTAL_OUTLINE_BOOST * 0.5f,
-            toeRadius = 1.9f + FRONTAL_OUTLINE_BOOST * 0.5f,
+            heelRadius = 3.2f + FRONTAL_OUTLINE_BOOST * 0.5f,
+            toeRadius = 1.75f + FRONTAL_OUTLINE_BOOST * 0.5f,
             color = outlineColor,
             reusablePath = reusablePath,
         )
     }
-    drawFrontalSegment(hip, knee, 9.8f, thighColor)
-    drawFrontalSegment(knee, ankle, 8.4f, shinColor)
+    drawFrontalSegment(hip, knee, 7.8f, thighColor)
+    drawFrontalSegment(knee, ankle, 6.8f, shinColor)
     drawBalancedAnatomicalFoot(
         ankle = ankle,
         rawFoot = foot,
-        heelRadius = 3.8f,
-        toeRadius = 1.9f,
+        heelRadius = 3.2f,
+        toeRadius = 1.75f,
         color = shinColor,
         reusablePath = reusablePath,
     )
@@ -271,55 +443,126 @@ private fun DrawScope.drawFrontalArmChain(
     elbow: JointPoint,
     wrist: JointPoint,
     hand: JointPoint?,
+    posture: HandPosture,
+    palmSign: Float,
     fillColor: Color,
     outlineColor: Color?,
+    contourCueColor: Color?,
+    isHorizontalSideLying: Boolean,
     reusablePath: Path,
 ) {
+    val upperWidth = if (isHorizontalSideLying) 6.4f else FRONTAL_UPPER_ARM_WIDTH
+    val forearmElbowR = if (isHorizontalSideLying) 3.1f else FRONTAL_FOREARM_ELBOW_RADIUS
+    val forearmWristR = if (isHorizontalSideLying) 2.15f else FRONTAL_FOREARM_WRIST_RADIUS
+    val resolvedTip = hand ?: deriveDefaultHandTip(elbow, wrist, FRONTAL_HAND_LENGTH)
+
     if (outlineColor != null) {
-        drawFrontalSegment(shoulder, elbow, 8.4f + FRONTAL_OUTLINE_BOOST, outlineColor)
-        drawFrontalSegment(elbow, wrist, 7.6f + FRONTAL_OUTLINE_BOOST, outlineColor)
-        if (hand != null) {
-            drawBalancedAnatomicalHand(
-                wrist = wrist,
-                rawHand = hand,
-                wristRadius = 3.6f + FRONTAL_OUTLINE_BOOST * 0.5f,
-                fingerRadius = 2.1f + FRONTAL_OUTLINE_BOOST * 0.5f,
-                color = outlineColor,
-                reusablePath = reusablePath,
-            )
-        }
-    }
-    drawFrontalSegment(shoulder, elbow, 8.4f, fillColor)
-    drawFrontalSegment(elbow, wrist, 7.6f, fillColor)
-    if (hand != null) {
-        drawBalancedAnatomicalHand(
+        drawFrontalSegment(shoulder, elbow, upperWidth + FRONTAL_OUTLINE_BOOST, outlineColor)
+        drawTaperedCapsule(
+            start = elbow,
+            end = wrist,
+            startRadius = forearmElbowR + FRONTAL_OUTLINE_BOOST * 0.5f,
+            endRadius = forearmWristR + FRONTAL_OUTLINE_BOOST * 0.5f,
+            color = outlineColor,
+            reusablePath = reusablePath,
+        )
+        drawOptionOneHand(
             wrist = wrist,
-            rawHand = hand,
-            wristRadius = 3.6f,
-            fingerRadius = 2.1f,
-            color = fillColor,
+            handTip = resolvedTip,
+            posture = posture,
+            wristRadius = forearmWristR,
+            handLength = FRONTAL_HAND_LENGTH,
+            palmSign = palmSign,
+            fillColor = outlineColor,
+            contourCueColor = null,
+            outlineBoost = FRONTAL_OUTLINE_BOOST,
             reusablePath = reusablePath,
         )
     }
+    drawFrontalSegment(shoulder, elbow, upperWidth, fillColor)
+    drawTaperedCapsule(
+        start = elbow,
+        end = wrist,
+        startRadius = forearmElbowR,
+        endRadius = forearmWristR,
+        color = fillColor,
+        reusablePath = reusablePath,
+    )
+    drawOptionOneHand(
+        wrist = wrist,
+        handTip = resolvedTip,
+        posture = posture,
+        wristRadius = forearmWristR,
+        handLength = FRONTAL_HAND_LENGTH,
+        palmSign = palmSign,
+        fillColor = fillColor,
+        contourCueColor = contourCueColor,
+        outlineBoost = 0f,
+        reusablePath = reusablePath,
+    )
 }
 
-private fun DrawScope.drawContouredFrontalTorso(
+private fun DrawScope.drawBalancedUprightTorso(
+    pose: FrontalBodyPose,
+    fillColor: Color,
+    isShadowOverlay: Boolean,
+    reusablePath: Path,
+) {
+    // Approved Option 2B · Balanced Athletic torso:
+    // Flat natural collarbone, high armpits directly under the shoulders, legs cleanly inside hips.
+    val shMidX = (pose.leftShoulder.x + pose.rightShoulder.x) * 0.5f
+    val shMidY = (pose.leftShoulder.y + pose.rightShoulder.y) * 0.5f
+    val hipMidX = (pose.leftHip.x + pose.rightHip.x) * 0.5f
+    val hipMidY = (pose.leftHip.y + pose.rightHip.y) * 0.5f
+    val measuredShHalf = (hypot(pose.rightShoulder.x - pose.leftShoulder.x, pose.rightShoulder.y - pose.leftShoulder.y) * 0.5f)
+        .coerceIn(9.8f, 12.2f)
+    val measuredHipHalf = (hypot(pose.rightHip.x - pose.leftHip.x, pose.rightHip.y - pose.leftHip.y) * 0.5f + 3.9f)
+        .coerceIn(9.2f, 11.2f)
+
+    val pad = if (isShadowOverlay) 0.15f else 0f
+    val shHalf = (measuredShHalf - 0.7f + pad).coerceAtLeast(10.5f)
+    val pitHalf = (shHalf - 0.4f).coerceAtLeast(10.1f)
+    val hipHalf = max(9.7f, measuredHipHalf) + pad
+    val collarY = min(pose.neckBase.y + 1.4f, shMidY - 3.6f)
+    val shoulderY = shMidY - 2.1f
+    val armpitY = shMidY + 4.6f
+    val waistY = armpitY * 0.44f + hipMidY * 0.56f
+    val waistInset = 0.65f
+
+    val lSh = shMidX - shHalf
+    val rSh = shMidX + shHalf
+    val lPit = shMidX - pitHalf
+    val rPit = shMidX + pitHalf
+    val lHip = hipMidX - hipHalf
+    val rHip = hipMidX + hipHalf
+    val lWaist = lPit * 0.42f + lHip * 0.58f + waistInset
+    val rWaist = rPit * 0.42f + rHip * 0.58f - waistInset
+
+    reusablePath.reset()
+    reusablePath.moveTo(pose.neckBase.x - 3.3f, collarY)
+    reusablePath.lineTo(pose.neckBase.x + 3.3f, collarY)
+    reusablePath.quadraticTo(pose.neckBase.x + 6.8f, collarY + 1.3f, rSh, shoulderY)
+    reusablePath.quadraticTo(rSh + 0.5f, (shoulderY + armpitY) * 0.5f, rPit, armpitY)
+    reusablePath.quadraticTo(rWaist, waistY, rHip, hipMidY)
+    reusablePath.quadraticTo(hipMidX, hipMidY + 2.6f, lHip, hipMidY)
+    reusablePath.quadraticTo(lWaist, waistY, lPit, armpitY)
+    reusablePath.quadraticTo(lSh - 0.5f, (shoulderY + armpitY) * 0.5f, lSh, shoulderY)
+    reusablePath.quadraticTo(pose.neckBase.x - 6.8f, collarY + 1.3f, pose.neckBase.x - 3.3f, collarY)
+    reusablePath.close()
+
+    drawPath(path = reusablePath, color = fillColor)
+    if (!isShadowOverlay) {
+        drawPath(path = reusablePath, color = fillColor, style = FrontalTorsoJoinStroke)
+    }
+}
+
+private fun DrawScope.drawHorizontalSideLyingTorso(
     pose: FrontalBodyPose,
     fillColor: Color,
     reusablePath: Path,
 ) {
-    val shDx = pose.rightShoulder.x - pose.leftShoulder.x
-    val shDy = pose.rightShoulder.y - pose.leftShoulder.y
-    val shLen = hypot(shDx, shDy).coerceAtLeast(1f)
-    val shUx = shDx / shLen
-    val shUy = shDy / shLen
-
-    val hipDx = pose.rightHip.x - pose.leftHip.x
-    val hipDy = pose.rightHip.y - pose.leftHip.y
-    val hipLen = hypot(hipDx, hipDy).coerceAtLeast(1f)
-    val hipUx = hipDx / hipLen
-    val hipUy = hipDy / hipLen
-
+    // Standardized V-taper torso for horizontal side-lying poses (Side Planks, Clamshell, Side-Lying):
+    // ALWAYS broader at shoulders, sleeker at hips (never inverted/pear-shaped).
     val shMidX = (pose.leftShoulder.x + pose.rightShoulder.x) * 0.5f
     val shMidY = (pose.leftShoulder.y + pose.rightShoulder.y) * 0.5f
     val hipMidX = (pose.leftHip.x + pose.rightHip.x) * 0.5f
@@ -330,39 +573,39 @@ private fun DrawScope.drawContouredFrontalTorso(
     val spineLen = hypot(spineDx, spineDy).coerceAtLeast(1f)
     val spUx = spineDx / spineLen
     val spUy = spineDy / spineLen
+    // Perpendicular axis pointing "up" (toward ceiling / top side)
+    val rawPerpX = -spUy
+    val rawPerpY = spUx
+    val sign = if (rawPerpY < 0f) 1f else -1f
+    val upX = rawPerpX * sign
+    val upY = rawPerpY * sign
 
-    val shPad = 1.6f
-    val hipPad = 2.0f
-    val lShX = pose.leftShoulder.x - shUx * shPad
-    val lShY = pose.leftShoulder.y - shUy * shPad
-    val rShX = pose.rightShoulder.x + shUx * shPad
-    val rShY = pose.rightShoulder.y + shUy * shPad
-    val rHipX = pose.rightHip.x + hipUx * hipPad
-    val rHipY = pose.rightHip.y + hipUy * hipPad
-    val lHipX = pose.leftHip.x - hipUx * hipPad
-    val lHipY = pose.leftHip.y - hipUy * hipPad
+    val shoulderHalf = 9.4f
+    val hipHalf = 7.6f
+    val topShX = shMidX + upX * shoulderHalf
+    val topShY = shMidY + upY * shoulderHalf
+    val botShX = shMidX - upX * shoulderHalf
+    val botShY = shMidY - upY * shoulderHalf
+    val topHipX = hipMidX + upX * hipHalf
+    val topHipY = hipMidY + upY * hipHalf
+    val botHipX = hipMidX - upX * hipHalf
+    val botHipY = hipMidY - upY * hipHalf
 
-    val waistTaper = shLen * FRONTAL_WAIST_TAPER_RATIO
-    val rWaistX = (rShX * 0.42f + rHipX * 0.58f) - shUx * waistTaper
-    val rWaistY = (rShY * 0.42f + rHipY * 0.58f) - shUy * waistTaper
-    val lWaistX = (lShX * 0.42f + lHipX * 0.58f) + shUx * waistTaper
-    val lWaistY = (lShY * 0.42f + lHipY * 0.58f) + shUy * waistTaper
-
-    val topCapX = shMidX - spUx * 2.6f
-    val topCapY = shMidY - spUy * 2.6f
-    val botCapX = hipMidX + spUx * 2.8f
-    val botCapY = hipMidY + spUy * 2.8f
+    val waistTopX = topShX * 0.44f + topHipX * 0.56f - upX * 0.9f
+    val waistTopY = topShY * 0.44f + topHipY * 0.56f - upY * 0.9f
+    val waistBotX = botShX * 0.44f + botHipX * 0.56f + upX * 0.9f
+    val waistBotY = botShY * 0.44f + botHipY * 0.56f + upY * 0.9f
 
     reusablePath.reset()
-    reusablePath.moveTo(lShX, lShY)
-    reusablePath.quadraticTo(topCapX, topCapY, rShX, rShY)
-    reusablePath.quadraticTo(rWaistX, rWaistY, rHipX, rHipY)
-    reusablePath.quadraticTo(botCapX, botCapY, lHipX, lHipY)
-    reusablePath.quadraticTo(lWaistX, lWaistY, lShX, lShY)
+    reusablePath.moveTo(topShX, topShY)
+    reusablePath.quadraticTo(waistTopX, waistTopY, topHipX, topHipY)
+    reusablePath.quadraticTo(hipMidX + spUx * 3.0f, hipMidY + spUy * 3.0f, botHipX, botHipY)
+    reusablePath.quadraticTo(waistBotX, waistBotY, botShX, botShY)
+    reusablePath.quadraticTo(shMidX - spUx * 3.2f, shMidY - spUy * 3.2f, topShX, topShY)
     reusablePath.close()
 
     drawPath(path = reusablePath, color = fillColor)
-    drawPath(path = reusablePath, color = fillColor, style = FrontalTorsoEdgeStroke)
+    drawPath(path = reusablePath, color = fillColor, style = HorizontalTorsoJoinStroke)
 }
 
 private fun DrawScope.drawHeadMeridianCue(
@@ -380,7 +623,7 @@ private fun DrawScope.drawHeadMeridianCue(
     val rightY = upX
 
     val radius = FRONTAL_HEAD_RADIUS * 0.84f
-    val shift = clampedTurn * 6.8f
+    val shift = clampedTurn * 6.4f
 
     reusablePath.reset()
     reusablePath.moveTo(

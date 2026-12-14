@@ -8,6 +8,7 @@ import com.jhonnyb.recoveroo.domain.model.ExerciseBreathTarget
 import com.jhonnyb.recoveroo.domain.model.ExerciseScaleGroup
 import com.jhonnyb.recoveroo.domain.model.FrontalBodyPart
 import com.jhonnyb.recoveroo.domain.model.FrontalBodyPose
+import com.jhonnyb.recoveroo.domain.model.HandPosture
 import com.jhonnyb.recoveroo.domain.model.JointPoint
 import com.jhonnyb.recoveroo.domain.model.StageAnchorJoint
 import com.jhonnyb.recoveroo.domain.model.StageEquipmentProp
@@ -271,17 +272,19 @@ internal val thoracicShoulderMobilityBatch3Specs: List<ExerciseAnimationSpec> = 
         bilateralMode = ExerciseBilateralMode.NONE,
         stageSurface = StageSurface.WALL_BACK,
         breathTarget = ExerciseBreathTarget.NONE,
+        leftHandPosture = HandPosture.FLAT_SURFACE,
+        rightHandPosture = HandPosture.FLAT_SURFACE,
         restPose = frontalStandingBasePose.copy(
-            leftElbow = JointPoint(122f, 58f),
-            leftWrist = JointPoint(122f, 34f),
-            rightElbow = JointPoint(198f, 58f),
-            rightWrist = JointPoint(198f, 34f),
+            leftElbow = JointPoint(125.5f, 59f),
+            leftWrist = JointPoint(125.5f, 37f),
+            rightElbow = JointPoint(194.5f, 59f),
+            rightWrist = JointPoint(194.5f, 37f),
         ),
         peakPose = frontalStandingBasePose.copy(
-            leftElbow = JointPoint(132f, 36f),
-            leftWrist = JointPoint(140f, 14f),
-            rightElbow = JointPoint(188f, 36f),
-            rightWrist = JointPoint(180f, 14f),
+            leftElbow = JointPoint(132f, 41f),
+            leftWrist = JointPoint(138f, 20f),
+            rightElbow = JointPoint(188f, 41f),
+            rightWrist = JointPoint(182f, 20f),
         ),
         activeBodyParts = setOf(FrontalBodyPart.LEFT_ARM, FrontalBodyPart.RIGHT_ARM, FrontalBodyPart.TORSO),
     ),
@@ -292,24 +295,27 @@ internal val thoracicShoulderMobilityBatch3Specs: List<ExerciseAnimationSpec> = 
         stageSurface = StageSurface.PERSPECTIVE_MAT,
         equipmentProps = listOf(
             StageEquipmentProp.FoamRoller(
-                centerAnchor = StagePropAnchor.FixedPoint(x = 160f, y = 74f),
-                radius = 7f,
+                centerAnchor = StagePropAnchor.FixedPoint(x = 160f, y = 78f),
+                radius = 7.5f,
                 isLengthwise = true,
-                length = 72f,
+                isVertical = true,
+                length = 78f,
             ),
         ),
         breathTarget = ExerciseBreathTarget.NONE,
+        leftHandPosture = HandPosture.OPEN_PALM_UP,
+        rightHandPosture = HandPosture.OPEN_PALM_UP,
         restPose = frontalStandingBasePose.copy(
-            leftElbow = JointPoint(128f, 76f),
-            leftWrist = JointPoint(116f, 96f),
-            rightElbow = JointPoint(192f, 76f),
-            rightWrist = JointPoint(204f, 96f),
+            leftElbow = JointPoint(132f, 75f),
+            leftWrist = JointPoint(119f, 94f),
+            rightElbow = JointPoint(188f, 75f),
+            rightWrist = JointPoint(201f, 94f),
         ),
         peakPose = frontalStandingBasePose.copy(
-            leftElbow = JointPoint(124f, 38f),
-            leftWrist = JointPoint(132f, 16f),
-            rightElbow = JointPoint(196f, 38f),
-            rightWrist = JointPoint(188f, 16f),
+            leftElbow = JointPoint(132f, 40f),
+            leftWrist = JointPoint(139f, 18f),
+            rightElbow = JointPoint(188f, 40f),
+            rightWrist = JointPoint(181f, 18f),
         ),
         activeBodyParts = setOf(FrontalBodyPart.LEFT_ARM, FrontalBodyPart.RIGHT_ARM, FrontalBodyPart.TORSO),
     ),

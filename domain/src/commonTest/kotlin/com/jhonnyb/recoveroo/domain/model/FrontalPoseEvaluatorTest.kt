@@ -311,4 +311,97 @@ class FrontalPoseEvaluatorTest {
             )
         }
     }
+
+    @Test
+    fun gravityHopCurveProducesSymmetricParabolicApexWithoutFloorDip() {
+        val hopSpec = ExerciseAnimationSpec.frontal(
+            mediaKey = "gravity_hop_test",
+            scaleGroup = ExerciseScaleGroup.VERTICAL,
+            bilateralMode = ExerciseBilateralMode.NONE,
+            stageSurface = StageSurface.FLOOR_MAT,
+            breathTarget = ExerciseBreathTarget.NONE,
+            motionCurve = ExerciseMotionCurve.GRAVITY_HOP,
+            restPose = standingRestPose.copy(
+                head = JointPoint(153f, 38f),
+                neckBase = JointPoint(153f, 54f),
+                leftShoulder = JointPoint(141f, 61f),
+                rightShoulder = JointPoint(165f, 61f),
+                leftHip = JointPoint(147f, 99f),
+                rightHip = JointPoint(159f, 99f),
+                leftAnkle = JointPoint(147f, 153.5f),
+                rightAnkle = JointPoint(159f, 146.5f),
+            ),
+            peakPose = standingRestPose.copy(
+                head = JointPoint(167f, 38f),
+                neckBase = JointPoint(167f, 54f),
+                leftShoulder = JointPoint(155f, 61f),
+                rightShoulder = JointPoint(179f, 61f),
+                leftHip = JointPoint(161f, 99f),
+                rightHip = JointPoint(173f, 99f),
+                leftAnkle = JointPoint(161f, 146.5f),
+                rightAnkle = JointPoint(173f, 153.5f),
+            ),
+            activeBodyParts = setOf(FrontalBodyPart.LEFT_THIGH, FrontalBodyPart.RIGHT_THIGH),
+        )
+
+        val moveSpan = (1f - 0.30f * 0.90f) * 0.5f
+        val extendApex = ExercisePoseEvaluator.evaluateFrontalFrame(
+            spec = hopSpec,
+            cycleProgress = moveSpan * 0.37f,
+            peakHoldRatio = 0.30f,
+            activeSide = ExerciseSide.LEFT,
+        ).pose
+        val returnApex = ExercisePoseEvaluator.evaluateFrontalFrame(
+            spec = hopSpec,
+            cycleProgress = moveSpan + (0.30f * 0.90f) + moveSpan * 0.37f,
+            peakHoldRatio = 0.30f,
+            activeSide = ExerciseSide.LEFT,
+        ).pose
+
+        assertTrue(extendApex.head.y < 33.5f, "Expected parabolic upward lift during extend flight")
+        assertTrue(
+            kotlin.math.abs(extendApex.head.y - returnApex.head.y) < 0.5f,
+            "Expected symmetric gravity hop apex height in both directions",
+        )
+        for (step in 0..40) {
+            val pose = ExercisePoseEvaluator.evaluateFrontalFrame(hopSpec, step / 40f, 0.30f, ExerciseSide.LEFT).pose
+            assertTrue(pose.leftAnkle.y <= 155f && pose.rightAnkle.y <= 155f)
+        }
+    }
+
+    @Test
+    fun crownPinnedArmKeepsWristLockedToHeadCrownThroughoutTilt() {
+        val trapSpec = ExerciseAnimationSpec.frontal(
+            mediaKey = "crown_pin_test",
+            scaleGroup = ExerciseScaleGroup.VERTICAL,
+            bilateralMode = ExerciseBilateralMode.NONE,
+            stageSurface = StageSurface.NONE,
+            breathTarget = ExerciseBreathTarget.NONE,
+            pinWorkingHandToHeadCrown = true,
+            restPose = standingRestPose.copy(
+                leftElbow = JointPoint(132.5f, 38f),
+                leftWrist = JointPoint(154.5f, 25.2f),
+            ),
+            peakPose = standingRestPose.copy(
+                head = JointPoint(150.5f, 38.2f),
+                leftElbow = JointPoint(125.8f, 45.2f),
+                leftWrist = JointPoint(144.2f, 30.8f),
+            ),
+            activeBodyParts = setOf(FrontalBodyPart.HEAD_NECK),
+        )
+
+        val rig = requireNotNull(trapSpec.frontalRig)
+        val startDist = kotlin.math.hypot(
+            rig.restPose.leftWrist.x - rig.restPose.head.x,
+            rig.restPose.leftWrist.y - rig.restPose.head.y,
+        )
+        for (step in 0..10) {
+            val pose = ExercisePoseEvaluator.evaluateFrontalFrame(trapSpec, step * 0.035f, 0.30f, ExerciseSide.LEFT).pose
+            val curDist = kotlin.math.hypot(pose.leftWrist.x - pose.head.x, pose.leftWrist.y - pose.head.y)
+            assertTrue(
+                kotlin.math.abs(curDist - startDist) < 1.0f,
+                "Expected wrist-to-head distance to stay pinned ($curDist vs $startDist)",
+            )
+        }
+    }
 }

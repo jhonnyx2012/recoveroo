@@ -24,7 +24,7 @@
     <string name="exercise_knee_to_chest_phase_hold">Sostén</string>
     <string name="exercise_knee_to_chest_phase_return">Baja el pie</string>
 
-    <string name="exercise_prone_press_up_title">Extensión Lumbar</string>
+    <string name="exercise_prone_press_up_title">Cobra boca abajo</string>
     <string name="exercise_prone_press_up_steady_cue">Mantén la cadera relajada en el mat mientras elevas el pecho cómodamente</string>
     <string name="exercise_prone_press_up_setup">Acuéstate boca abajo con los antebrazos apoyados cómodamente a los lados del pecho.</string>
     <string name="exercise_prone_press_up_breathing">Inhala suavemente al incorporarte sobre los antebrazos; exhala suave al bajar.</string>
@@ -128,7 +128,7 @@
     <string name="exercise_prone_swimming_alt_phase_hold">Sostén firme</string>
     <string name="exercise_prone_swimming_alt_phase_return">Baja suave</string>
 
-    <string name="exercise_prone_superman_dart_title">Extensión Dorsal en Dardo</string>
+    <string name="exercise_prone_superman_dart_title">Superman boca abajo</string>
     <string name="exercise_prone_superman_dart_steady_cue">Mantén el cuello largo al elevar ligeramente pecho y piernas del mat</string>
     <string name="exercise_prone_superman_dart_setup">Acuéstate boca abajo con los brazos a los lados y la mirada hacia el mat.</string>
     <string name="exercise_prone_superman_dart_breathing">Exhala al elevarte en línea larga. Inhala al bajar con control.</string>

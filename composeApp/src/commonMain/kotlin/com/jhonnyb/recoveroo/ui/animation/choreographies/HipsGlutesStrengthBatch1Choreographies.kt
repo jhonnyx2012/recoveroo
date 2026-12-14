@@ -8,6 +8,7 @@ import com.jhonnyb.recoveroo.domain.model.ExerciseBreathTarget
 import com.jhonnyb.recoveroo.domain.model.ExerciseScaleGroup
 import com.jhonnyb.recoveroo.domain.model.FrontalBodyPart
 import com.jhonnyb.recoveroo.domain.model.FrontalBodyPose
+import com.jhonnyb.recoveroo.domain.model.HandPosture
 import com.jhonnyb.recoveroo.domain.model.JointPoint
 import com.jhonnyb.recoveroo.domain.model.StageAnchorJoint
 import com.jhonnyb.recoveroo.domain.model.StageEquipmentProp
@@ -19,21 +20,24 @@ import com.jhonnyb.recoveroo.ui.animation.frontalStandingBasePose
 import com.jhonnyb.recoveroo.ui.animation.quadrupedBasePose
 import com.jhonnyb.recoveroo.ui.animation.supineBasePose
 
-private val sideLyingStraightBasePose = BodyPose(
-    head = JointPoint(226f, 118f),
-    shoulder = JointPoint(202f, 126f),
-    spineControl = JointPoint(174f, 134f),
-    hip = JointPoint(146f, 138f),
-    farElbow = JointPoint(242f, 132f),
-    farWrist = JointPoint(230f, 116f),
-    nearElbow = JointPoint(176f, 134f),
-    nearWrist = JointPoint(188f, 152f),
-    nearKnee = JointPoint(104f, 144f),
-    nearAnkle = JointPoint(62f, 148f),
-    farKnee = JointPoint(106f, 149f),
-    farAnkle = JointPoint(64f, 153f),
-    nearFoot = JointPoint(59f, 138f),
-    farFoot = JointPoint(61f, 143f),
+private val sideLyingFrontalBasePose = FrontalBodyPose(
+    head = JointPoint(228f, 142f),
+    neckBase = JointPoint(214f, 144f),
+    leftShoulder = JointPoint(202f, 134.5f),
+    rightShoulder = JointPoint(203f, 151.5f),
+    leftElbow = JointPoint(184f, 140f),
+    leftWrist = JointPoint(191f, 153f),
+    leftHand = JointPoint(198f, 153f),
+    rightElbow = JointPoint(224f, 152.5f),
+    rightWrist = JointPoint(239f, 146.0f),
+    leftHip = JointPoint(154f, 137f),
+    rightHip = JointPoint(155f, 151.5f),
+    leftKnee = JointPoint(115f, 142f),
+    leftAnkle = JointPoint(77f, 145f),
+    leftFoot = JointPoint(69f, 147.5f),
+    rightKnee = JointPoint(116f, 152f),
+    rightAnkle = JointPoint(78f, 152.5f),
+    rightFoot = JointPoint(70f, 154.5f),
 )
 
 internal val hipsGlutesStrengthBatch1Specs: List<ExerciseAnimationSpec> = listOf(
@@ -119,19 +123,21 @@ internal val hipsGlutesStrengthBatch1Specs: List<ExerciseAnimationSpec> = listOf
         peakPose = clamshellRestPose.copy(nearKnee = JointPoint(118f, 84f)),
         activeBodyParts = setOf(ExerciseBodyPart.NEAR_THIGH, ExerciseBodyPart.NEAR_SHIN),
     ),
-    ExerciseAnimationSpec(
+    ExerciseAnimationSpec.frontal(
         mediaKey = ExerciseMediaKeys.SIDE_LYING_HIP_ABD,
         scaleGroup = ExerciseScaleGroup.FLOOR,
         bilateralMode = ExerciseBilateralMode.HORIZONTAL_MIRROR,
-        stageSurface = StageSurface.PERSPECTIVE_MAT,
+        stageSurface = StageSurface.FLOOR_MAT,
         breathTarget = ExerciseBreathTarget.NONE,
-        restPose = sideLyingStraightBasePose,
-        peakPose = sideLyingStraightBasePose.copy(
-            nearKnee = JointPoint(106f, 114f),
-            nearAnkle = JointPoint(68f, 92f),
-            nearFoot = JointPoint(65f, 82f),
+        leftHandPosture = HandPosture.FLAT_SURFACE,
+        rightHandPosture = HandPosture.OPEN_PALM_DOWN,
+        restPose = sideLyingFrontalBasePose,
+        peakPose = sideLyingFrontalBasePose.copy(
+            leftKnee = JointPoint(120f, 118f),
+            leftAnkle = JointPoint(87f, 99f),
+            leftFoot = JointPoint(79f, 102.5f),
         ),
-        activeBodyParts = setOf(ExerciseBodyPart.NEAR_THIGH, ExerciseBodyPart.NEAR_SHIN),
+        activeBodyParts = setOf(FrontalBodyPart.LEFT_THIGH, FrontalBodyPart.LEFT_SHIN),
     ),
     ExerciseAnimationSpec.frontal(
         mediaKey = ExerciseMediaKeys.STANDING_BANDED_HIP_ABD,
@@ -157,9 +163,9 @@ internal val hipsGlutesStrengthBatch1Specs: List<ExerciseAnimationSpec> = listOf
             leftWrist = JointPoint(144f, 96f),
             rightElbow = JointPoint(188f, 78f),
             rightWrist = JointPoint(176f, 96f),
-            rightKnee = JointPoint(190f, 124f),
-            rightAnkle = JointPoint(208f, 146f),
-            rightFoot = JointPoint(217f, 148f),
+            rightKnee = JointPoint(184f, 122f),
+            rightAnkle = JointPoint(198f, 146f),
+            rightFoot = JointPoint(206f, 148f),
         ),
         activeBodyParts = setOf(FrontalBodyPart.RIGHT_THIGH, FrontalBodyPart.RIGHT_SHIN),
     ),
@@ -366,26 +372,28 @@ internal val hipsGlutesStrengthBatch1Specs: List<ExerciseAnimationSpec> = listOf
         ),
         activeBodyParts = setOf(ExerciseBodyPart.NEAR_THIGH, ExerciseBodyPart.FAR_THIGH),
     ),
-    ExerciseAnimationSpec(
+    ExerciseAnimationSpec.frontal(
         mediaKey = ExerciseMediaKeys.SIDE_LYING_HIP_ADD,
         scaleGroup = ExerciseScaleGroup.FLOOR,
         bilateralMode = ExerciseBilateralMode.HORIZONTAL_MIRROR,
-        stageSurface = StageSurface.PERSPECTIVE_MAT,
+        stageSurface = StageSurface.FLOOR_MAT,
         breathTarget = ExerciseBreathTarget.NONE,
-        restPose = sideLyingStraightBasePose.copy(
-            nearKnee = JointPoint(118f, 118f),
-            nearAnkle = JointPoint(114f, 150f),
-            nearFoot = JointPoint(104f, 152f),
+        leftHandPosture = HandPosture.FLAT_SURFACE,
+        rightHandPosture = HandPosture.OPEN_PALM_DOWN,
+        restPose = sideLyingFrontalBasePose.copy(
+            leftKnee = JointPoint(142f, 120f),
+            leftAnkle = JointPoint(132f, 152.5f),
+            leftFoot = JointPoint(124f, 154.5f),
         ),
-        peakPose = sideLyingStraightBasePose.copy(
-            nearKnee = JointPoint(118f, 118f),
-            nearAnkle = JointPoint(114f, 150f),
-            nearFoot = JointPoint(104f, 152f),
-            farKnee = JointPoint(106f, 136f),
-            farAnkle = JointPoint(66f, 124f),
-            farFoot = JointPoint(63f, 114f),
+        peakPose = sideLyingFrontalBasePose.copy(
+            leftKnee = JointPoint(142f, 120f),
+            leftAnkle = JointPoint(132f, 152.5f),
+            leftFoot = JointPoint(124f, 154.5f),
+            rightKnee = JointPoint(117f, 141f),
+            rightAnkle = JointPoint(80f, 130.5f),
+            rightFoot = JointPoint(72f, 133.5f),
         ),
-        activeBodyParts = setOf(ExerciseBodyPart.FAR_THIGH, ExerciseBodyPart.FAR_SHIN),
+        activeBodyParts = setOf(FrontalBodyPart.RIGHT_THIGH, FrontalBodyPart.RIGHT_SHIN),
     ),
     ExerciseAnimationSpec(
         mediaKey = ExerciseMediaKeys.DONKEY_KICK,

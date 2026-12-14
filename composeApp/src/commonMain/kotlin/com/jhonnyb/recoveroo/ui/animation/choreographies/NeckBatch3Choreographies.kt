@@ -7,6 +7,7 @@ import com.jhonnyb.recoveroo.domain.model.ExerciseBodyPart
 import com.jhonnyb.recoveroo.domain.model.ExerciseBreathTarget
 import com.jhonnyb.recoveroo.domain.model.ExerciseScaleGroup
 import com.jhonnyb.recoveroo.domain.model.FrontalBodyPart
+import com.jhonnyb.recoveroo.domain.model.HandPosture
 import com.jhonnyb.recoveroo.domain.model.JointPoint
 import com.jhonnyb.recoveroo.domain.model.StageAnchorJoint
 import com.jhonnyb.recoveroo.domain.model.StageEquipmentProp
@@ -214,16 +215,20 @@ internal val neckBatch3Specs: List<ExerciseAnimationSpec> = listOf(
         bilateralMode = ExerciseBilateralMode.HORIZONTAL_MIRROR,
         stageSurface = StageSurface.NONE,
         breathTarget = ExerciseBreathTarget.NONE,
+        pinWorkingHandToHeadCrown = true,
+        leftHandPosture = HandPosture.OPEN_PALM_DOWN,
         restPose = frontalStandingBasePose.copy(
-            leftElbow = JointPoint(131f, 36f),
-            leftWrist = JointPoint(154f, 24f),
-            rightWrist = JointPoint(182f, 105f),
+            leftElbow = JointPoint(132.5f, 38.0f),
+            leftWrist = JointPoint(154.5f, 25.2f),
+            leftHand = JointPoint(163.5f, 25.0f),
+            rightWrist = JointPoint(174.0f, 101.0f),
         ),
         peakPose = frontalStandingBasePose.copy(
-            head = JointPoint(149f, 38f),
-            leftElbow = JointPoint(129f, 39f),
-            leftWrist = JointPoint(151f, 26f),
-            rightWrist = JointPoint(182f, 106f),
+            head = JointPoint(150.5f, 38.2f),
+            leftElbow = JointPoint(125.8f, 45.2f),
+            leftWrist = JointPoint(144.2f, 30.8f),
+            leftHand = JointPoint(153.0f, 27.5f),
+            rightWrist = JointPoint(174.0f, 102.5f),
         ),
         activeBodyParts = setOf(FrontalBodyPart.HEAD_NECK, FrontalBodyPart.RIGHT_ARM),
     ),
