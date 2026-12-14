@@ -7,9 +7,9 @@ description: >-
   and modular EN/ES copy). Use whenever adding or refining exercises in the catalog.
 ---
 
-# Create Exercise — Recoveroo Pure-Compose Authoring Skill (v2)
+# Create Exercise — Recoveroo Pure-Compose Authoring Skill (v3)
 
-Recoveroo renders every exercise natively in `commonMain` via a **2-pose kinematic engine** (`ExercisePoseEvaluator`) supporting both a **14-joint Profile `BodyPose`** and a **Frontal full-body `FrontalBodyPose`**, drawn in a zero-allocation Compose `Canvas` (`ExerciseAnimationStage` + `ExerciseStageDrawHelpers` + `FrontalFigureRenderer` + `ExerciseEquipmentPropDrawHelpers`). Follow this guide whenever adding or refining exercises so they scale cleanly to ~200+ exercises, feel calm and anatomically natural, and pass all checks on Android and Apple Silicon iOS.
+Recoveroo renders every exercise natively in `commonMain` via a **2-pose kinematic engine** (`ExercisePoseEvaluator`) supporting both a **14-joint Profile `BodyPose`** and a **Frontal full-body `FrontalBodyPose`**, drawn in a zero-allocation Compose `Canvas` (`ExerciseAnimationStage` + `ExerciseStageDrawHelpers` + `ExerciseHandDrawHelpers` + `FrontalFigureRenderer` + `ExerciseEquipmentPropDrawHelpers`). Follow this guide whenever adding or refining exercises so they scale cleanly to ~200+ exercises, feel calm and anatomically natural, and pass all checks on Android and Apple Silicon iOS.
 
 ---
 
@@ -28,14 +28,16 @@ Author `requiredEquipment` as an explicit JSON array of zero or more values (use
 
 ### C. Movement Families (`familyId`, `variantLabel`, `isDefaultFamilyVariant`)
 The Exercise Library groups exercises by `familyId` into one calm card per movement family, with a `N variations` pill and an inline `FlowRow` of variation chips inside the preview/edit sheet.
+* **Same Core Movement Rule (No Catch-All Buckets):** Only group exercises that are genuine variations of the **same core movement pattern** (e.g., *Floor / Incline / Wall / Bear Hover* under `fam-front-plank`, or *Standard / Banded* under `fam-clamshell`). Never bundle unrelated exercises into one bucket (e.g., keep *Biceps Curl*, *Triceps Pressdown*, and *Gravity Elbow Stretch* separate; keep *Donkey Kick* and *Fire Hydrant* separate).
 * **Standalone exercise (singleton):**
   * `"familyId": "<same as id>"` (e.g., `"ex-cat-cow"`)
   * `"variantLabel": null`
   * `"isDefaultFamilyVariant": true`
 * **Multi-variant movement family (2+ variations, e.g. `fam-glute-bridge`, `fam-calf-raise`, `fam-hip-hinge`):**
   * Share a stable `"familyId": "fam-<movement-slug>"` across all sibling variants (typically within the same `bodyArea`).
-  * Give every variant a short 1–2 word `"variantLabel"` (e.g., `"Standard"`, `"Single-Leg"`, `"Bent-Knee"`, `"Banded"`, `"Elevated"`, `"Eccentric"`).
-  * **Exactly one** exercise in each `familyId` must have `"isDefaultFamilyVariant": true` (the base/most accessible variation shown as the family's card title & preview default).
+  * Give every variant a short 1–2 word `"variantLabel"` (e.g., `"Standard"`, `"Single-Leg"`, `"Bent-Knee"`, `"Cobra"`, `"Superman"`, `"Floor"`, `"Full"`).
+  * **Canonical Base Default (`isDefaultFamilyVariant = true`):** **Exactly one** exercise in each `familyId` must be the default, and it must always be the **canonical, immediately recognizable base movement** (*Forearm Front Plank*, *Full Side Plank*, *Cobra Press-Up*, *Prone Superman*, *Bodyweight Mini Squat*, *Static Split Squat*) — never an obscure modified/incline/bulgarian variant.
+  * **Never Mutate Existing `id` or `mediaKey`:** When regrouping or renaming families, keep existing `id` and `mediaKey` values stable so Room's `ExerciseDao.upsertAll(...)` updates existing installs in-place with zero schema migration and zero broken saved routines.
   * **Localize every new `variantLabel`:** Add `variant_label_<slug>` to both `values/strings.xml` and `values-es/strings.xml`, and register it in `resolveVariantLabelResource(...)` in `composeApp/src/commonMain/kotlin/com/jhonnyb/recoveroo/ui/animation/ExerciseLocalizedText.kt`.
 
 ---
@@ -65,9 +67,15 @@ Recoveroo uses the exact same `restPose` ↔ `peakPose` + `EXTEND / HOLD / RETUR
 * Keep limb proportions consistent:
   * Head radius: `11.5f` (drawn automatically) · Thigh: `~36–46` · Shin: `~34–46` · Upper arm: `~24–34` · Forearm: `~24–34` · Torso: `~52–74`.
 
-### B. Frontal Rig Authoring Rules (`ExerciseAnimationSpec.frontal(...)`)
+### B. Frontal Rig Authoring Rules (`ExerciseAnimationSpec.frontal(...)`) — Option 2B · Balanced Athletic
 * `FrontalBodyPose` separates `leftShoulder`/`rightShoulder` and `leftHip`/`rightHip` using **stage-viewer coordinates** centered at `x = 160f`: `left*` sits on viewer-left (`x < 160f`), `right*` sits on viewer-right (`x > 160f`).
-* Use `headTurnOffset: Float` (`-1f..1f`) for cervical rotation or lateral gaze cues (`FrontalFigureRenderer` renders a subtle chin/gaze indicator when `abs(headTurnOffset) > 0.05f`, and `OPPOSITE_LIMB_SWAP` automatically negates it on `ExerciseSide.RIGHT`).
+* **Balanced Athletic Proportions (Match `frontalStandingBasePose` / `frontalSeatedBasePose`):**
+  * Head radius: `9.5f` (minimalist blank silhouette — **never** draw face/brow lines or cyclops dots; use `headTurnOffset` only for subtle meridian head-turn cues when `abs(headTurnOffset) > 0.06f`).
+  * Shoulders: `148.4f / 171.6f` with a flat natural collarbone (zero top dome) and **high armpits** directly under the shoulders.
+  * Hips & legs: `leftHip = 154.2f / rightHip = 165.8f` so thighs sit cleanly **inside** the pelvis silhouette (never sticking outside the torso!).
+  * Recessed slimmer arms (`5.8f` upper, tapered `2.82f → 1.95f` forearm): resting/side/overhead arms tuck cleanly behind the torso in a subtle muted shade with soft torso-edge & chin-on-neck cast shadows; arms crossing over the torso or reaching onto the head automatically layer **in front** with cast shadow + outline.
+  * **Horizontal Side-Lying V-Taper (`Side Planks`, `Clamshell`, `Side-Lying Leg Lift`, `Copenhagen`):** `FrontalFigureRenderer` always orients the torso broader at shoulders and sleeker at hips (never wider at the hips!). Use `FLOOR_MAT` with neutral forward-angled feet (never 90° vertical ski boots) and bottom shins/feet grounded flat along the mat.
+  * **Supporting Hands Behind Hips (`armsBehindTorso = true`):** Set on seated floor mobility (e.g., *Seated Hip Rotation Switches*) so supporting arms render cleanly behind the torso without obstructing the legs.
 * Highlight target regions via `Set<FrontalBodyPart>` (`HEAD_NECK`, `TORSO`, `LEFT_ARM`, `RIGHT_ARM`, `LEFT_THIGH`, `LEFT_SHIN`, `RIGHT_THIGH`, `RIGHT_SHIN`).
 
 ### C. Foot Positioning & Kinematics Rules (Critical — Always Author Explicitly)
@@ -75,14 +83,32 @@ Recoveroo uses the exact same `restPose` ↔ `peakPose` + `EXTEND / HOLD / RETUR
 * **Never rely on default Profile feet for right-facing figures:** `BodyPose` defaults `nearFoot`/`farFoot` to point **left** (`ankle.x - 10.5f`). Always pass explicit feet for right-facing standing, seated, or half-kneeling figures.
 * **Mechanical Invariant:** Every exercise must keep `distance(ankle, foot)` within `6.5f..13.5f` at `restPose`, `peakPose`, and every mid-cycle frame (enforced by `ExerciseChoreographyCatalogTest`).
 
-### D. Unified Scale Groups, Kinematics & Bilateral Modes
+### D. Hand Positioning, Orientation & `HandPosture` Rules (Global Across All 200 Exercises)
+Every exercise renders tapered forearms (`drawTaperedCapsule`) and **Option 1 · Flush-Step Thumb + Palm Contour Line** hands (`ExerciseHandDrawHelpers.kt`) so users immediately read palm vs back-of-hand orientation. Always verify hand realism when authoring or editing an exercise:
+
+| `HandPosture` | When to Use | Positioning & Authoring Rules |
+| --- | --- | --- |
+| `HandPosture.FLAT_SURFACE` | Palms planted flat on floor mat, wall, bench, or resting flat on top of hip | Razor-flush underside matching exact wrist radius (zero downward wrist bump). Keep `hand.y == wrist.y` on floor surfaces (`y ≈ 153f`) and `hand` flush vertically along walls. On **Side Planks**, place the top hand squarely on the **top edge of the top hip** (`leftHip.y - 5.5f`) pointing gently back (`leftHand.x = leftWrist.x - 7.5f`), palm facing DOWN — never backwards or mid-thigh. |
+| `HandPosture.OPEN_PALM_UP` | Supine arms resting palm-up, upward stretches, or supinated forearms | Flips the palm contour line & subtle thumb upward so supination reads immediately (*Roller Snow Angels*, *Supine Gravity Elbow Stretch*, *Wrist Flexor Stretch* stretched hand). Set explicitly whenever the movement requires palms up! |
+| `HandPosture.OPEN_PALM_DOWN` | Neutral standing/seated hands, prone reaches, or downward stretches | Default open hand with flush subtle thumb & palm-side contour (*Upper Trap Stretch*, *Wrist Extensor Stretch*, neutral stance). |
+| `HandPosture.GRIP_FIST` | Holding `Dumbbells`, `DowelOrCane`, `ResistanceBand`, held `TowelOrStrap`, or clasped two-hand presses | Auto-resolved for wrist-anchored props; set explicitly for clasped band presses (*Overhead Pallof Press*). |
+| `HandPosture.PRAYER_PRESSED` | Pressed-palm midline stretches (*Palms-Together Prayer Stretch*) | Place both wrists tightly at midline (`x = 158.2f / 161.8f`) with vertical `leftHand`/`rightHand` tips so palms press flush together with a center contact seam (never separated). |
+
+* **Explicit Hand Tips (`nearHand`/`farHand` or `leftHand`/`rightHand`):** Whenever hand orientation diverges from the straight forearm extension (e.g., ~70° wrist flexion/extension stretches with a bent helping arm pulling the fingers, *Chin Tuck* fingertips touching the chin, *Child's Pose* flat mat palms, or *Side Plank* top-of-hip palms), author explicit hand tip coordinates in **both** `restPose` and `peakPose` — and never leave stale hand coordinates when moving a wrist via `.copy(...)`!
+
+### E. Unified Scale Groups, Kinematics, Physics & Core-Anchored Centering
 * **Unified Scale Groups:**
   * `ExerciseScaleGroup.FLOOR` — all mat-based exercises (quadruped, supine, prone, kneeling, side-lying).
   * `ExerciseScaleGroup.VERTICAL` — standing, wall, seated, step, and frontal standing/seated exercises.
-* **Open-Chain vs. Closed-Chain Kinematics:**
-  * **Planted / Closed-Chain (`distance(restEnd, peakEnd) < 3f`):** Distal joint stays rock-solid anchored to the floor/mat/bench/wall/step. Use identical `(x, y)` coordinates in `restPose` and `peakPose`.
-  * **Swinging / Open-Chain (`distance(restEnd, peakEnd) >= 3f`):** 2-bone chain interpolates along a polar arc so limb lengths stay rigid without shrinking or clipping.
+* **Open-Chain vs. Closed-Chain Kinematics & Bilateral Sync:**
+  * **Planted / Closed-Chain (`distance(restEnd, peakEnd) < 3f`):** Distal joint stays rock-solid anchored to the floor/mat/bench/wall/step. Use identical `(x, y)` coordinates in `restPose` and `peakPose` (critical for planted heels on *Seated Hip Rotation Switches* so shins never swing below the mat!).
+  * **Bilateral Limb Sync:** Paired planted near/far limbs automatically share a scale-invariant IK decision in `ExercisePoseEvaluator` so they never diverge into separate IK vs linear tracks. Keep straight-arm rocking poses (e.g., *Quadruped Wrist Rocks*) aligned on the same elbow-bend side.
+  * **Swinging / Open-Chain (`distance(restEnd, peakEnd) >= 3f`):** 2-bone chain interpolates along a polar arc (with outward-sweep protection and local-elbow FK for large Frontal overhead raises) so limb lengths stay rigid without shrinking, snapping, or torso-slicing.
   * **Rigid Neutral Neck (`lockNeutralNeck = true`):** Always enable on Profile hip-hinge patterns so head and neck stay inline with `hip → shoulder`.
+  * **Rigid Constant-Bone Kneeling Fold (`rigidKneelingFold = true`):** Use for deep kneeling folds (*Child's Pose*) so hips fold all the way onto heels via rigid knee/hip polar arcs with straight arms gliding along the mat (0% body shrinking, 0% elbow kink).
+  * **Crown-Pinned Head-Tilt IK (`pinWorkingHandToHeadCrown = true`):** Use on Frontal assisted neck tilts (*Upper Trap Stretch*) so the working hand stays 100% locked to the head crown with constant arm bone lengths driving the tilt.
+  * **Gravity-Driven Hops (`motionCurve = ExerciseMotionCurve.GRAVITY_HOP`):** Mandatory for hop/landing exercises (*Lateral Hop & Stick*, *Soft Athletic Landing*) — runs symmetric 4-stage Earth-gravity parabolic flight (~14px compact mini-hop, cushioned knee absorption, balanced stick holds) in both directions instead of slow floating interpolation.
+* **Core-Anchored Centering (`StageBoundingBox.coreCenterX`):** `ExerciseAnimationStage` centers stages horizontally on the person's mean torso midpoint (clamped so full bounds never clip), keeping asymmetric reaches (*Bird Dog Leg Only*, *Child's Pose*) centered on the core automatically.
 * **Bilateral Mode (`bilateralMode`):**
   * `ExerciseBilateralMode.OPPOSITE_LIMB_SWAP` — camera stays fixed while near↔far (Profile) or left↔right (Frontal) limbs, active parts, and `headTurnOffset` swap automatically on `ExerciseSide.RIGHT`.
   * `ExerciseBilateralMode.HORIZONTAL_MIRROR` — entire stage mirrors cleanly for side-switch exercises (*Clamshell*, *Piriformis Stretch*, *Bulgarian Split Squat*, *Soleus Heel Raise*).
@@ -100,7 +126,7 @@ Stage geometry is cleanly decoupled into **1 background `StageSurface`** + **`Li
 * `PERSPECTIVE_MAT` — 3/4 horizontal perspective mat (side-lying, seated figure-4).
 * `ISOMETRIC_CORNER_MAT` — 45-degree corner mat (supine cross-body stretches).
 * `WALL_LEFT` — full-height architectural left wall panel + baseboard (never draw a skinny pole!).
-* `WALL_BACK` — full-width back wall + baseboard behind Frontal standing exercises (*Wall Angels*, *Doorway Pec Stretch*).
+* `WALL_BACK` — full-width subtle architectural back wall with delicate panel seams and full-width baseboard behind Frontal standing exercises (*Wall Angels*, *Doorway Pec Stretch*) — never a dark boxed cutout.
 * `BENCH_SEATED` — seated chair/bench surface.
 * `BENCH_REAR` — rear elevated bench for split squats.
 * `STEP_LOW` — low plyo/rehab step box + surface highlight (heel drops, step-ups).
@@ -111,7 +137,7 @@ Attach props declaratively using `StagePropAnchor.Joint(StageAnchorJoint.*)`, `S
 * `StageEquipmentProp.MobilityBall(anchor, radius)`
 * `StageEquipmentProp.Dumbbells(showFarWrist, showNearWrist)`
 * `StageEquipmentProp.ResistanceBand(startAnchor, endAnchor, isLoop)` — taut/slack tension wave interpolates dynamically as joints separate!
-* `StageEquipmentProp.FoamRoller(centerAnchor, radius, isLengthwise, length)`
+* `StageEquipmentProp.FoamRoller(centerAnchor, radius, isLengthwise, length, isVertical)` — set `isLengthwise = true, isVertical = true` for supine lengthwise spine rollers (*Roller Snow Angels*).
 * `StageEquipmentProp.TowelOrStrap(startAnchor, endAnchor, foldedWidth, foldedHeight)`
 * `StageEquipmentProp.StepOrStairs(leftX, topY, width)`
 * `StageEquipmentProp.DowelOrCane(startAnchor, endAnchor, extensionPastEnds)`
@@ -147,16 +173,18 @@ All exercise copy is modularized by `BodyArea` so the catalog scales cleanly to 
 
 ## 5. Step-by-Step Implementation Checklist
 
-1. **Prototype Complex Postures First (Recommended):** For unfamiliar 3D angles, new Frontal poses, or multi-prop rigs, prototype `restPose` → `peakPose` in an interactive HTML preview before finalizing coordinates.
+1. **Prototype Visually First With Crisp `<svg>` (Mandatory for New Visuals / Silhouettes):** Never ship unfamiliar 3D angles, new Frontal poses, hand/figure tweaks, or multi-prop rigs without prototyping 2–3 options in a crisp vector `<svg viewBox="...">` HTML preview (locked `aspect-ratio`, never stretched `<canvas>`) and getting user approval first.
 2. **Add Catalog Metadata (`exercises.json`):**
-   * Add the entry to `composeApp/src/commonMain/composeResources/files/exercises.json` with valid `id`, `bodyArea`, `mediaKey`, `audioCueKey`, `familyId`, `variantLabel`, `isDefaultFamilyVariant`, `requiredEquipment`, defaults, and `cues`.
+   * Add or update the entry in `composeApp/src/commonMain/composeResources/files/exercises.json` with valid `id`, `bodyArea`, `mediaKey`, `audioCueKey`, `familyId`, `variantLabel`, `isDefaultFamilyVariant`, `requiredEquipment`, defaults, and `cues`.
+   * **Surgical Diff Hygiene:** Edit `exercises.json` surgically (preserving 2-space UTF-8 LF formatting — never reformat the entire file with PowerShell `ConvertTo-Json`) and check `git diff --stat`.
    * If introducing a new `variantLabel`, add `variant_label_<slug>` to `values/strings.xml` + `values-es/strings.xml` and map it in `ExerciseLocalizedText.kt`.
-3. **Add Animation Spec:**
+3. **Add Animation Spec (With Mindful Hands & Exact Bone Conservation):**
    * Add a `const val` key in `ExerciseMediaKeys` (`ExerciseChoreographyCatalog.kt`).
    * Add the Profile (`ExerciseAnimationSpec(...)`) or Frontal (`ExerciseAnimationSpec.frontal(...)`) spec in the appropriate modular choreography file and include it in `ExerciseChoreographyCatalog.allSpecs`.
+   * Explicitly verify hand posture (`HandPosture`), foot grounding, and constant bone lengths between `restPose` and `peakPose`.
 4. **Add Localized Copy (7 Keys in Both EN & ES):**
    * Add `exercise_<key>_{title,steady_cue,setup,breathing,phase_extend,phase_hold,phase_return}` to **both** `values/strings_exercises_<area>.xml` and `values-es/strings_exercises_<area>.xml`.
    * Register the `ExerciseCopyResources` entry in `ui/animation/copy/<Area>ExerciseCopy.kt`.
-5. **Verify Parity, Kinematics & Build:**
-   * Run `powershell -ExecutionPolicy Bypass -File .\scripts\verify.ps1` (verifies `:domain:verifyDomainImmutability`, `:domain:jvmTest`, `:data:testAndroidHostTest`, `:composeApp:verifyUiArchitecture`, `:composeApp:testAndroidHostTest` including `ExerciseCatalogParityTest`, `ExerciseChoreographyCatalogTest`, `LocalizationParityTest`, and `:androidApp:assembleDebug`).
-   * Visually inspect both **Light** and **Dark** Coastal Pine & Peach themes to confirm clean limb separation, prop anchoring, zero floor clipping, and centered framing.
+5. **Verify All-Catalog Guards, Parity & Build:**
+   * Run `powershell -ExecutionPolicy Bypass -File .\scripts\verify.ps1` (verifies `:domain:verifyDomainImmutability`, `:domain:jvmTest`, `:data:testAndroidHostTest`, `:composeApp:verifyUiArchitecture`, `:composeApp:testAndroidHostTest` — including `ExerciseCatalogParityTest`, `LocalizationParityTest`, and all 5 all-catalog biomechanics guards in `ExerciseChoreographyCatalogTest`: no snapping, floor-mat clearance, anatomical joint limits/arcs, in-plane bone conservation, and bilateral planted-limb sync — plus `:androidApp:assembleDebug`).
+   * Visually inspect both **Light** and **Dark** Coastal Pine & Peach themes to confirm clean limb separation, accurate hand orientation, prop anchoring, zero floor clipping, and core-centered framing.

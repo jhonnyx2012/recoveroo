@@ -28,7 +28,7 @@ Use this procedure to take a roadmap ticket from Trello card to verified cross-p
    - Single-shot `suspend` queries vs. cold reactive `Flow`s (avoid unnecessary invalidation tracking for static data).
    - Avoiding pass-through UseCase boilerplate (`ViewModel`s inject `:domain` repositories directly when a single repository suffices; put pure domain calculations directly on `:domain` models).
    - Simplifying redundant UI controls (e.g., dropping duplicate add CTAs when a header `+ New` already exists) and dropping unused toggles, stubs, or dead properties rather than building speculative scaffolding—after confirming no dormant bridge is intentionally reserved for a planned milestone.
-   - **Interactive Prototype for Subjective UX:** When a ticket involves subjective sensory feel (audio/TTS palettes, timing, motion, or multi-step interactions), offer a quick interactive HTML preview (inline widget or local HTML file) during planning so the user can audition and lock in choices before writing Kotlin.
+   - **Prototype-First Visual Gate (Mandatory for UI / Animation / Sensory UX):** Never edit production UI layouts, figure anatomy, or subjective motion/audio feel without first presenting **2–3 options** in a crisp vector `<svg viewBox="...">` HTML preview (locked `aspect-ratio`, never stretched low-res `<canvas>`) so the user can audition and pick a direction before writing Kotlin.
    - Any schema, architecture, or rule documentation (`docs/ARCHITECTURE.md`, `AGENTS.md`, `.agents/rules/`) that should stay in sync with the change.
 4. **Split Into Sequential, Independently Verifiable Tasks:**
    - Break the active screen or ticket into **2–4 ordered tasks** (typically bottom-up by dependency layer: `:domain` helpers/contracts → `:data` persistence/sources → `:composeApp` MVI/DI/tests → decomposed Compose UI & navigation).
@@ -48,14 +48,11 @@ Use this procedure to take a roadmap ticket from Trello card to verified cross-p
    - Fix any failures and re-run until green.
 5. **Checkpoint Between Tasks:** Report a concise summary of files changed and verification results after each task, and wait for the user's go-ahead before starting the next task (unless they asked to batch multiple tasks).
 
-## Phase 4: Walkthrough, Push, Remote CI & Board Sync
-1. **Write a Walkthrough & On-Device Checklist:** Once all tasks pass locally, provide a clear summary (via a walkthrough artifact or in chat) documenting the completed changes, test suites, verification results, and a concise **"How to Verify on Device"** checklist (exact user actions and expected behavior) so the user can test manually before committing.
-2. **Commit & Push (On User Confirmation):**
-   - Review `git status -s` carefully—especially when multiple agents may be editing the repo concurrently. Prefer surgical edits on shared files and stage **only** the ticket's intended files explicitly (`git add <paths>`) so unrelated or concurrent work is never overwritten or swept into your commit.
-   - Commit with a clear conventional commit message (`feat(...)`, `fix(...)`, `refactor(...)`, etc.) and push to the target branch.
-3. **Verify Remote Cross-Platform CI:**
-   - Look up the triggered GitHub Actions run (`gh run list --limit 1 --json databaseId,headSha,status,url`) and watch it (`gh run watch <runId> --exit-status`) until both **Android** and **Apple Silicon iOS** jobs complete and pass.
-   - If a remote job fails, diagnose, fix, re-verify locally, and re-push before updating Trello.
-4. **Update Trello Only After CI Passes:**
-   - Move the card to `✅ Done`, mark it complete, and post a concise completion comment linking the commit SHA and passing CI run URL.
+## Phase 4: Walkthrough, Local Commit & Board Sync
+1. **Write a Walkthrough & On-Device Checklist:** Once all tasks pass locally, provide a clear summary (via a walkthrough artifact or in chat) documenting the completed changes, test suites, verification results, and a concise **"How to Verify on Device"** checklist (exact user actions and expected behavior) so the user can test manually.
+2. **Commit Locally & Move to In Review (Default Workflow):**
+   - Review `git status -s` carefully—especially when multiple agents may be editing the repo concurrently. Prefer surgical edits on shared files (never reformat large data files like `exercises.json` with `ConvertTo-Json`) and stage **only** the ticket's intended files explicitly (`git add <paths>`).
+   - Commit locally with a clear conventional commit message (`feat(...)`, `fix(...)`, `refactor(...)`, etc.) and move the Trello card to **`👀 In Review`** (do **not** push or watch remote CI unless the user explicitly asks to push/ship).
+3. **Push, Remote CI & `✅ Done` (Only When Explicitly Requested):**
+   - When the user asks to push and verify CI, push to the target branch, watch the GitHub Actions run (`gh run list --limit 1 --json databaseId,headSha,status,url` + `gh run watch <runId> --exit-status`) until both **Android** and **Apple Silicon iOS** pass, then move the card to `✅ Done` with a completion comment linking the commit SHA and passing CI run URL.
    - If the ticket spawns any follow-up cards, confirm with the user whether each belongs in `📝 To Do (MVP)` or `📋 Backlog (V1.1+)` before creating it.
