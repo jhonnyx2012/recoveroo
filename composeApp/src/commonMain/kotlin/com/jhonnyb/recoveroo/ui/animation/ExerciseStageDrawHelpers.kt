@@ -74,6 +74,15 @@ internal fun DrawScope.drawStageSurfaceBackground(
             drawFloorMatLine(visibleLeft, visibleRight, matBaselineY, palette)
         }
 
+        StageSurface.WALL_BACK -> {
+            drawBackArchitecturalWall(
+                visibleTop = visibleTop,
+                matBaselineY = matBaselineY,
+                palette = palette,
+            )
+            drawFloorMatLine(visibleLeft, visibleRight, matBaselineY, palette)
+        }
+
         StageSurface.BENCH_SEATED -> {
             drawFloorMatLine(visibleLeft, visibleRight, matBaselineY, palette)
             drawUnifiedBench(
@@ -155,6 +164,31 @@ private fun DrawScope.drawArchitecturalWall(
         end = Offset(STAGE_WALL_FACE_X, matBaselineY),
         strokeWidth = 3.5f,
         cap = StrokeCap.Round,
+    )
+}
+
+private fun DrawScope.drawBackArchitecturalWall(
+    visibleTop: Float,
+    matBaselineY: Float,
+    palette: AppPalette,
+) {
+    val wallFill = if (palette.isDark) {
+        palette.surface.copy(alpha = 0.72f)
+    } else {
+        palette.surface.copy(alpha = 0.88f)
+    }
+    val wallLeft = 72f
+    val wallWidth = 176f
+    val wallHeight = (matBaselineY - visibleTop).coerceAtLeast(40f)
+    drawRect(
+        color = wallFill,
+        topLeft = Offset(wallLeft, visibleTop),
+        size = Size(wallWidth, wallHeight),
+    )
+    drawRect(
+        color = palette.matFill,
+        topLeft = Offset(wallLeft, matBaselineY - 8f),
+        size = Size(wallWidth, 8f),
     )
 }
 

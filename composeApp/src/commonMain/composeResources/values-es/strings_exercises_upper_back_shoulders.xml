@@ -1,0 +1,18 @@
+<resources>
+    <!-- Upper Back & Shoulders Exercises -->
+    <string name="exercise_wall_slide_title">Brazos en Pared</string>
+    <string name="exercise_wall_slide_steady_cue">Desliza los antebrazos suavemente por la pared sin encoger los hombros</string>
+    <string name="exercise_wall_slide_setup">Ponte de pie con la espalda contra la pared y codos flexionados a la altura de los hombros.</string>
+    <string name="exercise_wall_slide_breathing">Exhala suavemente al deslizar los brazos hacia arriba; inhala al bajar los codos.</string>
+    <string name="exercise_wall_slide_phase_extend">Desliza arriba</string>
+    <string name="exercise_wall_slide_phase_hold">Sostén</string>
+    <string name="exercise_wall_slide_phase_return">Desliza abajo</string>
+
+    <string name="exercise_thoracic_open_book_title">Libro Abierto</string>
+    <string name="exercise_thoracic_open_book_steady_cue">Mantén las rodillas juntas en el mat mientras abres el pecho y el brazo</string>
+    <string name="exercise_thoracic_open_book_setup">Acuéstate de lado con rodillas flexionadas juntas y ambos brazos extendidos al frente.</string>
+    <string name="exercise_thoracic_open_book_breathing">Inhala al abrir ampliamente el brazo superior; exhala suave al cerrar de nuevo.</string>
+    <string name="exercise_thoracic_open_book_phase_extend">Abre amplio</string>
+    <string name="exercise_thoracic_open_book_phase_hold">Sostén abierto</string>
+    <string name="exercise_thoracic_open_book_phase_return">Cierra lento</string>
+</resources>

@@ -1,0 +1,26 @@
+<resources>
+    <!-- Calves & Ankles Exercises -->
+    <string name="exercise_standing_calf_raise_title">Standing Calf Raise</string>
+    <string name="exercise_standing_calf_raise_steady_cue">Rise smoothly onto the balls of your feet and lower heels with control</string>
+    <string name="exercise_standing_calf_raise_setup">Stand tall facing a wall with fingertips resting lightly for balance.</string>
+    <string name="exercise_standing_calf_raise_breathing">Exhale as heels lift; inhale slowly as heels return all the way down.</string>
+    <string name="exercise_standing_calf_raise_phase_extend">Rise up</string>
+    <string name="exercise_standing_calf_raise_phase_hold">Hold top</string>
+    <string name="exercise_standing_calf_raise_phase_return">Lower slowly</string>
+
+    <string name="exercise_soleus_heel_raise_title">Single-Leg Bent-Knee Heel Raise</string>
+    <string name="exercise_soleus_heel_raise_steady_cue">Keep standing knee slightly bent as you rise onto toes and lower slowly</string>
+    <string name="exercise_soleus_heel_raise_setup">Stand on one leg behind a sturdy support with your standing knee slightly bent.</string>
+    <string name="exercise_soleus_heel_raise_breathing">Exhale as heel lifts; inhale slowly as you control the heel back to the floor.</string>
+    <string name="exercise_soleus_heel_raise_phase_extend">Rise up</string>
+    <string name="exercise_soleus_heel_raise_phase_hold">Hold top</string>
+    <string name="exercise_soleus_heel_raise_phase_return">Lower slowly</string>
+
+    <string name="exercise_wall_calf_stretch_title">Wall Calf Stretch</string>
+    <string name="exercise_wall_calf_stretch_steady_cue">Keep back leg straight and heel down as front knee bends toward wall</string>
+    <string name="exercise_wall_calf_stretch_setup">Place both hands on a wall with one foot stepped back and toes pointing straight ahead.</string>
+    <string name="exercise_wall_calf_stretch_breathing">Breathe calmly and evenly while holding the gentle mid-calf stretch.</string>
+    <string name="exercise_wall_calf_stretch_phase_extend">Lean forward</string>
+    <string name="exercise_wall_calf_stretch_phase_hold">Hold stretch</string>
+    <string name="exercise_wall_calf_stretch_phase_return">Ease back</string>
+</resources>

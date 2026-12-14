@@ -1,0 +1,34 @@
+<resources>
+    <!-- Core Exercises -->
+    <string name="exercise_bird_dog_title">Bird Dog</string>
+    <string name="exercise_bird_dog_steady_cue">Keep hips level and ribs steady as opposite arm and leg reach</string>
+    <string name="exercise_bird_dog_setup">On hands and knees, brace your midsection lightly and keep pelvis level.</string>
+    <string name="exercise_bird_dog_breathing">Exhale calmly as you extend; inhale smoothly as you return to all fours.</string>
+    <string name="exercise_bird_dog_phase_extend">Reach long</string>
+    <string name="exercise_bird_dog_phase_hold">Hold steady</string>
+    <string name="exercise_bird_dog_phase_return">Return</string>
+
+    <string name="exercise_dead_bug_title">Dead Bug</string>
+    <string name="exercise_dead_bug_steady_cue">Keep lower back resting softly against the mat on every reach</string>
+    <string name="exercise_dead_bug_setup">Lie on your back with arms straight up and knees bent 90 degrees above your hips.</string>
+    <string name="exercise_dead_bug_breathing">Exhale slowly as arm and opposite leg lower; inhale back to tabletop.</string>
+    <string name="exercise_dead_bug_phase_extend">Reach long</string>
+    <string name="exercise_dead_bug_phase_hold">Hover hold</string>
+    <string name="exercise_dead_bug_phase_return">Return</string>
+
+    <string name="exercise_modified_side_plank_title">Modified Side Plank</string>
+    <string name="exercise_modified_side_plank_steady_cue">Stack shoulder over elbow and lift hips into a steady diagonal line</string>
+    <string name="exercise_modified_side_plank_setup">Lie on your side propped on your forearm with knees bent and stacked.</string>
+    <string name="exercise_modified_side_plank_breathing">Exhale as hips lift off the mat; breathe steadily while holding your alignment.</string>
+    <string name="exercise_modified_side_plank_phase_extend">Lift hips</string>
+    <string name="exercise_modified_side_plank_phase_hold">Hold steady</string>
+    <string name="exercise_modified_side_plank_phase_return">Lower hips</string>
+
+    <string name="exercise_mcgill_curl_up_title">McGill Curl-Up</string>
+    <string name="exercise_mcgill_curl_up_steady_cue">Keep your gaze on the ceiling. Lift your head, shoulders, and elbows 1 to 2 inches</string>
+    <string name="exercise_mcgill_curl_up_setup">Lie on your back, one knee bent and one leg straight, both hands palm-down under your low back.</string>
+    <string name="exercise_mcgill_curl_up_breathing">Brace your core gently and breathe steadily while holding; lower smoothly and relax.</string>
+    <string name="exercise_mcgill_curl_up_phase_extend">Brace &amp; lift</string>
+    <string name="exercise_mcgill_curl_up_phase_hold">Hold steady</string>
+    <string name="exercise_mcgill_curl_up_phase_return">Lower &amp; relax</string>
+</resources>

@@ -1,0 +1,10 @@
+<resources>
+    <!-- Neck Exercises -->
+    <string name="exercise_chin_tuck_title">Chin Tuck</string>
+    <string name="exercise_chin_tuck_steady_cue">Keep eyes level and jaw relaxed as you lengthen the back of your neck</string>
+    <string name="exercise_chin_tuck_setup">Sit tall looking straight ahead with shoulders and jaw relaxed.</string>
+    <string name="exercise_chin_tuck_breathing">Breathe naturally while holding the gentle horizontal glide.</string>
+    <string name="exercise_chin_tuck_phase_extend">Glide back</string>
+    <string name="exercise_chin_tuck_phase_hold">Hold tall</string>
+    <string name="exercise_chin_tuck_phase_return">Release</string>
+</resources>

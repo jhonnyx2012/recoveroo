@@ -1,0 +1,66 @@
+<resources>
+    <!-- Hips & Glutes Exercises -->
+    <string name="exercise_glute_bridge_title">Glute Bridge</string>
+    <string name="exercise_glute_bridge_steady_cue">Tilt pelvis to flatten low back, peel up into bridge, and roll down slowly</string>
+    <string name="exercise_glute_bridge_setup">Lie on your back with knees bent, tilt pelvis to flatten low back, then peel spine up into bridge.</string>
+    <string name="exercise_glute_bridge_breathing">Exhale as you tilt and lift; inhale slowly as you lower one vertebra at a time.</string>
+    <string name="exercise_glute_bridge_phase_extend">Tilt &amp; lift</string>
+    <string name="exercise_glute_bridge_phase_hold">Hold bridge</string>
+    <string name="exercise_glute_bridge_phase_return">Roll down</string>
+
+    <string name="exercise_clamshell_title">Clamshell</string>
+    <string name="exercise_clamshell_steady_cue">Keep heels stacked together and hips steady without rolling back</string>
+    <string name="exercise_clamshell_setup">Lie on your side, bottom arm under head, knees bent forward, heels stacked.</string>
+    <string name="exercise_clamshell_breathing">Exhale as top knee opens; inhale calmly as you close with control.</string>
+    <string name="exercise_clamshell_phase_extend">Open knee</string>
+    <string name="exercise_clamshell_phase_hold">Hold</string>
+    <string name="exercise_clamshell_phase_return">Lower slowly</string>
+
+    <string name="exercise_hip_flexor_stretch_title">Half-Kneeling Hip Flexor</string>
+    <string name="exercise_hip_flexor_stretch_steady_cue">Keep torso tall and glide hips gently forward without arching your back</string>
+    <string name="exercise_hip_flexor_stretch_setup">Kneel in a tall 90-degree lunge, with your front foot planted and back knee cushioned.</string>
+    <string name="exercise_hip_flexor_stretch_breathing">Exhale gently as hips shift forward; breathe calmly through the front-hip stretch.</string>
+    <string name="exercise_hip_flexor_stretch_phase_extend">Shift forward</string>
+    <string name="exercise_hip_flexor_stretch_phase_hold">Hold stretch</string>
+    <string name="exercise_hip_flexor_stretch_phase_return">Ease back</string>
+
+    <string name="exercise_hamstring_bridge_title">Hamstring Bridge</string>
+    <string name="exercise_hamstring_bridge_steady_cue">Dig heels into the floor with knees slightly bent and lift hips evenly</string>
+    <string name="exercise_hamstring_bridge_setup">Lie on your back with heels planted further forward and knees only slightly bent.</string>
+    <string name="exercise_hamstring_bridge_breathing">Exhale as you squeeze glutes and roll pelvis up; inhale as you lower smoothly.</string>
+    <string name="exercise_hamstring_bridge_phase_extend">Press &amp; lift</string>
+    <string name="exercise_hamstring_bridge_phase_hold">Hold bridge</string>
+    <string name="exercise_hamstring_bridge_phase_return">Lower slowly</string>
+
+    <string name="exercise_single_leg_hip_hinge_title">Single-Leg Hip Hinge</string>
+    <string name="exercise_single_leg_hip_hinge_steady_cue">Keep torso and back leg in one straight line as you hinge at the hip</string>
+    <string name="exercise_single_leg_hip_hinge_setup">Stand tall on one leg with core braced and opposite leg extended behind you.</string>
+    <string name="exercise_single_leg_hip_hinge_breathing">Inhale as you hinge forward smoothly; exhale as you return upright.</string>
+    <string name="exercise_single_leg_hip_hinge_phase_extend">Hinge forward</string>
+    <string name="exercise_single_leg_hip_hinge_phase_hold">Balance</string>
+    <string name="exercise_single_leg_hip_hinge_phase_return">Stand tall</string>
+
+    <string name="exercise_deadlift_hip_hinge_title">Deadlift Hip Hinge</string>
+    <string name="exercise_deadlift_hip_hinge_steady_cue">Keep your back flat and knees soft as hips hinge smoothly back</string>
+    <string name="exercise_deadlift_hip_hinge_setup">Stand tall with knees slightly bent, holding weights smoothly in front of thighs.</string>
+    <string name="exercise_deadlift_hip_hinge_breathing">Inhale as you hinge forward toward shins; exhale as glutes drive you upright.</string>
+    <string name="exercise_deadlift_hip_hinge_phase_extend">Hinge back</string>
+    <string name="exercise_deadlift_hip_hinge_phase_hold">Pause</string>
+    <string name="exercise_deadlift_hip_hinge_phase_return">Drive up</string>
+
+    <string name="exercise_piriformis_stretch_title">Piriformis Cross-Body Stretch</string>
+    <string name="exercise_piriformis_stretch_steady_cue">Draw knee gently toward opposite shoulder for a calm deep-glute stretch</string>
+    <string name="exercise_piriformis_stretch_setup">Lie on your back with one knee bent supporting the opposite ankle crossed over.</string>
+    <string name="exercise_piriformis_stretch_breathing">Take slow, relaxed breaths while holding the stretch without forcing range.</string>
+    <string name="exercise_piriformis_stretch_phase_extend">Draw gently</string>
+    <string name="exercise_piriformis_stretch_phase_hold">Hold stretch</string>
+    <string name="exercise_piriformis_stretch_phase_return">Release slowly</string>
+
+    <string name="exercise_seated_glute_release_title">Seated Figure-4 Glute Release</string>
+    <string name="exercise_seated_glute_release_steady_cue">Lean gently into the glute in figure-4 and breathe calmly over tender spots</string>
+    <string name="exercise_seated_glute_release_setup">Sit on the floor supported by your hands with one ankle crossed over the opposite knee.</string>
+    <string name="exercise_seated_glute_release_breathing">Breathe deeply and slowly while holding steady pressure on the target area.</string>
+    <string name="exercise_seated_glute_release_phase_extend">Lean gently</string>
+    <string name="exercise_seated_glute_release_phase_hold">Hold &amp; breathe</string>
+    <string name="exercise_seated_glute_release_phase_return">Ease off</string>
+</resources>

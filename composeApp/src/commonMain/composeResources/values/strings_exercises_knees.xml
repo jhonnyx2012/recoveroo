@@ -1,0 +1,50 @@
+<resources>
+    <!-- Knees Exercises -->
+    <string name="exercise_bulgarian_split_squat_title">Bulgarian Split Squat</string>
+    <string name="exercise_bulgarian_split_squat_steady_cue">Drop back knee straight down and drive smoothly through front heel</string>
+    <string name="exercise_bulgarian_split_squat_setup">Stand a stride ahead of a bench, resting your back foot behind you.</string>
+    <string name="exercise_bulgarian_split_squat_breathing">Inhale calmly on the way down; exhale as you press up through your front heel.</string>
+    <string name="exercise_bulgarian_split_squat_phase_extend">Lower slowly</string>
+    <string name="exercise_bulgarian_split_squat_phase_hold">Hold</string>
+    <string name="exercise_bulgarian_split_squat_phase_return">Press up</string>
+
+    <string name="exercise_heel_slides_title">Heel Slides</string>
+    <string name="exercise_heel_slides_steady_cue">Glide your heel smoothly along the mat within a comfortable knee bend</string>
+    <string name="exercise_heel_slides_setup">Lie on your back with one knee bent for support and the working leg straight.</string>
+    <string name="exercise_heel_slides_breathing">Breathe steadily as your heel slides smoothly toward your hip and back out.</string>
+    <string name="exercise_heel_slides_phase_extend">Slide heel in</string>
+    <string name="exercise_heel_slides_phase_hold">Gentle hold</string>
+    <string name="exercise_heel_slides_phase_return">Extend leg</string>
+
+    <string name="exercise_straight_leg_raise_title">Straight Leg Raise</string>
+    <string name="exercise_straight_leg_raise_steady_cue">Keep your working knee straight and lift smoothly to match the bent thigh</string>
+    <string name="exercise_straight_leg_raise_setup">Lie on your back with one knee bent and foot flat, working leg straight.</string>
+    <string name="exercise_straight_leg_raise_breathing">Exhale as you lift the straight leg; inhale slowly as you lower with control.</string>
+    <string name="exercise_straight_leg_raise_phase_extend">Lift leg</string>
+    <string name="exercise_straight_leg_raise_phase_hold">Hold steady</string>
+    <string name="exercise_straight_leg_raise_phase_return">Lower slowly</string>
+
+    <string name="exercise_chair_sit_to_stand_title">Chair Sit-to-Stand</string>
+    <string name="exercise_chair_sit_to_stand_steady_cue">Press evenly through both heels to stand tall, then sit back with control</string>
+    <string name="exercise_chair_sit_to_stand_setup">Sit tall near the front edge of a sturdy chair with feet hip-width apart.</string>
+    <string name="exercise_chair_sit_to_stand_breathing">Exhale as you press up to standing; inhale smoothly as you lower back down.</string>
+    <string name="exercise_chair_sit_to_stand_phase_extend">Stand tall</string>
+    <string name="exercise_chair_sit_to_stand_phase_hold">Pause</string>
+    <string name="exercise_chair_sit_to_stand_phase_return">Sit slowly</string>
+
+    <string name="exercise_seated_knee_extension_title">Seated Knee Extension</string>
+    <string name="exercise_seated_knee_extension_steady_cue">Sit tall and straighten one leg smoothly without leaning backward</string>
+    <string name="exercise_seated_knee_extension_setup">Sit upright on a bench or chair with thighs supported and feet flat.</string>
+    <string name="exercise_seated_knee_extension_breathing">Exhale as you extend the knee; inhale smoothly as you lower your foot.</string>
+    <string name="exercise_seated_knee_extension_phase_extend">Extend knee</string>
+    <string name="exercise_seated_knee_extension_phase_hold">Hold straight</string>
+    <string name="exercise_seated_knee_extension_phase_return">Lower foot</string>
+
+    <string name="exercise_lying_leg_curl_title">Lying Leg Curl</string>
+    <string name="exercise_lying_leg_curl_steady_cue">Keep hips flat against the bench as heels curl smoothly toward glutes</string>
+    <string name="exercise_lying_leg_curl_setup">Lie face-down with legs straight and pad positioned comfortably near your ankles.</string>
+    <string name="exercise_lying_leg_curl_breathing">Exhale as you curl heels up; inhale slowly as you lower with control.</string>
+    <string name="exercise_lying_leg_curl_phase_extend">Curl heels</string>
+    <string name="exercise_lying_leg_curl_phase_hold">Hold top</string>
+    <string name="exercise_lying_leg_curl_phase_return">Lower slowly</string>
+</resources>

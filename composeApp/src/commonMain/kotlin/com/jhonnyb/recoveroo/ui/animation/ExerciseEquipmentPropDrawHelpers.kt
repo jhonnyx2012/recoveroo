@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import com.jhonnyb.recoveroo.domain.model.BodyPose
+import com.jhonnyb.recoveroo.domain.model.FrontalBodyPose
 import com.jhonnyb.recoveroo.domain.model.JointPoint
 import com.jhonnyb.recoveroo.domain.model.StageEquipmentProp
 import com.jhonnyb.recoveroo.domain.model.StagePropAnchor
@@ -72,7 +73,12 @@ internal fun DrawScope.drawEquipmentPropsBehindFigure(
 
             is StageEquipmentProp.ResistanceBand -> {
                 if (prop.hasFixedAnchor()) {
-                    drawResistanceBand(prop = prop, pose = pose, isLimbSwapped = isLimbSwapped, palette = palette)
+                    drawResistanceBand(
+                        prop = prop,
+                        start = ExercisePoseEvaluator.resolvePropAnchor(prop.startAnchor, pose, isLimbSwapped),
+                        end = ExercisePoseEvaluator.resolvePropAnchor(prop.endAnchor, pose, isLimbSwapped),
+                        palette = palette,
+                    )
                 }
             }
 
@@ -114,7 +120,12 @@ internal fun DrawScope.drawEquipmentPropsInFrontOfFigure(
 
             is StageEquipmentProp.ResistanceBand -> {
                 if (!prop.hasFixedAnchor()) {
-                    drawResistanceBand(prop = prop, pose = pose, isLimbSwapped = isLimbSwapped, palette = palette)
+                    drawResistanceBand(
+                        prop = prop,
+                        start = ExercisePoseEvaluator.resolvePropAnchor(prop.startAnchor, pose, isLimbSwapped),
+                        end = ExercisePoseEvaluator.resolvePropAnchor(prop.endAnchor, pose, isLimbSwapped),
+                        palette = palette,
+                    )
                 }
             }
 
@@ -130,6 +141,129 @@ internal fun DrawScope.drawEquipmentPropsInFrontOfFigure(
             is StageEquipmentProp.DowelOrCane -> {
                 val start = ExercisePoseEvaluator.resolvePropAnchor(prop.startAnchor, pose, isLimbSwapped)
                 val end = ExercisePoseEvaluator.resolvePropAnchor(prop.endAnchor, pose, isLimbSwapped)
+                drawDowelOrCane(
+                    start = start,
+                    end = end,
+                    extensionPastEnds = prop.extensionPastEnds,
+                    palette = palette,
+                )
+            }
+
+            is StageEquipmentProp.MobilityBall,
+            is StageEquipmentProp.FoamRoller,
+            is StageEquipmentProp.StepOrStairs,
+            -> Unit
+        }
+    }
+}
+
+internal fun DrawScope.drawFrontalEquipmentPropsBehindFigure(
+    props: List<StageEquipmentProp>,
+    pose: FrontalBodyPose,
+    isLimbSwapped: Boolean,
+    palette: AppPalette,
+) {
+    if (props.isEmpty()) return
+    val matBaselineY = ExercisePoseEvaluator.FLOOR_MAT_BASELINE_Y
+    for (index in props.indices) {
+        when (val prop = props[index]) {
+            is StageEquipmentProp.StepOrStairs -> {
+                drawRehabStepPlatform(
+                    leftX = prop.leftX,
+                    topY = prop.topY,
+                    width = prop.width,
+                    matBaselineY = matBaselineY,
+                    palette = palette,
+                )
+            }
+
+            is StageEquipmentProp.FoamRoller -> {
+                val center = ExercisePoseEvaluator.resolveFrontalPropAnchor(prop.centerAnchor, pose, isLimbSwapped)
+                drawFoamRoller(
+                    center = center,
+                    radius = prop.radius,
+                    isLengthwise = prop.isLengthwise,
+                    length = prop.length,
+                    palette = palette,
+                )
+            }
+
+            is StageEquipmentProp.MobilityBall -> {
+                val center = ExercisePoseEvaluator.resolveFrontalPropAnchor(prop.anchor, pose, isLimbSwapped)
+                drawSageReleaseBall(center = center, radius = prop.radius, palette = palette)
+            }
+
+            is StageEquipmentProp.TowelOrStrap -> {
+                if (prop.endAnchor == null) {
+                    val center = ExercisePoseEvaluator.resolveFrontalPropAnchor(prop.startAnchor, pose, isLimbSwapped)
+                    drawFoldedTowelPad(
+                        center = center,
+                        width = prop.foldedWidth,
+                        height = prop.foldedHeight,
+                        palette = palette,
+                    )
+                }
+            }
+
+            is StageEquipmentProp.ResistanceBand -> {
+                if (prop.hasFixedAnchor()) {
+                    drawResistanceBand(
+                        prop = prop,
+                        start = ExercisePoseEvaluator.resolveFrontalPropAnchor(prop.startAnchor, pose, isLimbSwapped),
+                        end = ExercisePoseEvaluator.resolveFrontalPropAnchor(prop.endAnchor, pose, isLimbSwapped),
+                        palette = palette,
+                    )
+                }
+            }
+
+            is StageEquipmentProp.Dumbbells,
+            is StageEquipmentProp.DowelOrCane,
+            -> Unit
+        }
+    }
+}
+
+internal fun DrawScope.drawFrontalEquipmentPropsInFrontOfFigure(
+    props: List<StageEquipmentProp>,
+    pose: FrontalBodyPose,
+    isLimbSwapped: Boolean,
+    palette: AppPalette,
+) {
+    if (props.isEmpty()) return
+    for (index in props.indices) {
+        when (val prop = props[index]) {
+            is StageEquipmentProp.Dumbbells -> {
+                if (prop.showFarWrist) {
+                    drawDumbbellAtWrist(wrist = pose.leftWrist, isFar = false, palette = palette)
+                }
+                if (prop.showNearWrist) {
+                    drawDumbbellAtWrist(wrist = pose.rightWrist, isFar = false, palette = palette)
+                }
+            }
+
+            is StageEquipmentProp.ResistanceBand -> {
+                if (!prop.hasFixedAnchor()) {
+                    drawResistanceBand(
+                        prop = prop,
+                        start = ExercisePoseEvaluator.resolveFrontalPropAnchor(prop.startAnchor, pose, isLimbSwapped),
+                        end = ExercisePoseEvaluator.resolveFrontalPropAnchor(prop.endAnchor, pose, isLimbSwapped),
+                        palette = palette,
+                    )
+                }
+            }
+
+            is StageEquipmentProp.TowelOrStrap -> {
+                val endAnchor = prop.endAnchor
+                if (endAnchor != null) {
+                    val start = ExercisePoseEvaluator.resolveFrontalPropAnchor(prop.startAnchor, pose, isLimbSwapped)
+                    val end = ExercisePoseEvaluator.resolveFrontalPropAnchor(endAnchor, pose, isLimbSwapped)
+                    drawHeldStrap(start = start, end = end, palette = palette)
+                }
+            }
+
+            is StageEquipmentProp.DowelOrCane -> {
+                val start = ExercisePoseEvaluator.resolveFrontalPropAnchor(prop.startAnchor, pose, isLimbSwapped)
+                val end = ExercisePoseEvaluator.resolveFrontalPropAnchor(prop.endAnchor, pose, isLimbSwapped)
                 drawDowelOrCane(
                     start = start,
                     end = end,
@@ -180,12 +314,10 @@ internal fun DrawScope.drawRehabStepPlatform(
 
 private fun DrawScope.drawResistanceBand(
     prop: StageEquipmentProp.ResistanceBand,
-    pose: BodyPose,
-    isLimbSwapped: Boolean,
+    start: JointPoint,
+    end: JointPoint,
     palette: AppPalette,
 ) {
-    val start = ExercisePoseEvaluator.resolvePropAnchor(prop.startAnchor, pose, isLimbSwapped)
-    val end = ExercisePoseEvaluator.resolvePropAnchor(prop.endAnchor, pose, isLimbSwapped)
     val dx = end.x - start.x
     val dy = end.y - start.y
     val length = hypot(dx, dy)

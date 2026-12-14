@@ -1,0 +1,66 @@
+<resources>
+    <!-- Hips & Glutes Exercises -->
+    <string name="exercise_glute_bridge_title">Puente de Glúteos</string>
+    <string name="exercise_glute_bridge_steady_cue">Inclina la pelvis para apoyar la zona lumbar, eleva a puente y baja vértebra por vértebra</string>
+    <string name="exercise_glute_bridge_setup">Acuéstate boca arriba con rodillas flexionadas, apoya la zona lumbar y eleva la cadera en puente.</string>
+    <string name="exercise_glute_bridge_breathing">Exhala al inclinar y elevar; inhala lento al bajar vértebra por vértebra.</string>
+    <string name="exercise_glute_bridge_phase_extend">Inclina y sube</string>
+    <string name="exercise_glute_bridge_phase_hold">Sostén arriba</string>
+    <string name="exercise_glute_bridge_phase_return">Baja lento</string>
+
+    <string name="exercise_clamshell_title">Almeja</string>
+    <string name="exercise_clamshell_steady_cue">Mantén los talones juntos y la cadera firme sin rotar hacia atrás</string>
+    <string name="exercise_clamshell_setup">Acuéstate de lado, brazo inferior bajo la cabeza, rodillas flexionadas adelante y talones juntos.</string>
+    <string name="exercise_clamshell_breathing">Exhala al abrir la rodilla superior; inhala con calma al bajar con control.</string>
+    <string name="exercise_clamshell_phase_extend">Abre rodilla</string>
+    <string name="exercise_clamshell_phase_hold">Sostén</string>
+    <string name="exercise_clamshell_phase_return">Baja lento</string>
+
+    <string name="exercise_hip_flexor_stretch_title">Flexor de Cadera</string>
+    <string name="exercise_hip_flexor_stretch_steady_cue">Mantén el torso erguido y lleva la cadera hacia adelante sin arquear la espalda</string>
+    <string name="exercise_hip_flexor_stretch_setup">Colócate en media rodilla a 90 grados, con el pie delantero firme y la rodilla trasera acolchada.</string>
+    <string name="exercise_hip_flexor_stretch_breathing">Exhala suave al llevar la cadera adelante; respira con calma durante el estiramiento.</string>
+    <string name="exercise_hip_flexor_stretch_phase_extend">Lleva adelante</string>
+    <string name="exercise_hip_flexor_stretch_phase_hold">Sostén</string>
+    <string name="exercise_hip_flexor_stretch_phase_return">Regresa suave</string>
+
+    <string name="exercise_hamstring_bridge_title">Puente Femoral</string>
+    <string name="exercise_hamstring_bridge_steady_cue">Apoya los talones más adelante con rodillas semiflexionadas y eleva la cadera pareja</string>
+    <string name="exercise_hamstring_bridge_setup">Acuéstate boca arriba con los talones apoyados más adelante y rodillas ligeramente flexionadas.</string>
+    <string name="exercise_hamstring_bridge_breathing">Exhala al contraer glúteos y elevar la pelvis; inhala al bajar con suavidad.</string>
+    <string name="exercise_hamstring_bridge_phase_extend">Empuja y sube</string>
+    <string name="exercise_hamstring_bridge_phase_hold">Sostén puente</string>
+    <string name="exercise_hamstring_bridge_phase_return">Baja lento</string>
+
+    <string name="exercise_single_leg_hip_hinge_title">Bisagra a Una Pierna</string>
+    <string name="exercise_single_leg_hip_hinge_steady_cue">Mantén torso y pierna trasera en una sola línea al flexionar desde la cadera</string>
+    <string name="exercise_single_leg_hip_hinge_setup">Ponte de pie en una pierna con abdomen firme y la pierna contraria extendida atrás.</string>
+    <string name="exercise_single_leg_hip_hinge_breathing">Inhala al inclinarte hacia adelante con control; exhala al volver erguido.</string>
+    <string name="exercise_single_leg_hip_hinge_phase_extend">Inclina adelante</string>
+    <string name="exercise_single_leg_hip_hinge_phase_hold">Equilibrio</string>
+    <string name="exercise_single_leg_hip_hinge_phase_return">Ponte erguido</string>
+
+    <string name="exercise_deadlift_hip_hinge_title">Bisagra de Cadera</string>
+    <string name="exercise_deadlift_hip_hinge_steady_cue">Mantén la espalda recta y rodillas suaves al llevar las caderas hacia atrás</string>
+    <string name="exercise_deadlift_hip_hinge_setup">Ponte de pie con rodillas ligeramente flexionadas, sosteniendo el peso frente a los muslos.</string>
+    <string name="exercise_deadlift_hip_hinge_breathing">Inhala al inclinar la cadera atrás; exhala al subir activando glúteos.</string>
+    <string name="exercise_deadlift_hip_hinge_phase_extend">Cadera atrás</string>
+    <string name="exercise_deadlift_hip_hinge_phase_hold">Pausa</string>
+    <string name="exercise_deadlift_hip_hinge_phase_return">Sube firme</string>
+
+    <string name="exercise_piriformis_stretch_title">Estiramiento de Glúteo</string>
+    <string name="exercise_piriformis_stretch_steady_cue">Acerca suavemente la rodilla hacia el hombro contrario para estirar el glúteo profundo</string>
+    <string name="exercise_piriformis_stretch_setup">Acuéstate boca arriba con una rodilla flexionada sosteniendo el tobillo contrario cruzado encima.</string>
+    <string name="exercise_piriformis_stretch_breathing">Haz respiraciones lentas y relajadas al sostener el estiramiento sin forzar.</string>
+    <string name="exercise_piriformis_stretch_phase_extend">Acerca suave</string>
+    <string name="exercise_piriformis_stretch_phase_hold">Sostén</string>
+    <string name="exercise_piriformis_stretch_phase_return">Suelta lento</string>
+
+    <string name="exercise_seated_glute_release_title">Glúteo en Figura 4</string>
+    <string name="exercise_seated_glute_release_steady_cue">Inclínate suavemente sobre el glúteo en figura 4 y respira con calma en las zonas tensas</string>
+    <string name="exercise_seated_glute_release_setup">Siéntate en el suelo apoyado en tus manos con un tobillo cruzado sobre la rodilla contraria.</string>
+    <string name="exercise_seated_glute_release_breathing">Respira profundo y lento mientras mantienes una presión constante en la zona.</string>
+    <string name="exercise_seated_glute_release_phase_extend">Inclina suave</string>
+    <string name="exercise_seated_glute_release_phase_hold">Sostén y respira</string>
+    <string name="exercise_seated_glute_release_phase_return">Alivia presión</string>
+</resources>

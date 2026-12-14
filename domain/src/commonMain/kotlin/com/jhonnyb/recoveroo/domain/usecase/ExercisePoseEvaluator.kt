@@ -2,6 +2,7 @@ package com.jhonnyb.recoveroo.domain.usecase
 
 import com.jhonnyb.recoveroo.domain.model.BodyPose
 import com.jhonnyb.recoveroo.domain.model.EvaluatedExerciseFrame
+import com.jhonnyb.recoveroo.domain.model.EvaluatedFrontalFrame
 import com.jhonnyb.recoveroo.domain.model.ExerciseAnimationSpec
 import com.jhonnyb.recoveroo.domain.model.ExerciseBilateralMode
 import com.jhonnyb.recoveroo.domain.model.ExerciseBodyPart
@@ -9,6 +10,8 @@ import com.jhonnyb.recoveroo.domain.model.ExerciseBreathTarget
 import com.jhonnyb.recoveroo.domain.model.ExercisePhase
 import com.jhonnyb.recoveroo.domain.model.ExerciseScaleGroup
 import com.jhonnyb.recoveroo.domain.model.ExerciseSide
+import com.jhonnyb.recoveroo.domain.model.FrontalBodyPart
+import com.jhonnyb.recoveroo.domain.model.FrontalBodyPose
 import com.jhonnyb.recoveroo.domain.model.JointPoint
 import com.jhonnyb.recoveroo.domain.model.StageAnchorJoint
 import com.jhonnyb.recoveroo.domain.model.StageBoundingBox
@@ -234,6 +237,184 @@ object ExercisePoseEvaluator {
         }
     }
 
+    fun evaluateFrontalFrame(
+        spec: ExerciseAnimationSpec,
+        cycleProgress: Float,
+        peakHoldRatio: Float,
+        activeSide: ExerciseSide,
+    ): EvaluatedFrontalFrame {
+        val frontalRig = requireNotNull(spec.frontalRig) {
+            "ExerciseAnimationSpec '${spec.mediaKey}' does not define a frontalRig."
+        }
+        val clampedProgress = cycleProgress.coerceIn(0f, 1f)
+        val holdSpan = (peakHoldRatio.coerceIn(0f, 1f)) * MAX_HOLD_SPAN_MULTIPLIER
+        val moveSpan = (1f - holdSpan) * 0.5f
+
+        val lift: Float
+        val phase: ExercisePhase
+        val holdProgress: Float
+
+        when {
+            clampedProgress < moveSpan -> {
+                lift = if (moveSpan > 0.001f) easeInOutCubic(clampedProgress / moveSpan) else 1f
+                phase = ExercisePhase.EXTEND
+                holdProgress = 0f
+            }
+
+            clampedProgress < moveSpan + holdSpan -> {
+                lift = 1f
+                phase = ExercisePhase.HOLD
+                holdProgress = if (holdSpan > 0.001f) (clampedProgress - moveSpan) / holdSpan else 0f
+            }
+
+            else -> {
+                val returnFraction = if (moveSpan > 0.001f) {
+                    1f - (clampedProgress - moveSpan - holdSpan) / moveSpan
+                } else {
+                    0f
+                }
+                lift = easeInOutCubic(returnFraction.coerceIn(0f, 1f))
+                phase = ExercisePhase.RETURN
+                holdProgress = 0f
+            }
+        }
+
+        val swapSides = spec.bilateralMode == ExerciseBilateralMode.OPPOSITE_LIMB_SWAP &&
+            activeSide == ExerciseSide.RIGHT
+        val centerX = (frontalRig.restPose.leftHip.x + frontalRig.restPose.rightHip.x) * 0.5f
+        val startPose = if (swapSides) frontalRig.restPose.swappedLeftAndRight(centerX) else frontalRig.restPose
+        val endPose = if (swapSides) frontalRig.peakPose.swappedLeftAndRight(centerX) else frontalRig.peakPose
+        val activeParts = if (swapSides) {
+            frontalRig.activeBodyParts.map(::swapFrontalBodyPart).toSet()
+        } else {
+            frontalRig.activeBodyParts
+        }
+
+        val breathOffset = if (phase == ExercisePhase.HOLD) {
+            sin(holdProgress * PI).toFloat() * BREATH_AMPLITUDE
+        } else {
+            0f
+        }
+        val shoulderBreathY = if (spec.breathTarget == ExerciseBreathTarget.SPINE) -breathOffset * 0.6f else 0f
+        val hipBreathY = if (spec.breathTarget == ExerciseBreathTarget.HIP) -breathOffset * 0.6f else 0f
+
+        val leftShoulder = lerpPoint(startPose.leftShoulder, endPose.leftShoulder, lift)
+            .let { it.copy(y = it.y + shoulderBreathY) }
+        val rightShoulder = lerpPoint(startPose.rightShoulder, endPose.rightShoulder, lift)
+            .let { it.copy(y = it.y + shoulderBreathY) }
+        val neckBase = lerpPoint(startPose.neckBase, endPose.neckBase, lift)
+            .let { it.copy(y = it.y + shoulderBreathY) }
+        val head = lerpPoint(startPose.head, endPose.head, lift)
+            .let { it.copy(y = it.y + shoulderBreathY) }
+        val leftHip = lerpPoint(startPose.leftHip, endPose.leftHip, lift)
+            .let { it.copy(y = it.y + hipBreathY) }
+        val rightHip = lerpPoint(startPose.rightHip, endPose.rightHip, lift)
+            .let { it.copy(y = it.y + hipBreathY) }
+
+        val leftArm = interpolateTwoBoneChain(
+            currentRoot = leftShoulder,
+            startRoot = startPose.leftShoulder,
+            startMid = startPose.leftElbow,
+            startEnd = startPose.leftWrist,
+            endRoot = endPose.leftShoulder,
+            endMid = endPose.leftElbow,
+            endEnd = endPose.leftWrist,
+            fraction = lift,
+        )
+        val rightArm = interpolateTwoBoneChain(
+            currentRoot = rightShoulder,
+            startRoot = startPose.rightShoulder,
+            startMid = startPose.rightElbow,
+            startEnd = startPose.rightWrist,
+            endRoot = endPose.rightShoulder,
+            endMid = endPose.rightElbow,
+            endEnd = endPose.rightWrist,
+            fraction = lift,
+        )
+        val leftLeg = interpolateTwoBoneChain(
+            currentRoot = leftHip,
+            startRoot = startPose.leftHip,
+            startMid = startPose.leftKnee,
+            startEnd = startPose.leftAnkle,
+            endRoot = endPose.leftHip,
+            endMid = endPose.leftKnee,
+            endEnd = endPose.leftAnkle,
+            fraction = lift,
+        )
+        val rightLeg = interpolateTwoBoneChain(
+            currentRoot = rightHip,
+            startRoot = startPose.rightHip,
+            startMid = startPose.rightKnee,
+            startEnd = startPose.rightAnkle,
+            endRoot = endPose.rightHip,
+            endMid = endPose.rightKnee,
+            endEnd = endPose.rightAnkle,
+            fraction = lift,
+        )
+        val leftFoot = interpolateFoot(
+            currentAnkle = leftLeg.second,
+            startAnkle = startPose.leftAnkle,
+            startFoot = startPose.leftFoot,
+            endAnkle = endPose.leftAnkle,
+            endFoot = endPose.leftFoot,
+            fraction = lift,
+        )
+        val rightFoot = interpolateFoot(
+            currentAnkle = rightLeg.second,
+            startAnkle = startPose.rightAnkle,
+            startFoot = startPose.rightFoot,
+            endAnkle = endPose.rightAnkle,
+            endFoot = endPose.rightFoot,
+            fraction = lift,
+        )
+
+        return EvaluatedFrontalFrame(
+            pose = FrontalBodyPose(
+                head = head,
+                neckBase = neckBase,
+                leftShoulder = leftShoulder,
+                rightShoulder = rightShoulder,
+                leftElbow = leftArm.first,
+                leftWrist = leftArm.second,
+                rightElbow = rightArm.first,
+                rightWrist = rightArm.second,
+                leftHip = leftHip,
+                rightHip = rightHip,
+                leftKnee = leftLeg.first,
+                leftAnkle = leftLeg.second,
+                leftFoot = leftFoot,
+                rightKnee = rightLeg.first,
+                rightAnkle = rightLeg.second,
+                rightFoot = rightFoot,
+                headTurnOffset = lerp(startPose.headTurnOffset, endPose.headTurnOffset, lift),
+            ),
+            activeBodyParts = activeParts,
+            phase = phase,
+            holdProgress = holdProgress,
+            holdSpanRatio = holdSpan,
+            shouldMirrorHorizontally = spec.bilateralMode == ExerciseBilateralMode.HORIZONTAL_MIRROR &&
+                activeSide == ExerciseSide.RIGHT,
+            isLimbSwapped = swapSides,
+        )
+    }
+
+    fun resolveFrontalPropAnchor(
+        anchor: StagePropAnchor,
+        pose: FrontalBodyPose,
+        swapLeftAndRight: Boolean = false,
+    ): JointPoint = when (anchor) {
+        is StagePropAnchor.FixedPoint -> JointPoint(anchor.x, anchor.y)
+        is StagePropAnchor.Joint -> pose.pointFor(
+            if (swapLeftAndRight) swapAnchorJoint(anchor.joint) else anchor.joint,
+        )
+        is StagePropAnchor.JointWithOffset -> {
+            val base = pose.pointFor(
+                if (swapLeftAndRight) swapAnchorJoint(anchor.joint) else anchor.joint,
+            )
+            JointPoint(base.x + anchor.offsetX, base.y + anchor.offsetY)
+        }
+    }
+
     fun computeSampledBounds(spec: ExerciseAnimationSpec): StageBoundingBox {
         var minimumX = Float.POSITIVE_INFINITY
         var minimumY = Float.POSITIVE_INFINITY
@@ -255,46 +436,87 @@ object ExercisePoseEvaluator {
 
         sidesToSample.forEach { side ->
             for (step in 0..40) {
-                val frame = evaluateFrame(
-                    spec = spec,
-                    cycleProgress = step / 40f,
-                    peakHoldRatio = 0.25f,
-                    activeSide = side,
-                )
-                val pose = frame.pose
-                include(pose.head.x, pose.head.y, HEAD_BOUNDING_RADIUS)
-                include(pose.shoulder.x, pose.shoulder.y, LIMB_BOUNDING_RADIUS)
-                include(pose.hip.x, pose.hip.y, LIMB_BOUNDING_RADIUS)
-                include(pose.nearElbow.x, pose.nearElbow.y, LIMB_BOUNDING_RADIUS)
-                include(pose.nearWrist.x, pose.nearWrist.y, LIMB_BOUNDING_RADIUS)
-                include(pose.farElbow.x, pose.farElbow.y, LIMB_BOUNDING_RADIUS)
-                include(pose.farWrist.x, pose.farWrist.y, LIMB_BOUNDING_RADIUS)
-                include(pose.nearKnee.x, pose.nearKnee.y, LIMB_BOUNDING_RADIUS)
-                include(pose.nearAnkle.x, pose.nearAnkle.y, LIMB_BOUNDING_RADIUS)
-                include(pose.nearFoot.x, pose.nearFoot.y, 4.5f)
-                include(pose.farKnee.x, pose.farKnee.y, LIMB_BOUNDING_RADIUS)
-                include(pose.farAnkle.x, pose.farAnkle.y, LIMB_BOUNDING_RADIUS)
-                include(pose.farFoot.x, pose.farFoot.y, 4.5f)
-
-                for (spineStep in 1..3) {
-                    val fraction = spineStep / 4f
-                    val inverse = 1f - fraction
-                    val curveX = inverse * inverse * pose.hip.x +
-                        2f * inverse * fraction * pose.spineControl.x +
-                        fraction * fraction * pose.shoulder.x
-                    val curveY = inverse * inverse * pose.hip.y +
-                        2f * inverse * fraction * pose.spineControl.y +
-                        fraction * fraction * pose.shoulder.y
-                    include(curveX, curveY, 8f)
-                }
-
-                spec.equipmentProps.forEach { prop ->
-                    includeEquipmentPropBounds(
-                        prop = prop,
-                        pose = pose,
-                        swapNearAndFar = frame.isLimbSwapped,
-                        include = ::include,
+                if (spec.isFrontalRig) {
+                    val frame = evaluateFrontalFrame(
+                        spec = spec,
+                        cycleProgress = step / 40f,
+                        peakHoldRatio = 0.25f,
+                        activeSide = side,
                     )
+                    val pose = frame.pose
+                    include(pose.head.x, pose.head.y, HEAD_BOUNDING_RADIUS)
+                    include(pose.neckBase.x, pose.neckBase.y, LIMB_BOUNDING_RADIUS)
+                    include(pose.leftShoulder.x, pose.leftShoulder.y, LIMB_BOUNDING_RADIUS)
+                    include(pose.rightShoulder.x, pose.rightShoulder.y, LIMB_BOUNDING_RADIUS)
+                    include(pose.leftElbow.x, pose.leftElbow.y, LIMB_BOUNDING_RADIUS)
+                    include(pose.leftWrist.x, pose.leftWrist.y, LIMB_BOUNDING_RADIUS)
+                    include(pose.rightElbow.x, pose.rightElbow.y, LIMB_BOUNDING_RADIUS)
+                    include(pose.rightWrist.x, pose.rightWrist.y, LIMB_BOUNDING_RADIUS)
+                    include(pose.leftHip.x, pose.leftHip.y, LIMB_BOUNDING_RADIUS)
+                    include(pose.rightHip.x, pose.rightHip.y, LIMB_BOUNDING_RADIUS)
+                    include(pose.leftKnee.x, pose.leftKnee.y, LIMB_BOUNDING_RADIUS)
+                    include(pose.leftAnkle.x, pose.leftAnkle.y, LIMB_BOUNDING_RADIUS)
+                    include(pose.leftFoot.x, pose.leftFoot.y, 4.5f)
+                    include(pose.rightKnee.x, pose.rightKnee.y, LIMB_BOUNDING_RADIUS)
+                    include(pose.rightAnkle.x, pose.rightAnkle.y, LIMB_BOUNDING_RADIUS)
+                    include(pose.rightFoot.x, pose.rightFoot.y, 4.5f)
+
+                    spec.equipmentProps.forEach { prop ->
+                        includeEquipmentPropBounds(
+                            prop = prop,
+                            resolveAnchor = { anchor ->
+                                resolveFrontalPropAnchor(anchor, pose, frame.isLimbSwapped)
+                            },
+                            farWrist = pose.leftWrist,
+                            nearWrist = pose.rightWrist,
+                            include = ::include,
+                        )
+                    }
+                } else {
+                    val frame = evaluateFrame(
+                        spec = spec,
+                        cycleProgress = step / 40f,
+                        peakHoldRatio = 0.25f,
+                        activeSide = side,
+                    )
+                    val pose = frame.pose
+                    include(pose.head.x, pose.head.y, HEAD_BOUNDING_RADIUS)
+                    include(pose.shoulder.x, pose.shoulder.y, LIMB_BOUNDING_RADIUS)
+                    include(pose.hip.x, pose.hip.y, LIMB_BOUNDING_RADIUS)
+                    include(pose.nearElbow.x, pose.nearElbow.y, LIMB_BOUNDING_RADIUS)
+                    include(pose.nearWrist.x, pose.nearWrist.y, LIMB_BOUNDING_RADIUS)
+                    include(pose.farElbow.x, pose.farElbow.y, LIMB_BOUNDING_RADIUS)
+                    include(pose.farWrist.x, pose.farWrist.y, LIMB_BOUNDING_RADIUS)
+                    include(pose.nearKnee.x, pose.nearKnee.y, LIMB_BOUNDING_RADIUS)
+                    include(pose.nearAnkle.x, pose.nearAnkle.y, LIMB_BOUNDING_RADIUS)
+                    include(pose.nearFoot.x, pose.nearFoot.y, 4.5f)
+                    include(pose.farKnee.x, pose.farKnee.y, LIMB_BOUNDING_RADIUS)
+                    include(pose.farAnkle.x, pose.farAnkle.y, LIMB_BOUNDING_RADIUS)
+                    include(pose.farFoot.x, pose.farFoot.y, 4.5f)
+
+                    for (spineStep in 1..3) {
+                        val fraction = spineStep / 4f
+                        val inverse = 1f - fraction
+                        val curveX = inverse * inverse * pose.hip.x +
+                            2f * inverse * fraction * pose.spineControl.x +
+                            fraction * fraction * pose.shoulder.x
+                        val curveY = inverse * inverse * pose.hip.y +
+                            2f * inverse * fraction * pose.spineControl.y +
+                            fraction * fraction * pose.shoulder.y
+                        include(curveX, curveY, 8f)
+                    }
+
+                    spec.equipmentProps.forEach { prop ->
+                        includeEquipmentPropBounds(
+                            prop = prop,
+                            resolveAnchor = { anchor ->
+                                resolvePropAnchor(anchor, pose, frame.isLimbSwapped)
+                            },
+                            farWrist = pose.farWrist,
+                            nearWrist = pose.nearWrist,
+                            include = ::include,
+                        )
+                    }
                 }
             }
         }
@@ -316,6 +538,12 @@ object ExercisePoseEvaluator {
 
             StageSurface.WALL_LEFT -> {
                 minimumX = min(minimumX, 94f)
+                maximumY = max(maximumY, FLOOR_MAT_BASELINE_Y + 7f)
+            }
+
+            StageSurface.WALL_BACK -> {
+                minimumX = min(minimumX, 72f)
+                maximumX = max(maximumX, 248f)
                 maximumY = max(maximumY, FLOOR_MAT_BASELINE_Y + 7f)
             }
 
@@ -470,34 +698,35 @@ object ExercisePoseEvaluator {
 
     private fun includeEquipmentPropBounds(
         prop: StageEquipmentProp,
-        pose: BodyPose,
-        swapNearAndFar: Boolean,
+        resolveAnchor: (StagePropAnchor) -> JointPoint,
+        farWrist: JointPoint,
+        nearWrist: JointPoint,
         include: (x: Float, y: Float, radius: Float) -> Unit,
     ) {
         when (prop) {
             is StageEquipmentProp.MobilityBall -> {
-                val center = resolvePropAnchor(prop.anchor, pose, swapNearAndFar)
+                val center = resolveAnchor(prop.anchor)
                 include(center.x, center.y, prop.radius + 1f)
             }
 
             is StageEquipmentProp.Dumbbells -> {
                 if (prop.showFarWrist) {
-                    include(pose.farWrist.x, pose.farWrist.y + 2f, 9f)
+                    include(farWrist.x, farWrist.y + 2f, 9f)
                 }
                 if (prop.showNearWrist) {
-                    include(pose.nearWrist.x, pose.nearWrist.y + 2f, 10f)
+                    include(nearWrist.x, nearWrist.y + 2f, 10f)
                 }
             }
 
             is StageEquipmentProp.ResistanceBand -> {
-                val start = resolvePropAnchor(prop.startAnchor, pose, swapNearAndFar)
-                val end = resolvePropAnchor(prop.endAnchor, pose, swapNearAndFar)
+                val start = resolveAnchor(prop.startAnchor)
+                val end = resolveAnchor(prop.endAnchor)
                 include(start.x, start.y, 5f)
                 include(end.x, end.y, 5f)
             }
 
             is StageEquipmentProp.FoamRoller -> {
-                val center = resolvePropAnchor(prop.centerAnchor, pose, swapNearAndFar)
+                val center = resolveAnchor(prop.centerAnchor)
                 if (prop.isLengthwise) {
                     val halfLength = prop.length * 0.5f
                     include(center.x - halfLength, center.y, prop.radius + 1f)
@@ -508,9 +737,9 @@ object ExercisePoseEvaluator {
             }
 
             is StageEquipmentProp.TowelOrStrap -> {
-                val start = resolvePropAnchor(prop.startAnchor, pose, swapNearAndFar)
+                val start = resolveAnchor(prop.startAnchor)
                 if (prop.endAnchor != null) {
-                    val end = resolvePropAnchor(prop.endAnchor, pose, swapNearAndFar)
+                    val end = resolveAnchor(prop.endAnchor)
                     include(start.x, start.y, 5f)
                     include(end.x, end.y, 6f)
                 } else {
@@ -527,8 +756,8 @@ object ExercisePoseEvaluator {
             }
 
             is StageEquipmentProp.DowelOrCane -> {
-                val start = resolvePropAnchor(prop.startAnchor, pose, swapNearAndFar)
-                val end = resolvePropAnchor(prop.endAnchor, pose, swapNearAndFar)
+                val start = resolveAnchor(prop.startAnchor)
+                val end = resolveAnchor(prop.endAnchor)
                 val dx = end.x - start.x
                 val dy = end.y - start.y
                 val length = hypot(dx, dy).coerceAtLeast(0.001f)
@@ -539,6 +768,44 @@ object ExercisePoseEvaluator {
                 include(end.x + ux * ext, end.y + uy * ext, 4f)
             }
         }
+    }
+
+    private fun FrontalBodyPose.pointFor(joint: StageAnchorJoint): JointPoint = when (joint) {
+        StageAnchorJoint.HEAD -> head
+        StageAnchorJoint.SHOULDER -> JointPoint(
+            (leftShoulder.x + rightShoulder.x) * 0.5f,
+            (leftShoulder.y + rightShoulder.y) * 0.5f,
+        )
+        StageAnchorJoint.SPINE_CONTROL -> JointPoint(
+            (leftShoulder.x + rightShoulder.x + leftHip.x + rightHip.x) * 0.25f,
+            (leftShoulder.y + rightShoulder.y + leftHip.y + rightHip.y) * 0.25f,
+        )
+        StageAnchorJoint.HIP -> JointPoint(
+            (leftHip.x + rightHip.x) * 0.5f,
+            (leftHip.y + rightHip.y) * 0.5f,
+        )
+        StageAnchorJoint.FAR_ELBOW -> leftElbow
+        StageAnchorJoint.FAR_WRIST -> leftWrist
+        StageAnchorJoint.NEAR_ELBOW -> rightElbow
+        StageAnchorJoint.NEAR_WRIST -> rightWrist
+        StageAnchorJoint.FAR_KNEE -> leftKnee
+        StageAnchorJoint.FAR_ANKLE -> leftAnkle
+        StageAnchorJoint.FAR_FOOT -> leftFoot
+        StageAnchorJoint.NEAR_KNEE -> rightKnee
+        StageAnchorJoint.NEAR_ANKLE -> rightAnkle
+        StageAnchorJoint.NEAR_FOOT -> rightFoot
+    }
+
+    private fun swapFrontalBodyPart(part: FrontalBodyPart): FrontalBodyPart = when (part) {
+        FrontalBodyPart.LEFT_ARM -> FrontalBodyPart.RIGHT_ARM
+        FrontalBodyPart.RIGHT_ARM -> FrontalBodyPart.LEFT_ARM
+        FrontalBodyPart.LEFT_THIGH -> FrontalBodyPart.RIGHT_THIGH
+        FrontalBodyPart.RIGHT_THIGH -> FrontalBodyPart.LEFT_THIGH
+        FrontalBodyPart.LEFT_SHIN -> FrontalBodyPart.RIGHT_SHIN
+        FrontalBodyPart.RIGHT_SHIN -> FrontalBodyPart.LEFT_SHIN
+        FrontalBodyPart.HEAD_NECK,
+        FrontalBodyPart.TORSO,
+        -> part
     }
 
     private fun BodyPose.pointFor(joint: StageAnchorJoint): JointPoint = when (joint) {

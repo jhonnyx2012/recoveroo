@@ -1,0 +1,42 @@
+<resources>
+    <!-- Lower Back Exercises -->
+    <string name="exercise_cat_cow_title">Gato-Vaca</string>
+    <string name="exercise_cat_cow_steady_cue">Arquea suavemente la espalda media, sostén y redondea con fluidez</string>
+    <string name="exercise_cat_cow_setup">Colócate en cuatro apoyos con la espalda neutra. Arquea elevando el pecho y luego redondea la espalda.</string>
+    <string name="exercise_cat_cow_breathing">Inhala suavemente al elevar el pecho. Exhala con calma al meter el abdomen y redondear la espalda.</string>
+    <string name="exercise_cat_cow_phase_extend">Arquea · Vaca</string>
+    <string name="exercise_cat_cow_phase_hold">Sostén</string>
+    <string name="exercise_cat_cow_phase_return">Redondea · Gato</string>
+
+    <string name="exercise_childs_pose_title">Postura del Niño</string>
+    <string name="exercise_childs_pose_steady_cue">Lleva las caderas hacia los talones y respira profundo hacia la espalda alta</string>
+    <string name="exercise_childs_pose_setup">Arrodíllate cómodamente sobre el mat y prepárate para llevar la cadera hacia atrás.</string>
+    <string name="exercise_childs_pose_breathing">Haz respiraciones lentas y amplias hacia la espalda mientras relajas cuello y hombros.</string>
+    <string name="exercise_childs_pose_phase_extend">Lleva atrás</string>
+    <string name="exercise_childs_pose_phase_hold">Respira profundo</string>
+    <string name="exercise_childs_pose_phase_return">Incorpora suave</string>
+
+    <string name="exercise_knee_to_chest_title">Rodilla al Pecho</string>
+    <string name="exercise_knee_to_chest_steady_cue">Acerca suavemente una rodilla al pecho manteniendo los hombros relajados</string>
+    <string name="exercise_knee_to_chest_setup">Acuéstate boca arriba con ambas rodillas flexionadas y pies apoyados en el mat.</string>
+    <string name="exercise_knee_to_chest_breathing">Exhala con calma al abrazar la rodilla; inhala al apoyar el pie de nuevo.</string>
+    <string name="exercise_knee_to_chest_phase_extend">Acerca rodilla</string>
+    <string name="exercise_knee_to_chest_phase_hold">Sostén</string>
+    <string name="exercise_knee_to_chest_phase_return">Baja el pie</string>
+
+    <string name="exercise_prone_press_up_title">Extensión Lumbar</string>
+    <string name="exercise_prone_press_up_steady_cue">Mantén la cadera relajada en el mat mientras elevas el pecho cómodamente</string>
+    <string name="exercise_prone_press_up_setup">Acuéstate boca abajo con los antebrazos apoyados cómodamente a los lados del pecho.</string>
+    <string name="exercise_prone_press_up_breathing">Inhala suavemente al incorporarte sobre los antebrazos; exhala suave al bajar.</string>
+    <string name="exercise_prone_press_up_phase_extend">Eleva pecho</string>
+    <string name="exercise_prone_press_up_phase_hold">Sostén suave</string>
+    <string name="exercise_prone_press_up_phase_return">Baja suave</string>
+
+    <string name="exercise_pelvic_tilt_title">Inclinación Pélvica</string>
+    <string name="exercise_pelvic_tilt_steady_cue">Mantén las caderas apoyadas mientras aplanas suavemente la espalda baja contra el mat</string>
+    <string name="exercise_pelvic_tilt_setup">Acuéstate boca arriba con rodillas flexionadas, pies apoyados y brazos relajados a los lados.</string>
+    <string name="exercise_pelvic_tilt_breathing">Exhala suave al aplanar la espalda baja; inhala al soltar a posición neutra.</string>
+    <string name="exercise_pelvic_tilt_phase_extend">Inclina y apoya</string>
+    <string name="exercise_pelvic_tilt_phase_hold">Sostén plano</string>
+    <string name="exercise_pelvic_tilt_phase_return">Suelta suave</string>
+</resources>

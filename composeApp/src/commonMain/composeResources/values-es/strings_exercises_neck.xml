@@ -1,0 +1,10 @@
+<resources>
+    <!-- Neck Exercises -->
+    <string name="exercise_chin_tuck_title">Mentón Atrás</string>
+    <string name="exercise_chin_tuck_steady_cue">Mantén la mirada al frente y la mandíbula relajada al alargar la nuca</string>
+    <string name="exercise_chin_tuck_setup">Siéntate erguido mirando al frente con hombros y mandíbula relajados.</string>
+    <string name="exercise_chin_tuck_breathing">Respira con naturalidad mientras sostienes el suave desplazamiento horizontal.</string>
+    <string name="exercise_chin_tuck_phase_extend">Lleva atrás</string>
+    <string name="exercise_chin_tuck_phase_hold">Sostén erguido</string>
+    <string name="exercise_chin_tuck_phase_return">Suelta</string>
+</resources>

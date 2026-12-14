@@ -1,0 +1,26 @@
+<resources>
+    <!-- Calves & Ankles Exercises -->
+    <string name="exercise_standing_calf_raise_title">Elevación de Talones</string>
+    <string name="exercise_standing_calf_raise_steady_cue">Sube suavemente sobre las puntas de los pies y baja los talones con control</string>
+    <string name="exercise_standing_calf_raise_setup">Ponte de pie frente a una pared apoyando ligeramente las yemas de los dedos para equilibrio.</string>
+    <string name="exercise_standing_calf_raise_breathing">Exhala al elevar los talones; inhala lento al bajar por completo.</string>
+    <string name="exercise_standing_calf_raise_phase_extend">Sube talones</string>
+    <string name="exercise_standing_calf_raise_phase_hold">Sostén arriba</string>
+    <string name="exercise_standing_calf_raise_phase_return">Baja lento</string>
+
+    <string name="exercise_soleus_heel_raise_title">Talón a Una Pierna</string>
+    <string name="exercise_soleus_heel_raise_steady_cue">Mantén la rodilla de apoyo ligeramente flexionada al subir de puntas y bajar lento</string>
+    <string name="exercise_soleus_heel_raise_setup">Ponte de pie sobre una pierna tras un apoyo firme con la rodilla ligeramente flexionada.</string>
+    <string name="exercise_soleus_heel_raise_breathing">Exhala al subir el talón; inhala lento al controlar el descenso al suelo.</string>
+    <string name="exercise_soleus_heel_raise_phase_extend">Sube talón</string>
+    <string name="exercise_soleus_heel_raise_phase_hold">Sostén arriba</string>
+    <string name="exercise_soleus_heel_raise_phase_return">Baja lento</string>
+
+    <string name="exercise_wall_calf_stretch_title">Pantorrilla en Pared</string>
+    <string name="exercise_wall_calf_stretch_steady_cue">Mantén la pierna trasera recta y el talón abajo al flexionar la rodilla delantera</string>
+    <string name="exercise_wall_calf_stretch_setup">Apoya ambas manos en una pared con un pie atrás y las puntas mirando al frente.</string>
+    <string name="exercise_wall_calf_stretch_breathing">Respira con calma y ritmo parejo mientras sostienes el estiramiento de pantorrilla.</string>
+    <string name="exercise_wall_calf_stretch_phase_extend">Inclina adelante</string>
+    <string name="exercise_wall_calf_stretch_phase_hold">Sostén</string>
+    <string name="exercise_wall_calf_stretch_phase_return">Regresa suave</string>
+</resources>

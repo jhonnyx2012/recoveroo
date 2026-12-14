@@ -1,0 +1,18 @@
+<resources>
+    <!-- Upper Back & Shoulders Exercises -->
+    <string name="exercise_wall_slide_title">Wall Slide</string>
+    <string name="exercise_wall_slide_steady_cue">Glide forearms smoothly along the wall before shoulders shrug</string>
+    <string name="exercise_wall_slide_setup">Stand tall with back against the wall, elbows bent at shoulder height.</string>
+    <string name="exercise_wall_slide_breathing">Exhale gently as arms glide upward; inhale smoothly as elbows draw down.</string>
+    <string name="exercise_wall_slide_phase_extend">Slide up</string>
+    <string name="exercise_wall_slide_phase_hold">Hold</string>
+    <string name="exercise_wall_slide_phase_return">Slide down</string>
+
+    <string name="exercise_thoracic_open_book_title">Thoracic Open Book</string>
+    <string name="exercise_thoracic_open_book_steady_cue">Keep knees stacked on the mat as your upper chest and arm open smoothly</string>
+    <string name="exercise_thoracic_open_book_setup">Lie on your side with knees bent together and both arms reaching forward.</string>
+    <string name="exercise_thoracic_open_book_breathing">Inhale as you open your top arm wide; exhale smoothly as you close back together.</string>
+    <string name="exercise_thoracic_open_book_phase_extend">Open wide</string>
+    <string name="exercise_thoracic_open_book_phase_hold">Hold open</string>
+    <string name="exercise_thoracic_open_book_phase_return">Close slowly</string>
+</resources>

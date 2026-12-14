@@ -1,0 +1,34 @@
+<resources>
+    <!-- Core Exercises -->
+    <string name="exercise_bird_dog_title">Bird Dog</string>
+    <string name="exercise_bird_dog_steady_cue">Mantén caderas niveladas y costillas estables al extender brazo y pierna contrarios</string>
+    <string name="exercise_bird_dog_setup">En cuatro apoyos, activa suavemente el abdomen y mantén la pelvis nivelada.</string>
+    <string name="exercise_bird_dog_breathing">Exhala con calma al extender; inhala suavemente al volver a cuatro apoyos.</string>
+    <string name="exercise_bird_dog_phase_extend">Extiende</string>
+    <string name="exercise_bird_dog_phase_hold">Sostén firme</string>
+    <string name="exercise_bird_dog_phase_return">Regresa</string>
+
+    <string name="exercise_dead_bug_title">Dead Bug</string>
+    <string name="exercise_dead_bug_steady_cue">Mantén la espalda baja apoyada suavemente en el mat en cada extensión</string>
+    <string name="exercise_dead_bug_setup">Acuéstate boca arriba con brazos extendidos al techo y rodillas flexionadas a 90 grados sobre las caderas.</string>
+    <string name="exercise_dead_bug_breathing">Exhala lento al bajar brazo y pierna contrarios; inhala al volver al centro.</string>
+    <string name="exercise_dead_bug_phase_extend">Extiende</string>
+    <string name="exercise_dead_bug_phase_hold">Sostén bajo</string>
+    <string name="exercise_dead_bug_phase_return">Regresa</string>
+
+    <string name="exercise_modified_side_plank_title">Plancha Lateral</string>
+    <string name="exercise_modified_side_plank_steady_cue">Alinea hombro sobre codo y eleva la cadera en una línea diagonal estable</string>
+    <string name="exercise_modified_side_plank_setup">Acuéstate de lado apoyado en el antebrazo con las rodillas flexionadas y juntas.</string>
+    <string name="exercise_modified_side_plank_breathing">Exhala al elevar la cadera; respira de forma constante manteniendo la alineación.</string>
+    <string name="exercise_modified_side_plank_phase_extend">Eleva cadera</string>
+    <string name="exercise_modified_side_plank_phase_hold">Sostén firme</string>
+    <string name="exercise_modified_side_plank_phase_return">Baja cadera</string>
+
+    <string name="exercise_mcgill_curl_up_title">McGill Curl-Up</string>
+    <string name="exercise_mcgill_curl_up_steady_cue">Mira al techo. Eleva cabeza, hombros y codos unos 3 a 5 centímetros</string>
+    <string name="exercise_mcgill_curl_up_setup">Acuéstate boca arriba, una rodilla flexionada y una pierna recta, con ambas manos bajo la zona lumbar.</string>
+    <string name="exercise_mcgill_curl_up_breathing">Activa suavemente el abdomen y respira constante al sostener; baja con suavidad y relaja.</string>
+    <string name="exercise_mcgill_curl_up_phase_extend">Activa y eleva</string>
+    <string name="exercise_mcgill_curl_up_phase_hold">Sostén firme</string>
+    <string name="exercise_mcgill_curl_up_phase_return">Baja y relaja</string>
+</resources>

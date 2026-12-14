@@ -1,0 +1,50 @@
+<resources>
+    <!-- Knees Exercises -->
+    <string name="exercise_bulgarian_split_squat_title">Sentadilla Búlgara</string>
+    <string name="exercise_bulgarian_split_squat_steady_cue">Baja la rodilla trasera en línea recta y empuja con el talón delantero</string>
+    <string name="exercise_bulgarian_split_squat_setup">Ponte de pie un paso delante de un banco, apoyando el pie trasero detrás de ti.</string>
+    <string name="exercise_bulgarian_split_squat_breathing">Inhala con calma al bajar; exhala al subir empujando desde el talón delantero.</string>
+    <string name="exercise_bulgarian_split_squat_phase_extend">Baja lento</string>
+    <string name="exercise_bulgarian_split_squat_phase_hold">Sostén</string>
+    <string name="exercise_bulgarian_split_squat_phase_return">Empuja arriba</string>
+
+    <string name="exercise_heel_slides_title">Talón Deslizado</string>
+    <string name="exercise_heel_slides_steady_cue">Desliza el talón suavemente por el mat en un rango cómodo de rodilla</string>
+    <string name="exercise_heel_slides_setup">Acuéstate boca arriba con una rodilla flexionada de apoyo y la pierna de trabajo extendida.</string>
+    <string name="exercise_heel_slides_breathing">Respira de forma constante mientras el talón se desliza hacia la cadera y regresa.</string>
+    <string name="exercise_heel_slides_phase_extend">Desliza talón</string>
+    <string name="exercise_heel_slides_phase_hold">Sostén suave</string>
+    <string name="exercise_heel_slides_phase_return">Extiende pierna</string>
+
+    <string name="exercise_straight_leg_raise_title">Elevación de Pierna</string>
+    <string name="exercise_straight_leg_raise_steady_cue">Mantén la rodilla extendida y eleva suavemente hasta alinear con el otro muslo</string>
+    <string name="exercise_straight_leg_raise_setup">Acuéstate boca arriba con una rodilla flexionada y pie apoyado, y la pierna de trabajo recta.</string>
+    <string name="exercise_straight_leg_raise_breathing">Exhala al elevar la pierna recta; inhala lento al bajar con control.</string>
+    <string name="exercise_straight_leg_raise_phase_extend">Eleva pierna</string>
+    <string name="exercise_straight_leg_raise_phase_hold">Sostén firme</string>
+    <string name="exercise_straight_leg_raise_phase_return">Baja lento</string>
+
+    <string name="exercise_chair_sit_to_stand_title">Sentarse y Pararse</string>
+    <string name="exercise_chair_sit_to_stand_steady_cue">Empuja por igual con ambos talones para ponerte de pie y siéntate con control</string>
+    <string name="exercise_chair_sit_to_stand_setup">Siéntate erguido cerca del borde de una silla firme con los pies al ancho de caderas.</string>
+    <string name="exercise_chair_sit_to_stand_breathing">Exhala al ponerte de pie; inhala suavemente al volver a sentarte.</string>
+    <string name="exercise_chair_sit_to_stand_phase_extend">Ponte de pie</string>
+    <string name="exercise_chair_sit_to_stand_phase_hold">Pausa</string>
+    <string name="exercise_chair_sit_to_stand_phase_return">Siéntate lento</string>
+
+    <string name="exercise_seated_knee_extension_title">Extensión de Rodilla</string>
+    <string name="exercise_seated_knee_extension_steady_cue">Siéntate erguido y extiende una pierna con suavidad sin inclinarte hacia atrás</string>
+    <string name="exercise_seated_knee_extension_setup">Siéntate derecho en una silla con los muslos apoyados y pies planos.</string>
+    <string name="exercise_seated_knee_extension_breathing">Exhala al extender la rodilla; inhala suave al bajar el pie.</string>
+    <string name="exercise_seated_knee_extension_phase_extend">Extiende rodilla</string>
+    <string name="exercise_seated_knee_extension_phase_hold">Sostén recta</string>
+    <string name="exercise_seated_knee_extension_phase_return">Baja el pie</string>
+
+    <string name="exercise_lying_leg_curl_title">Curl Femoral</string>
+    <string name="exercise_lying_leg_curl_steady_cue">Mantén la cadera pegada al banco mientras llevas los talones hacia los glúteos</string>
+    <string name="exercise_lying_leg_curl_setup">Acuéstate boca abajo con piernas extendidas y el apoyo colocado cómodamente cerca de los tobillos.</string>
+    <string name="exercise_lying_leg_curl_breathing">Exhala al flexionar los talones arriba; inhala lento al bajar con control.</string>
+    <string name="exercise_lying_leg_curl_phase_extend">Flexiona talones</string>
+    <string name="exercise_lying_leg_curl_phase_hold">Sostén arriba</string>
+    <string name="exercise_lying_leg_curl_phase_return">Baja lento</string>
+</resources>

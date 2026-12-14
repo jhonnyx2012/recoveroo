@@ -28,6 +28,7 @@ enum class StageSurface {
     PERSPECTIVE_MAT,
     ISOMETRIC_CORNER_MAT,
     WALL_LEFT,
+    WALL_BACK,
     BENCH_SEATED,
     BENCH_REAR,
     STEP_LOW,
@@ -186,7 +187,55 @@ data class ExerciseAnimationSpec(
     val activeBodyParts: Set<ExerciseBodyPart>,
     val lockNeutralNeck: Boolean = false,
     val equipmentProps: List<StageEquipmentProp> = emptyList(),
-)
+    val frontalRig: FrontalRigSpec? = null,
+) {
+    val isFrontalRig: Boolean
+        get() = frontalRig != null
+
+    companion object {
+        private val EMPTY_PROFILE_POSE: BodyPose = BodyPose(
+            head = JointPoint(160f, 40f),
+            shoulder = JointPoint(160f, 60f),
+            spineControl = JointPoint(160f, 80f),
+            hip = JointPoint(160f, 100f),
+            nearElbow = JointPoint(160f, 80f),
+            nearWrist = JointPoint(160f, 100f),
+            farElbow = JointPoint(160f, 80f),
+            farWrist = JointPoint(160f, 100f),
+            nearKnee = JointPoint(160f, 128f),
+            nearAnkle = JointPoint(160f, 153f),
+            farKnee = JointPoint(160f, 128f),
+            farAnkle = JointPoint(160f, 153f),
+        )
+
+        fun frontal(
+            mediaKey: String,
+            scaleGroup: ExerciseScaleGroup,
+            bilateralMode: ExerciseBilateralMode,
+            stageSurface: StageSurface,
+            breathTarget: ExerciseBreathTarget,
+            restPose: FrontalBodyPose,
+            peakPose: FrontalBodyPose,
+            activeBodyParts: Set<FrontalBodyPart>,
+            equipmentProps: List<StageEquipmentProp> = emptyList(),
+        ): ExerciseAnimationSpec = ExerciseAnimationSpec(
+            mediaKey = mediaKey,
+            scaleGroup = scaleGroup,
+            bilateralMode = bilateralMode,
+            stageSurface = stageSurface,
+            breathTarget = breathTarget,
+            restPose = EMPTY_PROFILE_POSE,
+            peakPose = EMPTY_PROFILE_POSE,
+            activeBodyParts = emptySet(),
+            equipmentProps = equipmentProps,
+            frontalRig = FrontalRigSpec(
+                restPose = restPose,
+                peakPose = peakPose,
+                activeBodyParts = activeBodyParts,
+            ),
+        )
+    }
+}
 
 data class StageBoundingBox(
     val left: Float,

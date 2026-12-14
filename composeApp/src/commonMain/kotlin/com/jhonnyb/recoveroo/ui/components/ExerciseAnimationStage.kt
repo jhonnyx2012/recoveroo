@@ -30,6 +30,9 @@ import com.jhonnyb.recoveroo.ui.animation.drawBalancedAnatomicalFoot
 import com.jhonnyb.recoveroo.ui.animation.drawEquipmentPropsBehindFigure
 import com.jhonnyb.recoveroo.ui.animation.drawEquipmentPropsBetweenLimbs
 import com.jhonnyb.recoveroo.ui.animation.drawEquipmentPropsInFrontOfFigure
+import com.jhonnyb.recoveroo.ui.animation.drawFrontalEquipmentPropsBehindFigure
+import com.jhonnyb.recoveroo.ui.animation.drawFrontalEquipmentPropsInFrontOfFigure
+import com.jhonnyb.recoveroo.ui.animation.drawFrontalFigure
 import com.jhonnyb.recoveroo.ui.animation.drawIsometricCornerFigure
 import com.jhonnyb.recoveroo.ui.animation.drawIsometricPullArrow
 import com.jhonnyb.recoveroo.ui.animation.drawStageSurfaceBackground
@@ -75,12 +78,7 @@ fun ExerciseAnimationStage(
         val canvasHeight = size.height
         if (canvasWidth <= 0f || canvasHeight <= 0f) return@Canvas
 
-        val frame = ExercisePoseEvaluator.evaluateFrame(
-            spec = spec,
-            cycleProgress = cycleProgressProvider(),
-            peakHoldRatio = peakHoldRatio,
-            activeSide = activeSide,
-        )
+        val cycleProgress = cycleProgressProvider()
         val uniformScale = min(
             canvasWidth / groupDimensions.first,
             canvasHeight / groupDimensions.second,
@@ -89,18 +87,66 @@ fun ExerciseAnimationStage(
         val figureCenterY = bounds.top + bounds.height * 0.5f
         val translateX = canvasWidth * 0.5f - figureCenterX * uniformScale
         val translateY = canvasHeight * 0.5f - figureCenterY * uniformScale
+        val visibleLeft = -translateX / uniformScale + 8f
+        val visibleRight = (canvasWidth - translateX) / uniformScale - 8f
+        val visibleTop = -translateY / uniformScale + 4f
 
         translate(left = translateX, top = translateY) {
             scale(scaleX = uniformScale, scaleY = uniformScale, pivot = Offset.Zero) {
                 val mirrorPivot = Offset(figureCenterX, 0f)
+                if (spec.isFrontalRig) {
+                    val frontalFrame = ExercisePoseEvaluator.evaluateFrontalFrame(
+                        spec = spec,
+                        cycleProgress = cycleProgress,
+                        peakHoldRatio = peakHoldRatio,
+                        activeSide = activeSide,
+                    )
+                    val horizontalScale = if (frontalFrame.shouldMirrorHorizontally) -1f else 1f
+                    scale(scaleX = horizontalScale, scaleY = 1f, pivot = mirrorPivot) {
+                        drawStageSurfaceBackground(
+                            spec = spec,
+                            bounds = bounds,
+                            visibleLeft = visibleLeft,
+                            visibleRight = visibleRight,
+                            visibleTop = visibleTop,
+                            reusablePath = reusablePath,
+                            palette = palette,
+                        )
+                        drawFrontalEquipmentPropsBehindFigure(
+                            props = spec.equipmentProps,
+                            pose = frontalFrame.pose,
+                            isLimbSwapped = frontalFrame.isLimbSwapped,
+                            palette = palette,
+                        )
+                        drawFrontalFigure(
+                            frame = frontalFrame,
+                            reusablePath = reusablePath,
+                            palette = palette,
+                        )
+                        drawFrontalEquipmentPropsInFrontOfFigure(
+                            props = spec.equipmentProps,
+                            pose = frontalFrame.pose,
+                            isLimbSwapped = frontalFrame.isLimbSwapped,
+                            palette = palette,
+                        )
+                    }
+                    return@scale
+                }
+
+                val frame = ExercisePoseEvaluator.evaluateFrame(
+                    spec = spec,
+                    cycleProgress = cycleProgress,
+                    peakHoldRatio = peakHoldRatio,
+                    activeSide = activeSide,
+                )
                 val horizontalScale = if (frame.shouldMirrorHorizontally) -1f else 1f
                 scale(scaleX = horizontalScale, scaleY = 1f, pivot = mirrorPivot) {
                     drawStageSurfaceBackground(
                         spec = spec,
                         bounds = bounds,
-                        visibleLeft = -translateX / uniformScale + 8f,
-                        visibleRight = (canvasWidth - translateX) / uniformScale - 8f,
-                        visibleTop = -translateY / uniformScale + 4f,
+                        visibleLeft = visibleLeft,
+                        visibleRight = visibleRight,
+                        visibleTop = visibleTop,
                         reusablePath = reusablePath,
                         palette = palette,
                     )

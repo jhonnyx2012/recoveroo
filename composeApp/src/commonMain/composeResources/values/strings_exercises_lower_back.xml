@@ -1,0 +1,42 @@
+<resources>
+    <!-- Lower Back Exercises -->
+    <string name="exercise_cat_cow_title">Cat-Cow</string>
+    <string name="exercise_cat_cow_steady_cue">Arch gently through your mid-back, hold, then round smoothly</string>
+    <string name="exercise_cat_cow_setup">Start on hands and knees in neutral. Arch and lift your chest, then tuck and round your back.</string>
+    <string name="exercise_cat_cow_breathing">Inhale gently as chest lifts; exhale smoothly as belly draws in and back rounds.</string>
+    <string name="exercise_cat_cow_phase_extend">Arch · Cow</string>
+    <string name="exercise_cat_cow_phase_hold">Hold</string>
+    <string name="exercise_cat_cow_phase_return">Round · Cat</string>
+
+    <string name="exercise_childs_pose_title">Child's Pose</string>
+    <string name="exercise_childs_pose_steady_cue">Sink hips toward heels and breathe wide into your upper back</string>
+    <string name="exercise_childs_pose_setup">Kneel comfortably on the mat and prepare to fold hips gently back.</string>
+    <string name="exercise_childs_pose_breathing">Take slow, unhurried breaths into your back ribs while neck and shoulders soften.</string>
+    <string name="exercise_childs_pose_phase_extend">Sink back</string>
+    <string name="exercise_childs_pose_phase_hold">Breathe deeply</string>
+    <string name="exercise_childs_pose_phase_return">Ease up</string>
+
+    <string name="exercise_knee_to_chest_title">Knee-to-Chest Stretch</string>
+    <string name="exercise_knee_to_chest_steady_cue">Draw one knee gently toward your chest while keeping shoulders relaxed</string>
+    <string name="exercise_knee_to_chest_setup">Lie on your back with both knees bent and feet flat on the mat.</string>
+    <string name="exercise_knee_to_chest_breathing">Exhale calmly as you hug the knee in; inhale as you lower your foot back down.</string>
+    <string name="exercise_knee_to_chest_phase_extend">Draw knee in</string>
+    <string name="exercise_knee_to_chest_phase_hold">Hold stretch</string>
+    <string name="exercise_knee_to_chest_phase_return">Lower foot</string>
+
+    <string name="exercise_prone_press_up_title">Prone Press-Up</string>
+    <string name="exercise_prone_press_up_steady_cue">Keep hips relaxed against the mat as your chest lifts comfortably</string>
+    <string name="exercise_prone_press_up_setup">Lie face-down with forearms resting comfortably beside your chest.</string>
+    <string name="exercise_prone_press_up_breathing">Inhale gently as you press up onto forearms; exhale softly as you lower.</string>
+    <string name="exercise_prone_press_up_phase_extend">Press up</string>
+    <string name="exercise_prone_press_up_phase_hold">Hold gently</string>
+    <string name="exercise_prone_press_up_phase_return">Lower down</string>
+
+    <string name="exercise_pelvic_tilt_title">Pelvic Tilt</string>
+    <string name="exercise_pelvic_tilt_steady_cue">Keep hips grounded as you gently flatten your lower back into the mat</string>
+    <string name="exercise_pelvic_tilt_setup">Lie on your back with knees bent, feet flat, and arms relaxed by your sides.</string>
+    <string name="exercise_pelvic_tilt_breathing">Exhale softly as your lower back flattens; inhale as you release to neutral.</string>
+    <string name="exercise_pelvic_tilt_phase_extend">Tilt &amp; flatten</string>
+    <string name="exercise_pelvic_tilt_phase_hold">Hold flat</string>
+    <string name="exercise_pelvic_tilt_phase_return">Release gently</string>
+</resources>
