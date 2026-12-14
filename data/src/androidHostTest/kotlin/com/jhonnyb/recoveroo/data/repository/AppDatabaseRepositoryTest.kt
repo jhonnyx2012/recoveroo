@@ -6,6 +6,7 @@ import com.jhonnyb.recoveroo.data.local.database.AppDatabase
 import com.jhonnyb.recoveroo.data.mapper.toEntity
 import com.jhonnyb.recoveroo.domain.model.BodyArea
 import com.jhonnyb.recoveroo.domain.model.Exercise
+import com.jhonnyb.recoveroo.domain.model.ExerciseEquipment
 import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
 import com.jhonnyb.recoveroo.domain.model.FeelingTag
 import com.jhonnyb.recoveroo.domain.model.ProgressSession
@@ -70,6 +71,90 @@ class AppDatabaseRepositoryTest {
         assertNotNull(fetched)
         assertEquals(listOf("Move slowly with breath", "Keep neck neutral"), fetched.cues)
         assertEquals(4.5f, fetched.defaultRepetitionPaceSeconds)
+    }
+
+    @Test
+    fun exerciseCatalogQueriesByFamilyOrdersDefaultFirstAndRoundTripsMultiEquipmentAndElbowArea() = runTest {
+        database.exerciseDao().upsertAll(
+            listOf(
+                Exercise(
+                    id = "ex-hamstring-bridge",
+                    name = "Hamstring Bridge",
+                    bodyArea = BodyArea.HIPS_GLUTES,
+                    mediaKey = "hamstring_bridge",
+                    audioCueKey = "cue_hamstring_bridge",
+                    isBilateral = false,
+                    defaultMode = ExerciseExecutionMode.REPETITIONS,
+                    defaultRepetitions = 5,
+                    defaultSets = 1,
+                    defaultHoldSeconds = 3,
+                    defaultRepetitionPaceSeconds = 6.0f,
+                    cues = listOf("Dig heels softly"),
+                    familyId = "fam-glute-bridge",
+                    variantLabel = "Hamstring",
+                    isDefaultFamilyVariant = false,
+                    requiredEquipment = listOf(ExerciseEquipment.FOAM_ROLLER, ExerciseEquipment.FLOOR_MAT),
+                ).toEntity(),
+                Exercise(
+                    id = "ex-glute-bridge",
+                    name = "Glute Bridge",
+                    bodyArea = BodyArea.HIPS_GLUTES,
+                    mediaKey = "glute_bridge",
+                    audioCueKey = "cue_glute_bridge",
+                    isBilateral = false,
+                    defaultMode = ExerciseExecutionMode.REPETITIONS,
+                    defaultRepetitions = 6,
+                    defaultSets = 1,
+                    defaultHoldSeconds = 3,
+                    defaultRepetitionPaceSeconds = 6.0f,
+                    cues = listOf("Press through heels"),
+                    familyId = "fam-glute-bridge",
+                    variantLabel = "Standard",
+                    isDefaultFamilyVariant = true,
+                    requiredEquipment = listOf(ExerciseEquipment.FLOOR_MAT),
+                ).toEntity(),
+                Exercise(
+                    id = "ex-wrist-curl",
+                    name = "Wrist Flexor Curl",
+                    bodyArea = BodyArea.ELBOW_WRIST_HAND,
+                    mediaKey = "wrist_flexor_curl",
+                    audioCueKey = "cue_wrist_flexor_curl",
+                    isBilateral = true,
+                    defaultMode = ExerciseExecutionMode.REPETITIONS,
+                    defaultRepetitions = 10,
+                    defaultSets = 2,
+                    defaultHoldSeconds = 1,
+                    defaultRepetitionPaceSeconds = 3.5f,
+                    cues = listOf("Support forearm on thigh"),
+                    familyId = "fam-wrist-curl",
+                    variantLabel = "Flexor",
+                    isDefaultFamilyVariant = true,
+                    requiredEquipment = listOf(
+                        ExerciseEquipment.DUMBBELLS,
+                        ExerciseEquipment.CHAIR_OR_BENCH,
+                        ExerciseEquipment.DUMBBELLS,
+                    ),
+                ).toEntity(),
+            ),
+        )
+
+        val bridgeFamily = exerciseCatalogRepository.getExercisesByFamilyId("fam-glute-bridge")
+        assertEquals(listOf("ex-glute-bridge", "ex-hamstring-bridge"), bridgeFamily.map { it.id })
+        assertEquals("Standard", bridgeFamily[0].variantLabel)
+        assertEquals(
+            listOf(ExerciseEquipment.FLOOR_MAT, ExerciseEquipment.FOAM_ROLLER),
+            bridgeFamily[1].requiredEquipment,
+        )
+
+        assertTrue(exerciseCatalogRepository.getExercisesByFamilyId("   ").isEmpty())
+        assertTrue(exerciseCatalogRepository.getExercisesByFamilyId("missing-family").isEmpty())
+
+        val elbowExercises = exerciseCatalogRepository.getExercisesByBodyArea(BodyArea.ELBOW_WRIST_HAND)
+        assertEquals(listOf("ex-wrist-curl"), elbowExercises.map { it.id })
+        assertEquals(
+            listOf(ExerciseEquipment.CHAIR_OR_BENCH, ExerciseEquipment.DUMBBELLS),
+            elbowExercises.single().requiredEquipment,
+        )
     }
 
     @Test

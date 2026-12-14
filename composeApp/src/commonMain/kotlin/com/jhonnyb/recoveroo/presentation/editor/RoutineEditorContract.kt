@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import com.jhonnyb.recoveroo.domain.model.BodyArea
 import com.jhonnyb.recoveroo.domain.model.ExerciseEquipment
 import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
-import com.jhonnyb.recoveroo.ui.animation.ExerciseChoreographyCatalog
+import com.jhonnyb.recoveroo.domain.model.aggregateRequiredEquipment
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -63,6 +63,7 @@ data class EditableRoutineExerciseUiModel(
     val repetitionPaceSeconds: Int,
     val practitionerNote: String = "",
     val mediaKey: String = "",
+    val requiredEquipment: List<ExerciseEquipment> = emptyList(),
 )
 
 @Immutable
@@ -79,6 +80,7 @@ data class ExerciseEditDraft(
     val repetitionPaceSeconds: Int,
     val practitionerNote: String,
     val mediaKey: String = "",
+    val requiredEquipment: List<ExerciseEquipment> = emptyList(),
 )
 
 @Immutable
@@ -97,9 +99,7 @@ data class RoutineEditorState(
         get() = !isSaving && exercises.isNotEmpty()
 
     val requiredEquipment: List<ExerciseEquipment>
-        get() = ExerciseChoreographyCatalog.requiredEquipmentForMediaKeys(
-            exercises.map { it.mediaKey },
-        )
+        get() = aggregateRequiredEquipment(exercises.map { it.requiredEquipment })
 
     companion object {
         const val MAX_ROUTINE_NAME_LENGTH: Int = 40

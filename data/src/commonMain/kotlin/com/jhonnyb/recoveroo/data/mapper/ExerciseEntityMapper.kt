@@ -3,10 +3,11 @@ package com.jhonnyb.recoveroo.data.mapper
 import com.jhonnyb.recoveroo.data.local.entity.ExerciseEntity
 import com.jhonnyb.recoveroo.domain.model.BodyArea
 import com.jhonnyb.recoveroo.domain.model.Exercise
+import com.jhonnyb.recoveroo.domain.model.ExerciseEquipment
 import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
 import kotlinx.serialization.json.Json
 
-private val cuesJsonSerializer = Json {
+private val exerciseFieldJsonSerializer = Json {
     ignoreUnknownKeys = true
 }
 
@@ -24,6 +25,10 @@ internal fun ExerciseEntity.toDomain(): Exercise = Exercise(
     defaultHoldSeconds = defaultHoldSeconds,
     defaultRepetitionPaceSeconds = defaultRepetitionPaceSeconds,
     cues = decodeCuesJson(cuesJson),
+    familyId = familyId.trim().ifEmpty { id },
+    variantLabel = variantLabel?.trim()?.takeIf { it.isNotEmpty() },
+    isDefaultFamilyVariant = isDefaultFamilyVariant,
+    requiredEquipment = decodeRequiredEquipmentJson(requiredEquipmentJson),
 )
 
 internal fun Exercise.toEntity(): ExerciseEntity = ExerciseEntity(
@@ -38,9 +43,28 @@ internal fun Exercise.toEntity(): ExerciseEntity = ExerciseEntity(
     defaultSets = defaultSets,
     defaultHoldSeconds = defaultHoldSeconds,
     defaultRepetitionPaceSeconds = defaultRepetitionPaceSeconds,
-    cuesJson = cuesJsonSerializer.encodeToString(cues),
+    cuesJson = exerciseFieldJsonSerializer.encodeToString(cues),
+    familyId = familyId.trim().ifEmpty { id },
+    variantLabel = variantLabel?.trim()?.takeIf { it.isNotEmpty() },
+    isDefaultFamilyVariant = isDefaultFamilyVariant,
+    requiredEquipmentJson = encodeRequiredEquipmentJson(requiredEquipment),
 )
 
 internal fun decodeCuesJson(rawJson: String): List<String> =
-    runCatching { cuesJsonSerializer.decodeFromString<List<String>>(rawJson) }
+    runCatching { exerciseFieldJsonSerializer.decodeFromString<List<String>>(rawJson) }
         .getOrDefault(emptyList())
+
+internal fun decodeRequiredEquipmentJson(rawJson: String): List<ExerciseEquipment> =
+    runCatching { exerciseFieldJsonSerializer.decodeFromString<List<String>>(rawJson) }
+        .getOrDefault(emptyList())
+        .mapNotNull { rawName -> ExerciseEquipment.entries.firstOrNull { it.name == rawName } }
+        .distinct()
+        .sortedBy { it.ordinal }
+
+internal fun encodeRequiredEquipmentJson(equipment: List<ExerciseEquipment>): String =
+    exerciseFieldJsonSerializer.encodeToString(
+        equipment
+            .distinct()
+            .sortedBy { it.ordinal }
+            .map { it.name },
+    )

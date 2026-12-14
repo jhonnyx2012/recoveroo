@@ -389,6 +389,11 @@
     <string name="equipment_wall">Pared</string>
     <string name="equipment_mobility_ball">Pelota</string>
     <string name="equipment_dumbbells">Mancuernas</string>
+    <string name="equipment_resistance_band">Banda elástica</string>
+    <string name="equipment_foam_roller">Rodillo de espuma</string>
+    <string name="equipment_towel_or_strap">Toalla o cinta</string>
+    <string name="equipment_step_or_stairs">Escalón</string>
+    <string name="equipment_dowel_or_cane">Bastón</string>
     <string name="progress_title">Progreso</string>
     <string name="progress_empty_title">Aún no hay sesiones registradas</string>
     <string name="progress_empty_body">Completa tu primera sesión para ver tu actividad semanal aquí. Agrega un registro para iniciar tu tendencia de dolor.</string>
@@ -507,6 +512,7 @@
     <string name="body_area_core">Core</string>
     <string name="body_area_upper_back_shoulders">Hombros</string>
     <string name="body_area_neck">Cuello</string>
+    <string name="body_area_elbow_wrist_hand">Codo y muñeca</string>
     <string name="exercise_picker_add_action">+ Agregar</string>
     <string name="exercise_picker_added_action">✓ Agregado</string>
     <string name="exercise_picker_preview_hint">Toca para previsualizar</string>

@@ -21,7 +21,7 @@ import com.jhonnyb.recoveroo.data.local.entity.SessionLogEntity
         SessionLogEntity::class,
         SessionExerciseLogEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 @ConstructedBy(AppDatabaseConstructor::class)

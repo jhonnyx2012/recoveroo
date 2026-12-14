@@ -12,5 +12,6 @@ internal fun buildAppDatabase(
 ): AppDatabase = builder
     .setDriver(BundledSQLiteDriver())
     .setQueryCoroutineContext(Dispatchers.IO)
+    .addMigrations(MIGRATION_2_3)
     .fallbackToDestructiveMigration(dropAllTables = true)
     .build()

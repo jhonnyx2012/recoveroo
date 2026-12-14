@@ -9,7 +9,6 @@ import com.jhonnyb.recoveroo.domain.repository.ExerciseCatalogRepository
 import com.jhonnyb.recoveroo.presentation.editor.ExerciseEditDraft
 import com.jhonnyb.recoveroo.presentation.editor.PickedExerciseConfiguration
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorState
-import com.jhonnyb.recoveroo.ui.animation.ExerciseChoreographyCatalog
 import com.jhonnyb.recoveroo.ui.animation.ExerciseCopyCatalog
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -249,6 +248,7 @@ class ExerciseLibraryPickerViewModel(
                     repetitionPaceSeconds = existingConfig?.repetitionPaceSeconds ?: defaultPace,
                     practitionerNote = existingConfig?.practitionerNote.orEmpty(),
                     mediaKey = targetExercise.mediaKey,
+                    requiredEquipment = targetExercise.requiredEquipment,
                 ),
                 isPreviewingExerciseSelected = exerciseId in currentState.selectedExerciseIds,
             )
@@ -348,7 +348,7 @@ class ExerciseLibraryPickerViewModel(
             defaultHoldSeconds = customConfig?.holdSeconds ?: defaultHoldSeconds,
             defaultRepetitionPaceSeconds = customConfig?.repetitionPaceSeconds?.toFloat()
                 ?: defaultRepetitionPaceSeconds,
-            requiredEquipment = ExerciseChoreographyCatalog.requiredEquipmentForMediaKeys(listOf(mediaKey)),
+            requiredEquipment = requiredEquipment,
             isSelected = isSelected,
         )
     }
@@ -361,6 +361,7 @@ class ExerciseLibraryPickerViewModel(
         BodyArea.CORE -> "core abdomen centro"
         BodyArea.UPPER_BACK_SHOULDERS -> "upper back shoulders espalda alta hombros"
         BodyArea.NECK -> "neck cuello cervical"
+        BodyArea.ELBOW_WRIST_HAND -> "elbow wrist hand forearm codo muneca mano antebrazo"
     }
 
     private fun normalizeForSearch(raw: String): String {

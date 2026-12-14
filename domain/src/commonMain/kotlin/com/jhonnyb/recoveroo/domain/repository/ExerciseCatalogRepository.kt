@@ -12,5 +12,7 @@ interface ExerciseCatalogRepository {
 
     suspend fun getExerciseById(id: String): Exercise?
 
+    suspend fun getExercisesByFamilyId(familyId: String): List<Exercise>
+
     suspend fun seedCatalogIfNeeded()
 }

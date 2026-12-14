@@ -139,6 +139,9 @@ data class RoutineWithExercises(
                 .coerceAtLeast(1)
         }
 
+    val requiredEquipment: List<ExerciseEquipment>
+        get() = resolveRequiredEquipment(exercises.map { it.exercise })
+
     fun previewExerciseNames(maxVisible: Int = DEFAULT_MAX_PREVIEW_EXERCISES): List<String> =
         exercises.take(maxVisible.coerceAtLeast(0)).map { it.exercise.name }
 

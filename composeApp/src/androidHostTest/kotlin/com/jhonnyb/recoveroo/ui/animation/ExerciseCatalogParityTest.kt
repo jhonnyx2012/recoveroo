@@ -3,6 +3,7 @@ package com.jhonnyb.recoveroo.ui.animation
 import com.jhonnyb.recoveroo.data.seed.ExerciseCatalogSeeder
 import com.jhonnyb.recoveroo.data.seed.ExerciseSeedDto
 import com.jhonnyb.recoveroo.domain.model.BodyArea
+import com.jhonnyb.recoveroo.domain.model.ExerciseEquipment
 import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
 import java.io.File
 import kotlin.test.Test
@@ -33,6 +34,7 @@ class ExerciseCatalogParityTest {
 
         val validBodyAreas = BodyArea.entries.map { it.name }.toSet()
         val validModes = ExerciseExecutionMode.entries.map { it.name }.toSet()
+        val validEquipment = ExerciseEquipment.entries.map { it.name }.toSet()
 
         entries.forEach { entry ->
             assertTrue(entry.bodyArea in validBodyAreas, "Invalid bodyArea '${entry.bodyArea}' on ${entry.id}")
@@ -42,8 +44,51 @@ class ExerciseCatalogParityTest {
             assertTrue(entry.defaultHoldSeconds > 0, "defaultHoldSeconds must be positive on ${entry.id}")
             assertTrue(entry.defaultRepetitionPaceSeconds > 0f, "defaultRepetitionPaceSeconds must be positive on ${entry.id}")
             assertTrue(entry.cues.isNotEmpty(), "cues must not be empty on ${entry.id}")
+            assertTrue(!entry.familyId.isNullOrBlank(), "familyId must not be blank on ${entry.id}")
+            assertEquals(
+                entry.requiredEquipment.size,
+                entry.requiredEquipment.toSet().size,
+                "Duplicate requiredEquipment item on ${entry.id}",
+            )
+            entry.requiredEquipment.forEach { equipmentName ->
+                assertTrue(
+                    equipmentName in validEquipment,
+                    "Invalid requiredEquipment '$equipmentName' on ${entry.id}",
+                )
+            }
             ExerciseCopyCatalog.resolve(entry.mediaKey)
         }
+
+        val entriesByFamily = entries.groupBy { it.familyId!!.trim() }
+        entriesByFamily.forEach { (familyId, members) ->
+            val defaultCount = members.count { it.isDefaultFamilyVariant }
+            assertEquals(
+                1,
+                defaultCount,
+                "Expected exactly 1 default variant in family '$familyId', found $defaultCount",
+            )
+            if (members.size > 1) {
+                members.forEach { member ->
+                    assertTrue(
+                        !member.variantLabel.isNullOrBlank(),
+                        "Multi-variant family '$familyId' member '${member.id}' must define a non-blank variantLabel",
+                    )
+                }
+            }
+        }
+
+        assertEquals(
+            setOf("ex-glute-bridge", "ex-hamstring-bridge"),
+            entriesByFamily["fam-glute-bridge"]?.map { it.id }?.toSet(),
+        )
+        assertEquals(
+            setOf("ex-standing-calf-raise", "ex-soleus-heel-raise"),
+            entriesByFamily["fam-calf-raise"]?.map { it.id }?.toSet(),
+        )
+        assertEquals(
+            setOf("ex-deadlift-hip-hinge", "ex-single-leg-hip-hinge"),
+            entriesByFamily["fam-hip-hinge"]?.map { it.id }?.toSet(),
+        )
     }
 
     private fun resolveExercisesJsonFile(): File {

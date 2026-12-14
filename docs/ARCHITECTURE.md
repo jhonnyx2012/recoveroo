@@ -90,6 +90,10 @@ erDiagram
         int defaultHoldSeconds
         float defaultRepetitionPaceSeconds
         string cuesJson
+        string familyId
+        string variantLabel "nullable"
+        boolean isDefaultFamilyVariant
+        string requiredEquipmentJson
     }
 
     ROUTINE {

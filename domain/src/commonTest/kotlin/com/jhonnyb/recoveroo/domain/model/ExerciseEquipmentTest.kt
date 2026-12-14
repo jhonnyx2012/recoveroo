@@ -7,58 +7,80 @@ import kotlin.test.assertTrue
 class ExerciseEquipmentTest {
 
     @Test
-    fun mapsAllStagePropsToExpectedUserFacingEquipment() {
-        assertEquals(ExerciseEquipment.FLOOR_MAT, ExerciseStageProp.FLOOR_MAT.toEquipment())
-        assertEquals(ExerciseEquipment.FLOOR_MAT, ExerciseStageProp.PERSPECTIVE_MAT.toEquipment())
-        assertEquals(ExerciseEquipment.FLOOR_MAT, ExerciseStageProp.ISOMETRIC_CORNER_MAT.toEquipment())
-        assertEquals(ExerciseEquipment.CHAIR_OR_BENCH, ExerciseStageProp.BENCH_SEATED.toEquipment())
-        assertEquals(ExerciseEquipment.CHAIR_OR_BENCH, ExerciseStageProp.BENCH_REAR.toEquipment())
-        assertEquals(ExerciseEquipment.WALL, ExerciseStageProp.WALL_LEFT.toEquipment())
-        assertEquals(ExerciseEquipment.MOBILITY_BALL, ExerciseStageProp.PERSPECTIVE_BALL.toEquipment())
-        assertEquals(ExerciseEquipment.DUMBBELLS, ExerciseStageProp.DUMBBELLS.toEquipment())
-    }
-
-    @Test
-    fun deduplicatesAndSortsRequiredEquipmentDeterministically() {
-        val propsByMediaKey = mapOf(
-            "deadlift_hip_hinge" to ExerciseStageProp.DUMBBELLS,
-            "clamshell" to ExerciseStageProp.PERSPECTIVE_MAT,
-            "cat_cow" to ExerciseStageProp.FLOOR_MAT,
-            "wall_slide" to ExerciseStageProp.WALL_LEFT,
-            "chin_tuck" to ExerciseStageProp.BENCH_SEATED,
-            "bulgarian_split_squat" to ExerciseStageProp.BENCH_REAR,
-        )
-
-        val resolved = resolveRequiredEquipment(
-            mediaKeys = listOf(
-                "deadlift_hip_hinge",
-                "clamshell",
-                "wall_slide",
-                "cat_cow",
-                "chin_tuck",
-                "bulgarian_split_squat",
-                "unknown_key",
+    fun resolvesAndDeduplicatesMultiItemEquipmentAcrossExercisesInDeterministicOrder() {
+        val exercises = listOf(
+            sampleExercise(
+                id = "ex-1",
+                requiredEquipment = listOf(
+                    ExerciseEquipment.DOWEL_OR_CANE,
+                    ExerciseEquipment.FLOOR_MAT,
+                ),
             ),
-            stagePropForMediaKey = { propsByMediaKey[it] },
+            sampleExercise(
+                id = "ex-2",
+                requiredEquipment = listOf(
+                    ExerciseEquipment.RESISTANCE_BAND,
+                    ExerciseEquipment.CHAIR_OR_BENCH,
+                    ExerciseEquipment.FLOOR_MAT,
+                ),
+            ),
+            sampleExercise(
+                id = "ex-3",
+                requiredEquipment = listOf(
+                    ExerciseEquipment.STEP_OR_STAIRS,
+                    ExerciseEquipment.FOAM_ROLLER,
+                    ExerciseEquipment.TOWEL_OR_STRAP,
+                ),
+            ),
+            sampleExercise(
+                id = "ex-4",
+                requiredEquipment = emptyList(),
+            ),
         )
+
+        val resolved = resolveRequiredEquipment(exercises)
 
         assertEquals(
             listOf(
                 ExerciseEquipment.FLOOR_MAT,
                 ExerciseEquipment.CHAIR_OR_BENCH,
-                ExerciseEquipment.WALL,
-                ExerciseEquipment.DUMBBELLS,
+                ExerciseEquipment.RESISTANCE_BAND,
+                ExerciseEquipment.FOAM_ROLLER,
+                ExerciseEquipment.TOWEL_OR_STRAP,
+                ExerciseEquipment.STEP_OR_STAIRS,
+                ExerciseEquipment.DOWEL_OR_CANE,
             ),
             resolved,
         )
     }
 
     @Test
-    fun emptyMediaKeysReturnEmptyEquipmentList() {
+    fun exercisesWithNoEquipmentResolveToEmptyList() {
         val resolved = resolveRequiredEquipment(
-            mediaKeys = emptyList(),
-            stagePropForMediaKey = { ExerciseStageProp.FLOOR_MAT },
+            listOf(
+                sampleExercise(id = "ex-bodyweight-1", requiredEquipment = emptyList()),
+                sampleExercise(id = "ex-bodyweight-2", requiredEquipment = emptyList()),
+            ),
         )
         assertTrue(resolved.isEmpty())
     }
+
+    private fun sampleExercise(
+        id: String,
+        requiredEquipment: List<ExerciseEquipment>,
+    ): Exercise = Exercise(
+        id = id,
+        name = id,
+        bodyArea = BodyArea.LOWER_BACK,
+        mediaKey = id,
+        audioCueKey = "cue_$id",
+        isBilateral = false,
+        defaultMode = ExerciseExecutionMode.REPETITIONS,
+        defaultRepetitions = 8,
+        defaultSets = 1,
+        defaultHoldSeconds = 2,
+        defaultRepetitionPaceSeconds = 4.0f,
+        cues = emptyList(),
+        requiredEquipment = requiredEquipment,
+    )
 }

@@ -10,7 +10,6 @@ import com.jhonnyb.recoveroo.domain.model.RoutineWithExercises
 import com.jhonnyb.recoveroo.domain.model.SessionLog
 import com.jhonnyb.recoveroo.domain.repository.RoutineRepository
 import com.jhonnyb.recoveroo.domain.repository.SessionLogRepository
-import com.jhonnyb.recoveroo.ui.animation.ExerciseChoreographyCatalog
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -198,9 +197,7 @@ class TodayViewModel(
                 sets = routineExercise.sets,
             )
         },
-        requiredEquipment = ExerciseChoreographyCatalog.requiredEquipmentForMediaKeys(
-            exercises.map { it.exercise.mediaKey },
-        ),
+        requiredEquipment = requiredEquipment,
     )
 
     private fun formatTargetDescription(detail: RoutineExerciseDetail): String {

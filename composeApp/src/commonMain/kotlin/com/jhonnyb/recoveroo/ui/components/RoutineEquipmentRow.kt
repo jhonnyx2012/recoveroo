@@ -20,10 +20,15 @@ import androidx.compose.ui.unit.sp
 import com.jhonnyb.recoveroo.domain.model.ExerciseEquipment
 import com.jhonnyb.recoveroo.generated.resources.Res
 import com.jhonnyb.recoveroo.generated.resources.equipment_chair_or_bench
+import com.jhonnyb.recoveroo.generated.resources.equipment_dowel_or_cane
 import com.jhonnyb.recoveroo.generated.resources.equipment_dumbbells
 import com.jhonnyb.recoveroo.generated.resources.equipment_floor_mat
+import com.jhonnyb.recoveroo.generated.resources.equipment_foam_roller
 import com.jhonnyb.recoveroo.generated.resources.equipment_mobility_ball
 import com.jhonnyb.recoveroo.generated.resources.equipment_needs_label
+import com.jhonnyb.recoveroo.generated.resources.equipment_resistance_band
+import com.jhonnyb.recoveroo.generated.resources.equipment_step_or_stairs
+import com.jhonnyb.recoveroo.generated.resources.equipment_towel_or_strap
 import com.jhonnyb.recoveroo.generated.resources.equipment_wall
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
@@ -36,6 +41,11 @@ fun ExerciseEquipment.labelResource(): StringResource = when (this) {
     ExerciseEquipment.WALL -> Res.string.equipment_wall
     ExerciseEquipment.MOBILITY_BALL -> Res.string.equipment_mobility_ball
     ExerciseEquipment.DUMBBELLS -> Res.string.equipment_dumbbells
+    ExerciseEquipment.RESISTANCE_BAND -> Res.string.equipment_resistance_band
+    ExerciseEquipment.FOAM_ROLLER -> Res.string.equipment_foam_roller
+    ExerciseEquipment.TOWEL_OR_STRAP -> Res.string.equipment_towel_or_strap
+    ExerciseEquipment.STEP_OR_STAIRS -> Res.string.equipment_step_or_stairs
+    ExerciseEquipment.DOWEL_OR_CANE -> Res.string.equipment_dowel_or_cane
 }
 
 @OptIn(ExperimentalLayoutApi::class)

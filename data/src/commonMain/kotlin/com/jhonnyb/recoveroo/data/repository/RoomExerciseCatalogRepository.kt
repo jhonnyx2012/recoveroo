@@ -39,6 +39,13 @@ class RoomExerciseCatalogRepository(
         exerciseDao.getById(id)?.toDomain()
     }
 
+    override suspend fun getExercisesByFamilyId(familyId: String): List<Exercise> =
+        withContext(backgroundDispatcher) {
+            val normalizedFamilyId = familyId.trim()
+            if (normalizedFamilyId.isEmpty()) return@withContext emptyList()
+            exerciseDao.getByFamilyId(normalizedFamilyId).map { it.toDomain() }
+        }
+
     override suspend fun seedCatalogIfNeeded() {
         onSeedCatalog()
     }

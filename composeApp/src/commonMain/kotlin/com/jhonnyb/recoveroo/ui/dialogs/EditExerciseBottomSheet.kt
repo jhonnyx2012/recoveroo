@@ -43,6 +43,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jhonnyb.recoveroo.domain.model.BodyArea
+import com.jhonnyb.recoveroo.domain.model.ExerciseEquipment
 import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
 import com.jhonnyb.recoveroo.domain.model.ExerciseSide
 import com.jhonnyb.recoveroo.generated.resources.Res
@@ -141,9 +142,7 @@ internal fun EditExerciseSheetContent(
 ) {
     val palette = LocalAppPalette.current
     val copy = remember(draft.mediaKey) { ExerciseCopyCatalog.resolveOrNull(draft.mediaKey) }
-    val requiredEquipment = remember(draft.mediaKey) {
-        ExerciseChoreographyCatalog.requiredEquipmentForMediaKeys(listOf(draft.mediaKey))
-    }
+    val requiredEquipment = draft.requiredEquipment
 
     Box(
         modifier = modifier.fillMaxWidth(),
@@ -620,6 +619,7 @@ private fun EditExerciseBottomSheetPreview() {
                     repetitionPaceSeconds = 4,
                     practitionerNote = "Keep hips level. Stop if lower back pinches.",
                     mediaKey = ExerciseMediaKeys.BIRD_DOG,
+                    requiredEquipment = listOf(ExerciseEquipment.FLOOR_MAT),
                 ),
                 isAlreadyInRoutine = true,
             )

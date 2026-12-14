@@ -6,27 +6,24 @@ enum class ExerciseEquipment {
     WALL,
     MOBILITY_BALL,
     DUMBBELLS,
+    RESISTANCE_BAND,
+    FOAM_ROLLER,
+    TOWEL_OR_STRAP,
+    STEP_OR_STAIRS,
+    DOWEL_OR_CANE,
 }
 
-fun ExerciseStageProp.toEquipment(): ExerciseEquipment = when (this) {
-    ExerciseStageProp.FLOOR_MAT,
-    ExerciseStageProp.PERSPECTIVE_MAT,
-    ExerciseStageProp.ISOMETRIC_CORNER_MAT,
-    -> ExerciseEquipment.FLOOR_MAT
-
-    ExerciseStageProp.BENCH_SEATED,
-    ExerciseStageProp.BENCH_REAR,
-    -> ExerciseEquipment.CHAIR_OR_BENCH
-
-    ExerciseStageProp.WALL_LEFT -> ExerciseEquipment.WALL
-    ExerciseStageProp.PERSPECTIVE_BALL -> ExerciseEquipment.MOBILITY_BALL
-    ExerciseStageProp.DUMBBELLS -> ExerciseEquipment.DUMBBELLS
-}
-
-fun resolveRequiredEquipment(
-    mediaKeys: Iterable<String>,
-    stagePropForMediaKey: (String) -> ExerciseStageProp?,
-): List<ExerciseEquipment> = mediaKeys
-    .mapNotNull { mediaKey -> stagePropForMediaKey(mediaKey)?.toEquipment() }
+fun aggregateRequiredEquipment(
+    equipmentLists: Iterable<Iterable<ExerciseEquipment>>,
+): List<ExerciseEquipment> = equipmentLists
+    .asSequence()
+    .flatMap { it.asSequence() }
     .distinct()
     .sortedBy { it.ordinal }
+    .toList()
+
+fun resolveRequiredEquipment(
+    exercises: Iterable<Exercise>,
+): List<ExerciseEquipment> = aggregateRequiredEquipment(
+    exercises.map { it.requiredEquipment },
+)

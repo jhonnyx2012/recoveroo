@@ -32,6 +32,15 @@ interface ExerciseDao {
     @Query("SELECT * FROM exercises WHERE id IN (:ids)")
     suspend fun getByIds(ids: List<String>): List<ExerciseEntity>
 
+    @Query(
+        """
+        SELECT * FROM exercises
+        WHERE familyId = :familyId
+        ORDER BY isDefaultFamilyVariant DESC, name ASC
+        """,
+    )
+    suspend fun getByFamilyId(familyId: String): List<ExerciseEntity>
+
     @Query("SELECT COUNT(*) FROM exercises")
     suspend fun count(): Int
 

@@ -8,6 +8,7 @@ import androidx.room3.PrimaryKey
     tableName = "exercises",
     indices = [
         Index(value = ["bodyArea"]),
+        Index(value = ["familyId"]),
         Index(value = ["mediaKey"], unique = true),
     ],
 )
@@ -25,4 +26,8 @@ data class ExerciseEntity(
     val defaultHoldSeconds: Int,
     val defaultRepetitionPaceSeconds: Float,
     val cuesJson: String,
+    val familyId: String,
+    val variantLabel: String?,
+    val isDefaultFamilyVariant: Boolean,
+    val requiredEquipmentJson: String,
 )

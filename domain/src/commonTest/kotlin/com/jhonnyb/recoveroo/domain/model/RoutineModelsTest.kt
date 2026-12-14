@@ -16,6 +16,7 @@ class RoutineModelsTest {
         assertEquals(0, routineWithExercises.estimatedDurationMinutes)
         assertEquals(emptyList(), routineWithExercises.previewExerciseNames())
         assertEquals(0, routineWithExercises.hiddenPreviewExerciseCount())
+        assertEquals(emptyList(), routineWithExercises.requiredEquipment)
     }
 
     @Test
@@ -251,6 +252,65 @@ class RoutineModelsTest {
         assertEquals(45, guidedItem.singleSideDurationSeconds)
     }
 
+    @Test
+    fun routineAggregatesMultiItemEquipmentDeduplicatedInEnumOrder() {
+        val rollerExercise = sampleExercise(
+            id = "ex-t-ext",
+            name = "Foam Roller Extension",
+            requiredEquipment = listOf(ExerciseEquipment.FOAM_ROLLER, ExerciseEquipment.FLOOR_MAT),
+        )
+        val bandExercise = sampleExercise(
+            id = "ex-band-er",
+            name = "Banded External Rotation",
+            requiredEquipment = listOf(
+                ExerciseEquipment.RESISTANCE_BAND,
+                ExerciseEquipment.CHAIR_OR_BENCH,
+                ExerciseEquipment.FLOOR_MAT,
+            ),
+        )
+        val routineWithExercises = RoutineWithExercises(
+            routine = sampleRoutine(),
+            exercises = listOf(
+                RoutineExerciseDetail(
+                    routineExercise = RoutineExercise(
+                        id = "re-1",
+                        routineId = "routine-1",
+                        exerciseId = rollerExercise.id,
+                        orderIndex = 0,
+                        mode = ExerciseExecutionMode.REPETITIONS,
+                        targetRepetitions = 8,
+                        holdSeconds = 2,
+                        sets = 1,
+                    ),
+                    exercise = rollerExercise,
+                ),
+                RoutineExerciseDetail(
+                    routineExercise = RoutineExercise(
+                        id = "re-2",
+                        routineId = "routine-1",
+                        exerciseId = bandExercise.id,
+                        orderIndex = 1,
+                        mode = ExerciseExecutionMode.REPETITIONS,
+                        targetRepetitions = 8,
+                        holdSeconds = 2,
+                        sets = 1,
+                    ),
+                    exercise = bandExercise,
+                ),
+            ),
+        )
+
+        assertEquals(
+            listOf(
+                ExerciseEquipment.FLOOR_MAT,
+                ExerciseEquipment.CHAIR_OR_BENCH,
+                ExerciseEquipment.RESISTANCE_BAND,
+                ExerciseEquipment.FOAM_ROLLER,
+            ),
+            routineWithExercises.requiredEquipment,
+        )
+    }
+
     private fun sampleRoutine(breakDurationSeconds: Int = 5): Routine = Routine(
         id = "routine-1",
         name = "Lower Back Recovery",
@@ -266,6 +326,7 @@ class RoutineModelsTest {
         defaultMode: ExerciseExecutionMode = ExerciseExecutionMode.REPETITIONS,
         defaultHoldSeconds: Int = 3,
         defaultRepetitionPaceSeconds: Float = 5.0f,
+        requiredEquipment: List<ExerciseEquipment> = emptyList(),
     ): Exercise = Exercise(
         id = id,
         name = name,
@@ -279,6 +340,7 @@ class RoutineModelsTest {
         defaultHoldSeconds = defaultHoldSeconds,
         defaultRepetitionPaceSeconds = defaultRepetitionPaceSeconds,
         cues = emptyList(),
+        requiredEquipment = requiredEquipment,
     )
 
     private fun sampleDetail(index: Int, name: String): RoutineExerciseDetail {

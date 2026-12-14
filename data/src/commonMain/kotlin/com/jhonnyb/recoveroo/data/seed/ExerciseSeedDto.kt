@@ -4,7 +4,7 @@ import com.jhonnyb.recoveroo.data.local.entity.ExerciseEntity
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-private val seedCuesJson = Json
+private val seedFieldJson = Json
 
 @Serializable
 data class ExerciseSeedDto(
@@ -20,6 +20,10 @@ data class ExerciseSeedDto(
     val defaultHoldSeconds: Int,
     val defaultRepetitionPaceSeconds: Float,
     val cues: List<String>,
+    val familyId: String? = null,
+    val variantLabel: String? = null,
+    val isDefaultFamilyVariant: Boolean = true,
+    val requiredEquipment: List<String> = emptyList(),
 ) {
     fun toEntity(): ExerciseEntity = ExerciseEntity(
         id = id,
@@ -33,6 +37,10 @@ data class ExerciseSeedDto(
         defaultSets = defaultSets,
         defaultHoldSeconds = defaultHoldSeconds,
         defaultRepetitionPaceSeconds = defaultRepetitionPaceSeconds,
-        cuesJson = seedCuesJson.encodeToString(cues),
+        cuesJson = seedFieldJson.encodeToString(cues),
+        familyId = familyId?.trim()?.takeIf { it.isNotEmpty() } ?: id,
+        variantLabel = variantLabel?.trim()?.takeIf { it.isNotEmpty() },
+        isDefaultFamilyVariant = isDefaultFamilyVariant,
+        requiredEquipmentJson = seedFieldJson.encodeToString(requiredEquipment),
     )
 }

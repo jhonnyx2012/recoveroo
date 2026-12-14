@@ -25,6 +25,14 @@ class FakeExerciseCatalogRepository(
     override suspend fun getExerciseById(id: String): Exercise? =
         exercises.firstOrNull { it.id == id }
 
+    override suspend fun getExercisesByFamilyId(familyId: String): List<Exercise> =
+        exercises
+            .filter { it.familyId == familyId }
+            .sortedWith(
+                compareByDescending<Exercise> { it.isDefaultFamilyVariant }
+                    .thenBy { it.name.lowercase() },
+            )
+
     override suspend fun seedCatalogIfNeeded() {
         seedInvocationCount += 1
     }
