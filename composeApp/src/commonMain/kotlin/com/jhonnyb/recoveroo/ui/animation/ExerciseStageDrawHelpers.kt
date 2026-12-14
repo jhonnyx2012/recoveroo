@@ -265,10 +265,10 @@ internal fun DrawScope.drawDumbbellAtWrist(
     isFar: Boolean,
     palette: AppPalette,
 ) {
-    val centerY = wrist.y + 2f
-    val plateWidth = if (isFar) 4.6f else 5.4f
-    val plateHeight = if (isFar) 11.2f else 12.8f
-    val barSpan = if (isFar) 7.2f else 8.2f
+    val centerY = wrist.y
+    val plateWidth = if (isFar) 4.4f else 5.2f
+    val plateHeight = if (isFar) 10.8f else 12.2f
+    val barSpan = if (isFar) 7.0f else 8.0f
     val plateFill = if (palette.isDark) palette.canvas else palette.textPrimary.copy(alpha = 0.80f)
     val barFill = palette.figureOutline
     val plateBorder = if (palette.isDark) palette.figureBack else palette.textPrimary
@@ -358,6 +358,53 @@ internal fun DrawScope.drawBalancedAnatomicalFoot(
     drawPath(path = reusablePath, color = color)
     drawCircle(color = color, radius = heelRadius, center = Offset(ankle.x, ankle.y))
     drawCircle(color = color, radius = toeRadius, center = Offset(footX, footY))
+}
+
+internal fun DrawScope.drawBalancedAnatomicalHand(
+    wrist: JointPoint,
+    rawHand: JointPoint,
+    wristRadius: Float,
+    fingerRadius: Float,
+    color: Color,
+    reusablePath: Path,
+) {
+    val rawDx = rawHand.x - wrist.x
+    val rawDy = rawHand.y - wrist.y
+    val rawDistance = hypot(rawDx, rawDy)
+    if (rawDistance < 0.001f) {
+        drawCircle(color = color, radius = wristRadius, center = Offset(wrist.x, wrist.y))
+        return
+    }
+    val handLength = rawDistance.coerceAtMost(9.5f)
+    val handX = wrist.x + (rawDx / rawDistance) * handLength
+    val handY = wrist.y + (rawDy / rawDistance) * handLength
+
+    val angle = atan2(rawDy.toDouble(), rawDx.toDouble())
+    val cosAlpha = ((wristRadius - fingerRadius) / handLength).coerceIn(-0.99f, 0.99f).toDouble()
+    val alpha = acos(cosAlpha)
+
+    val topAngle = angle + alpha
+    val bottomAngle = angle - alpha
+
+    val p1x = wrist.x + (cos(topAngle) * wristRadius).toFloat()
+    val p1y = wrist.y + (sin(topAngle) * wristRadius).toFloat()
+    val p2x = handX + (cos(topAngle) * fingerRadius).toFloat()
+    val p2y = handY + (sin(topAngle) * fingerRadius).toFloat()
+    val p3x = handX + (cos(bottomAngle) * fingerRadius).toFloat()
+    val p3y = handY + (sin(bottomAngle) * fingerRadius).toFloat()
+    val p4x = wrist.x + (cos(bottomAngle) * wristRadius).toFloat()
+    val p4y = wrist.y + (sin(bottomAngle) * wristRadius).toFloat()
+
+    reusablePath.reset()
+    reusablePath.moveTo(p1x, p1y)
+    reusablePath.lineTo(p2x, p2y)
+    reusablePath.lineTo(p3x, p3y)
+    reusablePath.lineTo(p4x, p4y)
+    reusablePath.close()
+
+    drawPath(path = reusablePath, color = color)
+    drawCircle(color = color, radius = wristRadius, center = Offset(wrist.x, wrist.y))
+    drawCircle(color = color, radius = fingerRadius, center = Offset(handX, handY))
 }
 
 internal fun DrawScope.drawIsometricCornerFigure(

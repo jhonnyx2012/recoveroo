@@ -157,6 +157,8 @@ data class BodyPose(
     val farAnkle: JointPoint,
     val nearFoot: JointPoint = JointPoint(nearAnkle.x - DEFAULT_FOOT_LENGTH, nearAnkle.y + 1.5f),
     val farFoot: JointPoint = JointPoint(farAnkle.x - DEFAULT_FOOT_LENGTH, farAnkle.y + 1.5f),
+    val nearHand: JointPoint? = null,
+    val farHand: JointPoint? = null,
 ) {
     fun swappedNearAndFar(): BodyPose = copy(
         nearElbow = farElbow,
@@ -169,6 +171,8 @@ data class BodyPose(
         farAnkle = nearAnkle,
         nearFoot = farFoot,
         farFoot = nearFoot,
+        nearHand = farHand,
+        farHand = nearHand,
     )
 
     companion object {

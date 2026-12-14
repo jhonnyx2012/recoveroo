@@ -27,6 +27,7 @@ import com.jhonnyb.recoveroo.domain.usecase.ExercisePoseEvaluator
 import com.jhonnyb.recoveroo.ui.animation.ExerciseChoreographyCatalog
 import com.jhonnyb.recoveroo.ui.animation.ExerciseMediaKeys
 import com.jhonnyb.recoveroo.ui.animation.drawBalancedAnatomicalFoot
+import com.jhonnyb.recoveroo.ui.animation.drawBalancedAnatomicalHand
 import com.jhonnyb.recoveroo.ui.animation.drawEquipmentPropsBehindFigure
 import com.jhonnyb.recoveroo.ui.animation.drawEquipmentPropsBetweenLimbs
 import com.jhonnyb.recoveroo.ui.animation.drawEquipmentPropsInFrontOfFigure
@@ -216,6 +217,7 @@ fun ExerciseAnimationStage(
                         drawEquipmentPropsBetweenLimbs(
                             props = spec.equipmentProps,
                             pose = frame.pose,
+                            isLimbSwapped = frame.isLimbSwapped,
                             palette = palette,
                         )
                         drawNearLimbs(
@@ -308,8 +310,19 @@ private fun DrawScope.drawBackAndTorso(
         color = farShinColor,
         reusablePath = footPath,
     )
-    drawSegment(pose.shoulder, pose.farElbow, 9.5f, colorFor(ExerciseBodyPart.FAR_ARM, true))
-    drawSegment(pose.farElbow, pose.farWrist, 8.5f, colorFor(ExerciseBodyPart.FAR_ARM, true))
+    val farArmColor = colorFor(ExerciseBodyPart.FAR_ARM, true)
+    drawSegment(pose.shoulder, pose.farElbow, 9.5f, farArmColor)
+    drawSegment(pose.farElbow, pose.farWrist, 8.5f, farArmColor)
+    pose.farHand?.let { hand ->
+        drawBalancedAnatomicalHand(
+            wrist = pose.farWrist,
+            rawHand = hand,
+            wristRadius = 3.8f,
+            fingerRadius = 2.2f,
+            color = farArmColor,
+            reusablePath = footPath,
+        )
+    }
     drawSegment(pose.shoulder, pose.head, 8.5f, colorFor(ExerciseBodyPart.NECK, false))
 
     spinePath.reset()
@@ -349,8 +362,19 @@ private fun DrawScope.drawNearLimbs(
         color = nearShinColor,
         reusablePath = footPath,
     )
-    drawSegment(pose.shoulder, pose.nearElbow, 10.0f + widthBoost, colorFor(ExerciseBodyPart.NEAR_ARM))
-    drawSegment(pose.nearElbow, pose.nearWrist, 9.0f + widthBoost, colorFor(ExerciseBodyPart.NEAR_ARM))
+    val nearArmColor = colorFor(ExerciseBodyPart.NEAR_ARM)
+    drawSegment(pose.shoulder, pose.nearElbow, 10.0f + widthBoost, nearArmColor)
+    drawSegment(pose.nearElbow, pose.nearWrist, 9.0f + widthBoost, nearArmColor)
+    pose.nearHand?.let { hand ->
+        drawBalancedAnatomicalHand(
+            wrist = pose.nearWrist,
+            rawHand = hand,
+            wristRadius = 4.0f + widthBoost * 0.5f,
+            fingerRadius = 2.3f + widthBoost * 0.5f,
+            color = nearArmColor,
+            reusablePath = footPath,
+        )
+    }
 }
 
 private fun DrawScope.drawSegment(

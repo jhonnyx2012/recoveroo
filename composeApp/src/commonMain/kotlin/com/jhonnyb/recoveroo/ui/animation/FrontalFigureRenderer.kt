@@ -20,18 +20,17 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 
-private const val FRONTAL_HEAD_RADIUS = 9.8f
-private const val FRONTAL_OUTLINE_BOOST = 1.8f
-private const val FRONTAL_SHADOW_OFFSET_X = 1.4f
-private const val FRONTAL_SHADOW_OFFSET_Y = 2.0f
-private const val FRONTAL_WAIST_TAPER_RATIO = 0.14f
+private const val FRONTAL_HEAD_RADIUS = 10.8f
+private const val FRONTAL_OUTLINE_BOOST = 1.4f
+private const val FRONTAL_SHADOW_OFFSET_X = 1.5f
+private const val FRONTAL_SHADOW_OFFSET_Y = 2.2f
+private const val FRONTAL_WAIST_TAPER_RATIO = 0.13f
 
-private val FrontalTorsoOutlineStroke = Stroke(
-    width = 1.5f,
+private val FrontalTorsoEdgeStroke = Stroke(
+    width = 4.2f,
     join = StrokeJoin.Round,
     cap = StrokeCap.Round,
 )
-private val FrontalHeadOutlineStroke = Stroke(width = 1.4f)
 private val FrontalHeadMeridianStroke = Stroke(width = 1.45f, cap = StrokeCap.Round)
 
 internal val frontalStandingBasePose: FrontalBodyPose = FrontalBodyPose(
@@ -128,148 +127,185 @@ private fun DrawScope.drawFrontalBodyPass(
     reusablePath: Path,
     palette: AppPalette,
 ) {
-    fun colorFor(part: FrontalBodyPart): Color = when {
+    fun colorFor(part: FrontalBodyPart, isRecessed: Boolean = false): Color = when {
         isShadow -> palette.figureShadow
         part in activeBodyParts -> palette.secondary
+        isRecessed -> palette.figureBack
         else -> palette.figureBody
     }
 
-    val leftShinColor = colorFor(FrontalBodyPart.LEFT_SHIN)
-    val rightShinColor = colorFor(FrontalBodyPart.RIGHT_SHIN)
+    val isHorizontalSideLying = abs(pose.leftShoulder.x - pose.leftHip.x) >
+        abs(pose.leftShoulder.y - pose.leftHip.y)
 
-    // Sleek tapered legs & sculpted anatomical feet (matching Profile aesthetic)
-    drawOutlinedFrontalSegment(
-        start = pose.leftHip,
-        end = pose.leftKnee,
-        strokeWidth = 8.8f,
-        fillColor = colorFor(FrontalBodyPart.LEFT_THIGH),
-        outlineColor = palette.figureOutline,
-        isShadow = isShadow,
-    )
-    drawOutlinedFrontalSegment(
-        start = pose.leftKnee,
-        end = pose.leftAnkle,
-        strokeWidth = 7.4f,
-        fillColor = leftShinColor,
-        outlineColor = palette.figureOutline,
-        isShadow = isShadow,
-    )
-    drawBalancedAnatomicalFoot(
-        ankle = pose.leftAnkle,
-        rawFoot = pose.leftFoot,
-        heelRadius = 3.6f,
-        toeRadius = 1.9f,
-        color = leftShinColor,
-        reusablePath = reusablePath,
-    )
-
-    drawOutlinedFrontalSegment(
-        start = pose.rightHip,
-        end = pose.rightKnee,
-        strokeWidth = 8.8f,
-        fillColor = colorFor(FrontalBodyPart.RIGHT_THIGH),
-        outlineColor = palette.figureOutline,
-        isShadow = isShadow,
-    )
-    drawOutlinedFrontalSegment(
-        start = pose.rightKnee,
-        end = pose.rightAnkle,
-        strokeWidth = 7.4f,
-        fillColor = rightShinColor,
-        outlineColor = palette.figureOutline,
-        isShadow = isShadow,
-    )
-    drawBalancedAnatomicalFoot(
+    // Back / bottom leg (matte continuous silhouette matching Profile — zero knee seam rings)
+    val rightThighColor = colorFor(FrontalBodyPart.RIGHT_THIGH, isRecessed = isHorizontalSideLying)
+    val rightShinColor = colorFor(FrontalBodyPart.RIGHT_SHIN, isRecessed = isHorizontalSideLying)
+    drawFrontalLegChain(
+        hip = pose.rightHip,
+        knee = pose.rightKnee,
         ankle = pose.rightAnkle,
-        rawFoot = pose.rightFoot,
-        heelRadius = 3.6f,
-        toeRadius = 1.9f,
-        color = rightShinColor,
+        foot = pose.rightFoot,
+        thighColor = rightThighColor,
+        shinColor = rightShinColor,
+        outlineColor = null,
         reusablePath = reusablePath,
     )
 
-    // Orientation-invariant contoured athletic torso (works upright, tilted, AND horizontal Side Plank!)
+    // Left / top leg — seamless matte in upright stance, or subtle 2-pass silhouette when stacked
+    // horizontally (Side Plank / Copenhagen / Side-Lying ER) so stacked legs separate cleanly.
+    val leftThighColor = colorFor(FrontalBodyPart.LEFT_THIGH)
+    val leftShinColor = colorFor(FrontalBodyPart.LEFT_SHIN)
+    drawFrontalLegChain(
+        hip = pose.leftHip,
+        knee = pose.leftKnee,
+        ankle = pose.leftAnkle,
+        foot = pose.leftFoot,
+        thighColor = leftThighColor,
+        shinColor = leftShinColor,
+        outlineColor = if (!isShadow && isHorizontalSideLying) palette.figureOutline else null,
+        reusablePath = reusablePath,
+    )
+
+    // Bottom support arm in horizontal side-lying renders behind torso in muted tone
+    val rightArmColor = colorFor(FrontalBodyPart.RIGHT_ARM, isRecessed = isHorizontalSideLying)
+    if (isHorizontalSideLying) {
+        drawFrontalArmChain(
+            shoulder = pose.rightShoulder,
+            elbow = pose.rightElbow,
+            wrist = pose.rightWrist,
+            hand = pose.rightHand,
+            fillColor = rightArmColor,
+            outlineColor = null,
+            reusablePath = reusablePath,
+        )
+    }
+
+    // Smooth organic matte torso + neck + head (identical visual DNA to Profile & Isometric Corner)
     drawContouredFrontalTorso(
         pose = pose,
         fillColor = colorFor(FrontalBodyPart.TORSO),
-        outlineColor = palette.figureOutline,
-        isShadow = isShadow,
         reusablePath = reusablePath,
     )
 
-    // Sleek neck & head with artist-mannequin meridian turn cue (zero cyclops dot!)
     val neckColor = colorFor(FrontalBodyPart.HEAD_NECK)
-    drawOutlinedFrontalSegment(
+    drawFrontalSegment(
         start = pose.neckBase,
         end = pose.head,
-        strokeWidth = 6.2f,
-        fillColor = neckColor,
-        outlineColor = palette.figureOutline,
-        isShadow = isShadow,
+        strokeWidth = 7.8f,
+        color = neckColor,
     )
     drawCircle(
         color = neckColor,
         radius = FRONTAL_HEAD_RADIUS,
         center = Offset(pose.head.x, pose.head.y),
     )
-    if (!isShadow) {
-        drawCircle(
-            color = palette.figureOutline,
-            radius = FRONTAL_HEAD_RADIUS,
-            center = Offset(pose.head.x, pose.head.y),
-            style = FrontalHeadOutlineStroke,
+    if (!isShadow && abs(pose.headTurnOffset) > 0.06f) {
+        drawHeadMeridianCue(
+            pose = pose,
+            reusablePath = reusablePath,
+            color = palette.canvas.copy(alpha = 0.58f),
         )
-        if (abs(pose.headTurnOffset) > 0.06f) {
-            drawHeadMeridianCue(
-                pose = pose,
+    }
+
+    // Foreground arms — Profile's exact 2-pass seamless contour (zero elbow seam rings!)
+    val leftArmColor = colorFor(FrontalBodyPart.LEFT_ARM)
+    val armOutlineColor = if (isShadow) null else palette.figureOutline
+    drawFrontalArmChain(
+        shoulder = pose.leftShoulder,
+        elbow = pose.leftElbow,
+        wrist = pose.leftWrist,
+        hand = pose.leftHand,
+        fillColor = leftArmColor,
+        outlineColor = armOutlineColor,
+        reusablePath = reusablePath,
+    )
+    if (!isHorizontalSideLying) {
+        drawFrontalArmChain(
+            shoulder = pose.rightShoulder,
+            elbow = pose.rightElbow,
+            wrist = pose.rightWrist,
+            hand = pose.rightHand,
+            fillColor = rightArmColor,
+            outlineColor = armOutlineColor,
+            reusablePath = reusablePath,
+        )
+    }
+}
+
+private fun DrawScope.drawFrontalLegChain(
+    hip: JointPoint,
+    knee: JointPoint,
+    ankle: JointPoint,
+    foot: JointPoint,
+    thighColor: Color,
+    shinColor: Color,
+    outlineColor: Color?,
+    reusablePath: Path,
+) {
+    if (outlineColor != null) {
+        drawFrontalSegment(hip, knee, 9.8f + FRONTAL_OUTLINE_BOOST, outlineColor)
+        drawFrontalSegment(knee, ankle, 8.4f + FRONTAL_OUTLINE_BOOST, outlineColor)
+        drawBalancedAnatomicalFoot(
+            ankle = ankle,
+            rawFoot = foot,
+            heelRadius = 3.8f + FRONTAL_OUTLINE_BOOST * 0.5f,
+            toeRadius = 1.9f + FRONTAL_OUTLINE_BOOST * 0.5f,
+            color = outlineColor,
+            reusablePath = reusablePath,
+        )
+    }
+    drawFrontalSegment(hip, knee, 9.8f, thighColor)
+    drawFrontalSegment(knee, ankle, 8.4f, shinColor)
+    drawBalancedAnatomicalFoot(
+        ankle = ankle,
+        rawFoot = foot,
+        heelRadius = 3.8f,
+        toeRadius = 1.9f,
+        color = shinColor,
+        reusablePath = reusablePath,
+    )
+}
+
+private fun DrawScope.drawFrontalArmChain(
+    shoulder: JointPoint,
+    elbow: JointPoint,
+    wrist: JointPoint,
+    hand: JointPoint?,
+    fillColor: Color,
+    outlineColor: Color?,
+    reusablePath: Path,
+) {
+    if (outlineColor != null) {
+        drawFrontalSegment(shoulder, elbow, 8.4f + FRONTAL_OUTLINE_BOOST, outlineColor)
+        drawFrontalSegment(elbow, wrist, 7.6f + FRONTAL_OUTLINE_BOOST, outlineColor)
+        if (hand != null) {
+            drawBalancedAnatomicalHand(
+                wrist = wrist,
+                rawHand = hand,
+                wristRadius = 3.6f + FRONTAL_OUTLINE_BOOST * 0.5f,
+                fingerRadius = 2.1f + FRONTAL_OUTLINE_BOOST * 0.5f,
+                color = outlineColor,
                 reusablePath = reusablePath,
-                color = palette.canvas.copy(alpha = 0.58f),
             )
         }
     }
-
-    // Sleek foreground arms with crisp outline separation across torso
-    val leftArmColor = colorFor(FrontalBodyPart.LEFT_ARM)
-    val rightArmColor = colorFor(FrontalBodyPart.RIGHT_ARM)
-    drawOutlinedFrontalSegment(
-        start = pose.leftShoulder,
-        end = pose.leftElbow,
-        strokeWidth = 7.2f,
-        fillColor = leftArmColor,
-        outlineColor = palette.figureOutline,
-        isShadow = isShadow,
-    )
-    drawOutlinedFrontalSegment(
-        start = pose.leftElbow,
-        end = pose.leftWrist,
-        strokeWidth = 6.2f,
-        fillColor = leftArmColor,
-        outlineColor = palette.figureOutline,
-        isShadow = isShadow,
-    )
-    drawOutlinedFrontalSegment(
-        start = pose.rightShoulder,
-        end = pose.rightElbow,
-        strokeWidth = 7.2f,
-        fillColor = rightArmColor,
-        outlineColor = palette.figureOutline,
-        isShadow = isShadow,
-    )
-    drawOutlinedFrontalSegment(
-        start = pose.rightElbow,
-        end = pose.rightWrist,
-        strokeWidth = 6.2f,
-        fillColor = rightArmColor,
-        outlineColor = palette.figureOutline,
-        isShadow = isShadow,
-    )
+    drawFrontalSegment(shoulder, elbow, 8.4f, fillColor)
+    drawFrontalSegment(elbow, wrist, 7.6f, fillColor)
+    if (hand != null) {
+        drawBalancedAnatomicalHand(
+            wrist = wrist,
+            rawHand = hand,
+            wristRadius = 3.6f,
+            fingerRadius = 2.1f,
+            color = fillColor,
+            reusablePath = reusablePath,
+        )
+    }
 }
 
 private fun DrawScope.drawContouredFrontalTorso(
     pose: FrontalBodyPose,
     fillColor: Color,
-    outlineColor: Color,
-    isShadow: Boolean,
     reusablePath: Path,
 ) {
     val shDx = pose.rightShoulder.x - pose.leftShoulder.x
@@ -295,9 +331,8 @@ private fun DrawScope.drawContouredFrontalTorso(
     val spUx = spineDx / spineLen
     val spUy = spineDy / spineLen
 
-    // Small shoulder & hip cap extensions along local axes for natural rounded volume
-    val shPad = 2.0f
-    val hipPad = 2.4f
+    val shPad = 1.6f
+    val hipPad = 2.0f
     val lShX = pose.leftShoulder.x - shUx * shPad
     val lShY = pose.leftShoulder.y - shUy * shPad
     val rShX = pose.rightShoulder.x + shUx * shPad
@@ -313,10 +348,10 @@ private fun DrawScope.drawContouredFrontalTorso(
     val lWaistX = (lShX * 0.42f + lHipX * 0.58f) + shUx * waistTaper
     val lWaistY = (lShY * 0.42f + lHipY * 0.58f) + shUy * waistTaper
 
-    val topCapX = shMidX - spUx * 3.0f
-    val topCapY = shMidY - spUy * 3.0f
-    val botCapX = hipMidX + spUx * 3.4f
-    val botCapY = hipMidY + spUy * 3.4f
+    val topCapX = shMidX - spUx * 2.6f
+    val topCapY = shMidY - spUy * 2.6f
+    val botCapX = hipMidX + spUx * 2.8f
+    val botCapY = hipMidY + spUy * 2.8f
 
     reusablePath.reset()
     reusablePath.moveTo(lShX, lShY)
@@ -327,9 +362,7 @@ private fun DrawScope.drawContouredFrontalTorso(
     reusablePath.close()
 
     drawPath(path = reusablePath, color = fillColor)
-    if (!isShadow) {
-        drawPath(path = reusablePath, color = outlineColor, style = FrontalTorsoOutlineStroke)
-    }
+    drawPath(path = reusablePath, color = fillColor, style = FrontalTorsoEdgeStroke)
 }
 
 private fun DrawScope.drawHeadMeridianCue(
@@ -343,15 +376,13 @@ private fun DrawScope.drawHeadMeridianCue(
     val upLen = hypot(upDx, upDy).coerceAtLeast(1f)
     val upX = upDx / upLen
     val upY = upDy / upLen
-    // Right perpendicular to head-up axis
     val rightX = -upY
     val rightY = upX
 
-    val radius = FRONTAL_HEAD_RADIUS * 0.86f
-    val shift = clampedTurn * 6.4f
+    val radius = FRONTAL_HEAD_RADIUS * 0.84f
+    val shift = clampedTurn * 6.8f
 
     reusablePath.reset()
-    // Vertical meridian arc sweeping smoothly left/right as head rotates
     reusablePath.moveTo(
         pose.head.x + upX * (radius * 0.78f) + rightX * (shift * 0.22f),
         pose.head.y + upY * (radius * 0.78f) + rightY * (shift * 0.22f),
@@ -362,7 +393,6 @@ private fun DrawScope.drawHeadMeridianCue(
         pose.head.x - upX * (radius * 0.78f) + rightX * (shift * 0.22f),
         pose.head.y - upY * (radius * 0.78f) + rightY * (shift * 0.22f),
     )
-    // Subtle brow-level horizontal arc completing the classic artist-mannequin cross-hair
     reusablePath.moveTo(
         pose.head.x - rightX * (radius * 0.68f) + upX * 1.2f,
         pose.head.y - rightY * (radius * 0.68f) + upY * 1.2f,
@@ -376,25 +406,14 @@ private fun DrawScope.drawHeadMeridianCue(
     drawPath(path = reusablePath, color = color, style = FrontalHeadMeridianStroke)
 }
 
-private fun DrawScope.drawOutlinedFrontalSegment(
+private fun DrawScope.drawFrontalSegment(
     start: JointPoint,
     end: JointPoint,
     strokeWidth: Float,
-    fillColor: Color,
-    outlineColor: Color,
-    isShadow: Boolean,
+    color: Color,
 ) {
-    if (!isShadow) {
-        drawLine(
-            color = outlineColor,
-            start = Offset(start.x, start.y),
-            end = Offset(end.x, end.y),
-            strokeWidth = strokeWidth + FRONTAL_OUTLINE_BOOST,
-            cap = StrokeCap.Round,
-        )
-    }
     drawLine(
-        color = fillColor,
+        color = color,
         start = Offset(start.x, start.y),
         end = Offset(end.x, end.y),
         strokeWidth = strokeWidth,

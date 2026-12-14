@@ -163,6 +163,7 @@ object ExercisePoseEvaluator {
             endMid = endPose.farElbow,
             endEnd = endPose.farWrist,
             fraction = lift,
+            allowOutOfPlaneAxialSweep = true,
         )
         val nearArm = interpolateTwoBoneChain(
             currentRoot = shoulder,
@@ -173,6 +174,7 @@ object ExercisePoseEvaluator {
             endMid = endPose.nearElbow,
             endEnd = endPose.nearWrist,
             fraction = lift,
+            allowOutOfPlaneAxialSweep = true,
         )
         val farLeg = interpolateTwoBoneChain(
             currentRoot = hip,
@@ -211,6 +213,22 @@ object ExercisePoseEvaluator {
             endFoot = endPose.nearFoot,
             fraction = lift,
         )
+        val farHand = interpolateOptionalHand(
+            currentWrist = farArm.second,
+            startWrist = startPose.farWrist,
+            startHand = startPose.farHand,
+            endWrist = endPose.farWrist,
+            endHand = endPose.farHand,
+            fraction = lift,
+        )
+        val nearHand = interpolateOptionalHand(
+            currentWrist = nearArm.second,
+            startWrist = startPose.nearWrist,
+            startHand = startPose.nearHand,
+            endWrist = endPose.nearWrist,
+            endHand = endPose.nearHand,
+            fraction = lift,
+        )
 
         return EvaluatedExerciseFrame(
             pose = BodyPose(
@@ -228,6 +246,8 @@ object ExercisePoseEvaluator {
                 farAnkle = farLeg.second,
                 nearFoot = nearFoot,
                 farFoot = farFoot,
+                nearHand = nearHand,
+                farHand = farHand,
             ),
             activeBodyParts = activeParts,
             phase = phase,
@@ -339,6 +359,8 @@ object ExercisePoseEvaluator {
             endMid = endPose.leftElbow,
             endEnd = endPose.leftWrist,
             fraction = lift,
+            allowOutOfPlaneAxialSweep = true,
+            outwardSweepSide = -1,
         )
         val rightArm = interpolateTwoBoneChain(
             currentRoot = rightShoulder,
@@ -349,6 +371,8 @@ object ExercisePoseEvaluator {
             endMid = endPose.rightElbow,
             endEnd = endPose.rightWrist,
             fraction = lift,
+            allowOutOfPlaneAxialSweep = true,
+            outwardSweepSide = 1,
         )
         val leftLeg = interpolateTwoBoneChain(
             currentRoot = leftHip,
@@ -386,6 +410,22 @@ object ExercisePoseEvaluator {
             endFoot = endPose.rightFoot,
             fraction = lift,
         )
+        val leftHand = interpolateOptionalHand(
+            currentWrist = leftArm.second,
+            startWrist = startPose.leftWrist,
+            startHand = startPose.leftHand,
+            endWrist = endPose.leftWrist,
+            endHand = endPose.leftHand,
+            fraction = lift,
+        )
+        val rightHand = interpolateOptionalHand(
+            currentWrist = rightArm.second,
+            startWrist = startPose.rightWrist,
+            startHand = startPose.rightHand,
+            endWrist = endPose.rightWrist,
+            endHand = endPose.rightHand,
+            fraction = lift,
+        )
 
         return EvaluatedFrontalFrame(
             pose = FrontalBodyPose(
@@ -406,6 +446,8 @@ object ExercisePoseEvaluator {
                 rightAnkle = rightLeg.second,
                 rightFoot = rightFoot,
                 headTurnOffset = lerp(startPose.headTurnOffset, endPose.headTurnOffset, lift),
+                leftHand = leftHand,
+                rightHand = rightHand,
             ),
             activeBodyParts = activeParts,
             phase = phase,
@@ -479,6 +521,8 @@ object ExercisePoseEvaluator {
                     include(pose.rightKnee.x, pose.rightKnee.y, LIMB_BOUNDING_RADIUS)
                     include(pose.rightAnkle.x, pose.rightAnkle.y, LIMB_BOUNDING_RADIUS)
                     include(pose.rightFoot.x, pose.rightFoot.y, 4.5f)
+                    pose.leftHand?.let { include(it.x, it.y, 4.0f) }
+                    pose.rightHand?.let { include(it.x, it.y, 4.0f) }
 
                     spec.equipmentProps.forEach { prop ->
                         includeEquipmentPropBounds(
@@ -512,6 +556,8 @@ object ExercisePoseEvaluator {
                     include(pose.farKnee.x, pose.farKnee.y, LIMB_BOUNDING_RADIUS)
                     include(pose.farAnkle.x, pose.farAnkle.y, LIMB_BOUNDING_RADIUS)
                     include(pose.farFoot.x, pose.farFoot.y, 4.5f)
+                    pose.nearHand?.let { include(it.x, it.y, 4.0f) }
+                    pose.farHand?.let { include(it.x, it.y, 4.0f) }
 
                     for (spineStep in 1..3) {
                         val fraction = spineStep / 4f
@@ -638,6 +684,28 @@ object ExercisePoseEvaluator {
         )
     }
 
+    private fun interpolateOptionalHand(
+        currentWrist: JointPoint,
+        startWrist: JointPoint,
+        startHand: JointPoint?,
+        endWrist: JointPoint,
+        endHand: JointPoint?,
+        fraction: Float,
+    ): JointPoint? {
+        if (startHand == null || endHand == null) return null
+        if (distance(startHand, endHand) < PLANTED_DISTAL_THRESHOLD) {
+            return lerpPoint(startHand, endHand, fraction)
+        }
+        return polarArcStep(
+            currentParent = currentWrist,
+            startParent = startWrist,
+            startChild = startHand,
+            endParent = endWrist,
+            endChild = endHand,
+            fraction = fraction,
+        )
+    }
+
     private fun interpolateTwoBoneChain(
         currentRoot: JointPoint,
         startRoot: JointPoint,
@@ -647,21 +715,38 @@ object ExercisePoseEvaluator {
         endMid: JointPoint,
         endEnd: JointPoint,
         fraction: Float,
+        allowOutOfPlaneAxialSweep: Boolean = false,
+        outwardSweepSide: Int = 0,
     ): Pair<JointPoint, JointPoint> {
         if (distance(startEnd, endEnd) < PLANTED_DISTAL_THRESHOLD) {
             val currentEnd = lerpPoint(startEnd, endEnd, fraction)
-            val l1 = lerp(distance(startRoot, startMid), distance(endRoot, endMid), fraction)
-            val l2 = lerp(distance(startMid, startEnd), distance(endMid, endEnd), fraction)
+            if (distance(startMid, endMid) < PLANTED_DISTAL_THRESHOLD) {
+                // Both mid-joint (e.g., kneeling knee) and distal end (ankle) are planted on the
+                // floor — keep them anchored smoothly instead of letting 2-bone IK dive below mat.
+                return lerpPoint(startMid, endMid, fraction) to currentEnd
+            }
+            val startL1 = distance(startRoot, startMid)
+            val startL2 = distance(startMid, startEnd)
+            val endL1 = distance(endRoot, endMid)
+            val endL2 = distance(endMid, endEnd)
             val startCross = cross2d(startRoot, startEnd, startMid)
             val endCross = cross2d(endRoot, endEnd, endMid)
             val refCross = if (abs(endCross) >= abs(startCross)) endCross else startCross
-            val reach = distance(currentRoot, currentEnd)
-            val canSolveIk = abs(refCross) > 4.0f &&
-                l1 > 10f &&
-                l2 > 10f &&
-                reach > abs(l1 - l2) + 2.0f &&
-                reach < l1 + l2 - 0.5f
-            val mid = if (canSolveIk) {
+            val sameBendSide = startCross * endCross >= -16f
+            val startReach = distance(startRoot, startEnd)
+            val endReach = distance(endRoot, endEnd)
+            // Strictly frame-invariant IK decision (never flips mid-motion based on frame reach -> zero snapping!)
+            val useIk = abs(refCross) > 4.0f &&
+                sameBendSide &&
+                startL1 > 10f &&
+                startL2 > 10f &&
+                endL1 > 10f &&
+                endL2 > 10f &&
+                startReach > abs(startL1 - startL2) + 2.0f &&
+                endReach > abs(endL1 - endL2) + 2.0f
+            val mid = if (useIk) {
+                val l1 = lerp(startL1, endL1, fraction)
+                val l2 = lerp(startL2, endL2, fraction)
                 solveTwoBoneMid(
                     root = currentRoot,
                     target = currentEnd,
@@ -674,8 +759,79 @@ object ExercisePoseEvaluator {
             }
             return mid to currentEnd
         }
-        val mid = polarArcStep(currentRoot, startRoot, startMid, endRoot, endMid, fraction)
-        val end = polarArcStep(mid, startMid, startEnd, endMid, endEnd, fraction)
+        val mid = polarArcStep(
+            currentParent = currentRoot,
+            startParent = startRoot,
+            startChild = startMid,
+            endParent = endRoot,
+            endChild = endMid,
+            fraction = fraction,
+            outwardSweepSide = outwardSweepSide,
+        )
+        if (allowOutOfPlaneAxialSweep && distance(startMid, endMid) < 4.0f) {
+            val startAngle = atan2((startEnd.y - startMid.y).toDouble(), (startEnd.x - startMid.x).toDouble())
+            val endAngle = atan2((endEnd.y - endMid.y).toDouble(), (endEnd.x - endMid.x).toDouble())
+            var deltaAngle = endAngle - startAngle
+            while (deltaAngle > PI) deltaAngle -= 2.0 * PI
+            while (deltaAngle < -PI) deltaAngle += 2.0 * PI
+            if (abs(deltaAngle) > 2.65) {
+                // A >152° distal flip around a stationary elbow represents 3D axial rotation across
+                // the camera depth axis (e.g. shoulder ER/IR, 90/90 rotation, side-lying DB ER).
+                // Project linearly with a gentle 3D perspective bow so the forearm never vanishes
+                // to a 0px point or swings in an impossible 2D windmill.
+                val startRelX = startEnd.x - startMid.x
+                val startRelY = startEnd.y - startMid.y
+                val endRelX = endEnd.x - endMid.x
+                val endRelY = endEnd.y - endMid.y
+                val chordX = endRelX - startRelX
+                val chordY = endRelY - startRelY
+                val depthArc = sin(fraction * PI).toFloat() * 5.0f
+                val bowX = if (abs(chordY) > abs(chordX)) -depthArc else 0f
+                val bowY = if (abs(chordX) >= abs(chordY)) depthArc else 0f
+                val end = JointPoint(
+                    x = mid.x + lerp(startRelX, endRelX, fraction) + bowX,
+                    y = mid.y + lerp(startRelY, endRelY, fraction) + bowY,
+                )
+                return mid to end
+            }
+        }
+        // For large outward Frontal arm raises (>105° upper-arm sweep), interpolate the forearm's
+        // LOCAL elbow bend relative to the current upper-arm angle so the forearm travels smoothly
+        // with the arm instead of taking the opposite world-space arc through the chest.
+        if (outwardSweepSide != 0) {
+            val startUpper = atan2((startMid.y - startRoot.y).toDouble(), (startMid.x - startRoot.x).toDouble())
+            val endUpper = atan2((endMid.y - endRoot.y).toDouble(), (endMid.x - endRoot.x).toDouble())
+            var deltaUpper = endUpper - startUpper
+            while (deltaUpper > PI) deltaUpper -= 2.0 * PI
+            while (deltaUpper < -PI) deltaUpper += 2.0 * PI
+            if (abs(deltaUpper) > 1.83) {
+                val startLower = atan2((startEnd.y - startMid.y).toDouble(), (startEnd.x - startMid.x).toDouble())
+                val endLower = atan2((endEnd.y - endMid.y).toDouble(), (endEnd.x - endMid.x).toDouble())
+                var startBend = startLower - startUpper
+                while (startBend > PI) startBend -= 2.0 * PI
+                while (startBend < -PI) startBend += 2.0 * PI
+                var endBend = endLower - endUpper
+                while (endBend > PI) endBend -= 2.0 * PI
+                while (endBend < -PI) endBend += 2.0 * PI
+                val currentUpper = atan2((mid.y - currentRoot.y).toDouble(), (mid.x - currentRoot.x).toDouble())
+                val currentBend = startBend + (endBend - startBend) * fraction
+                val forearmLength = lerp(distance(startMid, startEnd), distance(endMid, endEnd), fraction)
+                val worldAngle = currentUpper + currentBend
+                val end = JointPoint(
+                    x = mid.x + cos(worldAngle).toFloat() * forearmLength,
+                    y = mid.y + sin(worldAngle).toFloat() * forearmLength,
+                )
+                return mid to end
+            }
+        }
+        val end = polarArcStep(
+            currentParent = mid,
+            startParent = startMid,
+            startChild = startEnd,
+            endParent = endMid,
+            endChild = endEnd,
+            fraction = fraction,
+        )
         return mid to end
     }
 
@@ -714,6 +870,7 @@ object ExercisePoseEvaluator {
         endParent: JointPoint,
         endChild: JointPoint,
         fraction: Float,
+        outwardSweepSide: Int = 0,
     ): JointPoint {
         val startAngle = atan2(
             (startChild.y - startParent.y).toDouble(),
@@ -726,6 +883,17 @@ object ExercisePoseEvaluator {
         var deltaAngle = endAngle - startAngle
         while (deltaAngle > PI) deltaAngle -= 2.0 * PI
         while (deltaAngle < -PI) deltaAngle += 2.0 * PI
+
+        // For large Frontal arm sweeps (>120°), ensure the arc travels OUTWARD away from the torso
+        // (left arm through -X / PI, right arm through +X / 0) instead of slicing through the chest.
+        if (outwardSweepSide != 0 && abs(deltaAngle) > 2.09) {
+            val midCos = cos(startAngle + deltaAngle * 0.5)
+            val sweepsInward = (outwardSweepSide < 0 && midCos > 0.0) ||
+                (outwardSweepSide > 0 && midCos < 0.0)
+            if (sweepsInward) {
+                deltaAngle += if (deltaAngle > 0.0) -2.0 * PI else 2.0 * PI
+            }
+        }
 
         val radius = lerp(distance(startParent, startChild), distance(endParent, endChild), fraction)
         val angle = startAngle + deltaAngle * fraction

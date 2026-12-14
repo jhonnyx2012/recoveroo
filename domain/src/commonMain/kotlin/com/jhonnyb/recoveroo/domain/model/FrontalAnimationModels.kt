@@ -29,6 +29,8 @@ data class FrontalBodyPose(
     val rightAnkle: JointPoint,
     val rightFoot: JointPoint,
     val headTurnOffset: Float = 0f,
+    val leftHand: JointPoint? = null,
+    val rightHand: JointPoint? = null,
 ) {
     fun swappedLeftAndRight(centerX: Float = DEFAULT_CENTER_X): FrontalBodyPose {
         fun mirror(point: JointPoint): JointPoint = JointPoint(
@@ -53,6 +55,8 @@ data class FrontalBodyPose(
             rightAnkle = mirror(leftAnkle),
             rightFoot = mirror(leftFoot),
             headTurnOffset = -headTurnOffset,
+            leftHand = rightHand?.let(::mirror),
+            rightHand = leftHand?.let(::mirror),
         )
     }
 
