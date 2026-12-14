@@ -1,3 +1,82 @@
 <resources>
     <!-- Elbow, Wrist & Hand Exercises -->
+    <string name="exercise_elbow_flex_ext_rom_title">Active Elbow Bend &amp; Extend</string>
+    <string name="exercise_elbow_flex_ext_rom_steady_cue">Move smoothly through your full comfortable bend and straight arm without forcing</string>
+    <string name="exercise_elbow_flex_ext_rom_setup">Sit tall on a sturdy chair with your working arm resting calmly by your side.</string>
+    <string name="exercise_elbow_flex_ext_rom_breathing">Exhale as your hand curls toward your shoulder. Inhale slowly as your elbow straightens.</string>
+    <string name="exercise_elbow_flex_ext_rom_phase_extend">Bend smooth</string>
+    <string name="exercise_elbow_flex_ext_rom_phase_hold">Gentle pause</string>
+    <string name="exercise_elbow_flex_ext_rom_phase_return">Extend full</string>
+
+    <string name="exercise_ecc_biceps_curl_title">Slow Eccentric Biceps Curl</string>
+    <string name="exercise_ecc_biceps_curl_steady_cue">Keep your elbow calm at your side and lower the weight slowly with full control</string>
+    <string name="exercise_ecc_biceps_curl_setup">Stand tall holding a light dumbbell comfortably curled near your shoulder.</string>
+    <string name="exercise_ecc_biceps_curl_breathing">Inhale slowly as your forearm lowers all the way down. Exhale gently returning up.</string>
+    <string name="exercise_ecc_biceps_curl_phase_extend">Lower slowly</string>
+    <string name="exercise_ecc_biceps_curl_phase_hold">Soft bottom</string>
+    <string name="exercise_ecc_biceps_curl_phase_return">Curl smooth</string>
+
+    <string name="exercise_banded_triceps_ext_title">Banded Triceps Pressdown</string>
+    <string name="exercise_banded_triceps_ext_steady_cue">Keep elbows tucked gently at your ribs as forearms press smoothly straight down</string>
+    <string name="exercise_banded_triceps_ext_setup">Stand facing a high-anchored resistance band gripping both ends with elbows bent.</string>
+    <string name="exercise_banded_triceps_ext_breathing">Exhale as you straighten both elbows cleanly. Inhale slowly returning up.</string>
+    <string name="exercise_banded_triceps_ext_phase_extend">Press down</string>
+    <string name="exercise_banded_triceps_ext_phase_hold">Hold straight</string>
+    <string name="exercise_banded_triceps_ext_phase_return">Return slow</string>
+
+    <string name="exercise_elbow_ext_gravity_stretch_title">Supine Gravity Elbow Stretch</string>
+    <string name="exercise_elbow_ext_gravity_stretch_steady_cue">Let your forearm relax gently toward the mat allowing your elbow to open smoothly</string>
+    <string name="exercise_elbow_ext_gravity_stretch_setup">Lie on your back with a small rolled towel placed beneath your upper arm above the elbow.</string>
+    <string name="exercise_elbow_ext_gravity_stretch_breathing">Take slow, calm breaths letting your forearm muscles soften without pushing.</string>
+    <string name="exercise_elbow_ext_gravity_stretch_phase_extend">Relax straight</string>
+    <string name="exercise_elbow_ext_gravity_stretch_phase_hold">Hold &amp; soften</string>
+    <string name="exercise_elbow_ext_gravity_stretch_phase_return">Bend gently</string>
+
+    <string name="exercise_wrist_extensor_stretch_title">Straight-Arm Wrist Extensor Stretch</string>
+    <string name="exercise_wrist_extensor_stretch_steady_cue">Keep your elbow straight palm down while gently guiding your wrist downward</string>
+    <string name="exercise_wrist_extensor_stretch_setup">Stand tall extending one arm comfortably forward with palm facing down.</string>
+    <string name="exercise_wrist_extensor_stretch_breathing">Breathe evenly while feeling a mild stretch along the top of your forearm.</string>
+    <string name="exercise_wrist_extensor_stretch_phase_extend">Guide down</string>
+    <string name="exercise_wrist_extensor_stretch_phase_hold">Hold mild</string>
+    <string name="exercise_wrist_extensor_stretch_phase_return">Release slow</string>
+
+    <string name="exercise_wrist_flexor_stretch_title">Straight-Arm Wrist Flexor Stretch</string>
+    <string name="exercise_wrist_flexor_stretch_steady_cue">Keep your elbow straight palm up while drawing fingers gently back toward you</string>
+    <string name="exercise_wrist_flexor_stretch_setup">Stand tall extending one arm comfortably forward with palm facing upward.</string>
+    <string name="exercise_wrist_flexor_stretch_breathing">Take calm breaths while feeling a gentle stretch along your inner forearm.</string>
+    <string name="exercise_wrist_flexor_stretch_phase_extend">Draw back</string>
+    <string name="exercise_wrist_flexor_stretch_phase_hold">Hold mild</string>
+    <string name="exercise_wrist_flexor_stretch_phase_return">Release slow</string>
+
+    <string name="exercise_wrist_prayer_stretch_title">Palms-Together Prayer Stretch</string>
+    <string name="exercise_wrist_prayer_stretch_steady_cue">Keep the heels of your palms touching as hands glide smoothly down toward your waist</string>
+    <string name="exercise_wrist_prayer_stretch_setup">Stand or sit tall pressing both palms softly together in front of your chest.</string>
+    <string name="exercise_wrist_prayer_stretch_breathing">Breathe calmly while feeling a symmetrical, mild stretch across both inner wrists.</string>
+    <string name="exercise_wrist_prayer_stretch_phase_extend">Glide down</string>
+    <string name="exercise_wrist_prayer_stretch_phase_hold">Hold stretch</string>
+    <string name="exercise_wrist_prayer_stretch_phase_return">Lift easy</string>
+
+    <string name="exercise_quadruped_wrist_rocks_title">Quadruped Wrist Rocking</string>
+    <string name="exercise_quadruped_wrist_rocks_steady_cue">Keep palms flat and elbows straight as your shoulders rock gently forward past wrists</string>
+    <string name="exercise_quadruped_wrist_rocks_setup">Start on hands and knees with fingers spread comfortably wide on the mat.</string>
+    <string name="exercise_quadruped_wrist_rocks_breathing">Exhale as you rock smoothly forward within comfort. Inhale gliding back.</string>
+    <string name="exercise_quadruped_wrist_rocks_phase_extend">Rock forward</string>
+    <string name="exercise_quadruped_wrist_rocks_phase_hold">Gentle hold</string>
+    <string name="exercise_quadruped_wrist_rocks_phase_return">Glide back</string>
+
+    <string name="exercise_ecc_wrist_ext_db_title">Seated Dumbbell Wrist Curl</string>
+    <string name="exercise_ecc_wrist_ext_db_steady_cue">Keep your forearm resting steadily on your thigh as your wrist lowers slowly</string>
+    <string name="exercise_ecc_wrist_ext_db_setup">Sit tall resting one forearm along your thigh with wrist free past your knee holding a light weight.</string>
+    <string name="exercise_ecc_wrist_ext_db_breathing">Inhale slowly as your wrist lowers with control. Exhale gently lifting back up.</string>
+    <string name="exercise_ecc_wrist_ext_db_phase_extend">Lower slowly</string>
+    <string name="exercise_ecc_wrist_ext_db_phase_hold">Pause bottom</string>
+    <string name="exercise_ecc_wrist_ext_db_phase_return">Lift smooth</string>
+
+    <string name="exercise_forearm_band_twist_title">Seated Banded Forearm Curl</string>
+    <string name="exercise_forearm_band_twist_steady_cue">Keep your forearm supported steadily as your wrist curls smoothly against the band</string>
+    <string name="exercise_forearm_band_twist_setup">Sit tall anchoring a light band beneath your foot with forearm resting along your thigh.</string>
+    <string name="exercise_forearm_band_twist_breathing">Exhale as your wrist lifts cleanly against tension. Inhale slowly lowering back.</string>
+    <string name="exercise_forearm_band_twist_phase_extend">Curl up</string>
+    <string name="exercise_forearm_band_twist_phase_hold">Hold top</string>
+    <string name="exercise_forearm_band_twist_phase_return">Lower slow</string>
 </resources>

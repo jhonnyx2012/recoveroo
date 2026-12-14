@@ -7,4 +7,116 @@
     <string name="exercise_chin_tuck_phase_extend">Lleva atrás</string>
     <string name="exercise_chin_tuck_phase_hold">Sostén erguido</string>
     <string name="exercise_chin_tuck_phase_return">Suelta</string>
+
+    <string name="exercise_supine_dnf_nod_title">Asentimiento Cervical Profundo</string>
+    <string name="exercise_supine_dnf_nod_steady_cue">Haz un suave sí alargando la nuca sin despegar la cabeza del tapete</string>
+    <string name="exercise_supine_dnf_nod_setup">Acuéstate boca arriba con rodillas flexionadas y una toalla doblada bajo la cabeza.</string>
+    <string name="exercise_supine_dnf_nod_breathing">Respira con calma por la nariz manteniendo la mandíbula y la garganta suaves.</string>
+    <string name="exercise_supine_dnf_nod_phase_extend">Asiente suave</string>
+    <string name="exercise_supine_dnf_nod_phase_hold">Sostén suave</string>
+    <string name="exercise_supine_dnf_nod_phase_return">Relaja atrás</string>
+
+    <string name="exercise_supine_dnf_head_lift_title">Elevación Sutil de Cabeza</string>
+    <string name="exercise_supine_dnf_head_lift_steady_cue">Mantén el mentón suavemente adentro mientras tu cabeza flota apenas del suelo</string>
+    <string name="exercise_supine_dnf_head_lift_setup">Acuéstate boca arriba con rodillas flexionadas y hombros descansando en el tapete.</string>
+    <string name="exercise_supine_dnf_head_lift_breathing">Exhala suave al despegar la cabeza apenas. Inhala lento al volver a descansar.</string>
+    <string name="exercise_supine_dnf_head_lift_phase_extend">Mete y flota</string>
+    <string name="exercise_supine_dnf_head_lift_phase_hold">Sostén firme</string>
+    <string name="exercise_supine_dnf_head_lift_phase_return">Descansa abajo</string>
+
+    <string name="exercise_banded_chin_tuck_title">Mentón Atrás con Banda</string>
+    <string name="exercise_banded_chin_tuck_steady_cue">Desliza el mentón recto hacia atrás contra la banda con mirada nivelada</string>
+    <string name="exercise_banded_chin_tuck_setup">Siéntate erguido sosteniendo una banda ligera detrás de la parte trasera de la cabeza.</string>
+    <string name="exercise_banded_chin_tuck_breathing">Exhala al llevar la cabeza suave atrás. Inhala despacio al soltar.</string>
+    <string name="exercise_banded_chin_tuck_phase_extend">Desliza atrás</string>
+    <string name="exercise_banded_chin_tuck_phase_hold">Sostén erguido</string>
+    <string name="exercise_banded_chin_tuck_phase_return">Suelta lento</string>
+
+    <string name="exercise_wall_chin_tuck_nod_title">Mentón Atrás en Pared</string>
+    <string name="exercise_wall_chin_tuck_nod_steady_cue">Alarga la nuca suavemente hasta que la cabeza toque ligeramente la pared</string>
+    <string name="exercise_wall_chin_tuck_nod_setup">Ponte de pie con espalda alta y caderas cerca de una pared y mirada al frente.</string>
+    <string name="exercise_wall_chin_tuck_nod_breathing">Respira parejo manteniendo la alineación postural suave sin tensar la mandíbula.</string>
+    <string name="exercise_wall_chin_tuck_nod_phase_extend">Toca pared</string>
+    <string name="exercise_wall_chin_tuck_nod_phase_hold">Sostén alto</string>
+    <string name="exercise_wall_chin_tuck_nod_phase_return">Relaja suave</string>
+
+    <string name="exercise_cervical_iso_flexion_title">Isométrico Cervical Frontal</string>
+    <string name="exercise_cervical_iso_flexion_steady_cue">Presiona la frente con suavidad contra tu palma sin mover la cabeza</string>
+    <string name="exercise_cervical_iso_flexion_setup">Siéntate erguido apoyando una palma plana en el centro de tu frente.</string>
+    <string name="exercise_cervical_iso_flexion_breathing">Exhala con calma durante el empuje suave. Mantén los hombros relajados.</string>
+    <string name="exercise_cervical_iso_flexion_phase_extend">Presiona suave</string>
+    <string name="exercise_cervical_iso_flexion_phase_hold">Sostén firme</string>
+    <string name="exercise_cervical_iso_flexion_phase_return">Relaja</string>
+
+    <string name="exercise_cervical_iso_extension_title">Isométrico Cervical Posterior</string>
+    <string name="exercise_cervical_iso_extension_steady_cue">Presiona suavemente la nuca contra tus manos manteniéndote erguido</string>
+    <string name="exercise_cervical_iso_extension_setup">Siéntate erguido con ambas manos apoyadas con suavidad detrás de la cabeza.</string>
+    <string name="exercise_cervical_iso_extension_breathing">Respira parejo sosteniendo un esfuerzo leve y sin dolor contra tus manos.</string>
+    <string name="exercise_cervical_iso_extension_phase_extend">Presiona atrás</string>
+    <string name="exercise_cervical_iso_extension_phase_hold">Sostén firme</string>
+    <string name="exercise_cervical_iso_extension_phase_return">Relaja</string>
+
+    <string name="exercise_cervical_iso_sidebend_title">Isométrico Cervical Lateral</string>
+    <string name="exercise_cervical_iso_sidebend_steady_cue">Presiona suavemente de lado contra tu palma manteniendo la cabeza recta</string>
+    <string name="exercise_cervical_iso_sidebend_setup">Siéntate o ponte de pie apoyando una palma ligeramente arriba de tu oreja.</string>
+    <string name="exercise_cervical_iso_sidebend_breathing">Respira con calma durante el sostén manteniendo el otro hombro suelto.</string>
+    <string name="exercise_cervical_iso_sidebend_phase_extend">Presiona lado</string>
+    <string name="exercise_cervical_iso_sidebend_phase_hold">Sostén recto</string>
+    <string name="exercise_cervical_iso_sidebend_phase_return">Relaja</string>
+
+    <string name="exercise_cervical_iso_rotation_title">Isométrico Cervical en Giro</string>
+    <string name="exercise_cervical_iso_rotation_steady_cue">Intenta un giro suave contra tu palma manteniendo la mirada al frente</string>
+    <string name="exercise_cervical_iso_rotation_setup">Siéntate o ponte de pie apoyando tu palma con suavidad sobre sien y mejilla.</string>
+    <string name="exercise_cervical_iso_rotation_breathing">Exhala tranquilo durante el giro suave sin apretar la mandíbula.</string>
+    <string name="exercise_cervical_iso_rotation_phase_extend">Resiste giro</string>
+    <string name="exercise_cervical_iso_rotation_phase_hold">Sostén centro</string>
+    <string name="exercise_cervical_iso_rotation_phase_return">Relaja</string>
+
+    <string name="exercise_upper_trap_stretch_title">Estiramiento de Trapecio Superior</string>
+    <string name="exercise_upper_trap_stretch_steady_cue">Inclina suavemente la oreja hacia un hombro dejando caer el hombro contrario</string>
+    <string name="exercise_upper_trap_stretch_setup">Siéntate o ponte de pie con un brazo relajado abajo y la otra mano sobre la cabeza.</string>
+    <string name="exercise_upper_trap_stretch_breathing">Respira despacio mientras la tensión se suelta por el costado de tu cuello.</string>
+    <string name="exercise_upper_trap_stretch_phase_extend">Inclina suave</string>
+    <string name="exercise_upper_trap_stretch_phase_hold">Sostén</string>
+    <string name="exercise_upper_trap_stretch_phase_return">Vuelve alto</string>
+
+    <string name="exercise_levator_scapulae_stretch_title">Estiramiento de Elevador de Escápula</string>
+    <string name="exercise_levator_scapulae_stretch_steady_cue">Gira la cabeza cómodo a un lado y lleva el mentón suave hacia tu clavícula</string>
+    <string name="exercise_levator_scapulae_stretch_setup">Siéntate o ponte erguido apoyando una mano ligeramente detrás de la cabeza.</string>
+    <string name="exercise_levator_scapulae_stretch_breathing">Respira con calma sintiendo un estiramiento leve en la esquina trasera del cuello.</string>
+    <string name="exercise_levator_scapulae_stretch_phase_extend">Gira y asiente</string>
+    <string name="exercise_levator_scapulae_stretch_phase_hold">Sostén</string>
+    <string name="exercise_levator_scapulae_stretch_phase_return">Sube alto</string>
+
+    <string name="exercise_scalene_stretch_title">Estiramiento de Escalenos</string>
+    <string name="exercise_scalene_stretch_steady_cue">Ancla suavemente la clavícula mientras tu cabeza se inclina y mira leve arriba</string>
+    <string name="exercise_scalene_stretch_setup">Siéntate o ponte erguido apoyando una mano con suavidad sobre tu clavícula.</string>
+    <string name="exercise_scalene_stretch_breathing">Respira despacio manteniendo un estiramiento leve y detente si sientes hormigueo.</string>
+    <string name="exercise_scalene_stretch_phase_extend">Inclina y mira</string>
+    <string name="exercise_scalene_stretch_phase_hold">Sostén suave</string>
+    <string name="exercise_scalene_stretch_phase_return">Vuelve centro</string>
+
+    <string name="exercise_cervical_active_rotation_title">Rotación Activa de Cuello</string>
+    <string name="exercise_cervical_active_rotation_steady_cue">Gira la cabeza suavemente para mirar sobre un hombro con el mentón nivelado</string>
+    <string name="exercise_cervical_active_rotation_setup">Siéntate o ponte erguido con hombros relajados lejos de las orejas.</string>
+    <string name="exercise_cervical_active_rotation_breathing">Exhala suave al girar en tu rango cómodo. Inhala regresando al centro.</string>
+    <string name="exercise_cervical_active_rotation_phase_extend">Gira suave</string>
+    <string name="exercise_cervical_active_rotation_phase_hold">Pausa</string>
+    <string name="exercise_cervical_active_rotation_phase_return">Vuelve centro</string>
+
+    <string name="exercise_cervical_side_glide_title">Deslizamiento Lateral de Cuello</string>
+    <string name="exercise_cervical_side_glide_steady_cue">Desliza la cabeza de lado suavemente con mirada nivelada y hombros quietos</string>
+    <string name="exercise_cervical_side_glide_setup">Siéntate o ponte erguido mirando al frente con mandíbula y hombros sueltos.</string>
+    <string name="exercise_cervical_side_glide_breathing">Respira con calma realizando deslizamientos horizontales suaves sin inclinar.</string>
+    <string name="exercise_cervical_side_glide_phase_extend">Desliza lado</string>
+    <string name="exercise_cervical_side_glide_phase_hold">Pausa nivel</string>
+    <string name="exercise_cervical_side_glide_phase_return">Vuelve centro</string>
+
+    <string name="exercise_quadruped_cervical_retract_title">Retracción Cervical en Cuatro Apoyos</string>
+    <string name="exercise_quadruped_cervical_retract_steady_cue">Mantén la mirada hacia el tapete al elevar suavemente la nuca en línea</string>
+    <string name="exercise_quadruped_cervical_retract_setup">Colócate en manos y rodillas con muñecas bajo hombros y columna neutra.</string>
+    <string name="exercise_quadruped_cervical_retract_breathing">Exhala al alinear el cuello con la espalda alta. Inhala al soltar levemente.</string>
+    <string name="exercise_quadruped_cervical_retract_phase_extend">Alinea nuca</string>
+    <string name="exercise_quadruped_cervical_retract_phase_hold">Sostén neutro</string>
+    <string name="exercise_quadruped_cervical_retract_phase_return">Suaviza leve</string>
 </resources>

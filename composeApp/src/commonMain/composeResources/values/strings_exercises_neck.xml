@@ -7,4 +7,116 @@
     <string name="exercise_chin_tuck_phase_extend">Glide back</string>
     <string name="exercise_chin_tuck_phase_hold">Hold tall</string>
     <string name="exercise_chin_tuck_phase_return">Release</string>
+
+    <string name="exercise_supine_dnf_nod_title">Supine Deep Neck Nod</string>
+    <string name="exercise_supine_dnf_nod_steady_cue">Make a subtle gentle nod lengthening the back of your neck without lifting your head</string>
+    <string name="exercise_supine_dnf_nod_setup">Lie on your back with knees bent and a small folded towel under your head.</string>
+    <string name="exercise_supine_dnf_nod_breathing">Breathe calmly through your nose while keeping your jaw and throat soft.</string>
+    <string name="exercise_supine_dnf_nod_phase_extend">Gentle nod</string>
+    <string name="exercise_supine_dnf_nod_phase_hold">Hold soft</string>
+    <string name="exercise_supine_dnf_nod_phase_return">Relax back</string>
+
+    <string name="exercise_supine_dnf_head_lift_title">Supine Neck Head Hover</string>
+    <string name="exercise_supine_dnf_head_lift_steady_cue">Keep your chin gently tucked as the back of your head hovers just off the mat</string>
+    <string name="exercise_supine_dnf_head_lift_setup">Lie on your back with knees bent and shoulders resting softly against the mat.</string>
+    <string name="exercise_supine_dnf_head_lift_breathing">Exhale gently as your head hovers lightly. Inhale smoothly as you rest back down.</string>
+    <string name="exercise_supine_dnf_head_lift_phase_extend">Tuck &amp; hover</string>
+    <string name="exercise_supine_dnf_head_lift_phase_hold">Hold steady</string>
+    <string name="exercise_supine_dnf_head_lift_phase_return">Rest down</string>
+
+    <string name="exercise_banded_chin_tuck_title">Banded Chin Tuck</string>
+    <string name="exercise_banded_chin_tuck_steady_cue">Glide your chin straight back into the light band keeping eyes level ahead</string>
+    <string name="exercise_banded_chin_tuck_setup">Sit tall holding a light resistance band looped comfortably behind the back of your head.</string>
+    <string name="exercise_banded_chin_tuck_breathing">Exhale as your head glides gently back. Inhale slowly as you release.</string>
+    <string name="exercise_banded_chin_tuck_phase_extend">Glide back</string>
+    <string name="exercise_banded_chin_tuck_phase_hold">Hold tall</string>
+    <string name="exercise_banded_chin_tuck_phase_return">Release slow</string>
+
+    <string name="exercise_wall_chin_tuck_nod_title">Wall-Supported Chin Tuck</string>
+    <string name="exercise_wall_chin_tuck_nod_steady_cue">Lengthen the back of your neck smoothly until your head touches the wall lightly</string>
+    <string name="exercise_wall_chin_tuck_nod_setup">Stand comfortably with upper back and hips resting near a wall and gaze level.</string>
+    <string name="exercise_wall_chin_tuck_nod_breathing">Breathe evenly while holding gentle posture alignment without straining your jaw.</string>
+    <string name="exercise_wall_chin_tuck_nod_phase_extend">Touch wall</string>
+    <string name="exercise_wall_chin_tuck_nod_phase_hold">Hold tall</string>
+    <string name="exercise_wall_chin_tuck_nod_phase_return">Relax easy</string>
+
+    <string name="exercise_cervical_iso_flexion_title">Neck Isometric Front Press</string>
+    <string name="exercise_cervical_iso_flexion_steady_cue">Press your forehead gently into your palm without letting your head move</string>
+    <string name="exercise_cervical_iso_flexion_setup">Sit tall with one palm resting flat against the center of your forehead.</string>
+    <string name="exercise_cervical_iso_flexion_breathing">Exhale calmly during the gentle brace. Keep shoulders relaxed and release smoothly.</string>
+    <string name="exercise_cervical_iso_flexion_phase_extend">Press gently</string>
+    <string name="exercise_cervical_iso_flexion_phase_hold">Hold steady</string>
+    <string name="exercise_cervical_iso_flexion_phase_return">Relax</string>
+
+    <string name="exercise_cervical_iso_extension_title">Neck Isometric Back Press</string>
+    <string name="exercise_cervical_iso_extension_steady_cue">Press the back of your head lightly into your hands while staying tall</string>
+    <string name="exercise_cervical_iso_extension_setup">Sit tall with both hands resting gently behind the back of your head.</string>
+    <string name="exercise_cervical_iso_extension_breathing">Breathe steadily while maintaining a mild, pain-free effort into your hands.</string>
+    <string name="exercise_cervical_iso_extension_phase_extend">Press back</string>
+    <string name="exercise_cervical_iso_extension_phase_hold">Hold steady</string>
+    <string name="exercise_cervical_iso_extension_phase_return">Relax</string>
+
+    <string name="exercise_cervical_iso_sidebend_title">Neck Isometric Side Press</string>
+    <string name="exercise_cervical_iso_sidebend_steady_cue">Press gently sideways into your palm keeping your head completely upright</string>
+    <string name="exercise_cervical_iso_sidebend_setup">Stand or sit tall resting one palm lightly just above your ear.</string>
+    <string name="exercise_cervical_iso_sidebend_breathing">Breathe calmly through the light hold and keep your opposite shoulder dropped.</string>
+    <string name="exercise_cervical_iso_sidebend_phase_extend">Press side</string>
+    <string name="exercise_cervical_iso_sidebend_phase_hold">Hold upright</string>
+    <string name="exercise_cervical_iso_sidebend_phase_return">Relax</string>
+
+    <string name="exercise_cervical_iso_rotation_title">Neck Isometric Turn Press</string>
+    <string name="exercise_cervical_iso_rotation_steady_cue">Attempt a gentle head turn against your palm while keeping your gaze straight</string>
+    <string name="exercise_cervical_iso_rotation_setup">Stand or sit tall placing your palm gently against your temple and cheek.</string>
+    <string name="exercise_cervical_iso_rotation_breathing">Exhale calmly during the mild isometric turn and keep your jaw unclenched.</string>
+    <string name="exercise_cervical_iso_rotation_phase_extend">Resist turn</string>
+    <string name="exercise_cervical_iso_rotation_phase_hold">Hold centered</string>
+    <string name="exercise_cervical_iso_rotation_phase_return">Relax</string>
+
+    <string name="exercise_upper_trap_stretch_title">Upper Trapezius Stretch</string>
+    <string name="exercise_upper_trap_stretch_steady_cue">Tilt your ear gently toward one shoulder while letting your opposite shoulder drop</string>
+    <string name="exercise_upper_trap_stretch_setup">Sit or stand tall with one arm resting low and opposite hand lightly atop your head.</string>
+    <string name="exercise_upper_trap_stretch_breathing">Take slow, unhurried breaths as tension softens along the side of your neck.</string>
+    <string name="exercise_upper_trap_stretch_phase_extend">Tilt gently</string>
+    <string name="exercise_upper_trap_stretch_phase_hold">Hold stretch</string>
+    <string name="exercise_upper_trap_stretch_phase_return">Return tall</string>
+
+    <string name="exercise_levator_scapulae_stretch_title">Levator Scapulae Stretch</string>
+    <string name="exercise_levator_scapulae_stretch_steady_cue">Turn your head comfortably to one side and nod your chin softly toward your collarbone</string>
+    <string name="exercise_levator_scapulae_stretch_setup">Sit or stand tall resting one hand lightly on the back of your head for guidance.</string>
+    <string name="exercise_levator_scapulae_stretch_breathing">Breathe calmly while feeling a mild stretch along the back corner of your neck.</string>
+    <string name="exercise_levator_scapulae_stretch_phase_extend">Turn &amp; nod</string>
+    <string name="exercise_levator_scapulae_stretch_phase_hold">Hold stretch</string>
+    <string name="exercise_levator_scapulae_stretch_phase_return">Lift tall</string>
+
+    <string name="exercise_scalene_stretch_title">Anterior Neck Scalene Stretch</string>
+    <string name="exercise_scalene_stretch_steady_cue">Anchor your collarbone lightly as your head tilts away and glances softly up</string>
+    <string name="exercise_scalene_stretch_setup">Sit or stand tall placing one hand gently over the front of your collarbone.</string>
+    <string name="exercise_scalene_stretch_breathing">Take slow breaths and keep the stretch mild, stopping if tingling appears.</string>
+    <string name="exercise_scalene_stretch_phase_extend">Tilt &amp; glance</string>
+    <string name="exercise_scalene_stretch_phase_hold">Hold mild</string>
+    <string name="exercise_scalene_stretch_phase_return">Return center</string>
+
+    <string name="exercise_cervical_active_rotation_title">Seated Active Neck Rotation</string>
+    <string name="exercise_cervical_active_rotation_steady_cue">Turn your head smoothly to look over one shoulder keeping your chin level</string>
+    <string name="exercise_cervical_active_rotation_setup">Sit or stand tall with shoulders relaxed away from your ears and gaze level.</string>
+    <string name="exercise_cervical_active_rotation_breathing">Exhale softly as your head turns within comfortable range. Inhale back to center.</string>
+    <string name="exercise_cervical_active_rotation_phase_extend">Turn smooth</string>
+    <string name="exercise_cervical_active_rotation_phase_hold">Pause</string>
+    <string name="exercise_cervical_active_rotation_phase_return">Center gaze</string>
+
+    <string name="exercise_cervical_side_glide_title">Cervical Side Glide</string>
+    <string name="exercise_cervical_side_glide_steady_cue">Slide your head smoothly sideways keeping your eyes level and shoulders still</string>
+    <string name="exercise_cervical_side_glide_setup">Sit or stand tall looking straight ahead with your jaw and shoulders relaxed.</string>
+    <string name="exercise_cervical_side_glide_breathing">Breathe calmly through small, smooth horizontal glides without tilting.</string>
+    <string name="exercise_cervical_side_glide_phase_extend">Glide side</string>
+    <string name="exercise_cervical_side_glide_phase_hold">Pause level</string>
+    <string name="exercise_cervical_side_glide_phase_return">Return center</string>
+
+    <string name="exercise_quadruped_cervical_retract_title">Quadruped Neck Retraction</string>
+    <string name="exercise_quadruped_cervical_retract_steady_cue">Keep your gaze down at the mat as the back of your head glides gently upward</string>
+    <string name="exercise_quadruped_cervical_retract_setup">Start on hands and knees with wrists under shoulders and spine long and neutral.</string>
+    <string name="exercise_quadruped_cervical_retract_breathing">Exhale as your neck aligns tall with your upper back. Inhale as you soften slightly.</string>
+    <string name="exercise_quadruped_cervical_retract_phase_extend">Glide tall</string>
+    <string name="exercise_quadruped_cervical_retract_phase_hold">Hold neutral</string>
+    <string name="exercise_quadruped_cervical_retract_phase_return">Soften slightly</string>
 </resources>

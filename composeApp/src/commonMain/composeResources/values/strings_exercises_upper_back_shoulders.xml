@@ -15,4 +15,260 @@
     <string name="exercise_thoracic_open_book_phase_extend">Open wide</string>
     <string name="exercise_thoracic_open_book_phase_hold">Hold open</string>
     <string name="exercise_thoracic_open_book_phase_return">Close slowly</string>
+
+    <string name="exercise_thread_the_needle_title">Thread the Needle</string>
+    <string name="exercise_thread_the_needle_steady_cue">Slide one arm gently beneath your chest while letting your upper back rotate</string>
+    <string name="exercise_thread_the_needle_setup">Start on hands and knees with wrists beneath shoulders and hips steady.</string>
+    <string name="exercise_thread_the_needle_breathing">Exhale smoothly as your arm threads through. Inhale as you return to all fours.</string>
+    <string name="exercise_thread_the_needle_phase_extend">Thread under</string>
+    <string name="exercise_thread_the_needle_phase_hold">Soften shoulder</string>
+    <string name="exercise_thread_the_needle_phase_return">Return tall</string>
+
+    <string name="exercise_quadruped_t_rot_title">Quadruped Upper-Back Twist</string>
+    <string name="exercise_quadruped_t_rot_steady_cue">Keep your hips level as your bent elbow opens smoothly toward the ceiling</string>
+    <string name="exercise_quadruped_t_rot_setup">Start on hands and knees resting one hand lightly behind the back of your head.</string>
+    <string name="exercise_quadruped_t_rot_breathing">Inhale as your chest rotates open. Exhale smoothly as your elbow lowers back.</string>
+    <string name="exercise_quadruped_t_rot_phase_extend">Rotate open</string>
+    <string name="exercise_quadruped_t_rot_phase_hold">Pause open</string>
+    <string name="exercise_quadruped_t_rot_phase_return">Close smooth</string>
+
+    <string name="exercise_seated_dowel_t_rot_title">Seated Dowel Spine Twist</string>
+    <string name="exercise_seated_dowel_t_rot_steady_cue">Keep your hips quiet as your upper chest and dowel turn smoothly side to side</string>
+    <string name="exercise_seated_dowel_t_rot_setup">Sit or stand tall resting a light dowel comfortably across your upper shoulders.</string>
+    <string name="exercise_seated_dowel_t_rot_breathing">Exhale as your upper back rotates gently. Inhale back to center.</string>
+    <string name="exercise_seated_dowel_t_rot_phase_extend">Twist smooth</string>
+    <string name="exercise_seated_dowel_t_rot_phase_hold">Hold range</string>
+    <string name="exercise_seated_dowel_t_rot_phase_return">Return center</string>
+
+    <string name="exercise_foam_roller_t_ext_title">Foam Roller Mid-Back Extension</string>
+    <string name="exercise_foam_roller_t_ext_steady_cue">Cradle your head and gently arch your upper back over the roller keeping ribs soft</string>
+    <string name="exercise_foam_roller_t_ext_setup">Lie on your back with knees bent and a foam roller placed across your mid-back.</string>
+    <string name="exercise_foam_roller_t_ext_breathing">Exhale as your chest opens smoothly back. Inhale as you curl lightly forward.</string>
+    <string name="exercise_foam_roller_t_ext_phase_extend">Open back</string>
+    <string name="exercise_foam_roller_t_ext_phase_hold">Gentle arch</string>
+    <string name="exercise_foam_roller_t_ext_phase_return">Return neutral</string>
+
+    <string name="exercise_chair_t_ext_title">Chair-Back Thoracic Extension</string>
+    <string name="exercise_chair_t_ext_steady_cue">Support your head gently and open your chest over the chair backrest</string>
+    <string name="exercise_chair_t_ext_setup">Sit tall on a sturdy chair with hands lightly cradling the back of your head.</string>
+    <string name="exercise_chair_t_ext_breathing">Inhale as you lean smoothly back through your mid-back. Exhale back upright.</string>
+    <string name="exercise_chair_t_ext_phase_extend">Open chest</string>
+    <string name="exercise_chair_t_ext_phase_hold">Hold stretch</string>
+    <string name="exercise_chair_t_ext_phase_return">Sit upright</string>
+
+    <string name="exercise_bench_t_ext_prayer_title">Bench Prayer Extension</string>
+    <string name="exercise_bench_t_ext_prayer_steady_cue">Let your chest melt softly downward while elbows stay resting on the bench</string>
+    <string name="exercise_bench_t_ext_prayer_setup">Kneel facing a sturdy bench resting both elbows on the edge holding a light dowel.</string>
+    <string name="exercise_bench_t_ext_prayer_breathing">Take slow, calm breaths into your upper back while keeping lower back neutral.</string>
+    <string name="exercise_bench_t_ext_prayer_phase_extend">Sink chest</string>
+    <string name="exercise_bench_t_ext_prayer_phase_hold">Hold &amp; breathe</string>
+    <string name="exercise_bench_t_ext_prayer_phase_return">Lift gentle</string>
+
+    <string name="exercise_prone_t_ext_lift_title">Prone Upper-Back Lift</string>
+    <string name="exercise_prone_t_ext_lift_steady_cue">Keep your neck long and lift your upper chest softly without squeezing your low back</string>
+    <string name="exercise_prone_t_ext_lift_setup">Lie face down on the mat with hands resting lightly beside your temples.</string>
+    <string name="exercise_prone_t_ext_lift_breathing">Exhale gently as your chest rises off the mat. Inhale as you lower slowly.</string>
+    <string name="exercise_prone_t_ext_lift_phase_extend">Lift chest</string>
+    <string name="exercise_prone_t_ext_lift_phase_hold">Hold tall</string>
+    <string name="exercise_prone_t_ext_lift_phase_return">Lower softly</string>
+
+    <string name="exercise_wall_angels_title">Standing Wall Angels</string>
+    <string name="exercise_wall_angels_steady_cue">Glide elbows and wrists up the wall while keeping ribs calm and shoulders low</string>
+    <string name="exercise_wall_angels_setup">Stand with your back resting lightly against a wall and arms raised at shoulder height.</string>
+    <string name="exercise_wall_angels_breathing">Exhale as arms glide overhead. Inhale smoothly as elbows draw back down.</string>
+    <string name="exercise_wall_angels_phase_extend">Glide up</string>
+    <string name="exercise_wall_angels_phase_hold">Pause top</string>
+    <string name="exercise_wall_angels_phase_return">Draw down</string>
+
+    <string name="exercise_roller_snow_angels_title">Roller Snow Angels</string>
+    <string name="exercise_roller_snow_angels_steady_cue">Sweep arms wide overhead keeping shoulders relaxed and ribs grounded on the roller</string>
+    <string name="exercise_roller_snow_angels_setup">Lie lengthwise along a foam roller supporting your head and spine comfortably.</string>
+    <string name="exercise_roller_snow_angels_breathing">Inhale as arms arc smoothly overhead. Exhale as arms glide back to your sides.</string>
+    <string name="exercise_roller_snow_angels_phase_extend">Sweep wide</string>
+    <string name="exercise_roller_snow_angels_phase_hold">Open chest</string>
+    <string name="exercise_roller_snow_angels_phase_return">Return sides</string>
+
+    <string name="exercise_supine_cane_flexion_title">Supine Dowel Overhead Lift</string>
+    <string name="exercise_supine_cane_flexion_steady_cue">Use your comfortable arm to guide the dowel gently overhead within pain-free range</string>
+    <string name="exercise_supine_cane_flexion_setup">Lie on your back with knees bent holding a light dowel across your thighs.</string>
+    <string name="exercise_supine_cane_flexion_breathing">Inhale as the dowel rises overhead. Exhale smoothly as you lower back down.</string>
+    <string name="exercise_supine_cane_flexion_phase_extend">Lift overhead</string>
+    <string name="exercise_supine_cane_flexion_phase_hold">Gentle hold</string>
+    <string name="exercise_supine_cane_flexion_phase_return">Lower slow</string>
+
+    <string name="exercise_standing_cane_abduction_title">Standing Dowel Side Lift</string>
+    <string name="exercise_standing_cane_abduction_steady_cue">Let your guiding hand lift the dowel smoothly out to the side without shrugging</string>
+    <string name="exercise_standing_cane_abduction_setup">Stand tall holding a light dowel horizontally across the front of your hips.</string>
+    <string name="exercise_standing_cane_abduction_breathing">Exhale as your arm glides smoothly upward to the side. Inhale as it lowers.</string>
+    <string name="exercise_standing_cane_abduction_phase_extend">Guide out</string>
+    <string name="exercise_standing_cane_abduction_phase_hold">Hold mild</string>
+    <string name="exercise_standing_cane_abduction_phase_return">Lower gently</string>
+
+    <string name="exercise_table_slides_title">Seated Bench Slides</string>
+    <string name="exercise_table_slides_steady_cue">Slide your hands smoothly forward on the towel as your torso hinges comfortably</string>
+    <string name="exercise_table_slides_setup">Sit tall facing a table or bench with hands resting atop a small folded towel.</string>
+    <string name="exercise_table_slides_breathing">Exhale as you glide forward into a mild shoulder stretch. Inhale back upright.</string>
+    <string name="exercise_table_slides_phase_extend">Slide forward</string>
+    <string name="exercise_table_slides_phase_hold">Gentle hold</string>
+    <string name="exercise_table_slides_phase_return">Glide back</string>
+
+    <string name="exercise_wall_finger_walks_title">Wall Finger Walks</string>
+    <string name="exercise_wall_finger_walks_steady_cue">Walk fingertips smoothly up the wall without hiking your shoulder toward your ear</string>
+    <string name="exercise_wall_finger_walks_setup">Stand facing a wall within comfortable reach placing fingertips lightly at chest height.</string>
+    <string name="exercise_wall_finger_walks_breathing">Breathe calmly as fingers walk upward to comfortable height, then walk back down.</string>
+    <string name="exercise_wall_finger_walks_phase_extend">Walk up</string>
+    <string name="exercise_wall_finger_walks_phase_hold">Pause high</string>
+    <string name="exercise_wall_finger_walks_phase_return">Walk down</string>
+
+    <string name="exercise_doorway_pec_stretch_title">Wall Chest &amp; Pec Stretch</string>
+    <string name="exercise_doorway_pec_stretch_steady_cue">Open your elbows comfortably wide feeling a gentle stretch across your front chest</string>
+    <string name="exercise_doorway_pec_stretch_setup">Stand tall in a doorway or beside a wall with forearms raised at shoulder height.</string>
+    <string name="exercise_doorway_pec_stretch_breathing">Take slow, unhurried breaths keeping your ribs soft and neck relaxed.</string>
+    <string name="exercise_doorway_pec_stretch_phase_extend">Open wide</string>
+    <string name="exercise_doorway_pec_stretch_phase_hold">Hold stretch</string>
+    <string name="exercise_doorway_pec_stretch_phase_return">Ease center</string>
+
+    <string name="exercise_cross_body_shoulder_stretch_title">Cross-Body Shoulder Stretch</string>
+    <string name="exercise_cross_body_shoulder_stretch_steady_cue">Keep your shoulder relaxed low as your opposite hand draws your arm softly across</string>
+    <string name="exercise_cross_body_shoulder_stretch_setup">Stand tall reaching one arm smoothly across your chest supported above the elbow.</string>
+    <string name="exercise_cross_body_shoulder_stretch_breathing">Breathe calmly while feeling a mild stretch along the back of your shoulder.</string>
+    <string name="exercise_cross_body_shoulder_stretch_phase_extend">Draw across</string>
+    <string name="exercise_cross_body_shoulder_stretch_phase_hold">Hold gentle</string>
+    <string name="exercise_cross_body_shoulder_stretch_phase_return">Release slow</string>
+
+    <string name="exercise_towel_ir_behind_back_title">Behind-Back Towel Stretch</string>
+    <string name="exercise_towel_ir_behind_back_steady_cue">Use your top hand to gently lift the towel guiding your bottom hand smoothly upward</string>
+    <string name="exercise_towel_ir_behind_back_setup">Stand tall holding a towel vertically behind your back with one hand above and one below.</string>
+    <string name="exercise_towel_ir_behind_back_breathing">Exhale as the towel lifts into a mild stretch. Breathe calmly during the hold.</string>
+    <string name="exercise_towel_ir_behind_back_phase_extend">Lift gently</string>
+    <string name="exercise_towel_ir_behind_back_phase_hold">Hold stretch</string>
+    <string name="exercise_towel_ir_behind_back_phase_return">Lower slow</string>
+
+    <string name="exercise_scapular_setting_title">Scapular Setting Squeeze</string>
+    <string name="exercise_scapular_setting_steady_cue">Glide your shoulder blades smoothly down and together without shrugging your neck</string>
+    <string name="exercise_scapular_setting_setup">Stand or sit tall with arms resting comfortably at your sides and ribs calm.</string>
+    <string name="exercise_scapular_setting_breathing">Exhale gently as shoulder blades settle back and down. Inhale as you relax.</string>
+    <string name="exercise_scapular_setting_phase_extend">Set blades</string>
+    <string name="exercise_scapular_setting_phase_hold">Hold steady</string>
+    <string name="exercise_scapular_setting_phase_return">Relax easy</string>
+
+    <string name="exercise_supine_serratus_punch_title">Supine Serratus Punch</string>
+    <string name="exercise_supine_serratus_punch_steady_cue">Keep your elbow straight as you reach smoothly toward the ceiling lifting your blade</string>
+    <string name="exercise_supine_serratus_punch_setup">Lie on your back with knees bent holding a light weight straight above your shoulder.</string>
+    <string name="exercise_supine_serratus_punch_breathing">Exhale as your shoulder reaches ceiling-ward. Inhale slowly as it settles back down.</string>
+    <string name="exercise_supine_serratus_punch_phase_extend">Reach up</string>
+    <string name="exercise_supine_serratus_punch_phase_hold">Hold protract</string>
+    <string name="exercise_supine_serratus_punch_phase_return">Settle back</string>
+
+    <string name="exercise_wall_push_up_plus_title">Wall Push-Up Plus</string>
+    <string name="exercise_wall_push_up_plus_steady_cue">Keep elbows straight as you push the wall away spreading your shoulder blades wide</string>
+    <string name="exercise_wall_push_up_plus_setup">Stand facing a wall with palms flat at shoulder height and body in a straight line.</string>
+    <string name="exercise_wall_push_up_plus_breathing">Exhale as you press away cleanly. Inhale slowly as your chest glides softly forward.</string>
+    <string name="exercise_wall_push_up_plus_phase_extend">Push away</string>
+    <string name="exercise_wall_push_up_plus_phase_hold">Hold wide</string>
+    <string name="exercise_wall_push_up_plus_phase_return">Glide back</string>
+
+    <string name="exercise_floor_push_up_plus_title">Floor Push-Up Plus</string>
+    <string name="exercise_floor_push_up_plus_steady_cue">Press firmly through straight arms to lift your upper back smoothly between blades</string>
+    <string name="exercise_floor_push_up_plus_setup">Start on hands and knees with wrists directly beneath shoulders and neck neutral.</string>
+    <string name="exercise_floor_push_up_plus_breathing">Exhale as you press the floor away. Inhale smoothly as your blades glide together.</string>
+    <string name="exercise_floor_push_up_plus_phase_extend">Press floor</string>
+    <string name="exercise_floor_push_up_plus_phase_hold">Hold high</string>
+    <string name="exercise_floor_push_up_plus_phase_return">Settle blades</string>
+
+    <string name="exercise_banded_er_0deg_title">Banded Shoulder External Rotation</string>
+    <string name="exercise_banded_er_0deg_steady_cue">Keep your elbow tucked gently into the towel as your forearm rotates smoothly outward</string>
+    <string name="exercise_banded_er_0deg_setup">Stand tall holding an anchored band with a folded towel tucked between elbow and ribs.</string>
+    <string name="exercise_banded_er_0deg_breathing">Exhale as your hand rotates outward against tension. Inhale slowly returning in.</string>
+    <string name="exercise_banded_er_0deg_phase_extend">Rotate out</string>
+    <string name="exercise_banded_er_0deg_phase_hold">Hold steady</string>
+    <string name="exercise_banded_er_0deg_phase_return">Return slow</string>
+
+    <string name="exercise_banded_ir_0deg_title">Banded Shoulder Internal Rotation</string>
+    <string name="exercise_banded_ir_0deg_steady_cue">Keep your elbow pinned lightly at your side as your forearm draws across your waist</string>
+    <string name="exercise_banded_ir_0deg_setup">Stand sideways to an anchored band holding the handle with your elbow bent cleanly.</string>
+    <string name="exercise_banded_ir_0deg_breathing">Exhale as your forearm rotates smoothly across. Inhale slowly returning outward.</string>
+    <string name="exercise_banded_ir_0deg_phase_extend">Rotate in</string>
+    <string name="exercise_banded_ir_0deg_phase_hold">Hold steady</string>
+    <string name="exercise_banded_ir_0deg_phase_return">Return slow</string>
+
+    <string name="exercise_side_lying_db_er_title">Side-Lying Dumbbell Rotation</string>
+    <string name="exercise_side_lying_db_er_steady_cue">Keep your top elbow resting lightly on your side as your hand rotates upward</string>
+    <string name="exercise_side_lying_db_er_setup">Lie on your side with knees bent holding a light weight with top elbow bent at waist.</string>
+    <string name="exercise_side_lying_db_er_breathing">Exhale as you lift the forearm smoothly upward. Inhale slowly lowering back down.</string>
+    <string name="exercise_side_lying_db_er_phase_extend">Rotate up</string>
+    <string name="exercise_side_lying_db_er_phase_hold">Hold top</string>
+    <string name="exercise_side_lying_db_er_phase_return">Lower slowly</string>
+
+    <string name="exercise_overhead_90_90_er_band_title">Overhead Band External Rotation</string>
+    <string name="exercise_overhead_90_90_er_band_steady_cue">Keep your upper arm level at shoulder height as your forearm rotates smoothly upright</string>
+    <string name="exercise_overhead_90_90_er_band_setup">Stand tall holding a light anchored band with elbow lifted level to your shoulder.</string>
+    <string name="exercise_overhead_90_90_er_band_breathing">Exhale as your forearm turns vertically upward. Inhale slowly returning forward.</string>
+    <string name="exercise_overhead_90_90_er_band_phase_extend">Rotate upright</string>
+    <string name="exercise_overhead_90_90_er_band_phase_hold">Hold vertical</string>
+    <string name="exercise_overhead_90_90_er_band_phase_return">Lower slow</string>
+
+    <string name="exercise_band_pull_aparts_title">Band Pull-Aparts</string>
+    <string name="exercise_band_pull_aparts_steady_cue">Keep shoulders low and elbows soft as you open the band smoothly across your chest</string>
+    <string name="exercise_band_pull_aparts_setup">Stand tall holding a light resistance band straight ahead at shoulder height.</string>
+    <string name="exercise_band_pull_aparts_breathing">Exhale as shoulder blades draw together wide. Inhale slowly returning arms forward.</string>
+    <string name="exercise_band_pull_aparts_phase_extend">Pull apart</string>
+    <string name="exercise_band_pull_aparts_phase_hold">Squeeze blades</string>
+    <string name="exercise_band_pull_aparts_phase_return">Return slow</string>
+
+    <string name="exercise_banded_row_title">Standing Banded Row</string>
+    <string name="exercise_banded_row_steady_cue">Lead with your shoulder blades as elbows draw smoothly past your ribs</string>
+    <string name="exercise_banded_row_setup">Stand tall facing an anchored resistance band holding both ends with straight arms.</string>
+    <string name="exercise_banded_row_breathing">Exhale as you pull elbows cleanly back. Inhale slowly extending arms forward.</string>
+    <string name="exercise_banded_row_phase_extend">Pull back</string>
+    <string name="exercise_banded_row_phase_hold">Hold squeeze</string>
+    <string name="exercise_banded_row_phase_return">Extend slow</string>
+
+    <string name="exercise_banded_face_pull_title">Banded Face Pull</string>
+    <string name="exercise_banded_face_pull_steady_cue">Pull smoothly toward your ears finishing with hands stacked gently behind elbows</string>
+    <string name="exercise_banded_face_pull_setup">Stand tall facing an anchored band held at upper-chest height with relaxed shoulders.</string>
+    <string name="exercise_banded_face_pull_breathing">Exhale as you pull high and wide. Inhale slowly controlling the band forward.</string>
+    <string name="exercise_banded_face_pull_phase_extend">Pull high</string>
+    <string name="exercise_banded_face_pull_phase_hold">Hold open</string>
+    <string name="exercise_banded_face_pull_phase_return">Return slow</string>
+
+    <string name="exercise_banded_shoulder_ext_title">Banded Straight-Arm Pull</string>
+    <string name="exercise_banded_shoulder_ext_steady_cue">Keep arms straight and ribs calm as hands sweep smoothly down past your hips</string>
+    <string name="exercise_banded_shoulder_ext_setup">Stand tall facing an anchored band with straight arms reaching comfortably forward.</string>
+    <string name="exercise_banded_shoulder_ext_breathing">Exhale as hands sweep down to your sides. Inhale slowly raising back forward.</string>
+    <string name="exercise_banded_shoulder_ext_phase_extend">Pull down</string>
+    <string name="exercise_banded_shoulder_ext_phase_hold">Hold sides</string>
+    <string name="exercise_banded_shoulder_ext_phase_return">Return slow</string>
+
+    <string name="exercise_scaption_full_can_title">Scaption Full-Can Raise</string>
+    <string name="exercise_scaption_full_can_steady_cue">Keep thumbs pointing up as arms lift slightly forward of your sides to shoulder height</string>
+    <string name="exercise_scaption_full_can_setup">Stand tall holding light dumbbells gently at your sides with shoulders relaxed.</string>
+    <string name="exercise_scaption_full_can_breathing">Exhale as arms lift cleanly to shoulder level. Inhale slowly as they lower.</string>
+    <string name="exercise_scaption_full_can_phase_extend">Lift smooth</string>
+    <string name="exercise_scaption_full_can_phase_hold">Hold level</string>
+    <string name="exercise_scaption_full_can_phase_return">Lower slowly</string>
+
+    <string name="exercise_prone_y_raise_title">Prone Y Lower-Trap Raise</string>
+    <string name="exercise_prone_y_raise_steady_cue">Keep shoulders away from ears as straight arms lift gently overhead into a Y</string>
+    <string name="exercise_prone_y_raise_setup">Lie face down on the mat with arms angled smoothly overhead and thumbs upward.</string>
+    <string name="exercise_prone_y_raise_breathing">Exhale as your arms hover cleanly off the mat. Inhale as you lower softly.</string>
+    <string name="exercise_prone_y_raise_phase_extend">Lift Y</string>
+    <string name="exercise_prone_y_raise_phase_hold">Hold steady</string>
+    <string name="exercise_prone_y_raise_phase_return">Lower softly</string>
+
+    <string name="exercise_prone_t_raise_title">Prone T Mid-Trap Raise</string>
+    <string name="exercise_prone_t_raise_steady_cue">Squeeze shoulder blades gently together as straight arms lift straight out to the sides</string>
+    <string name="exercise_prone_t_raise_setup">Lie face down on the mat with arms resting wide at shoulder height and neck neutral.</string>
+    <string name="exercise_prone_t_raise_breathing">Exhale as arms lift softly upward. Inhale smoothly as you lower to the mat.</string>
+    <string name="exercise_prone_t_raise_phase_extend">Lift T</string>
+    <string name="exercise_prone_t_raise_phase_hold">Hold blades</string>
+    <string name="exercise_prone_t_raise_phase_return">Lower softly</string>
+
+    <string name="exercise_pnf_d2_flexion_title">Diagonal Band Sword Pull</string>
+    <string name="exercise_pnf_d2_flexion_steady_cue">Sweep your hand smoothly from your opposite hip up and outward like drawing a sword</string>
+    <string name="exercise_pnf_d2_flexion_setup">Stand tall holding a low-anchored band across your opposite hip with thumb pointing down.</string>
+    <string name="exercise_pnf_d2_flexion_breathing">Exhale as your arm sweeps up and open thumb-up. Inhale slowly returning across.</string>
+    <string name="exercise_pnf_d2_flexion_phase_extend">Draw open</string>
+    <string name="exercise_pnf_d2_flexion_phase_hold">Hold high</string>
+    <string name="exercise_pnf_d2_flexion_phase_return">Return slow</string>
 </resources>

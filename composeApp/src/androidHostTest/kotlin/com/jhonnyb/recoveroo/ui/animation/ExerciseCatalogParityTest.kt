@@ -109,6 +109,19 @@ class ExerciseCatalogParityTest {
             setOf("ex-deadlift-hip-hinge", "ex-single-leg-hip-hinge", "ex-b-stance-rdl"),
             entriesByFamily["fam-hip-hinge"]?.map { it.id }?.toSet(),
         )
+
+        // Full 200-exercise catalog coverage audit across all 8 BodyAreas and all 10 Equipment items
+        assertEquals(200, entries.size, "Expected complete 200-exercise catalog")
+        assertEquals(
+            validBodyAreas,
+            entries.map { it.bodyArea }.toSet(),
+            "Every BodyArea must have active catalog exercises",
+        )
+        assertEquals(
+            validEquipment,
+            entries.flatMap { it.requiredEquipment }.toSet(),
+            "Every ExerciseEquipment item must be covered by at least one catalog exercise",
+        )
     }
 
     private fun resolveExercisesJsonFile(): File {

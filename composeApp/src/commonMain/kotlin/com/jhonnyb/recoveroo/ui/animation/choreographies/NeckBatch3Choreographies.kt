@@ -1,0 +1,330 @@
+package com.jhonnyb.recoveroo.ui.animation.choreographies
+
+import com.jhonnyb.recoveroo.domain.model.BodyPose
+import com.jhonnyb.recoveroo.domain.model.ExerciseAnimationSpec
+import com.jhonnyb.recoveroo.domain.model.ExerciseBilateralMode
+import com.jhonnyb.recoveroo.domain.model.ExerciseBodyPart
+import com.jhonnyb.recoveroo.domain.model.ExerciseBreathTarget
+import com.jhonnyb.recoveroo.domain.model.ExerciseScaleGroup
+import com.jhonnyb.recoveroo.domain.model.FrontalBodyPart
+import com.jhonnyb.recoveroo.domain.model.JointPoint
+import com.jhonnyb.recoveroo.domain.model.StageAnchorJoint
+import com.jhonnyb.recoveroo.domain.model.StageEquipmentProp
+import com.jhonnyb.recoveroo.domain.model.StagePropAnchor
+import com.jhonnyb.recoveroo.domain.model.StageSurface
+import com.jhonnyb.recoveroo.ui.animation.ExerciseMediaKeys
+import com.jhonnyb.recoveroo.ui.animation.frontalStandingBasePose
+import com.jhonnyb.recoveroo.ui.animation.supineBasePose
+
+private val seatedNeckBasePose = BodyPose(
+    head = JointPoint(146f, 42f),
+    shoulder = JointPoint(138f, 68f),
+    spineControl = JointPoint(136f, 92f),
+    hip = JointPoint(138f, 116f),
+    nearElbow = JointPoint(142f, 94f),
+    nearWrist = JointPoint(164f, 111f),
+    farElbow = JointPoint(139f, 92f),
+    farWrist = JointPoint(160f, 109f),
+    nearKnee = JointPoint(178f, 117f),
+    nearAnkle = JointPoint(178f, 153f),
+    farKnee = JointPoint(173f, 116f),
+    farAnkle = JointPoint(173f, 151f),
+    nearFoot = JointPoint(188.5f, 155.5f),
+    farFoot = JointPoint(183.5f, 153.5f),
+)
+
+internal val neckBatch3Specs: List<ExerciseAnimationSpec> = listOf(
+    ExerciseAnimationSpec(
+        mediaKey = ExerciseMediaKeys.SUPINE_DNF_NOD,
+        scaleGroup = ExerciseScaleGroup.FLOOR,
+        bilateralMode = ExerciseBilateralMode.NONE,
+        stageSurface = StageSurface.FLOOR_MAT,
+        equipmentProps = listOf(
+            StageEquipmentProp.TowelOrStrap(
+                startAnchor = StagePropAnchor.FixedPoint(x = 236f, y = 152.5f),
+                foldedWidth = 18f,
+                foldedHeight = 5f,
+            ),
+        ),
+        breathTarget = ExerciseBreathTarget.NONE,
+        restPose = supineBasePose.copy(
+            head = JointPoint(236f, 144.5f),
+        ),
+        peakPose = supineBasePose.copy(
+            head = JointPoint(239.5f, 147.5f),
+        ),
+        activeBodyParts = setOf(ExerciseBodyPart.NECK),
+    ),
+    ExerciseAnimationSpec(
+        mediaKey = ExerciseMediaKeys.SUPINE_DNF_HEAD_LIFT,
+        scaleGroup = ExerciseScaleGroup.FLOOR,
+        bilateralMode = ExerciseBilateralMode.NONE,
+        stageSurface = StageSurface.FLOOR_MAT,
+        breathTarget = ExerciseBreathTarget.NONE,
+        restPose = supineBasePose,
+        peakPose = supineBasePose.copy(
+            head = JointPoint(233f, 137.5f),
+        ),
+        activeBodyParts = setOf(ExerciseBodyPart.NECK),
+    ),
+    ExerciseAnimationSpec(
+        mediaKey = ExerciseMediaKeys.BANDED_CHIN_TUCK,
+        scaleGroup = ExerciseScaleGroup.VERTICAL,
+        bilateralMode = ExerciseBilateralMode.NONE,
+        stageSurface = StageSurface.BENCH_SEATED,
+        equipmentProps = listOf(
+            StageEquipmentProp.ResistanceBand(
+                startAnchor = StagePropAnchor.Joint(StageAnchorJoint.HEAD),
+                endAnchor = StagePropAnchor.Joint(StageAnchorJoint.NEAR_WRIST),
+            ),
+        ),
+        breathTarget = ExerciseBreathTarget.NONE,
+        restPose = seatedNeckBasePose.copy(
+            head = JointPoint(155f, 44f),
+            nearElbow = JointPoint(162f, 72f),
+            nearWrist = JointPoint(184f, 48f),
+            farElbow = JointPoint(158f, 71f),
+            farWrist = JointPoint(180f, 47f),
+        ),
+        peakPose = seatedNeckBasePose.copy(
+            head = JointPoint(140f, 41f),
+            nearElbow = JointPoint(162f, 72f),
+            nearWrist = JointPoint(184f, 48f),
+            farElbow = JointPoint(158f, 71f),
+            farWrist = JointPoint(180f, 47f),
+        ),
+        activeBodyParts = setOf(ExerciseBodyPart.NECK),
+    ),
+    ExerciseAnimationSpec(
+        mediaKey = ExerciseMediaKeys.WALL_CHIN_TUCK_NOD,
+        scaleGroup = ExerciseScaleGroup.VERTICAL,
+        bilateralMode = ExerciseBilateralMode.NONE,
+        stageSurface = StageSurface.WALL_LEFT,
+        breathTarget = ExerciseBreathTarget.NONE,
+        restPose = BodyPose(
+            head = JointPoint(142f, 36f),
+            shoulder = JointPoint(128f, 56f),
+            spineControl = JointPoint(128f, 76f),
+            hip = JointPoint(128f, 96f),
+            nearElbow = JointPoint(132f, 78f),
+            nearWrist = JointPoint(136f, 100f),
+            farElbow = JointPoint(128f, 77f),
+            farWrist = JointPoint(132f, 99f),
+            nearKnee = JointPoint(132f, 124f),
+            nearAnkle = JointPoint(134f, 153.5f),
+            farKnee = JointPoint(137f, 123f),
+            farAnkle = JointPoint(139f, 152.5f),
+            nearFoot = JointPoint(144.5f, 155.5f),
+            farFoot = JointPoint(149.5f, 154.5f),
+        ),
+        peakPose = BodyPose(
+            head = JointPoint(129f, 34f),
+            shoulder = JointPoint(128f, 56f),
+            spineControl = JointPoint(128f, 76f),
+            hip = JointPoint(128f, 96f),
+            nearElbow = JointPoint(132f, 78f),
+            nearWrist = JointPoint(136f, 100f),
+            farElbow = JointPoint(128f, 77f),
+            farWrist = JointPoint(132f, 99f),
+            nearKnee = JointPoint(132f, 124f),
+            nearAnkle = JointPoint(134f, 153.5f),
+            farKnee = JointPoint(137f, 123f),
+            farAnkle = JointPoint(139f, 152.5f),
+            nearFoot = JointPoint(144.5f, 155.5f),
+            farFoot = JointPoint(149.5f, 154.5f),
+        ),
+        activeBodyParts = setOf(ExerciseBodyPart.NECK),
+    ),
+    ExerciseAnimationSpec(
+        mediaKey = ExerciseMediaKeys.CERVICAL_ISO_FLEXION,
+        scaleGroup = ExerciseScaleGroup.VERTICAL,
+        bilateralMode = ExerciseBilateralMode.NONE,
+        stageSurface = StageSurface.BENCH_SEATED,
+        breathTarget = ExerciseBreathTarget.NONE,
+        restPose = seatedNeckBasePose.copy(
+            nearElbow = JointPoint(164f, 72f),
+            nearWrist = JointPoint(158f, 43f),
+        ),
+        peakPose = seatedNeckBasePose.copy(
+            head = JointPoint(149f, 43f),
+            nearElbow = JointPoint(164f, 72f),
+            nearWrist = JointPoint(158f, 43f),
+        ),
+        activeBodyParts = setOf(ExerciseBodyPart.NECK, ExerciseBodyPart.NEAR_ARM),
+    ),
+    ExerciseAnimationSpec(
+        mediaKey = ExerciseMediaKeys.CERVICAL_ISO_EXTENSION,
+        scaleGroup = ExerciseScaleGroup.VERTICAL,
+        bilateralMode = ExerciseBilateralMode.NONE,
+        stageSurface = StageSurface.BENCH_SEATED,
+        breathTarget = ExerciseBreathTarget.NONE,
+        restPose = seatedNeckBasePose.copy(
+            nearElbow = JointPoint(148f, 54f),
+            nearWrist = JointPoint(132f, 42f),
+            farElbow = JointPoint(144f, 53f),
+            farWrist = JointPoint(130f, 41f),
+        ),
+        peakPose = seatedNeckBasePose.copy(
+            head = JointPoint(142.5f, 41.5f),
+            nearElbow = JointPoint(148f, 54f),
+            nearWrist = JointPoint(132f, 42f),
+            farElbow = JointPoint(144f, 53f),
+            farWrist = JointPoint(130f, 41f),
+        ),
+        activeBodyParts = setOf(ExerciseBodyPart.NECK),
+    ),
+    ExerciseAnimationSpec.frontal(
+        mediaKey = ExerciseMediaKeys.CERVICAL_ISO_SIDEBEND,
+        scaleGroup = ExerciseScaleGroup.VERTICAL,
+        bilateralMode = ExerciseBilateralMode.HORIZONTAL_MIRROR,
+        stageSurface = StageSurface.NONE,
+        breathTarget = ExerciseBreathTarget.NONE,
+        restPose = frontalStandingBasePose.copy(
+            rightElbow = JointPoint(194f, 58f),
+            rightWrist = JointPoint(172f, 32f),
+        ),
+        peakPose = frontalStandingBasePose.copy(
+            head = JointPoint(163f, 32.5f),
+            rightElbow = JointPoint(194f, 58f),
+            rightWrist = JointPoint(172f, 32f),
+        ),
+        activeBodyParts = setOf(FrontalBodyPart.HEAD_NECK),
+    ),
+    ExerciseAnimationSpec.frontal(
+        mediaKey = ExerciseMediaKeys.CERVICAL_ISO_ROTATION,
+        scaleGroup = ExerciseScaleGroup.VERTICAL,
+        bilateralMode = ExerciseBilateralMode.HORIZONTAL_MIRROR,
+        stageSurface = StageSurface.NONE,
+        breathTarget = ExerciseBreathTarget.NONE,
+        restPose = frontalStandingBasePose.copy(
+            rightElbow = JointPoint(192f, 62f),
+            rightWrist = JointPoint(170f, 35f),
+            headTurnOffset = 0f,
+        ),
+        peakPose = frontalStandingBasePose.copy(
+            rightElbow = JointPoint(192f, 62f),
+            rightWrist = JointPoint(170f, 35f),
+            headTurnOffset = 0.28f,
+        ),
+        activeBodyParts = setOf(FrontalBodyPart.HEAD_NECK),
+    ),
+    ExerciseAnimationSpec.frontal(
+        mediaKey = ExerciseMediaKeys.UPPER_TRAP_STRETCH,
+        scaleGroup = ExerciseScaleGroup.VERTICAL,
+        bilateralMode = ExerciseBilateralMode.HORIZONTAL_MIRROR,
+        stageSurface = StageSurface.NONE,
+        breathTarget = ExerciseBreathTarget.NONE,
+        restPose = frontalStandingBasePose.copy(
+            leftElbow = JointPoint(130f, 36f),
+            leftWrist = JointPoint(162f, 22f),
+            rightWrist = JointPoint(182f, 105f),
+        ),
+        peakPose = frontalStandingBasePose.copy(
+            head = JointPoint(148f, 36f),
+            leftElbow = JointPoint(128f, 40f),
+            leftWrist = JointPoint(150f, 26f),
+            rightWrist = JointPoint(182f, 106f),
+        ),
+        activeBodyParts = setOf(FrontalBodyPart.HEAD_NECK, FrontalBodyPart.RIGHT_ARM),
+    ),
+    ExerciseAnimationSpec.frontal(
+        mediaKey = ExerciseMediaKeys.LEVATOR_SCAPULAE_STRETCH,
+        scaleGroup = ExerciseScaleGroup.VERTICAL,
+        bilateralMode = ExerciseBilateralMode.HORIZONTAL_MIRROR,
+        stageSurface = StageSurface.NONE,
+        breathTarget = ExerciseBreathTarget.NONE,
+        restPose = frontalStandingBasePose.copy(
+            leftElbow = JointPoint(134f, 36f),
+            leftWrist = JointPoint(156f, 22f),
+            headTurnOffset = 0f,
+        ),
+        peakPose = frontalStandingBasePose.copy(
+            head = JointPoint(150f, 40f),
+            leftElbow = JointPoint(130f, 44f),
+            leftWrist = JointPoint(147f, 30f),
+            headTurnOffset = -0.68f,
+        ),
+        activeBodyParts = setOf(FrontalBodyPart.HEAD_NECK),
+    ),
+    ExerciseAnimationSpec.frontal(
+        mediaKey = ExerciseMediaKeys.SCALENE_STRETCH,
+        scaleGroup = ExerciseScaleGroup.VERTICAL,
+        bilateralMode = ExerciseBilateralMode.HORIZONTAL_MIRROR,
+        stageSurface = StageSurface.NONE,
+        breathTarget = ExerciseBreathTarget.NONE,
+        restPose = frontalStandingBasePose.copy(
+            rightElbow = JointPoint(188f, 78f),
+            rightWrist = JointPoint(170f, 56f),
+            headTurnOffset = 0f,
+        ),
+        peakPose = frontalStandingBasePose.copy(
+            head = JointPoint(149f, 34f),
+            rightElbow = JointPoint(188f, 78f),
+            rightWrist = JointPoint(170f, 56f),
+            headTurnOffset = 0.48f,
+        ),
+        activeBodyParts = setOf(FrontalBodyPart.HEAD_NECK),
+    ),
+    ExerciseAnimationSpec.frontal(
+        mediaKey = ExerciseMediaKeys.CERVICAL_ACTIVE_ROTATION,
+        scaleGroup = ExerciseScaleGroup.VERTICAL,
+        bilateralMode = ExerciseBilateralMode.HORIZONTAL_MIRROR,
+        stageSurface = StageSurface.NONE,
+        breathTarget = ExerciseBreathTarget.NONE,
+        restPose = frontalStandingBasePose.copy(headTurnOffset = 0f),
+        peakPose = frontalStandingBasePose.copy(headTurnOffset = 0.90f),
+        activeBodyParts = setOf(FrontalBodyPart.HEAD_NECK),
+    ),
+    ExerciseAnimationSpec.frontal(
+        mediaKey = ExerciseMediaKeys.CERVICAL_SIDE_GLIDE,
+        scaleGroup = ExerciseScaleGroup.VERTICAL,
+        bilateralMode = ExerciseBilateralMode.HORIZONTAL_MIRROR,
+        stageSurface = StageSurface.NONE,
+        breathTarget = ExerciseBreathTarget.NONE,
+        restPose = frontalStandingBasePose,
+        peakPose = frontalStandingBasePose.copy(
+            head = JointPoint(168f, 32f),
+        ),
+        activeBodyParts = setOf(FrontalBodyPart.HEAD_NECK),
+    ),
+    ExerciseAnimationSpec(
+        mediaKey = ExerciseMediaKeys.QUADRUPED_CERVICAL_RETRACT,
+        scaleGroup = ExerciseScaleGroup.FLOOR,
+        bilateralMode = ExerciseBilateralMode.NONE,
+        stageSurface = StageSurface.FLOOR_MAT,
+        breathTarget = ExerciseBreathTarget.NONE,
+        restPose = BodyPose(
+            head = JointPoint(208f, 104f),
+            shoulder = JointPoint(184f, 96f),
+            spineControl = JointPoint(148f, 96f),
+            hip = JointPoint(112f, 96f),
+            nearElbow = JointPoint(184f, 124f),
+            nearWrist = JointPoint(184f, 152f),
+            farElbow = JointPoint(179f, 123f),
+            farWrist = JointPoint(179f, 151f),
+            nearKnee = JointPoint(112f, 149f),
+            nearAnkle = JointPoint(76f, 149f),
+            farKnee = JointPoint(117f, 148f),
+            farAnkle = JointPoint(81f, 148f),
+            nearFoot = JointPoint(66f, 152f),
+            farFoot = JointPoint(71f, 151f),
+        ),
+        peakPose = BodyPose(
+            head = JointPoint(210f, 92f),
+            shoulder = JointPoint(184f, 96f),
+            spineControl = JointPoint(148f, 96f),
+            hip = JointPoint(112f, 96f),
+            nearElbow = JointPoint(184f, 124f),
+            nearWrist = JointPoint(184f, 152f),
+            farElbow = JointPoint(179f, 123f),
+            farWrist = JointPoint(179f, 151f),
+            nearKnee = JointPoint(112f, 149f),
+            nearAnkle = JointPoint(76f, 149f),
+            farKnee = JointPoint(117f, 148f),
+            farAnkle = JointPoint(81f, 148f),
+            nearFoot = JointPoint(66f, 152f),
+            farFoot = JointPoint(71f, 151f),
+        ),
+        activeBodyParts = setOf(ExerciseBodyPart.NECK, ExerciseBodyPart.SPINE),
+    ),
+)

@@ -15,4 +15,260 @@
     <string name="exercise_thoracic_open_book_phase_extend">Abre amplio</string>
     <string name="exercise_thoracic_open_book_phase_hold">Sostén abierto</string>
     <string name="exercise_thoracic_open_book_phase_return">Cierra lento</string>
+
+    <string name="exercise_thread_the_needle_title">Enhebrar la Aguja</string>
+    <string name="exercise_thread_the_needle_steady_cue">Desliza un brazo suave bajo el pecho dejando rotar tu espalda alta</string>
+    <string name="exercise_thread_the_needle_setup">Colócate en manos y rodillas con muñecas bajo hombros y caderas firmes.</string>
+    <string name="exercise_thread_the_needle_breathing">Exhala suavemente al pasar el brazo por debajo. Inhala al volver arriba.</string>
+    <string name="exercise_thread_the_needle_phase_extend">Pasa debajo</string>
+    <string name="exercise_thread_the_needle_phase_hold">Suaviza hombro</string>
+    <string name="exercise_thread_the_needle_phase_return">Vuelve alto</string>
+
+    <string name="exercise_quadruped_t_rot_title">Rotación Torácica en Cuatro Apoyos</string>
+    <string name="exercise_quadruped_t_rot_steady_cue">Mantén tus caderas niveladas al abrir el codo suavemente hacia el techo</string>
+    <string name="exercise_quadruped_t_rot_setup">En manos y rodillas, apoya una mano suavemente detrás de tu cabeza.</string>
+    <string name="exercise_quadruped_t_rot_breathing">Inhala al abrir el pecho rotando arriba. Exhala suave al bajar el codo.</string>
+    <string name="exercise_quadruped_t_rot_phase_extend">Abre rotando</string>
+    <string name="exercise_quadruped_t_rot_phase_hold">Pausa abierto</string>
+    <string name="exercise_quadruped_t_rot_phase_return">Cierra suave</string>
+
+    <string name="exercise_seated_dowel_t_rot_title">Giro de Espalda Alta con Palo</string>
+    <string name="exercise_seated_dowel_t_rot_steady_cue">Mantén tus caderas quietas mientras el pecho y el palo giran suavemente</string>
+    <string name="exercise_seated_dowel_t_rot_setup">Siéntate o ponte erguido apoyando un palo ligero sobre tus hombros.</string>
+    <string name="exercise_seated_dowel_t_rot_breathing">Exhala al girar suavemente la espalda alta. Inhala regresando al centro.</string>
+    <string name="exercise_seated_dowel_t_rot_phase_extend">Gira suave</string>
+    <string name="exercise_seated_dowel_t_rot_phase_hold">Sostén rango</string>
+    <string name="exercise_seated_dowel_t_rot_phase_return">Vuelve centro</string>
+
+    <string name="exercise_foam_roller_t_ext_title">Extensión Torácica sobre Rodillo</string>
+    <string name="exercise_foam_roller_t_ext_steady_cue">Sostén tu cabeza y abre suavemente la espalda media sobre el rodillo</string>
+    <string name="exercise_foam_roller_t_ext_setup">Acuéstate boca arriba con rodillas flexionadas y un rodillo bajo la espalda media.</string>
+    <string name="exercise_foam_roller_t_ext_breathing">Exhala al abrir el pecho hacia atrás. Inhala al recoger suavemente adelante.</string>
+    <string name="exercise_foam_roller_t_ext_phase_extend">Abre atrás</string>
+    <string name="exercise_foam_roller_t_ext_phase_hold">Arco suave</string>
+    <string name="exercise_foam_roller_t_ext_phase_return">Vuelve neutro</string>
+
+    <string name="exercise_chair_t_ext_title">Extensión Torácica en Silla</string>
+    <string name="exercise_chair_t_ext_steady_cue">Sostén suavemente tu cabeza y abre el pecho sobre el respaldo de la silla</string>
+    <string name="exercise_chair_t_ext_setup">Siéntate erguido en una silla firme con manos descansando detrás de tu cabeza.</string>
+    <string name="exercise_chair_t_ext_breathing">Inhala al inclinarte suavemente atrás desde la espalda media. Exhala al volver.</string>
+    <string name="exercise_chair_t_ext_phase_extend">Abre pecho</string>
+    <string name="exercise_chair_t_ext_phase_hold">Sostén</string>
+    <string name="exercise_chair_t_ext_phase_return">Vuelve erguido</string>
+
+    <string name="exercise_bench_t_ext_prayer_title">Extensión en Oración sobre Banco</string>
+    <string name="exercise_bench_t_ext_prayer_steady_cue">Deja bajar el pecho con suavidad manteniendo los codos apoyados en el banco</string>
+    <string name="exercise_bench_t_ext_prayer_setup">Arrodíllate frente a un banco firme apoyando ambos codos en el borde con un palo.</string>
+    <string name="exercise_bench_t_ext_prayer_breathing">Respira lento y profundo hacia la espalda alta manteniendo la zona lumbar neutra.</string>
+    <string name="exercise_bench_t_ext_prayer_phase_extend">Baja pecho</string>
+    <string name="exercise_bench_t_ext_prayer_phase_hold">Sostén y respira</string>
+    <string name="exercise_bench_t_ext_prayer_phase_return">Sube suave</string>
+
+    <string name="exercise_prone_t_ext_lift_title">Elevación Torácica Boca Abajo</string>
+    <string name="exercise_prone_t_ext_lift_steady_cue">Mantén el cuello largo al despegar suavemente el pecho sin apretar la espalda baja</string>
+    <string name="exercise_prone_t_ext_lift_setup">Acuéstate boca abajo en el tapete con manos descansando suaves junto a las sienes.</string>
+    <string name="exercise_prone_t_ext_lift_breathing">Exhala suave al elevar el pecho del suelo. Inhala al bajar lentamente.</string>
+    <string name="exercise_prone_t_ext_lift_phase_extend">Eleva pecho</string>
+    <string name="exercise_prone_t_ext_lift_phase_hold">Sostén alto</string>
+    <string name="exercise_prone_t_ext_lift_phase_return">Baja suave</string>
+
+    <string name="exercise_wall_angels_title">Ángeles en Pared</string>
+    <string name="exercise_wall_angels_steady_cue">Desliza codos y muñecas arriba manteniendo costillas tranquilas y hombros bajos</string>
+    <string name="exercise_wall_angels_setup">Ponte de pie con la espalda contra la pared y brazos doblados a la altura de hombros.</string>
+    <string name="exercise_wall_angels_breathing">Exhala al deslizar brazos arriba. Inhala suave al bajar codos de regreso.</string>
+    <string name="exercise_wall_angels_phase_extend">Desliza arriba</string>
+    <string name="exercise_wall_angels_phase_hold">Pausa arriba</string>
+    <string name="exercise_wall_angels_phase_return">Baja suave</string>
+
+    <string name="exercise_roller_snow_angels_title">Ángeles sobre Rodillo</string>
+    <string name="exercise_roller_snow_angels_steady_cue">Abre los brazos en arco amplio manteniendo hombros relajados y costillas firmes</string>
+    <string name="exercise_roller_snow_angels_setup">Acuéstate a lo largo sobre un rodillo apoyando cómodamente cabeza y columna.</string>
+    <string name="exercise_roller_snow_angels_breathing">Inhala al llevar los brazos en arco arriba. Exhala al regresarlos a los lados.</string>
+    <string name="exercise_roller_snow_angels_phase_extend">Abre amplio</string>
+    <string name="exercise_roller_snow_angels_phase_hold">Abre pecho</string>
+    <string name="exercise_roller_snow_angels_phase_return">Vuelve lados</string>
+
+    <string name="exercise_supine_cane_flexion_title">Elevación de Hombro con Palo</string>
+    <string name="exercise_supine_cane_flexion_steady_cue">Usa el brazo cómodo para guiar el palo suavemente arriba sin dolor</string>
+    <string name="exercise_supine_cane_flexion_setup">Acuéstate boca arriba con rodillas flexionadas sosteniendo un palo sobre los muslos.</string>
+    <string name="exercise_supine_cane_flexion_breathing">Inhala al llevar el palo arriba sobre la cabeza. Exhala suave al bajar.</string>
+    <string name="exercise_supine_cane_flexion_phase_extend">Sube palo</string>
+    <string name="exercise_supine_cane_flexion_phase_hold">Sostén suave</string>
+    <string name="exercise_supine_cane_flexion_phase_return">Baja lento</string>
+
+    <string name="exercise_standing_cane_abduction_title">Apertura Lateral con Palo</string>
+    <string name="exercise_standing_cane_abduction_steady_cue">Deja que la mano guía eleve suavemente el brazo hacia un lado sin encoger el hombro</string>
+    <string name="exercise_standing_cane_abduction_setup">Ponte erguido sosteniendo un palo horizontal frente a tus caderas.</string>
+    <string name="exercise_standing_cane_abduction_breathing">Exhala al elevar suavemente el brazo hacia un lado. Inhala al bajarlo.</string>
+    <string name="exercise_standing_cane_abduction_phase_extend">Guía afuera</string>
+    <string name="exercise_standing_cane_abduction_phase_hold">Sostén suave</string>
+    <string name="exercise_standing_cane_abduction_phase_return">Baja suave</string>
+
+    <string name="exercise_table_slides_title">Deslizamientos en Mesa o Banco</string>
+    <string name="exercise_table_slides_steady_cue">Desliza las manos adelante sobre la toalla mientras tu torso se inclina suave</string>
+    <string name="exercise_table_slides_setup">Siéntate erguido frente a una mesa o banco con las manos sobre una toalla doblada.</string>
+    <string name="exercise_table_slides_breathing">Exhala al deslizar adelante en un estiramiento suave. Inhala al regresar alto.</string>
+    <string name="exercise_table_slides_phase_extend">Desliza frente</string>
+    <string name="exercise_table_slides_phase_hold">Sostén suave</string>
+    <string name="exercise_table_slides_phase_return">Regresa atrás</string>
+
+    <string name="exercise_wall_finger_walks_title">Caminata de Dedos en Pared</string>
+    <string name="exercise_wall_finger_walks_steady_cue">Camina suavemente con los dedos hacia arriba sin subir el hombro hacia tu oreja</string>
+    <string name="exercise_wall_finger_walks_setup">Ponte frente a una pared a distancia cómoda apoyando las yemas a la altura del pecho.</string>
+    <string name="exercise_wall_finger_walks_breathing">Respira con calma al subir hasta una altura cómoda y baja igual de lento.</string>
+    <string name="exercise_wall_finger_walks_phase_extend">Sube dedos</string>
+    <string name="exercise_wall_finger_walks_phase_hold">Pausa arriba</string>
+    <string name="exercise_wall_finger_walks_phase_return">Baja dedos</string>
+
+    <string name="exercise_doorway_pec_stretch_title">Estiramiento de Pecho en Pared</string>
+    <string name="exercise_doorway_pec_stretch_steady_cue">Abre los codos cómodamente sintiendo un estiramiento suave en la parte frontal</string>
+    <string name="exercise_doorway_pec_stretch_setup">Ponte de pie en un marco o pared con antebrazos elevados a la altura de hombros.</string>
+    <string name="exercise_doorway_pec_stretch_breathing">Respira despacio manteniendo tus costillas tranquilas y el cuello relajado.</string>
+    <string name="exercise_doorway_pec_stretch_phase_extend">Abre pecho</string>
+    <string name="exercise_doorway_pec_stretch_phase_hold">Sostén</string>
+    <string name="exercise_doorway_pec_stretch_phase_return">Vuelve centro</string>
+
+    <string name="exercise_cross_body_shoulder_stretch_title">Estiramiento Cruzado de Hombro</string>
+    <string name="exercise_cross_body_shoulder_stretch_steady_cue">Mantén el hombro bajo y suelto mientras la otra mano acerca tu brazo suave</string>
+    <string name="exercise_cross_body_shoulder_stretch_setup">Ponte erguido cruzando un brazo frente al pecho sostenido arriba del codo.</string>
+    <string name="exercise_cross_body_shoulder_stretch_breathing">Respira con calma sintiendo un estiramiento leve detrás del hombro.</string>
+    <string name="exercise_cross_body_shoulder_stretch_phase_extend">Acerca suave</string>
+    <string name="exercise_cross_body_shoulder_stretch_phase_hold">Sostén suave</string>
+    <string name="exercise_cross_body_shoulder_stretch_phase_return">Suelta lento</string>
+
+    <string name="exercise_towel_ir_behind_back_title">Estiramiento de Hombro con Toalla</string>
+    <string name="exercise_towel_ir_behind_back_steady_cue">Usa la mano superior para elevar suavemente la toalla guiando la mano inferior</string>
+    <string name="exercise_towel_ir_behind_back_setup">Ponte de pie sujetando una toalla vertical tras la espalda con una mano arriba y otra abajo.</string>
+    <string name="exercise_towel_ir_behind_back_breathing">Exhala al elevar suave en un estiramiento cómodo. Respira parejo en la pausa.</string>
+    <string name="exercise_towel_ir_behind_back_phase_extend">Eleva suave</string>
+    <string name="exercise_towel_ir_behind_back_phase_hold">Sostén</string>
+    <string name="exercise_towel_ir_behind_back_phase_return">Baja lento</string>
+
+    <string name="exercise_scapular_setting_title">Activación de Omóplatos</string>
+    <string name="exercise_scapular_setting_steady_cue">Desliza los omóplatos suavemente atrás y abajo sin encoger el cuello</string>
+    <string name="exercise_scapular_setting_setup">Siéntate o ponte erguido con los brazos descansando a los lados y costillas calmas.</string>
+    <string name="exercise_scapular_setting_breathing">Exhala suave al acomodar tus omóplatos atrás y abajo. Inhala al soltar.</string>
+    <string name="exercise_scapular_setting_phase_extend">Acomoda atrás</string>
+    <string name="exercise_scapular_setting_phase_hold">Sostén firme</string>
+    <string name="exercise_scapular_setting_phase_return">Relaja suave</string>
+
+    <string name="exercise_supine_serratus_punch_title">Empuje de Serrato Boca Arriba</string>
+    <string name="exercise_supine_serratus_punch_steady_cue">Mantén el codo recto al alcanzar suavemente hacia el techo despegando el omóplato</string>
+    <string name="exercise_supine_serratus_punch_setup">Acuéstate boca arriba con rodillas flexionadas sosteniendo un peso ligero arriba.</string>
+    <string name="exercise_supine_serratus_punch_breathing">Exhala al empujar suavemente hacia el techo. Inhala lento al volver al suelo.</string>
+    <string name="exercise_supine_serratus_punch_phase_extend">Empuja arriba</string>
+    <string name="exercise_supine_serratus_punch_phase_hold">Sostén arriba</string>
+    <string name="exercise_supine_serratus_punch_phase_return">Asienta atrás</string>
+
+    <string name="exercise_wall_push_up_plus_title">Empuje Escapular en Pared</string>
+    <string name="exercise_wall_push_up_plus_steady_cue">Mantén los codos rectos empujando la pared para separar tus omóplatos</string>
+    <string name="exercise_wall_push_up_plus_setup">Ponte frente a una pared con palmas planas a la altura de hombros y cuerpo recto.</string>
+    <string name="exercise_wall_push_up_plus_breathing">Exhala al empujar suave lejos de la pared. Inhala al regresar el pecho.</string>
+    <string name="exercise_wall_push_up_plus_phase_extend">Empuja lejos</string>
+    <string name="exercise_wall_push_up_plus_phase_hold">Sostén amplio</string>
+    <string name="exercise_wall_push_up_plus_phase_return">Regresa suave</string>
+
+    <string name="exercise_floor_push_up_plus_title">Empuje Escapular en Suelo</string>
+    <string name="exercise_floor_push_up_plus_steady_cue">Empuja firme con brazos rectos elevando suavemente la espalda entre omóplatos</string>
+    <string name="exercise_floor_push_up_plus_setup">Colócate en manos y rodillas con muñecas justo bajo hombros y cuello neutro.</string>
+    <string name="exercise_floor_push_up_plus_breathing">Exhala al empujar el suelo lejos. Inhala suavemente al juntar los omóplatos.</string>
+    <string name="exercise_floor_push_up_plus_phase_extend">Empuja suelo</string>
+    <string name="exercise_floor_push_up_plus_phase_hold">Sostén alto</string>
+    <string name="exercise_floor_push_up_plus_phase_return">Asienta suave</string>
+
+    <string name="exercise_banded_er_0deg_title">Rotación Externa de Hombro con Banda</string>
+    <string name="exercise_banded_er_0deg_steady_cue">Mantén el codo pegado suavemente a la toalla al girar el antebrazo hacia afuera</string>
+    <string name="exercise_banded_er_0deg_setup">Ponte erguido sujetando una banda anclada con una toalla doblada bajo el codo.</string>
+    <string name="exercise_banded_er_0deg_breathing">Exhala al rotar la mano afuera contra la tensión. Inhala lento al volver.</string>
+    <string name="exercise_banded_er_0deg_phase_extend">Rota afuera</string>
+    <string name="exercise_banded_er_0deg_phase_hold">Sostén firme</string>
+    <string name="exercise_banded_er_0deg_phase_return">Vuelve lento</string>
+
+    <string name="exercise_banded_ir_0deg_title">Rotación Interna de Hombro con Banda</string>
+    <string name="exercise_banded_ir_0deg_steady_cue">Mantén el codo cerca de tu costado al llevar el antebrazo frente a tu cintura</string>
+    <string name="exercise_banded_ir_0deg_setup">Ponte de lado a una banda anclada sujetándola con el codo flexionado a un lado.</string>
+    <string name="exercise_banded_ir_0deg_breathing">Exhala al girar suavemente el antebrazo hacia adentro. Inhala lento al abrir.</string>
+    <string name="exercise_banded_ir_0deg_phase_extend">Rota adentro</string>
+    <string name="exercise_banded_ir_0deg_phase_hold">Sostén firme</string>
+    <string name="exercise_banded_ir_0deg_phase_return">Vuelve lento</string>
+
+    <string name="exercise_side_lying_db_er_title">Rotación Externa de Lado con Peso</string>
+    <string name="exercise_side_lying_db_er_steady_cue">Mantén el codo superior apoyado en tu costado al elevar el antebrazo arriba</string>
+    <string name="exercise_side_lying_db_er_setup">Acuéstate de lado con rodillas flexionadas sosteniendo un peso ligero en tu cintura.</string>
+    <string name="exercise_side_lying_db_er_breathing">Exhala al girar suavemente el brazo hacia arriba. Inhala lento al bajar.</string>
+    <string name="exercise_side_lying_db_er_phase_extend">Rota arriba</string>
+    <string name="exercise_side_lying_db_er_phase_hold">Sostén arriba</string>
+    <string name="exercise_side_lying_db_er_phase_return">Baja lento</string>
+
+    <string name="exercise_overhead_90_90_er_band_title">Rotación Externa Alta con Banda</string>
+    <string name="exercise_overhead_90_90_er_band_steady_cue">Mantén el brazo nivelado a la altura del hombro al girar el antebrazo vertical</string>
+    <string name="exercise_overhead_90_90_er_band_setup">Ponte erguido sujetando una banda ligera con el codo elevado a la altura del hombro.</string>
+    <string name="exercise_overhead_90_90_er_band_breathing">Exhala al rotar el antebrazo hacia arriba. Inhala lento regresando al frente.</string>
+    <string name="exercise_overhead_90_90_er_band_phase_extend">Rota vertical</string>
+    <string name="exercise_overhead_90_90_er_band_phase_hold">Sostén arriba</string>
+    <string name="exercise_overhead_90_90_er_band_phase_return">Baja lento</string>
+
+    <string name="exercise_band_pull_aparts_title">Aperturas de Banda al Pecho</string>
+    <string name="exercise_band_pull_aparts_steady_cue">Mantén hombros bajos y codos suaves al abrir la banda frente al pecho</string>
+    <string name="exercise_band_pull_aparts_setup">Ponte de pie sosteniendo una banda ligera al frente a la altura de tus hombros.</string>
+    <string name="exercise_band_pull_aparts_breathing">Exhala al juntar los omóplatos abriendo amplio. Inhala lento al volver.</string>
+    <string name="exercise_band_pull_aparts_phase_extend">Abre banda</string>
+    <string name="exercise_band_pull_aparts_phase_hold">Junta atrás</string>
+    <string name="exercise_band_pull_aparts_phase_return">Vuelve lento</string>
+
+    <string name="exercise_banded_row_title">Remo de Pie con Banda</string>
+    <string name="exercise_banded_row_steady_cue">Inicia el jalón con tus omóplatos llevando los codos suavemente junto a tus costillas</string>
+    <string name="exercise_banded_row_setup">Ponte frente a una banda anclada sujetando ambos extremos con brazos extendidos.</string>
+    <string name="exercise_banded_row_breathing">Exhala al jalar los codos atrás con control. Inhala lento al estirar adelante.</string>
+    <string name="exercise_banded_row_phase_extend">Jala atrás</string>
+    <string name="exercise_banded_row_phase_hold">Sostén firme</string>
+    <string name="exercise_banded_row_phase_return">Estira lento</string>
+
+    <string name="exercise_banded_face_pull_title">Jalón Alto a la Cara con Banda</string>
+    <string name="exercise_banded_face_pull_steady_cue">Jala suavemente hacia tus orejas terminando con las manos detrás de los codos</string>
+    <string name="exercise_banded_face_pull_setup">Ponte frente a una banda anclada a la altura del pecho con hombros sueltos.</string>
+    <string name="exercise_banded_face_pull_breathing">Exhala al jalar alto y abierto. Inhala lento controlando el regreso adelante.</string>
+    <string name="exercise_banded_face_pull_phase_extend">Jala alto</string>
+    <string name="exercise_banded_face_pull_phase_hold">Sostén abierto</string>
+    <string name="exercise_banded_face_pull_phase_return">Vuelve lento</string>
+
+    <string name="exercise_banded_shoulder_ext_title">Jalón con Brazos Rectos</string>
+    <string name="exercise_banded_shoulder_ext_steady_cue">Mantén brazos rectos y costillas calmas llevando las manos junto a tus caderas</string>
+    <string name="exercise_banded_shoulder_ext_setup">Ponte erguido frente a una banda anclada con brazos extendidos cómodamente al frente.</string>
+    <string name="exercise_banded_shoulder_ext_breathing">Exhala al llevar las manos abajo hacia tus lados. Inhala lento al subir.</string>
+    <string name="exercise_banded_shoulder_ext_phase_extend">Jala abajo</string>
+    <string name="exercise_banded_shoulder_ext_phase_hold">Sostén lados</string>
+    <string name="exercise_banded_shoulder_ext_phase_return">Vuelve lento</string>
+
+    <string name="exercise_scaption_full_can_title">Elevación en Plano Escapular</string>
+    <string name="exercise_scaption_full_can_steady_cue">Mantén pulgares arriba elevando los brazos en diagonal suave a la altura del hombro</string>
+    <string name="exercise_scaption_full_can_setup">Ponte erguido sosteniendo mancuernas ligeras a los lados con hombros relajados.</string>
+    <string name="exercise_scaption_full_can_breathing">Exhala al subir los brazos a nivel de hombros. Inhala lento al bajarlos.</string>
+    <string name="exercise_scaption_full_can_phase_extend">Sube suave</string>
+    <string name="exercise_scaption_full_can_phase_hold">Sostén nivel</string>
+    <string name="exercise_scaption_full_can_phase_return">Baja lento</string>
+
+    <string name="exercise_prone_y_raise_title">Elevación en Y Boca Abajo</string>
+    <string name="exercise_prone_y_raise_steady_cue">Mantén hombros lejos de orejas al elevar suavemente los brazos arriba en Y</string>
+    <string name="exercise_prone_y_raise_setup">Acuéstate boca abajo en el tapete con brazos extendidos en diagonal y pulgares arriba.</string>
+    <string name="exercise_prone_y_raise_breathing">Exhala al despegar suavemente los brazos del suelo. Inhala al bajar.</string>
+    <string name="exercise_prone_y_raise_phase_extend">Sube en Y</string>
+    <string name="exercise_prone_y_raise_phase_hold">Sostén firme</string>
+    <string name="exercise_prone_y_raise_phase_return">Baja suave</string>
+
+    <string name="exercise_prone_t_raise_title">Elevación en T Boca Abajo</string>
+    <string name="exercise_prone_t_raise_steady_cue">Junta suavemente los omóplatos al elevar los brazos rectos hacia los costados</string>
+    <string name="exercise_prone_t_raise_setup">Acuéstate boca abajo con brazos abiertos en T a la altura de hombros y cuello neutro.</string>
+    <string name="exercise_prone_t_raise_breathing">Exhala al elevar los brazos suavemente. Inhala lento al regresar al tapete.</string>
+    <string name="exercise_prone_t_raise_phase_extend">Sube en T</string>
+    <string name="exercise_prone_t_raise_phase_hold">Sostén atrás</string>
+    <string name="exercise_prone_t_raise_phase_return">Baja suave</string>
+
+    <string name="exercise_pnf_d2_flexion_title">Diagonal de Hombro con Banda</string>
+    <string name="exercise_pnf_d2_flexion_steady_cue">Lleva tu mano desde la cadera contraria arriba y afuera abriendo el hombro</string>
+    <string name="exercise_pnf_d2_flexion_setup">Ponte erguido sujetando una banda anclada abajo frente a tu cadera contraria.</string>
+    <string name="exercise_pnf_d2_flexion_breathing">Exhala al abrir en diagonal con pulgar arriba. Inhala lento regresando.</string>
+    <string name="exercise_pnf_d2_flexion_phase_extend">Abre diagonal</string>
+    <string name="exercise_pnf_d2_flexion_phase_hold">Sostén alto</string>
+    <string name="exercise_pnf_d2_flexion_phase_return">Vuelve lento</string>
 </resources>

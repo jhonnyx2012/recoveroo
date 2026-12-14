@@ -9,11 +9,15 @@ import com.jhonnyb.recoveroo.ui.animation.choreographies.ankleMobilityBatch2Spec
 import com.jhonnyb.recoveroo.ui.animation.choreographies.balanceGaitBatch2Specs
 import com.jhonnyb.recoveroo.ui.animation.choreographies.calvesStrengthBatch2Specs
 import com.jhonnyb.recoveroo.ui.animation.choreographies.coreBatch1Specs
+import com.jhonnyb.recoveroo.ui.animation.choreographies.elbowWristBatch3Specs
 import com.jhonnyb.recoveroo.ui.animation.choreographies.hipsGlutesMobilityBatch1Specs
 import com.jhonnyb.recoveroo.ui.animation.choreographies.hipsGlutesStrengthBatch1Specs
 import com.jhonnyb.recoveroo.ui.animation.choreographies.kneesRehabBatch2Specs
 import com.jhonnyb.recoveroo.ui.animation.choreographies.kneesStrengthBatch2Specs
 import com.jhonnyb.recoveroo.ui.animation.choreographies.lowerBackBatch1Specs
+import com.jhonnyb.recoveroo.ui.animation.choreographies.neckBatch3Specs
+import com.jhonnyb.recoveroo.ui.animation.choreographies.shoulderStrengthBatch3Specs
+import com.jhonnyb.recoveroo.ui.animation.choreographies.thoracicShoulderMobilityBatch3Specs
 
 object ExerciseMediaKeys {
     const val CAT_COW: String = "cat_cow"
@@ -172,6 +176,68 @@ object ExerciseMediaKeys {
     const val HIGH_KNEE_MARCH: String = "high_knee_march"
     const val SOFT_LANDING_STICK: String = "soft_landing_stick"
     const val LATERAL_HOP_STICK: String = "lateral_hop_stick"
+
+    // Batch 3 — Neck (+14)
+    const val SUPINE_DNF_NOD: String = "supine_dnf_nod"
+    const val SUPINE_DNF_HEAD_LIFT: String = "supine_dnf_head_lift"
+    const val BANDED_CHIN_TUCK: String = "banded_chin_tuck"
+    const val WALL_CHIN_TUCK_NOD: String = "wall_chin_tuck_nod"
+    const val CERVICAL_ISO_FLEXION: String = "cervical_iso_flexion"
+    const val CERVICAL_ISO_EXTENSION: String = "cervical_iso_extension"
+    const val CERVICAL_ISO_SIDEBEND: String = "cervical_iso_sidebend"
+    const val CERVICAL_ISO_ROTATION: String = "cervical_iso_rotation"
+    const val UPPER_TRAP_STRETCH: String = "upper_trap_stretch"
+    const val LEVATOR_SCAPULAE_STRETCH: String = "levator_scapulae_stretch"
+    const val SCALENE_STRETCH: String = "scalene_stretch"
+    const val CERVICAL_ACTIVE_ROTATION: String = "cervical_active_rotation"
+    const val CERVICAL_SIDE_GLIDE: String = "cervical_side_glide"
+    const val QUADRUPED_CERVICAL_RETRACT: String = "quadruped_cervical_retract"
+
+    // Batch 3 — Upper Back & Shoulders (+32)
+    const val THREAD_THE_NEEDLE: String = "thread_the_needle"
+    const val QUADRUPED_T_ROT: String = "quadruped_t_rot"
+    const val SEATED_DOWEL_T_ROT: String = "seated_dowel_t_rot"
+    const val FOAM_ROLLER_T_EXT: String = "foam_roller_t_ext"
+    const val CHAIR_T_EXT: String = "chair_t_ext"
+    const val BENCH_T_EXT_PRAYER: String = "bench_t_ext_prayer"
+    const val PRONE_T_EXT_LIFT: String = "prone_t_ext_lift"
+    const val WALL_ANGELS: String = "wall_angels"
+    const val ROLLER_SNOW_ANGELS: String = "roller_snow_angels"
+    const val SUPINE_CANE_FLEXION: String = "supine_cane_flexion"
+    const val STANDING_CANE_ABDUCTION: String = "standing_cane_abduction"
+    const val TABLE_SLIDES: String = "table_slides"
+    const val WALL_FINGER_WALKS: String = "wall_finger_walks"
+    const val DOORWAY_PEC_STRETCH: String = "doorway_pec_stretch"
+    const val CROSS_BODY_SHOULDER_STRETCH: String = "cross_body_shoulder_stretch"
+    const val TOWEL_IR_BEHIND_BACK: String = "towel_ir_behind_back"
+    const val SCAPULAR_SETTING: String = "scapular_setting"
+    const val SUPINE_SERRATUS_PUNCH: String = "supine_serratus_punch"
+    const val WALL_PUSH_UP_PLUS: String = "wall_push_up_plus"
+    const val FLOOR_PUSH_UP_PLUS: String = "floor_push_up_plus"
+    const val BANDED_ER_0DEG: String = "banded_er_0deg"
+    const val BANDED_IR_0DEG: String = "banded_ir_0deg"
+    const val SIDE_LYING_DB_ER: String = "side_lying_db_er"
+    const val OVERHEAD_90_90_ER_BAND: String = "overhead_90_90_er_band"
+    const val BAND_PULL_APARTS: String = "band_pull_aparts"
+    const val BANDED_ROW: String = "banded_row"
+    const val BANDED_FACE_PULL: String = "banded_face_pull"
+    const val BANDED_SHOULDER_EXT: String = "banded_shoulder_ext"
+    const val SCAPTION_FULL_CAN: String = "scaption_full_can"
+    const val PRONE_Y_RAISE: String = "prone_y_raise"
+    const val PRONE_T_RAISE: String = "prone_t_raise"
+    const val PNF_D2_FLEXION: String = "pnf_d2_flexion"
+
+    // Batch 3 — Full-Body Elbow, Wrist & Hand (+10)
+    const val ELBOW_FLEX_EXT_ROM: String = "elbow_flex_ext_rom"
+    const val ECC_BICEPS_CURL: String = "ecc_biceps_curl"
+    const val BANDED_TRICEPS_EXT: String = "banded_triceps_ext"
+    const val ELBOW_EXT_GRAVITY_STRETCH: String = "elbow_ext_gravity_stretch"
+    const val WRIST_EXTENSOR_STRETCH: String = "wrist_extensor_stretch"
+    const val WRIST_FLEXOR_STRETCH: String = "wrist_flexor_stretch"
+    const val WRIST_PRAYER_STRETCH: String = "wrist_prayer_stretch"
+    const val QUADRUPED_WRIST_ROCKS: String = "quadruped_wrist_rocks"
+    const val ECC_WRIST_EXT_DB: String = "ecc_wrist_ext_db"
+    const val FOREARM_BAND_TWIST: String = "forearm_band_twist"
 }
 
 object ExerciseChoreographyCatalog {
@@ -186,7 +252,11 @@ object ExerciseChoreographyCatalog {
             kneesStrengthBatch2Specs +
             calvesStrengthBatch2Specs +
             ankleMobilityBatch2Specs +
-            balanceGaitBatch2Specs
+            balanceGaitBatch2Specs +
+            neckBatch3Specs +
+            thoracicShoulderMobilityBatch3Specs +
+            shoulderStrengthBatch3Specs +
+            elbowWristBatch3Specs
 
     private val specsByMediaKey: Map<String, ExerciseAnimationSpec> =
         allSpecs.associateBy { it.mediaKey }
