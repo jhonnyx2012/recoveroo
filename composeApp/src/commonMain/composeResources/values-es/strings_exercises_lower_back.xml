@@ -136,7 +136,7 @@
     <string name="exercise_prone_superman_dart_phase_hold">Sostén firme</string>
     <string name="exercise_prone_superman_dart_phase_return">Baja lento</string>
 
-    <string name="exercise_prone_hip_ext_lumbar_title">Elevación de Pierna Boca Abajo</string>
+    <string name="exercise_prone_hip_ext_lumbar_title">Pierna Boca Abajo</string>
     <string name="exercise_prone_hip_ext_lumbar_steady_cue">Activa el glúteo suave para elevar una pierna recta sin arquear</string>
     <string name="exercise_prone_hip_ext_lumbar_setup">Acuéstate boca abajo con las manos cerca de la cabeza y ambas piernas rectas.</string>
     <string name="exercise_prone_hip_ext_lumbar_breathing">Exhala al elevar una pierna recta. Inhala al bajarla suavemente al mat.</string>
@@ -160,7 +160,7 @@
     <string name="exercise_seated_ql_stretch_phase_hold">Sostén</string>
     <string name="exercise_seated_ql_stretch_phase_return">Siéntate alto</string>
 
-    <string name="exercise_quadruped_rock_backs_title">Balanceo Atrás en Cuatro Apoyos</string>
+    <string name="exercise_quadruped_rock_backs_title">Balanceo Atrás en Apoyos</string>
     <string name="exercise_quadruped_rock_backs_steady_cue">Mantén la espalda neutra al llevar la cadera suavemente atrás</string>
     <string name="exercise_quadruped_rock_backs_setup">Colócate en cuatro apoyos con muñecas bajo hombros y columna neutra.</string>
     <string name="exercise_quadruped_rock_backs_breathing">Inhala al llevar la cadera hacia atrás. Exhala al regresar adelante.</string>
@@ -168,7 +168,7 @@
     <string name="exercise_quadruped_rock_backs_phase_hold">Pausa</string>
     <string name="exercise_quadruped_rock_backs_phase_return">Vuelve adelante</string>
 
-    <string name="exercise_wall_lateral_shift_title">Deslizamiento Lateral en Pared</string>
+    <string name="exercise_wall_lateral_shift_title">Deslizamiento en Pared</string>
     <string name="exercise_wall_lateral_shift_steady_cue">Mantén el hombro en la pared y desliza la cadera suavemente hacia ella</string>
     <string name="exercise_wall_lateral_shift_setup">Ponte de costado junto a una pared apoyando el codo flexionado como guía.</string>
     <string name="exercise_wall_lateral_shift_breathing">Exhala con calma al deslizar la cadera hacia la pared. Inhala al volver.</string>

@@ -8,7 +8,7 @@
     <string name="exercise_standing_calf_raise_phase_hold">Hold top</string>
     <string name="exercise_standing_calf_raise_phase_return">Lower slowly</string>
 
-    <string name="exercise_soleus_heel_raise_title">Single-Leg Bent-Knee Heel Raise</string>
+    <string name="exercise_soleus_heel_raise_title">Bent-Knee Heel Raise</string>
     <string name="exercise_soleus_heel_raise_steady_cue">Keep standing knee slightly bent as you rise onto toes and lower slowly</string>
     <string name="exercise_soleus_heel_raise_setup">Stand on one leg behind a sturdy support with your standing knee slightly bent.</string>
     <string name="exercise_soleus_heel_raise_breathing">Exhale as heel lifts; inhale slowly as you control the heel back to the floor.</string>
@@ -122,7 +122,7 @@
 
     <string name="exercise_ankle_band_eversion_title">Banded Ankle Side-Press</string>
     <string name="exercise_ankle_band_eversion_steady_cue">Keep your knee steady as the outer edge of your foot presses gently outward</string>
-    <string name="exercise_ankle_band_eversion_setup">Sit comfortably on the mat with a light loop band placed around both forefeet.</string>
+    <string name="exercise_ankle_band_eversion_setup">Sit tall on a sturdy chair with a light loop band placed around both forefeet.</string>
     <string name="exercise_ankle_band_eversion_breathing">Exhale as your working foot turns smoothly outward. Inhale as you return to center.</string>
     <string name="exercise_ankle_band_eversion_phase_extend">Press out</string>
     <string name="exercise_ankle_band_eversion_phase_hold">Hold steady</string>

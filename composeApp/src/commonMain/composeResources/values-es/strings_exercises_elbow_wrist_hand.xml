@@ -1,6 +1,6 @@
 <resources>
     <!-- Ejercicios de Codo, Muñeca y Mano -->
-    <string name="exercise_elbow_flex_ext_rom_title">Flexión y Extensión Activa de Codo</string>
+    <string name="exercise_elbow_flex_ext_rom_title">Flexión Activa de Codo</string>
     <string name="exercise_elbow_flex_ext_rom_steady_cue">Mueve con suavidad en todo tu rango cómodo al doblar y estirar sin forzar</string>
     <string name="exercise_elbow_flex_ext_rom_setup">Siéntate erguido en una silla firme dejando el brazo relajado a tu costado.</string>
     <string name="exercise_elbow_flex_ext_rom_breathing">Exhala al llevar la mano hacia tu hombro. Inhala lento al estirar el codo.</string>
@@ -8,7 +8,7 @@
     <string name="exercise_elbow_flex_ext_rom_phase_hold">Pausa suave</string>
     <string name="exercise_elbow_flex_ext_rom_phase_return">Estira lento</string>
 
-    <string name="exercise_ecc_biceps_curl_title">Curl de Bíceps Excéntrico Lento</string>
+    <string name="exercise_ecc_biceps_curl_title">Curl de Bíceps Lento</string>
     <string name="exercise_ecc_biceps_curl_steady_cue">Mantén el codo quieto a tu costado y baja el peso muy lento con control</string>
     <string name="exercise_ecc_biceps_curl_setup">Ponte erguido sosteniendo una mancuerna ligera doblada cerca del hombro.</string>
     <string name="exercise_ecc_biceps_curl_breathing">Inhala lento mientras el antebrazo baja por completo. Exhala al subir suave.</string>
@@ -16,7 +16,7 @@
     <string name="exercise_ecc_biceps_curl_phase_hold">Pausa abajo</string>
     <string name="exercise_ecc_biceps_curl_phase_return">Sube suave</string>
 
-    <string name="exercise_banded_triceps_ext_title">Extensión de Tríceps con Banda</string>
+    <string name="exercise_banded_triceps_ext_title">Tríceps con Banda</string>
     <string name="exercise_banded_triceps_ext_steady_cue">Mantén los codos cerca de tus costillas al empujar los antebrazos hacia abajo</string>
     <string name="exercise_banded_triceps_ext_setup">Ponte frente a una banda anclada arriba sujetando ambos extremos con codos doblados.</string>
     <string name="exercise_banded_triceps_ext_breathing">Exhala al estirar ambos codos abajo. Inhala lento controlando el regreso.</string>
@@ -24,7 +24,7 @@
     <string name="exercise_banded_triceps_ext_phase_hold">Sostén recto</string>
     <string name="exercise_banded_triceps_ext_phase_return">Vuelve lento</string>
 
-    <string name="exercise_elbow_ext_gravity_stretch_title">Estiramiento de Codo por Gravedad</string>
+    <string name="exercise_elbow_ext_gravity_stretch_title">Codo por Gravedad</string>
     <string name="exercise_elbow_ext_gravity_stretch_steady_cue">Deja que el antebrazo baje suave hacia el tapete abriendo el codo sin empujar</string>
     <string name="exercise_elbow_ext_gravity_stretch_setup">Acuéstate boca arriba con una toalla enrollada bajo el brazo arriba del codo.</string>
     <string name="exercise_elbow_ext_gravity_stretch_breathing">Respira lento y tranquilo permitiendo que el antebrazo se relaje suave.</string>
@@ -32,7 +32,7 @@
     <string name="exercise_elbow_ext_gravity_stretch_phase_hold">Sostén suave</string>
     <string name="exercise_elbow_ext_gravity_stretch_phase_return">Dobla suave</string>
 
-    <string name="exercise_wrist_extensor_stretch_title">Estiramiento de Extensores de Muñeca</string>
+    <string name="exercise_wrist_extensor_stretch_title">Extensores de Muñeca</string>
     <string name="exercise_wrist_extensor_stretch_steady_cue">Mantén el codo recto con palma abajo mientras guías suavemente la muñeca abajo</string>
     <string name="exercise_wrist_extensor_stretch_setup">Ponte erguido extendiendo un brazo cómodo al frente con la palma hacia abajo.</string>
     <string name="exercise_wrist_extensor_stretch_breathing">Respira parejo sintiendo un estiramiento leve en la parte superior del antebrazo.</string>
@@ -40,7 +40,7 @@
     <string name="exercise_wrist_extensor_stretch_phase_hold">Sostén suave</string>
     <string name="exercise_wrist_extensor_stretch_phase_return">Suelta lento</string>
 
-    <string name="exercise_wrist_flexor_stretch_title">Estiramiento de Flexores de Muñeca</string>
+    <string name="exercise_wrist_flexor_stretch_title">Flexores de Muñeca</string>
     <string name="exercise_wrist_flexor_stretch_steady_cue">Mantén el codo recto con palma arriba acercando suavemente los dedos hacia ti</string>
     <string name="exercise_wrist_flexor_stretch_setup">Ponte erguido extendiendo un brazo cómodo al frente con la palma hacia arriba.</string>
     <string name="exercise_wrist_flexor_stretch_breathing">Respira con calma sintiendo un estiramiento suave por el interior del antebrazo.</string>
@@ -48,7 +48,7 @@
     <string name="exercise_wrist_flexor_stretch_phase_hold">Sostén suave</string>
     <string name="exercise_wrist_flexor_stretch_phase_return">Suelta lento</string>
 
-    <string name="exercise_wrist_prayer_stretch_title">Estiramiento de Muñecas en Oración</string>
+    <string name="exercise_wrist_prayer_stretch_title">Muñecas en Oración</string>
     <string name="exercise_wrist_prayer_stretch_steady_cue">Mantén unida la base de las palmas al bajar las manos suave hacia tu cintura</string>
     <string name="exercise_wrist_prayer_stretch_setup">Siéntate o ponte erguido juntando ambas palmas con suavidad frente al pecho.</string>
     <string name="exercise_wrist_prayer_stretch_breathing">Respira tranquilo sintiendo un estiramiento parejo y cómodo en ambas muñecas.</string>
@@ -56,7 +56,7 @@
     <string name="exercise_wrist_prayer_stretch_phase_hold">Sostén</string>
     <string name="exercise_wrist_prayer_stretch_phase_return">Sube suave</string>
 
-    <string name="exercise_quadruped_wrist_rocks_title">Balanceo de Muñecas en Cuatro Apoyos</string>
+    <string name="exercise_quadruped_wrist_rocks_title">Balanceo de Muñecas</string>
     <string name="exercise_quadruped_wrist_rocks_steady_cue">Mantén palmas planas y codos rectos llevando hombros suave sobre las muñecas</string>
     <string name="exercise_quadruped_wrist_rocks_setup">Colócate en manos y rodillas con dedos bien abiertos y apoyados en el tapete.</string>
     <string name="exercise_quadruped_wrist_rocks_breathing">Exhala al inclinarte suave adelante en rango cómodo. Inhala volviendo atrás.</string>
@@ -64,7 +64,7 @@
     <string name="exercise_quadruped_wrist_rocks_phase_hold">Sostén suave</string>
     <string name="exercise_quadruped_wrist_rocks_phase_return">Regresa atrás</string>
 
-    <string name="exercise_ecc_wrist_ext_db_title">Curl de Muñeca Sentado con Peso</string>
+    <string name="exercise_ecc_wrist_ext_db_title">Curl de Muñeca con Peso</string>
     <string name="exercise_ecc_wrist_ext_db_steady_cue">Mantén el antebrazo firme sobre tu muslo mientras bajas la muñeca despacio</string>
     <string name="exercise_ecc_wrist_ext_db_setup">Siéntate erguido apoyando el antebrazo en tu muslo con la muñeca libre sosteniendo un peso.</string>
     <string name="exercise_ecc_wrist_ext_db_breathing">Inhala lento al bajar la muñeca con control. Exhala al volver suave arriba.</string>
@@ -72,7 +72,7 @@
     <string name="exercise_ecc_wrist_ext_db_phase_hold">Pausa abajo</string>
     <string name="exercise_ecc_wrist_ext_db_phase_return">Sube suave</string>
 
-    <string name="exercise_forearm_band_twist_title">Curl de Antebrazo Sentado con Banda</string>
+    <string name="exercise_forearm_band_twist_title">Antebrazo con Banda</string>
     <string name="exercise_forearm_band_twist_steady_cue">Mantén el antebrazo apoyado firme mientras la muñeca sube contra la banda</string>
     <string name="exercise_forearm_band_twist_setup">Siéntate pisando una banda ligera con el antebrazo descansando sobre tu muslo.</string>
     <string name="exercise_forearm_band_twist_breathing">Exhala al elevar la muñeca contra la tensión. Inhala lento al bajar.</string>

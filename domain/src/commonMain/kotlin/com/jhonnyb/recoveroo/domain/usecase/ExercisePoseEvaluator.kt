@@ -19,6 +19,8 @@ import com.jhonnyb.recoveroo.domain.model.StageEquipmentProp
 import com.jhonnyb.recoveroo.domain.model.StagePropAnchor
 import com.jhonnyb.recoveroo.domain.model.StageSurface
 import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.acos
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -91,23 +93,40 @@ object ExercisePoseEvaluator {
             0f
         }
 
-        val rawHip = lerpPoint(startPose.hip, endPose.hip, lift)
+        val shoulderIsPlanted = !spec.lockNeutralNeck &&
+            distance(startPose.shoulder, endPose.shoulder) < PLANTED_DISTAL_THRESHOLD &&
+            distance(startPose.hip, endPose.hip) >= PLANTED_DISTAL_THRESHOLD
+        val shoulder: JointPoint
+        val rawHip: JointPoint
+        if (shoulderIsPlanted) {
+            shoulder = lerpPoint(startPose.shoulder, endPose.shoulder, lift)
+            rawHip = polarArcStep(
+                currentParent = shoulder,
+                startParent = startPose.shoulder,
+                startChild = startPose.hip,
+                endParent = endPose.shoulder,
+                endChild = endPose.hip,
+                fraction = lift,
+            )
+        } else {
+            rawHip = lerpPoint(startPose.hip, endPose.hip, lift)
+            shoulder = if (spec.lockNeutralNeck) {
+                polarArcStep(
+                    currentParent = rawHip,
+                    startParent = startPose.hip,
+                    startChild = startPose.shoulder,
+                    endParent = endPose.hip,
+                    endChild = endPose.shoulder,
+                    fraction = lift,
+                )
+            } else {
+                lerpPoint(startPose.shoulder, endPose.shoulder, lift)
+            }
+        }
         val hip = if (spec.breathTarget == ExerciseBreathTarget.HIP) {
             rawHip.copy(y = rawHip.y - breathOffset * 0.7f)
         } else {
             rawHip
-        }
-        val shoulder = if (spec.lockNeutralNeck) {
-            polarArcStep(
-                currentParent = hip,
-                startParent = startPose.hip,
-                startChild = startPose.shoulder,
-                endParent = endPose.hip,
-                endChild = endPose.shoulder,
-                fraction = lift,
-            )
-        } else {
-            lerpPoint(startPose.shoulder, endPose.shoulder, lift)
         }
         val rawSpineControl = if (spec.lockNeutralNeck) {
             JointPoint(
@@ -630,11 +649,62 @@ object ExercisePoseEvaluator {
         fraction: Float,
     ): Pair<JointPoint, JointPoint> {
         if (distance(startEnd, endEnd) < PLANTED_DISTAL_THRESHOLD) {
-            return lerpPoint(startMid, endMid, fraction) to lerpPoint(startEnd, endEnd, fraction)
+            val currentEnd = lerpPoint(startEnd, endEnd, fraction)
+            val l1 = lerp(distance(startRoot, startMid), distance(endRoot, endMid), fraction)
+            val l2 = lerp(distance(startMid, startEnd), distance(endMid, endEnd), fraction)
+            val startCross = cross2d(startRoot, startEnd, startMid)
+            val endCross = cross2d(endRoot, endEnd, endMid)
+            val refCross = if (abs(endCross) >= abs(startCross)) endCross else startCross
+            val reach = distance(currentRoot, currentEnd)
+            val canSolveIk = abs(refCross) > 4.0f &&
+                l1 > 10f &&
+                l2 > 10f &&
+                reach > abs(l1 - l2) + 2.0f &&
+                reach < l1 + l2 - 0.5f
+            val mid = if (canSolveIk) {
+                solveTwoBoneMid(
+                    root = currentRoot,
+                    target = currentEnd,
+                    upperLength = l1,
+                    lowerLength = l2,
+                    bendSign = if (refCross >= 0f) 1.0 else -1.0,
+                )
+            } else {
+                lerpPoint(startMid, endMid, fraction)
+            }
+            return mid to currentEnd
         }
         val mid = polarArcStep(currentRoot, startRoot, startMid, endRoot, endMid, fraction)
         val end = polarArcStep(mid, startMid, startEnd, endMid, endEnd, fraction)
         return mid to end
+    }
+
+    private fun cross2d(
+        origin: JointPoint,
+        target: JointPoint,
+        mid: JointPoint,
+    ): Float = (target.x - origin.x) * (mid.y - origin.y) - (target.y - origin.y) * (mid.x - origin.x)
+
+    private fun solveTwoBoneMid(
+        root: JointPoint,
+        target: JointPoint,
+        upperLength: Float,
+        lowerLength: Float,
+        bendSign: Double,
+    ): JointPoint {
+        val dx = (target.x - root.x).toDouble()
+        val dy = (target.y - root.y).toDouble()
+        val d = hypot(dx, dy).coerceAtLeast(0.001)
+        val baseAngle = atan2(dy, dx)
+        val cosAngle = (
+            (upperLength * upperLength + d * d - lowerLength * lowerLength) /
+                (2.0 * upperLength * d)
+            ).coerceIn(-1.0, 1.0)
+        val jointAngle = baseAngle + bendSign * acos(cosAngle)
+        return JointPoint(
+            x = root.x + (cos(jointAngle) * upperLength).toFloat(),
+            y = root.y + (sin(jointAngle) * upperLength).toFloat(),
+        )
     }
 
     private fun polarArcStep(

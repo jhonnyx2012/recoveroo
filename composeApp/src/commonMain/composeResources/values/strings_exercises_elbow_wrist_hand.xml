@@ -1,6 +1,6 @@
 <resources>
     <!-- Elbow, Wrist & Hand Exercises -->
-    <string name="exercise_elbow_flex_ext_rom_title">Active Elbow Bend &amp; Extend</string>
+    <string name="exercise_elbow_flex_ext_rom_title">Active Elbow Bend</string>
     <string name="exercise_elbow_flex_ext_rom_steady_cue">Move smoothly through your full comfortable bend and straight arm without forcing</string>
     <string name="exercise_elbow_flex_ext_rom_setup">Sit tall on a sturdy chair with your working arm resting calmly by your side.</string>
     <string name="exercise_elbow_flex_ext_rom_breathing">Exhale as your hand curls toward your shoulder. Inhale slowly as your elbow straightens.</string>
@@ -32,7 +32,7 @@
     <string name="exercise_elbow_ext_gravity_stretch_phase_hold">Hold &amp; soften</string>
     <string name="exercise_elbow_ext_gravity_stretch_phase_return">Bend gently</string>
 
-    <string name="exercise_wrist_extensor_stretch_title">Straight-Arm Wrist Extensor Stretch</string>
+    <string name="exercise_wrist_extensor_stretch_title">Wrist Extensor Stretch</string>
     <string name="exercise_wrist_extensor_stretch_steady_cue">Keep your elbow straight palm down while gently guiding your wrist downward</string>
     <string name="exercise_wrist_extensor_stretch_setup">Stand tall extending one arm comfortably forward with palm facing down.</string>
     <string name="exercise_wrist_extensor_stretch_breathing">Breathe evenly while feeling a mild stretch along the top of your forearm.</string>
@@ -40,7 +40,7 @@
     <string name="exercise_wrist_extensor_stretch_phase_hold">Hold mild</string>
     <string name="exercise_wrist_extensor_stretch_phase_return">Release slow</string>
 
-    <string name="exercise_wrist_flexor_stretch_title">Straight-Arm Wrist Flexor Stretch</string>
+    <string name="exercise_wrist_flexor_stretch_title">Wrist Flexor Stretch</string>
     <string name="exercise_wrist_flexor_stretch_steady_cue">Keep your elbow straight palm up while drawing fingers gently back toward you</string>
     <string name="exercise_wrist_flexor_stretch_setup">Stand tall extending one arm comfortably forward with palm facing upward.</string>
     <string name="exercise_wrist_flexor_stretch_breathing">Take calm breaths while feeling a gentle stretch along your inner forearm.</string>

@@ -64,7 +64,7 @@
     <string name="exercise_short_arc_quad_phase_hold">Hold straight</string>
     <string name="exercise_short_arc_quad_phase_return">Lower heel</string>
 
-    <string name="exercise_terminal_knee_ext_tke_title">Banded Terminal Knee Extension</string>
+    <string name="exercise_terminal_knee_ext_tke_title">Terminal Knee Extension</string>
     <string name="exercise_terminal_knee_ext_tke_steady_cue">Drive your heel into the floor and straighten your knee against the band</string>
     <string name="exercise_terminal_knee_ext_tke_setup">Stand facing an anchored band looped behind one knee with a gentle knee bend.</string>
     <string name="exercise_terminal_knee_ext_tke_breathing">Exhale as your knee locks straight smoothly. Inhale as it softens forward.</string>
@@ -256,7 +256,7 @@
     <string name="exercise_slider_hamstring_curl_phase_hold">Control long</string>
     <string name="exercise_slider_hamstring_curl_phase_return">Pull heels in</string>
 
-    <string name="exercise_assisted_nordic_lower_title">Assisted Nordic Hamstring Lower</string>
+    <string name="exercise_assisted_nordic_lower_title">Assisted Nordic Lower</string>
     <string name="exercise_assisted_nordic_lower_steady_cue">Keep hips straight as you lean slowly forward supported by the band</string>
     <string name="exercise_assisted_nordic_lower_setup">Kneel tall on a padded mat holding an anchored band securely across your chest.</string>
     <string name="exercise_assisted_nordic_lower_breathing">Inhale slowly as you lean forward with control. Exhale as you return upright.</string>

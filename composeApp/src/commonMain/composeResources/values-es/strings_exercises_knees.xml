@@ -88,7 +88,7 @@
     <string name="exercise_wall_heel_slides_phase_hold">Sostén suave</string>
     <string name="exercise_wall_heel_slides_phase_return">Sube talón</string>
 
-    <string name="exercise_banded_knee_extension_title">Extensión de Rodilla con Banda</string>
+    <string name="exercise_banded_knee_extension_title">Rodilla con Banda</string>
     <string name="exercise_banded_knee_extension_steady_cue">Siéntate erguido y estira una rodilla contra la banda sin inclinarte</string>
     <string name="exercise_banded_knee_extension_setup">Siéntate derecho en una silla con una banda ligera sujeta detrás del tobillo.</string>
     <string name="exercise_banded_knee_extension_breathing">Exhala al estirar la pierna contra la tensión. Inhala al bajar lento.</string>
@@ -104,7 +104,7 @@
     <string name="exercise_wall_sit_iso_phase_hold">Sostén firme</string>
     <string name="exercise_wall_sit_iso_phase_return">Vuelve arriba</string>
 
-    <string name="exercise_single_leg_wall_sit_title">Sentadilla en Pared a Una Pierna</string>
+    <string name="exercise_single_leg_wall_sit_title">Pared a Una Pierna</string>
     <string name="exercise_single_leg_wall_sit_steady_cue">Mantén la pelvis nivelada en la pared al extender una pierna al frente</string>
     <string name="exercise_single_leg_wall_sit_setup">Colócate en una sentadilla cómoda en pared con ambos pies firmes.</string>
     <string name="exercise_single_leg_wall_sit_breathing">Exhala al elevar una pierna suavemente. Respira parejo mientras sostienes.</string>
@@ -136,7 +136,7 @@
     <string name="exercise_seated_sciatic_slider_phase_hold">Desliza suave</string>
     <string name="exercise_seated_sciatic_slider_phase_return">Baja y asiente</string>
 
-    <string name="exercise_standing_quad_stretch_title">Estiramiento de Cuádriceps de Pie</string>
+    <string name="exercise_standing_quad_stretch_title">Cuádriceps de Pie</string>
     <string name="exercise_standing_quad_stretch_steady_cue">Mantén rodillas juntas y pelvis neutra al llevar el talón hacia atrás</string>
     <string name="exercise_standing_quad_stretch_setup">Ponte erguido junto a una pared apoyando ligeramente una mano para equilibrio.</string>
     <string name="exercise_standing_quad_stretch_breathing">Respira con calma sintiendo un estiramiento suave en el muslo delantero.</string>
@@ -144,7 +144,7 @@
     <string name="exercise_standing_quad_stretch_phase_hold">Sostén</string>
     <string name="exercise_standing_quad_stretch_phase_return">Baja pie</string>
 
-    <string name="exercise_prone_strap_quad_stretch_title">Cuádriceps Boca Abajo con Cinta</string>
+    <string name="exercise_prone_strap_quad_stretch_title">Cuádriceps con Cinta</string>
     <string name="exercise_prone_strap_quad_stretch_steady_cue">Mantén la cadera pegada al mat mientras la cinta acerca tu talón</string>
     <string name="exercise_prone_strap_quad_stretch_setup">Acuéstate boca abajo pasando una cinta o toalla cómodamente por un tobillo.</string>
     <string name="exercise_prone_strap_quad_stretch_breathing">Exhala al acercar el talón con suavidad. Respira calmo al sostener.</string>
@@ -184,7 +184,7 @@
     <string name="exercise_spanish_squat_phase_hold">Sostén firme</string>
     <string name="exercise_spanish_squat_phase_return">Vuelve arriba</string>
 
-    <string name="exercise_single_leg_sit_to_stand_title">Sentarse y Pararse a Una Pierna</string>
+    <string name="exercise_single_leg_sit_to_stand_title">Pararse a Una Pierna</string>
     <string name="exercise_single_leg_sit_to_stand_steady_cue">Alinea la rodilla de apoyo sobre el pie mientras te pones de pie</string>
     <string name="exercise_single_leg_sit_to_stand_setup">Siéntate erguido al borde de una silla firme elevando ligeramente un pie.</string>
     <string name="exercise_single_leg_sit_to_stand_breathing">Exhala al subir con una pierna. Inhala lento al sentarte con control.</string>

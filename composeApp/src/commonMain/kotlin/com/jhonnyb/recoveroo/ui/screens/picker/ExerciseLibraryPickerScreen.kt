@@ -108,6 +108,9 @@ fun ExerciseLibraryPickerScreen(
     val palette = LocalAppPalette.current
     val insetModifier = if (inModalSheet) Modifier.navigationBarsPadding() else Modifier.safeDrawingPadding()
 
+    val gridMaxWidth = if (inModalSheet) 1200.dp else adaptiveLayout.contentMaxWidth
+    val horizontalPadding = if (inModalSheet) 20.dp else adaptiveLayout.horizontalScreenPadding
+
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -116,12 +119,12 @@ fun ExerciseLibraryPickerScreen(
         contentAlignment = Alignment.TopCenter,
     ) {
         LazyVerticalGrid(
-            columns = GridCells.Fixed(adaptiveLayout.cardGridColumns),
+            columns = GridCells.Adaptive(minSize = 380.dp),
             modifier = Modifier
-                .widthIn(max = adaptiveLayout.contentMaxWidth)
+                .widthIn(max = gridMaxWidth)
                 .fillMaxSize(),
             contentPadding = PaddingValues(
-                horizontal = adaptiveLayout.horizontalScreenPadding,
+                horizontal = horizontalPadding,
                 vertical = adaptiveLayout.verticalScreenPadding,
             ),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -453,7 +456,7 @@ private fun ExerciseCatalogRow(
                     ),
                     style = MaterialTheme.typography.bodyLarge,
                     color = palette.textPrimary,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
@@ -472,6 +475,8 @@ private fun ExerciseCatalogRow(
                         style = MaterialTheme.typography.labelSmall,
                         color = palette.primary,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                     if (exercise.variantCount > 1) {
                         Text(
@@ -483,6 +488,7 @@ private fun ExerciseCatalogRow(
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                             color = palette.primary,
                             maxLines = 1,
+                            softWrap = false,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(9.dp))
                                 .background(palette.primarySoft)

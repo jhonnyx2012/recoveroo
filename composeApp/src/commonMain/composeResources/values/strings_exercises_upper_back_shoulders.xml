@@ -40,7 +40,7 @@
     <string name="exercise_seated_dowel_t_rot_phase_hold">Hold range</string>
     <string name="exercise_seated_dowel_t_rot_phase_return">Return center</string>
 
-    <string name="exercise_foam_roller_t_ext_title">Foam Roller Mid-Back Extension</string>
+    <string name="exercise_foam_roller_t_ext_title">Roller Mid-Back Extension</string>
     <string name="exercise_foam_roller_t_ext_steady_cue">Cradle your head and gently arch your upper back over the roller keeping ribs soft</string>
     <string name="exercise_foam_roller_t_ext_setup">Lie on your back with knees bent and a foam roller placed across your mid-back.</string>
     <string name="exercise_foam_roller_t_ext_breathing">Exhale as your chest opens smoothly back. Inhale as you curl lightly forward.</string>
@@ -176,7 +176,7 @@
     <string name="exercise_floor_push_up_plus_phase_hold">Hold high</string>
     <string name="exercise_floor_push_up_plus_phase_return">Settle blades</string>
 
-    <string name="exercise_banded_er_0deg_title">Banded Shoulder External Rotation</string>
+    <string name="exercise_banded_er_0deg_title">Banded External Rotation</string>
     <string name="exercise_banded_er_0deg_steady_cue">Keep your elbow tucked gently into the towel as your forearm rotates smoothly outward</string>
     <string name="exercise_banded_er_0deg_setup">Stand tall holding an anchored band with a folded towel tucked between elbow and ribs.</string>
     <string name="exercise_banded_er_0deg_breathing">Exhale as your hand rotates outward against tension. Inhale slowly returning in.</string>
@@ -184,7 +184,7 @@
     <string name="exercise_banded_er_0deg_phase_hold">Hold steady</string>
     <string name="exercise_banded_er_0deg_phase_return">Return slow</string>
 
-    <string name="exercise_banded_ir_0deg_title">Banded Shoulder Internal Rotation</string>
+    <string name="exercise_banded_ir_0deg_title">Banded Internal Rotation</string>
     <string name="exercise_banded_ir_0deg_steady_cue">Keep your elbow pinned lightly at your side as your forearm draws across your waist</string>
     <string name="exercise_banded_ir_0deg_setup">Stand sideways to an anchored band holding the handle with your elbow bent cleanly.</string>
     <string name="exercise_banded_ir_0deg_breathing">Exhale as your forearm rotates smoothly across. Inhale slowly returning outward.</string>
@@ -200,7 +200,7 @@
     <string name="exercise_side_lying_db_er_phase_hold">Hold top</string>
     <string name="exercise_side_lying_db_er_phase_return">Lower slowly</string>
 
-    <string name="exercise_overhead_90_90_er_band_title">Overhead Band External Rotation</string>
+    <string name="exercise_overhead_90_90_er_band_title">Overhead External Rotation</string>
     <string name="exercise_overhead_90_90_er_band_steady_cue">Keep your upper arm level at shoulder height as your forearm rotates smoothly upright</string>
     <string name="exercise_overhead_90_90_er_band_setup">Stand tall holding a light anchored band with elbow lifted level to your shoulder.</string>
     <string name="exercise_overhead_90_90_er_band_breathing">Exhale as your forearm turns vertically upward. Inhale slowly returning forward.</string>

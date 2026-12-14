@@ -144,7 +144,7 @@
     <string name="exercise_copenhagen_long_lever_phase_hold">Sostén línea</string>
     <string name="exercise_copenhagen_long_lever_phase_return">Baja lento</string>
 
-    <string name="exercise_supine_adductor_squeeze_title">Compresión de Pelota entre Rodillas</string>
+    <string name="exercise_supine_adductor_squeeze_title">Pelota entre Rodillas</string>
     <string name="exercise_supine_adductor_squeeze_steady_cue">Presiona la pelota por igual con ambas rodillas con esfuerzo constante</string>
     <string name="exercise_supine_adductor_squeeze_setup">Acuéstate boca arriba con rodillas flexionadas y una pelota suave entre ellas.</string>
     <string name="exercise_supine_adductor_squeeze_breathing">Exhala suave al presionar hacia adentro. Inhala al soltar con calma.</string>
@@ -168,7 +168,7 @@
     <string name="exercise_donkey_kick_phase_hold">Activa glúteo</string>
     <string name="exercise_donkey_kick_phase_return">Baja rodilla</string>
 
-    <string name="exercise_fire_hydrant_title">Apertura Lateral en Cuatro Apoyos</string>
+    <string name="exercise_fire_hydrant_title">Apertura de Cadera</string>
     <string name="exercise_fire_hydrant_steady_cue">Eleva una rodilla flexionada de costado sin inclinar tu peso</string>
     <string name="exercise_fire_hydrant_setup">Colócate en cuatro apoyos con hombros sobre muñecas y espalda nivelada.</string>
     <string name="exercise_fire_hydrant_breathing">Exhala al abrir la rodilla hacia afuera. Inhala lento al bajar con control.</string>
@@ -176,7 +176,7 @@
     <string name="exercise_fire_hydrant_phase_hold">Sostén nivelado</string>
     <string name="exercise_fire_hydrant_phase_return">Baja lento</string>
 
-    <string name="exercise_couch_stretch_mod_title">Flexor de Cadera con Pie Elevado</string>
+    <string name="exercise_couch_stretch_mod_title">Flexor con Pie Elevado</string>
     <string name="exercise_couch_stretch_mod_steady_cue">Inclina suave la pelvis y avanza ligeramente para abrir el muslo delantero</string>
     <string name="exercise_couch_stretch_mod_setup">Arrodíllate delante de un banco apoyando el pie trasero encima y el delantero plano.</string>
     <string name="exercise_couch_stretch_mod_breathing">Exhala suave al llevar la cadera adelante. Respira tranquilo durante el sostén.</string>
@@ -184,7 +184,7 @@
     <string name="exercise_couch_stretch_mod_phase_hold">Sostén</string>
     <string name="exercise_couch_stretch_mod_phase_return">Regresa suave</string>
 
-    <string name="exercise_thomas_stretch_edge_title">Estiramiento de Cadera en Banco</string>
+    <string name="exercise_thomas_stretch_edge_title">Cadera en Borde de Banco</string>
     <string name="exercise_thomas_stretch_edge_steady_cue">Abraza suavemente una rodilla mientras el otro muslo cae relajado</string>
     <string name="exercise_thomas_stretch_edge_setup">Acuéstate boca arriba al borde de un banco firme abrazando una rodilla al pecho.</string>
     <string name="exercise_thomas_stretch_edge_breathing">Respira lento y amplio dejando que la gravedad estire suave la cadera.</string>
@@ -224,7 +224,7 @@
     <string name="exercise_hip_rotation_switches_phase_hold">Pausa suave</string>
     <string name="exercise_hip_rotation_switches_phase_return">Cambia suave</string>
 
-    <string name="exercise_frog_stretch_rocks_title">Balanceo de Rana para Aductores</string>
+    <string name="exercise_frog_stretch_rocks_title">Balanceo de Rana</string>
     <string name="exercise_frog_stretch_rocks_steady_cue">Mantén la espalda larga al llevar la cadera atrás abriendo los muslos</string>
     <string name="exercise_frog_stretch_rocks_setup">Arrodíllate cómodo con rodillas separadas en el mat apoyado en antebrazos.</string>
     <string name="exercise_frog_stretch_rocks_breathing">Exhala suave al llevar la cadera atrás. Inhala al regresar adelante.</string>
@@ -240,7 +240,7 @@
     <string name="exercise_hip_thrust_bench_phase_hold">Sostén arriba</string>
     <string name="exercise_hip_thrust_bench_phase_return">Baja lento</string>
 
-    <string name="exercise_hip_hitch_step_title">Nivelación de Cadera en Escalón</string>
+    <string name="exercise_hip_hitch_step_title">Cadera en Escalón</string>
     <string name="exercise_hip_hitch_step_steady_cue">Mantén la pierna de apoyo recta y eleva la cadera libre hasta nivelar</string>
     <string name="exercise_hip_hitch_step_setup">Ponte de costado en un escalón bajo dejando un pie suspendido fuera del borde.</string>
     <string name="exercise_hip_hitch_step_breathing">Exhala al elevar la pelvis libre con tu cadera de apoyo. Inhala al bajar.</string>

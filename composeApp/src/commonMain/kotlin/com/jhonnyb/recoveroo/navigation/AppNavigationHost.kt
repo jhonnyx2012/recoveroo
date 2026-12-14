@@ -247,8 +247,8 @@ fun AppNavigationHost(
                 RecoverooModalBottomSheet(
                     onDismissRequest = { navigationController.popBackStackAnimated() },
                     scrimColor = Color.Transparent,
-                    sheetMaxWidth = if (adaptiveLayout.useTwoPaneLayout) 760.dp else BottomSheetDefaults.SheetMaxWidth,
-                    sheetHeightFraction = if (adaptiveLayout.useTwoPaneLayout) 0.88f else 0.92f,
+                    sheetMaxWidth = adaptiveLayout.modalSheetMaxWidth,
+                    sheetHeightFraction = adaptiveLayout.modalSheetHeightFraction,
                 ) { dismissAnimated ->
                     LaunchedEffect(editorViewModel) {
                         editorViewModel.effects.collect { effect ->
@@ -297,8 +297,8 @@ fun AppNavigationHost(
                 RecoverooModalBottomSheet(
                     onDismissRequest = { navigationController.popBackStackAnimated() },
                     scrimColor = Color.Transparent,
-                    sheetMaxWidth = if (adaptiveLayout.useTwoPaneLayout) 760.dp else BottomSheetDefaults.SheetMaxWidth,
-                    sheetHeightFraction = if (adaptiveLayout.useTwoPaneLayout) 0.88f else 0.92f,
+                    sheetMaxWidth = adaptiveLayout.modalSheetMaxWidth,
+                    sheetHeightFraction = adaptiveLayout.modalSheetHeightFraction,
                 ) { dismissAnimated ->
                     LaunchedEffect(pickerViewModel) {
                         pickerViewModel.effects.collect { effect ->

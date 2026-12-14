@@ -192,7 +192,7 @@
     <string name="exercise_thomas_stretch_edge_phase_hold">Hold stretch</string>
     <string name="exercise_thomas_stretch_edge_phase_return">Ease off</string>
 
-    <string name="exercise_supine_strap_hamstring_title">Supine Strap Hamstring Stretch</string>
+    <string name="exercise_supine_strap_hamstring_title">Strap Hamstring Stretch</string>
     <string name="exercise_supine_strap_hamstring_steady_cue">Guide your straight leg gently upward with the strap keeping shoulders soft</string>
     <string name="exercise_supine_strap_hamstring_setup">Lie on your back with a strap or towel looped comfortably around your forefoot.</string>
     <string name="exercise_supine_strap_hamstring_breathing">Exhale smoothly as your leg lifts to a gentle stretch. Breathe calmly in the hold.</string>
@@ -200,7 +200,7 @@
     <string name="exercise_supine_strap_hamstring_phase_hold">Hold stretch</string>
     <string name="exercise_supine_strap_hamstring_phase_return">Lower gently</string>
 
-    <string name="exercise_standing_bench_hamstring_title">Standing Bench Hamstring Stretch</string>
+    <string name="exercise_standing_bench_hamstring_title">Bench Hamstring Stretch</string>
     <string name="exercise_standing_bench_hamstring_steady_cue">Rest your heel on the bench and hinge forward smoothly with a flat back</string>
     <string name="exercise_standing_bench_hamstring_setup">Stand tall facing a low bench and rest one heel comfortably on top with toes up.</string>
     <string name="exercise_standing_bench_hamstring_breathing">Exhale as you hinge slightly forward from your hips. Breathe steadily as you hold.</string>

@@ -2852,9 +2852,9 @@
     "familyId": "fam-ankle-band-strength",
     "variantLabel": "Side Press",
     "isDefaultFamilyVariant": false,
-    "requiredEquipment": ["FLOOR_MAT", "RESISTANCE_BAND"],
+    "requiredEquipment": ["CHAIR_OR_BENCH", "RESISTANCE_BAND"],
     "cues": [
-      "Sit comfortably on the mat with a light loop band around both forefeet.",
+      "Sit tall on a sturdy chair with a light loop band around both forefeet.",
       "Keep your knee steady as the outer edge of your working foot presses smoothly outward.",
       "Return slowly to center while maintaining light tension."
     ]
@@ -3534,7 +3534,7 @@
     "familyId": "fam-thoracic-rotation",
     "variantLabel": "Seated Dowel",
     "isDefaultFamilyVariant": false,
-    "requiredEquipment": ["DOWEL_OR_CANE"],
+    "requiredEquipment": ["CHAIR_OR_BENCH", "DOWEL_OR_CANE"],
     "cues": [
       "Sit or stand tall resting a light dowel comfortably across your upper shoulders.",
       "Keep your pelvis facing forward as your chest and dowel rotate smoothly to one side.",
