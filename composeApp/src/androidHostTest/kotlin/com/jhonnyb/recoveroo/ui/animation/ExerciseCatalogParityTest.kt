@@ -96,7 +96,13 @@ class ExerciseCatalogParityTest {
             entriesByFamily["fam-glute-bridge"]?.map { it.id }?.toSet(),
         )
         assertEquals(
-            setOf("ex-standing-calf-raise", "ex-soleus-heel-raise"),
+            setOf(
+                "ex-standing-calf-raise",
+                "ex-soleus-heel-raise",
+                "ex-single-leg-calf-raise",
+                "ex-seated-soleus-raise",
+                "ex-iso-calf-hold",
+            ),
             entriesByFamily["fam-calf-raise"]?.map { it.id }?.toSet(),
         )
         assertEquals(

@@ -47,4 +47,228 @@
     <string name="exercise_lying_leg_curl_phase_extend">Flexiona talones</string>
     <string name="exercise_lying_leg_curl_phase_hold">Sostén arriba</string>
     <string name="exercise_lying_leg_curl_phase_return">Baja lento</string>
+
+    <string name="exercise_quad_set_towel_title">Activación de Cuádriceps</string>
+    <string name="exercise_quad_set_towel_steady_cue">Presiona suave la parte trasera de la rodilla contra la toalla</string>
+    <string name="exercise_quad_set_towel_setup">Acuéstate boca arriba con una pequeña toalla enrollada debajo de una rodilla.</string>
+    <string name="exercise_quad_set_towel_breathing">Exhala suave al tensar el muslo delantero. Respira tranquilo al sostener.</string>
+    <string name="exercise_quad_set_towel_phase_extend">Presiona rodilla</string>
+    <string name="exercise_quad_set_towel_phase_hold">Sostén firme</string>
+    <string name="exercise_quad_set_towel_phase_return">Relaja muslo</string>
+
+    <string name="exercise_short_arc_quad_title">Extensión Corta sobre Rodillo</string>
+    <string name="exercise_short_arc_quad_steady_cue">Mantén la rodilla apoyada en el rodillo mientras elevas el talón</string>
+    <string name="exercise_short_arc_quad_setup">Acuéstate boca arriba con un rodillo bajo una rodilla y el talón en el mat.</string>
+    <string name="exercise_short_arc_quad_breathing">Exhala al estirar suavemente la rodilla. Inhala lento al bajar el talón.</string>
+    <string name="exercise_short_arc_quad_phase_extend">Estira rodilla</string>
+    <string name="exercise_short_arc_quad_phase_hold">Sostén recta</string>
+    <string name="exercise_short_arc_quad_phase_return">Baja talón</string>
+
+    <string name="exercise_terminal_knee_ext_tke_title">Extensión Terminal con Banda</string>
+    <string name="exercise_terminal_knee_ext_tke_steady_cue">Apoya firme el talón y estira la rodilla suavemente contra la banda</string>
+    <string name="exercise_terminal_knee_ext_tke_setup">Ponte frente a una banda anclada detrás de una rodilla ligeramente flexionada.</string>
+    <string name="exercise_terminal_knee_ext_tke_breathing">Exhala al extender la rodilla con control. Inhala al flexionarla suave.</string>
+    <string name="exercise_terminal_knee_ext_tke_phase_extend">Estira firme</string>
+    <string name="exercise_terminal_knee_ext_tke_phase_hold">Activa muslo</string>
+    <string name="exercise_terminal_knee_ext_tke_phase_return">Suaviza rodilla</string>
+
+    <string name="exercise_strap_heel_slides_title">Talón Deslizado con Cinta</string>
+    <string name="exercise_strap_heel_slides_steady_cue">Usa la cinta para guiar el talón suavemente en un rango cómodo</string>
+    <string name="exercise_strap_heel_slides_setup">Acuéstate boca arriba con una cinta o toalla rodeando tu pie de trabajo.</string>
+    <string name="exercise_strap_heel_slides_breathing">Exhala suave mientras la cinta ayuda a flexionar. Inhala al extender.</string>
+    <string name="exercise_strap_heel_slides_phase_extend">Guía talón</string>
+    <string name="exercise_strap_heel_slides_phase_hold">Sostén suave</string>
+    <string name="exercise_strap_heel_slides_phase_return">Extiende pierna</string>
+
+    <string name="exercise_wall_heel_slides_title">Talón Deslizado en Pared</string>
+    <string name="exercise_wall_heel_slides_steady_cue">Deja que la gravedad deslice tu talón suavemente por la pared</string>
+    <string name="exercise_wall_heel_slides_setup">Acuéstate boca arriba frente a una pared apoyando ambos talones arriba.</string>
+    <string name="exercise_wall_heel_slides_breathing">Exhala suave al bajar un talón. Inhala al deslizarlo de nuevo hacia arriba.</string>
+    <string name="exercise_wall_heel_slides_phase_extend">Desliza abajo</string>
+    <string name="exercise_wall_heel_slides_phase_hold">Sostén suave</string>
+    <string name="exercise_wall_heel_slides_phase_return">Sube talón</string>
+
+    <string name="exercise_banded_knee_extension_title">Extensión de Rodilla con Banda</string>
+    <string name="exercise_banded_knee_extension_steady_cue">Siéntate erguido y estira una rodilla contra la banda sin inclinarte</string>
+    <string name="exercise_banded_knee_extension_setup">Siéntate derecho en una silla con una banda ligera sujeta detrás del tobillo.</string>
+    <string name="exercise_banded_knee_extension_breathing">Exhala al estirar la pierna contra la tensión. Inhala al bajar lento.</string>
+    <string name="exercise_banded_knee_extension_phase_extend">Extiende pierna</string>
+    <string name="exercise_banded_knee_extension_phase_hold">Sostén arriba</string>
+    <string name="exercise_banded_knee_extension_phase_return">Baja lento</string>
+
+    <string name="exercise_wall_sit_iso_title">Sentadilla en Pared</string>
+    <string name="exercise_wall_sit_iso_steady_cue">Mantén la espalda apoyada en la pared y rodillas alineadas sobre los pies</string>
+    <string name="exercise_wall_sit_iso_setup">Apoya la espalda en una pared y camina los pies un paso cómodo hacia adelante.</string>
+    <string name="exercise_wall_sit_iso_breathing">Respira tranquilo y parejo sosteniendo una altura cómoda sin forzar.</string>
+    <string name="exercise_wall_sit_iso_phase_extend">Desliza abajo</string>
+    <string name="exercise_wall_sit_iso_phase_hold">Sostén firme</string>
+    <string name="exercise_wall_sit_iso_phase_return">Vuelve arriba</string>
+
+    <string name="exercise_single_leg_wall_sit_title">Sentadilla en Pared a Una Pierna</string>
+    <string name="exercise_single_leg_wall_sit_steady_cue">Mantén la pelvis nivelada en la pared al extender una pierna al frente</string>
+    <string name="exercise_single_leg_wall_sit_setup">Colócate en una sentadilla cómoda en pared con ambos pies firmes.</string>
+    <string name="exercise_single_leg_wall_sit_breathing">Exhala al elevar una pierna suavemente. Respira parejo mientras sostienes.</string>
+    <string name="exercise_single_leg_wall_sit_phase_extend">Eleva pierna</string>
+    <string name="exercise_single_leg_wall_sit_phase_hold">Sostén nivelado</string>
+    <string name="exercise_single_leg_wall_sit_phase_return">Apoya pie</string>
+
+    <string name="exercise_prone_knee_hang_title">Extensión Pasiva en Banco</string>
+    <string name="exercise_prone_knee_hang_steady_cue">Deja descansar la pantorrilla fuera del banco para estirar suave la rodilla</string>
+    <string name="exercise_prone_knee_hang_setup">Acuéstate boca abajo en un banco firme con las rodillas justo al borde.</string>
+    <string name="exercise_prone_knee_hang_breathing">Haz respiraciones lentas y amplias dejando que muslo y pantorrilla cedan.</string>
+    <string name="exercise_prone_knee_hang_phase_extend">Relaja rodilla</string>
+    <string name="exercise_prone_knee_hang_phase_hold">Sostén suave</string>
+    <string name="exercise_prone_knee_hang_phase_return">Descansa</string>
+
+    <string name="exercise_seated_hamstring_iso_title">Presión de Talón Sentado</string>
+    <string name="exercise_seated_hamstring_iso_steady_cue">Presiona el talón suave hacia abajo y atrás sin mover el pie</string>
+    <string name="exercise_seated_hamstring_iso_setup">Siéntate derecho en una silla con un talón apoyado ligeramente adelante.</string>
+    <string name="exercise_seated_hamstring_iso_breathing">Exhala al activar la parte posterior del muslo. Inhala al soltar suave.</string>
+    <string name="exercise_seated_hamstring_iso_phase_extend">Presiona talón</string>
+    <string name="exercise_seated_hamstring_iso_phase_hold">Sostén firme</string>
+    <string name="exercise_seated_hamstring_iso_phase_return">Suelta</string>
+
+    <string name="exercise_seated_sciatic_slider_title">Deslizamiento Ciático Sentado</string>
+    <string name="exercise_seated_sciatic_slider_steady_cue">Estira la rodilla mirando suave arriba, luego baja el pie y lleva el mentón</string>
+    <string name="exercise_seated_sciatic_slider_setup">Siéntate cómodo cerca del borde de una silla con hombros relajados.</string>
+    <string name="exercise_seated_sciatic_slider_breathing">Respira fluido y detente de inmediato si sientes dolor agudo u hormigueo.</string>
+    <string name="exercise_seated_sciatic_slider_phase_extend">Estira y mira</string>
+    <string name="exercise_seated_sciatic_slider_phase_hold">Desliza suave</string>
+    <string name="exercise_seated_sciatic_slider_phase_return">Baja y asiente</string>
+
+    <string name="exercise_standing_quad_stretch_title">Estiramiento de Cuádriceps de Pie</string>
+    <string name="exercise_standing_quad_stretch_steady_cue">Mantén rodillas juntas y pelvis neutra al llevar el talón hacia atrás</string>
+    <string name="exercise_standing_quad_stretch_setup">Ponte erguido junto a una pared apoyando ligeramente una mano para equilibrio.</string>
+    <string name="exercise_standing_quad_stretch_breathing">Respira con calma sintiendo un estiramiento suave en el muslo delantero.</string>
+    <string name="exercise_standing_quad_stretch_phase_extend">Lleva talón</string>
+    <string name="exercise_standing_quad_stretch_phase_hold">Sostén</string>
+    <string name="exercise_standing_quad_stretch_phase_return">Baja pie</string>
+
+    <string name="exercise_prone_strap_quad_stretch_title">Cuádriceps Boca Abajo con Cinta</string>
+    <string name="exercise_prone_strap_quad_stretch_steady_cue">Mantén la cadera pegada al mat mientras la cinta acerca tu talón</string>
+    <string name="exercise_prone_strap_quad_stretch_setup">Acuéstate boca abajo pasando una cinta o toalla cómodamente por un tobillo.</string>
+    <string name="exercise_prone_strap_quad_stretch_breathing">Exhala al acercar el talón con suavidad. Respira calmo al sostener.</string>
+    <string name="exercise_prone_strap_quad_stretch_phase_extend">Guía talón</string>
+    <string name="exercise_prone_strap_quad_stretch_phase_hold">Sostén</string>
+    <string name="exercise_prone_strap_quad_stretch_phase_return">Suelta lento</string>
+
+    <string name="exercise_foam_roll_quads_title">Rodillo en Cuádriceps</string>
+    <string name="exercise_foam_roll_quads_steady_cue">Desliza lento por los muslos delanteros sin rodar sobre las rótulas</string>
+    <string name="exercise_foam_roll_quads_setup">Apoya antebrazos boca abajo con un rodillo de espuma bajo la parte media del muslo.</string>
+    <string name="exercise_foam_roll_quads_breathing">Respira tranquilo y desliza con calma sobre las zonas tensas.</string>
+    <string name="exercise_foam_roll_quads_phase_extend">Rueda adelante</string>
+    <string name="exercise_foam_roll_quads_phase_hold">Pausa suave</string>
+    <string name="exercise_foam_roll_quads_phase_return">Rueda atrás</string>
+
+    <string name="exercise_mini_squat_title">Sentadilla Suave</string>
+    <string name="exercise_mini_squat_steady_cue">Lleva la cadera suavemente atrás con rodillas alineadas sobre los pies</string>
+    <string name="exercise_mini_squat_setup">Ponte erguido con pies al ancho de caderas y peso repartido parejo.</string>
+    <string name="exercise_mini_squat_breathing">Inhala suave al bajar en una sentadilla cómoda. Exhala al subir.</string>
+    <string name="exercise_mini_squat_phase_extend">Baja suave</string>
+    <string name="exercise_mini_squat_phase_hold">Sostén firme</string>
+    <string name="exercise_mini_squat_phase_return">Sube erguido</string>
+
+    <string name="exercise_goblet_squat_title">Sentadilla con Peso al Pecho</string>
+    <string name="exercise_goblet_squat_steady_cue">Sostén el peso cerca del pecho manteniendo rodillas sobre las puntas</string>
+    <string name="exercise_goblet_squat_setup">Ponte de pie algo más ancho que caderas sosteniendo un peso ligero al pecho.</string>
+    <string name="exercise_goblet_squat_breathing">Inhala con calma al bajar. Exhala empujando parejo con ambos pies.</string>
+    <string name="exercise_goblet_squat_phase_extend">Baja controlado</string>
+    <string name="exercise_goblet_squat_phase_hold">Pausa</string>
+    <string name="exercise_goblet_squat_phase_return">Ponte de pie</string>
+
+    <string name="exercise_spanish_squat_title">Sentadilla Española con Banda</string>
+    <string name="exercise_spanish_squat_steady_cue">Siéntate suave hacia atrás contra la banda con espinillas verticales</string>
+    <string name="exercise_spanish_squat_setup">Coloca una banda firme anclada detrás de ambas rodillas y da pasos atrás.</string>
+    <string name="exercise_spanish_squat_breathing">Inhala al sentarte hacia atrás. Respira parejo mientras sostienes.</string>
+    <string name="exercise_spanish_squat_phase_extend">Siéntate atrás</string>
+    <string name="exercise_spanish_squat_phase_hold">Sostén firme</string>
+    <string name="exercise_spanish_squat_phase_return">Vuelve arriba</string>
+
+    <string name="exercise_single_leg_sit_to_stand_title">Sentarse y Pararse a Una Pierna</string>
+    <string name="exercise_single_leg_sit_to_stand_steady_cue">Alinea la rodilla de apoyo sobre el pie mientras te pones de pie</string>
+    <string name="exercise_single_leg_sit_to_stand_setup">Siéntate erguido al borde de una silla firme elevando ligeramente un pie.</string>
+    <string name="exercise_single_leg_sit_to_stand_breathing">Exhala al subir con una pierna. Inhala lento al sentarte con control.</string>
+    <string name="exercise_single_leg_sit_to_stand_phase_extend">Sube firme</string>
+    <string name="exercise_single_leg_sit_to_stand_phase_hold">Equilibrio</string>
+    <string name="exercise_single_leg_sit_to_stand_phase_return">Siéntate lento</string>
+
+    <string name="exercise_static_split_squat_title">Sentadilla Dividida Estática</string>
+    <string name="exercise_static_split_squat_steady_cue">Baja la rodilla trasera recto hacia el mat y empuja con el pie delantero</string>
+    <string name="exercise_static_split_squat_setup">Ponte erguido en paso amplio con el talón trasero elevado del mat.</string>
+    <string name="exercise_static_split_squat_breathing">Inhala suave al bajar en línea recta. Exhala al volver arriba.</string>
+    <string name="exercise_static_split_squat_phase_extend">Baja recto</string>
+    <string name="exercise_static_split_squat_phase_hold">Pausa</string>
+    <string name="exercise_static_split_squat_phase_return">Empuja arriba</string>
+
+    <string name="exercise_reverse_lunge_title">Zancada hacia Atrás</string>
+    <string name="exercise_reverse_lunge_steady_cue">Da un paso suave atrás manteniendo la rodilla delantera alineada</string>
+    <string name="exercise_reverse_lunge_setup">Ponte erguido con pies al ancho de caderas y espacio libre detrás.</string>
+    <string name="exercise_reverse_lunge_breathing">Inhala al dar el paso atrás y bajar suave. Exhala al regresar junto.</string>
+    <string name="exercise_reverse_lunge_phase_extend">Paso atrás</string>
+    <string name="exercise_reverse_lunge_phase_hold">Sostén firme</string>
+    <string name="exercise_reverse_lunge_phase_return">Vuelve erguido</string>
+
+    <string name="exercise_forward_step_up_title">Subida Frontal al Escalón</string>
+    <string name="exercise_forward_step_up_steady_cue">Empuja con todo el pie de arriba sin impulsarte con el pie de atrás</string>
+    <string name="exercise_forward_step_up_setup">Ponte frente a un escalón bajo firme apoyando un pie completo encima.</string>
+    <string name="exercise_forward_step_up_breathing">Exhala al subir con control al escalón. Inhala lento al bajar.</string>
+    <string name="exercise_forward_step_up_phase_extend">Sube firme</string>
+    <string name="exercise_forward_step_up_phase_hold">Equilibrio</string>
+    <string name="exercise_forward_step_up_phase_return">Baja lento</string>
+
+    <string name="exercise_lateral_step_up_title">Subida Lateral al Escalón</string>
+    <string name="exercise_lateral_step_up_steady_cue">Mantén caderas niveladas y rodilla alineada al subir de costado</string>
+    <string name="exercise_lateral_step_up_setup">Ponte de costado junto a un escalón bajo con el pie interior apoyado arriba.</string>
+    <string name="exercise_lateral_step_up_breathing">Exhala al empujar arriba sobre el escalón. Inhala al bajar suave.</string>
+    <string name="exercise_lateral_step_up_phase_extend">Empuja arriba</string>
+    <string name="exercise_lateral_step_up_phase_hold">Sostén alto</string>
+    <string name="exercise_lateral_step_up_phase_return">Baja suave</string>
+
+    <string name="exercise_anterior_step_down_title">Bajada Lenta del Escalón</string>
+    <string name="exercise_anterior_step_down_steady_cue">Desciende lento alineando tu rodilla de apoyo sobre las puntas</string>
+    <string name="exercise_anterior_step_down_setup">Ponte erguido sobre un escalón bajo dejando una pierna libre al borde.</string>
+    <string name="exercise_anterior_step_down_breathing">Inhala lento al bajar el talón hacia el suelo. Exhala al volver arriba.</string>
+    <string name="exercise_anterior_step_down_phase_extend">Baja lento</string>
+    <string name="exercise_anterior_step_down_phase_hold">Toque suave</string>
+    <string name="exercise_anterior_step_down_phase_return">Sube firme</string>
+
+    <string name="exercise_heel_tap_step_down_title">Toque de Talón desde Escalón</string>
+    <string name="exercise_heel_tap_step_down_steady_cue">Flexiona tu rodilla de apoyo con control hasta tocar suave el suelo</string>
+    <string name="exercise_heel_tap_step_down_setup">Ponte cerca del borde frontal de un escalón bajo mirando al frente.</string>
+    <string name="exercise_heel_tap_step_down_breathing">Inhala en el descenso lento y controlado. Exhala al volver erguido.</string>
+    <string name="exercise_heel_tap_step_down_phase_extend">Baja talón</string>
+    <string name="exercise_heel_tap_step_down_phase_hold">Toque ligero</string>
+    <string name="exercise_heel_tap_step_down_phase_return">Vuelve arriba</string>
+
+    <string name="exercise_banded_leg_curl_title">Curl Femoral con Banda</string>
+    <string name="exercise_banded_leg_curl_steady_cue">Mantén la cadera apoyada en el mat al flexionar un talón con banda</string>
+    <string name="exercise_banded_leg_curl_setup">Acuéstate boca abajo con una banda ligera sujeta detrás de tu tobillo.</string>
+    <string name="exercise_banded_leg_curl_breathing">Exhala al llevar el talón hacia arriba. Inhala lento al bajar con control.</string>
+    <string name="exercise_banded_leg_curl_phase_extend">Flexiona talón</string>
+    <string name="exercise_banded_leg_curl_phase_hold">Sostén arriba</string>
+    <string name="exercise_banded_leg_curl_phase_return">Baja lento</string>
+
+    <string name="exercise_slider_hamstring_curl_title">Curl Femoral Deslizado</string>
+    <string name="exercise_slider_hamstring_curl_steady_cue">Mantén la cadera elevada al deslizar los talones suave en la toalla</string>
+    <string name="exercise_slider_hamstring_curl_setup">Acuéstate boca arriba apoyando ambos talones en una toalla sobre piso liso.</string>
+    <string name="exercise_slider_hamstring_curl_breathing">Inhala lento al deslizar talones afuera. Exhala al recogerlos atrás.</string>
+    <string name="exercise_slider_hamstring_curl_phase_extend">Desliza afuera</string>
+    <string name="exercise_slider_hamstring_curl_phase_hold">Controla largo</string>
+    <string name="exercise_slider_hamstring_curl_phase_return">Recoge talones</string>
+
+    <string name="exercise_assisted_nordic_lower_title">Descenso Nórdico Asistido</string>
+    <string name="exercise_assisted_nordic_lower_steady_cue">Mantén la cadera recta al inclinarte lento adelante con apoyo de banda</string>
+    <string name="exercise_assisted_nordic_lower_setup">Arrodíllate erguido en el mat sosteniendo una banda anclada al pecho.</string>
+    <string name="exercise_assisted_nordic_lower_breathing">Inhala lento al inclinarte adelante con control. Exhala al volver erguido.</string>
+    <string name="exercise_assisted_nordic_lower_phase_extend">Inclina lento</string>
+    <string name="exercise_assisted_nordic_lower_phase_hold">Controla</string>
+    <string name="exercise_assisted_nordic_lower_phase_return">Vuelve erguido</string>
+
+    <string name="exercise_foam_roll_itb_thigh_title">Rodillo en Muslo Lateral</string>
+    <string name="exercise_foam_roll_itb_thigh_steady_cue">Usa el pie apoyado para regular la presión a lo largo del muslo lateral</string>
+    <string name="exercise_foam_roll_itb_thigh_setup">Acuéstate de lado sobre un antebrazo con el rodillo bajo el muslo lateral.</string>
+    <string name="exercise_foam_roll_itb_thigh_breathing">Respira con calma deslizando suave desde la cadera hasta arriba de la rodilla.</string>
+    <string name="exercise_foam_roll_itb_thigh_phase_extend">Desliza abajo</string>
+    <string name="exercise_foam_roll_itb_thigh_phase_hold">Pausa suave</string>
+    <string name="exercise_foam_roll_itb_thigh_phase_return">Desliza arriba</string>
 </resources>

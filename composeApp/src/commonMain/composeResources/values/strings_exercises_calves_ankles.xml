@@ -23,4 +23,221 @@
     <string name="exercise_wall_calf_stretch_phase_extend">Lean forward</string>
     <string name="exercise_wall_calf_stretch_phase_hold">Hold stretch</string>
     <string name="exercise_wall_calf_stretch_phase_return">Ease back</string>
+
+    <string name="exercise_single_leg_calf_raise_title">Single-Leg Calf Raise</string>
+    <string name="exercise_single_leg_calf_raise_steady_cue">Keep your standing knee straight as your heel rises and lowers smoothly</string>
+    <string name="exercise_single_leg_calf_raise_setup">Stand on one leg facing a wall with fingertips resting lightly for balance.</string>
+    <string name="exercise_single_leg_calf_raise_breathing">Exhale as your heel rises smoothly. Inhale slowly as you lower all the way down.</string>
+    <string name="exercise_single_leg_calf_raise_phase_extend">Rise tall</string>
+    <string name="exercise_single_leg_calf_raise_phase_hold">Hold top</string>
+    <string name="exercise_single_leg_calf_raise_phase_return">Lower slowly</string>
+
+    <string name="exercise_seated_soleus_raise_title">Weighted Seated Soleus Raise</string>
+    <string name="exercise_seated_soleus_raise_steady_cue">Press steadily through the balls of both feet with knees stacked over ankles</string>
+    <string name="exercise_seated_soleus_raise_setup">Sit upright on a sturdy chair with light weights resting calmly atop your thighs.</string>
+    <string name="exercise_seated_soleus_raise_breathing">Exhale as your heels lift smoothly. Inhale slowly as you lower heels to the floor.</string>
+    <string name="exercise_seated_soleus_raise_phase_extend">Lift heels</string>
+    <string name="exercise_seated_soleus_raise_phase_hold">Hold top</string>
+    <string name="exercise_seated_soleus_raise_phase_return">Lower slowly</string>
+
+    <string name="exercise_iso_calf_hold_title">Isometric Calf Hold</string>
+    <string name="exercise_iso_calf_hold_steady_cue">Hold a steady, comfortable heel lift with weight balanced across your big toes</string>
+    <string name="exercise_iso_calf_hold_setup">Stand facing a wall with fingertips resting lightly and feet hip-width apart.</string>
+    <string name="exercise_iso_calf_hold_breathing">Breathe calmly and evenly throughout the hold without locking your breath.</string>
+    <string name="exercise_iso_calf_hold_phase_extend">Rise up</string>
+    <string name="exercise_iso_calf_hold_phase_hold">Hold steady</string>
+    <string name="exercise_iso_calf_hold_phase_return">Lower gently</string>
+
+    <string name="exercise_alfredson_ecc_straight_title">Step Eccentric Heel Drop</string>
+    <string name="exercise_alfredson_ecc_straight_steady_cue">Keep your knee straight as you lower your heel slowly below the step edge</string>
+    <string name="exercise_alfredson_ecc_straight_setup">Stand on the edge of a low sturdy step with your forefoot supported and heel free.</string>
+    <string name="exercise_alfredson_ecc_straight_breathing">Inhale slowly as your heel lowers below the step. Exhale smoothly as you rise.</string>
+    <string name="exercise_alfredson_ecc_straight_phase_extend">Lower heel</string>
+    <string name="exercise_alfredson_ecc_straight_phase_hold">Gentle bottom</string>
+    <string name="exercise_alfredson_ecc_straight_phase_return">Rise smooth</string>
+
+    <string name="exercise_alfredson_ecc_bent_title">Bent-Knee Step Heel Drop</string>
+    <string name="exercise_alfredson_ecc_bent_steady_cue">Keep a gentle knee bend as your heel lowers slowly below the step edge</string>
+    <string name="exercise_alfredson_ecc_bent_setup">Stand on the edge of a low sturdy step with a soft bend in your working knee.</string>
+    <string name="exercise_alfredson_ecc_bent_breathing">Inhale calmly during the slow lower. Exhale as you return smoothly to the top.</string>
+    <string name="exercise_alfredson_ecc_bent_phase_extend">Lower heel</string>
+    <string name="exercise_alfredson_ecc_bent_phase_hold">Gentle bottom</string>
+    <string name="exercise_alfredson_ecc_bent_phase_return">Rise smooth</string>
+
+    <string name="exercise_rathleff_plantar_raise_title">Towel-Toes Heel Raise</string>
+    <string name="exercise_rathleff_plantar_raise_steady_cue">Keep toes resting calmly atop the rolled towel as your heel lifts and lowers</string>
+    <string name="exercise_rathleff_plantar_raise_setup">Place a small rolled towel under your toes on a low step with heel clear of the edge.</string>
+    <string name="exercise_rathleff_plantar_raise_breathing">Exhale slowly as you rise. Pause smoothly at the top and inhale as you lower.</string>
+    <string name="exercise_rathleff_plantar_raise_phase_extend">Rise slow</string>
+    <string name="exercise_rathleff_plantar_raise_phase_hold">Hold top</string>
+    <string name="exercise_rathleff_plantar_raise_phase_return">Lower slow</string>
+
+    <string name="exercise_wall_soleus_stretch_title">Wall Bent-Knee Soleus Stretch</string>
+    <string name="exercise_wall_soleus_stretch_steady_cue">Keep your back heel grounded while bending your back knee softly forward</string>
+    <string name="exercise_wall_soleus_stretch_setup">Place both hands on a wall with one foot stepped modestly behind the other.</string>
+    <string name="exercise_wall_soleus_stretch_breathing">Take slow, even breaths while feeling a gentle stretch low in your back calf.</string>
+    <string name="exercise_wall_soleus_stretch_phase_extend">Bend knees</string>
+    <string name="exercise_wall_soleus_stretch_phase_hold">Hold stretch</string>
+    <string name="exercise_wall_soleus_stretch_phase_return">Ease tall</string>
+
+    <string name="exercise_step_calf_stretch_title">Step Heel-Drop Stretch</string>
+    <string name="exercise_step_calf_stretch_steady_cue">Let your back heel settle gently below the step without bouncing</string>
+    <string name="exercise_step_calf_stretch_setup">Stand safely on a low step with your back forefoot supported and heel free.</string>
+    <string name="exercise_step_calf_stretch_breathing">Breathe calmly as your calf softens into a comfortable, steady stretch.</string>
+    <string name="exercise_step_calf_stretch_phase_extend">Drop heel</string>
+    <string name="exercise_step_calf_stretch_phase_hold">Hold stretch</string>
+    <string name="exercise_step_calf_stretch_phase_return">Level foot</string>
+
+    <string name="exercise_knee_to_wall_df_title">Knee-to-Wall Ankle Lunge</string>
+    <string name="exercise_knee_to_wall_df_steady_cue">Keep your front heel firmly planted as your knee glides forward toward the wall</string>
+    <string name="exercise_knee_to_wall_df_setup">Stand facing a wall in a short split stance with fingertips resting lightly ahead.</string>
+    <string name="exercise_knee_to_wall_df_breathing">Exhale smoothly as your knee glides forward. Inhale as you ease back upright.</string>
+    <string name="exercise_knee_to_wall_df_phase_extend">Glide knee</string>
+    <string name="exercise_knee_to_wall_df_phase_hold">Gentle hold</string>
+    <string name="exercise_knee_to_wall_df_phase_return">Ease back</string>
+
+    <string name="exercise_banded_ankle_mob_title">Banded Ankle Mobilization</string>
+    <string name="exercise_banded_ankle_mob_steady_cue">Keep your elevated heel flat on the step as your knee glides over your toes</string>
+    <string name="exercise_banded_ankle_mob_setup">Place one foot on a low step with a low anchored band positioned across your ankle crease.</string>
+    <string name="exercise_banded_ankle_mob_breathing">Exhale as you rock your knee smoothly forward. Inhale as you return upright.</string>
+    <string name="exercise_banded_ankle_mob_phase_extend">Rock forward</string>
+    <string name="exercise_banded_ankle_mob_phase_hold">Hold range</string>
+    <string name="exercise_banded_ankle_mob_phase_return">Return tall</string>
+
+    <string name="exercise_ankle_band_dorsiflex_title">Banded Ankle Pull-Up</string>
+    <string name="exercise_ankle_band_dorsiflex_steady_cue">Keep your lower leg still as your toes pull smoothly toward your shin</string>
+    <string name="exercise_ankle_band_dorsiflex_setup">Sit on the mat with legs extended and a light band anchored ahead around your forefoot.</string>
+    <string name="exercise_ankle_band_dorsiflex_breathing">Exhale as your foot pulls back against the band. Inhale slowly as you release.</string>
+    <string name="exercise_ankle_band_dorsiflex_phase_extend">Pull toes up</string>
+    <string name="exercise_ankle_band_dorsiflex_phase_hold">Hold top</string>
+    <string name="exercise_ankle_band_dorsiflex_phase_return">Release slow</string>
+
+    <string name="exercise_ankle_band_plantarflex_title">Banded Ankle Press-Down</string>
+    <string name="exercise_ankle_band_plantarflex_steady_cue">Press your forefoot steadily away like a gentle gas pedal against the band</string>
+    <string name="exercise_ankle_band_plantarflex_setup">Sit tall on the mat holding a light resistance band looped around your forefoot.</string>
+    <string name="exercise_ankle_band_plantarflex_breathing">Exhale as you press your toes smoothly away. Inhale as you return with control.</string>
+    <string name="exercise_ankle_band_plantarflex_phase_extend">Press down</string>
+    <string name="exercise_ankle_band_plantarflex_phase_hold">Hold press</string>
+    <string name="exercise_ankle_band_plantarflex_phase_return">Return slow</string>
+
+    <string name="exercise_ankle_band_eversion_title">Banded Ankle Side-Press</string>
+    <string name="exercise_ankle_band_eversion_steady_cue">Keep your knee steady as the outer edge of your foot presses gently outward</string>
+    <string name="exercise_ankle_band_eversion_setup">Sit comfortably on the mat with a light loop band placed around both forefeet.</string>
+    <string name="exercise_ankle_band_eversion_breathing">Exhale as your working foot turns smoothly outward. Inhale as you return to center.</string>
+    <string name="exercise_ankle_band_eversion_phase_extend">Press out</string>
+    <string name="exercise_ankle_band_eversion_phase_hold">Hold steady</string>
+    <string name="exercise_ankle_band_eversion_phase_return">Return slow</string>
+
+    <string name="exercise_tibialis_wall_raise_title">Wall Shin Raises</string>
+    <string name="exercise_tibialis_wall_raise_steady_cue">Keep knees straight as both sets of toes lift smoothly toward your shins</string>
+    <string name="exercise_tibialis_wall_raise_setup">Lean your back comfortably against a wall with your heels stepped forward a pace.</string>
+    <string name="exercise_tibialis_wall_raise_breathing">Exhale as toes pull smoothly upward. Inhale slowly as feet lower back down.</string>
+    <string name="exercise_tibialis_wall_raise_phase_extend">Lift toes</string>
+    <string name="exercise_tibialis_wall_raise_phase_hold">Hold top</string>
+    <string name="exercise_tibialis_wall_raise_phase_return">Lower slowly</string>
+
+    <string name="exercise_foam_roll_calves_title">Foam Roll Calves</string>
+    <string name="exercise_foam_roll_calves_steady_cue">Glide smoothly along your calf muscle while keeping pressure comfortable</string>
+    <string name="exercise_foam_roll_calves_setup">Sit on the mat with one calf resting atop a foam roller and opposite foot planted.</string>
+    <string name="exercise_foam_roll_calves_breathing">Breathe calmly and roll slowly from above your ankle to below your knee.</string>
+    <string name="exercise_foam_roll_calves_phase_extend">Roll forward</string>
+    <string name="exercise_foam_roll_calves_phase_hold">Pause soft</string>
+    <string name="exercise_foam_roll_calves_phase_return">Roll back</string>
+
+    <string name="exercise_plantar_ball_roll_title">Seated Arch Ball Roll</string>
+    <string name="exercise_plantar_ball_roll_steady_cue">Roll the ball smoothly from heel to forefoot with gentle, comfortable pressure</string>
+    <string name="exercise_plantar_ball_roll_setup">Sit tall on a sturdy chair with a mobility ball resting under the arch of one foot.</string>
+    <string name="exercise_plantar_ball_roll_breathing">Take slow, relaxed breaths while easing tension across the sole of your foot.</string>
+    <string name="exercise_plantar_ball_roll_phase_extend">Roll forward</string>
+    <string name="exercise_plantar_ball_roll_phase_hold">Soft pause</string>
+    <string name="exercise_plantar_ball_roll_phase_return">Roll back</string>
+
+    <string name="exercise_ball_squeeze_heel_raise_title">Ball-Squeeze Heel Raise</string>
+    <string name="exercise_ball_squeeze_heel_raise_steady_cue">Keep gentle even pressure on the ball between your ankles as heels rise</string>
+    <string name="exercise_ball_squeeze_heel_raise_setup">Stand tall holding a small soft ball comfortably between your inner ankles.</string>
+    <string name="exercise_ball_squeeze_heel_raise_breathing">Exhale as you lift straight up without letting ankles roll out. Inhale as you lower.</string>
+    <string name="exercise_ball_squeeze_heel_raise_phase_extend">Rise &amp; squeeze</string>
+    <string name="exercise_ball_squeeze_heel_raise_phase_hold">Hold aligned</string>
+    <string name="exercise_ball_squeeze_heel_raise_phase_return">Lower slowly</string>
+
+    <string name="exercise_ankle_pumps_title">Supine Ankle Pumps</string>
+    <string name="exercise_ankle_pumps_steady_cue">Move gently through your full comfortable range pulling toes up and pointing away</string>
+    <string name="exercise_ankle_pumps_setup">Lie comfortably on your back with both legs resting straight along the mat.</string>
+    <string name="exercise_ankle_pumps_breathing">Breathe naturally with a smooth, unhurried rhythm across every pump.</string>
+    <string name="exercise_ankle_pumps_phase_extend">Pull toes up</string>
+    <string name="exercise_ankle_pumps_phase_hold">Pause</string>
+    <string name="exercise_ankle_pumps_phase_return">Point away</string>
+
+    <string name="exercise_kneeling_toe_rock_title">Kneeling Toe Extension Rock</string>
+    <string name="exercise_kneeling_toe_rock_steady_cue">Rock your hips gently backward toward your heels within a comfortable arch stretch</string>
+    <string name="exercise_kneeling_toe_rock_setup">Kneel softly on a padded mat with toes tucked comfortably underneath you.</string>
+    <string name="exercise_kneeling_toe_rock_breathing">Exhale as you settle smoothly back. Inhale as you glide tall again.</string>
+    <string name="exercise_kneeling_toe_rock_phase_extend">Rock back</string>
+    <string name="exercise_kneeling_toe_rock_phase_hold">Gentle hold</string>
+    <string name="exercise_kneeling_toe_rock_phase_return">Glide tall</string>
+
+    <!-- Standing Balance & Gait -->
+    <string name="exercise_romberg_stance_title">Feet-Together Balance</string>
+    <string name="exercise_romberg_stance_steady_cue">Stand tall with feet side by side and weight resting calmly across both arches</string>
+    <string name="exercise_romberg_stance_setup">Stand near a counter or wall with both feet placed comfortably side by side.</string>
+    <string name="exercise_romberg_stance_breathing">Keep your gaze soft ahead and breathe slowly while feeling steady ground contact.</string>
+    <string name="exercise_romberg_stance_phase_extend">Center stance</string>
+    <string name="exercise_romberg_stance_phase_hold">Hold calm</string>
+    <string name="exercise_romberg_stance_phase_return">Relax easy</string>
+
+    <string name="exercise_tandem_stance_title">Heel-to-Toe Tandem Stance</string>
+    <string name="exercise_tandem_stance_steady_cue">Place one heel lightly ahead of your other toes with hips facing straight ahead</string>
+    <string name="exercise_tandem_stance_setup">Stand beside a wall or counter and place one foot directly ahead of the other.</string>
+    <string name="exercise_tandem_stance_breathing">Take smooth, unhurried breaths while keeping equal weight across both feet.</string>
+    <string name="exercise_tandem_stance_phase_extend">Set balance</string>
+    <string name="exercise_tandem_stance_phase_hold">Hold steady</string>
+    <string name="exercise_tandem_stance_phase_return">Reset feet</string>
+
+    <string name="exercise_single_leg_stance_title">Single-Leg Balance</string>
+    <string name="exercise_single_leg_stance_steady_cue">Keep your standing foot rooted calmly with hips level and knee soft</string>
+    <string name="exercise_single_leg_stance_setup">Stand tall beside a sturdy support and lift one foot lightly off the floor.</string>
+    <string name="exercise_single_leg_stance_breathing">Focus on a still point ahead and breathe evenly while holding balanced.</string>
+    <string name="exercise_single_leg_stance_phase_extend">Lift foot</string>
+    <string name="exercise_single_leg_stance_phase_hold">Hold balanced</string>
+    <string name="exercise_single_leg_stance_phase_return">Lower foot</string>
+
+    <string name="exercise_single_leg_head_turns_title">Single-Leg Head Turns</string>
+    <string name="exercise_single_leg_head_turns_steady_cue">Turn your head smoothly from side to side while keeping your standing ankle calm</string>
+    <string name="exercise_single_leg_head_turns_setup">Stand safely near a counter on one foot with hips level and shoulders relaxed.</string>
+    <string name="exercise_single_leg_head_turns_breathing">Breathe calmly as your eyes and head sweep gently right and left.</string>
+    <string name="exercise_single_leg_head_turns_phase_extend">Turn smoothly</string>
+    <string name="exercise_single_leg_head_turns_phase_hold">Steady gaze</string>
+    <string name="exercise_single_leg_head_turns_phase_return">Sweep back</string>
+
+    <string name="exercise_single_leg_reach_tap_title">Single-Leg Clock Reach</string>
+    <string name="exercise_single_leg_reach_tap_steady_cue">Keep your standing knee aligned over your midfoot as your free foot taps lightly</string>
+    <string name="exercise_single_leg_reach_tap_setup">Balance on one leg with a soft knee and clear floor space around you.</string>
+    <string name="exercise_single_leg_reach_tap_breathing">Inhale as you reach out and tap softly. Exhale as you return tall to center.</string>
+    <string name="exercise_single_leg_reach_tap_phase_extend">Reach &amp; tap</string>
+    <string name="exercise_single_leg_reach_tap_phase_hold">Light tap</string>
+    <string name="exercise_single_leg_reach_tap_phase_return">Return tall</string>
+
+    <string name="exercise_high_knee_march_title">Supported High-Knee March</string>
+    <string name="exercise_high_knee_march_steady_cue">Stay tall through your standing hip as your opposite knee lifts smoothly</string>
+    <string name="exercise_high_knee_march_setup">Stand tall facing a wall with fingertips resting lightly for calm balance.</string>
+    <string name="exercise_high_knee_march_breathing">Exhale as your knee rises cleanly to hip level. Inhale as your foot steps softly down.</string>
+    <string name="exercise_high_knee_march_phase_extend">Lift knee</string>
+    <string name="exercise_high_knee_march_phase_hold">Hold tall</string>
+    <string name="exercise_high_knee_march_phase_return">Step down</string>
+
+    <string name="exercise_soft_landing_stick_title">Soft Athletic Landing</string>
+    <string name="exercise_soft_landing_stick_steady_cue">Absorb quietly through ankles, knees, and hips without letting knees cave in</string>
+    <string name="exercise_soft_landing_stick_setup">Stand tall on a clear surface rising gently onto your forefeet with arms ready.</string>
+    <string name="exercise_soft_landing_stick_breathing">Exhale smoothly as you stick the quiet landing and hold balanced.</string>
+    <string name="exercise_soft_landing_stick_phase_extend">Drop &amp; stick</string>
+    <string name="exercise_soft_landing_stick_phase_hold">Hold quiet</string>
+    <string name="exercise_soft_landing_stick_phase_return">Reset tall</string>
+
+    <string name="exercise_lateral_hop_stick_title">Lateral Hop &amp; Stick</string>
+    <string name="exercise_lateral_hop_stick_steady_cue">Glide smoothly sideways and hold a quiet, balanced single-leg landing</string>
+    <string name="exercise_lateral_hop_stick_setup">Stand poised on one leg with clear floor space to your side.</string>
+    <string name="exercise_lateral_hop_stick_breathing">Exhale as you absorb the landing gently and stabilize your knee over toes.</string>
+    <string name="exercise_lateral_hop_stick_phase_extend">Bound &amp; stick</string>
+    <string name="exercise_lateral_hop_stick_phase_hold">Freeze steady</string>
+    <string name="exercise_lateral_hop_stick_phase_return">Reset stance</string>
 </resources>

@@ -23,4 +23,221 @@
     <string name="exercise_wall_calf_stretch_phase_extend">Inclina adelante</string>
     <string name="exercise_wall_calf_stretch_phase_hold">Sostén</string>
     <string name="exercise_wall_calf_stretch_phase_return">Regresa suave</string>
+
+    <string name="exercise_single_leg_calf_raise_title">Elevación de Talón a Una Pierna</string>
+    <string name="exercise_single_leg_calf_raise_steady_cue">Mantén la rodilla de apoyo recta al subir y bajar el talón con suavidad</string>
+    <string name="exercise_single_leg_calf_raise_setup">Ponte de pie sobre una pierna frente a una pared apoyando ligeramente los dedos.</string>
+    <string name="exercise_single_leg_calf_raise_breathing">Exhala al elevar el talón con control. Inhala lento al bajar por completo.</string>
+    <string name="exercise_single_leg_calf_raise_phase_extend">Sube alto</string>
+    <string name="exercise_single_leg_calf_raise_phase_hold">Sostén arriba</string>
+    <string name="exercise_single_leg_calf_raise_phase_return">Baja lento</string>
+
+    <string name="exercise_seated_soleus_raise_title">Elevación de Sóleo Sentado</string>
+    <string name="exercise_seated_soleus_raise_steady_cue">Empuja parejo con las puntas de ambos pies manteniendo rodillas sobre tobillos</string>
+    <string name="exercise_seated_soleus_raise_setup">Siéntate erguido en una silla firme con un peso ligero apoyado sobre tus muslos.</string>
+    <string name="exercise_seated_soleus_raise_breathing">Exhala al elevar los talones suavemente. Inhala lento al volver al suelo.</string>
+    <string name="exercise_seated_soleus_raise_phase_extend">Sube talones</string>
+    <string name="exercise_seated_soleus_raise_phase_hold">Sostén arriba</string>
+    <string name="exercise_seated_soleus_raise_phase_return">Baja lento</string>
+
+    <string name="exercise_iso_calf_hold_title">Sostén Isométrico de Pantorrilla</string>
+    <string name="exercise_iso_calf_hold_steady_cue">Mantén una elevación estable y cómoda repartiendo el peso hacia el dedo gordo</string>
+    <string name="exercise_iso_calf_hold_setup">Ponte frente a una pared apoyando ligeramente las yemas con pies al ancho de caderas.</string>
+    <string name="exercise_iso_calf_hold_breathing">Respira con calma y ritmo parejo durante todo el sostén sin contener el aire.</string>
+    <string name="exercise_iso_calf_hold_phase_extend">Sube talones</string>
+    <string name="exercise_iso_calf_hold_phase_hold">Sostén firme</string>
+    <string name="exercise_iso_calf_hold_phase_return">Baja suave</string>
+
+    <string name="exercise_alfredson_ecc_straight_title">Descenso Excéntrico en Escalón</string>
+    <string name="exercise_alfredson_ecc_straight_steady_cue">Mantén la rodilla recta al bajar el talón lentamente bajo el borde del escalón</string>
+    <string name="exercise_alfredson_ecc_straight_setup">Colócate en el borde de un escalón firme con el antepié apoyado y el talón libre.</string>
+    <string name="exercise_alfredson_ecc_straight_breathing">Inhala lento mientras el talón desciende. Exhala suavemente al volver arriba.</string>
+    <string name="exercise_alfredson_ecc_straight_phase_extend">Baja talón</string>
+    <string name="exercise_alfredson_ecc_straight_phase_hold">Pausa abajo</string>
+    <string name="exercise_alfredson_ecc_straight_phase_return">Sube suave</string>
+
+    <string name="exercise_alfredson_ecc_bent_title">Descenso en Escalón Rodilla Flexionada</string>
+    <string name="exercise_alfredson_ecc_bent_steady_cue">Conserva una flexión suave de rodilla al bajar lento el talón bajo el escalón</string>
+    <string name="exercise_alfredson_ecc_bent_setup">Colócate en el borde de un escalón firme con una ligera flexión en la rodilla activa.</string>
+    <string name="exercise_alfredson_ecc_bent_breathing">Inhala con calma en el descenso lento. Exhala al regresar suavemente arriba.</string>
+    <string name="exercise_alfredson_ecc_bent_phase_extend">Baja talón</string>
+    <string name="exercise_alfredson_ecc_bent_phase_hold">Pausa abajo</string>
+    <string name="exercise_alfredson_ecc_bent_phase_return">Sube suave</string>
+
+    <string name="exercise_rathleff_plantar_raise_title">Elevación de Talón con Toalla</string>
+    <string name="exercise_rathleff_plantar_raise_steady_cue">Mantén los dedos apoyados en la toalla enrollada al subir y bajar el talón</string>
+    <string name="exercise_rathleff_plantar_raise_setup">Coloca una toalla enrollada bajo los dedos en un escalón con el talón libre.</string>
+    <string name="exercise_rathleff_plantar_raise_breathing">Exhala lento al subir. Haz una pausa suave arriba e inhala al bajar.</string>
+    <string name="exercise_rathleff_plantar_raise_phase_extend">Sube lento</string>
+    <string name="exercise_rathleff_plantar_raise_phase_hold">Sostén arriba</string>
+    <string name="exercise_rathleff_plantar_raise_phase_return">Baja lento</string>
+
+    <string name="exercise_wall_soleus_stretch_title">Estiramiento de Sóleo en Pared</string>
+    <string name="exercise_wall_soleus_stretch_steady_cue">Mantén el talón trasero apoyado mientras flexionas suave la rodilla trasera</string>
+    <string name="exercise_wall_soleus_stretch_setup">Apoya ambas manos en la pared con un pie un paso corto detrás del otro.</string>
+    <string name="exercise_wall_soleus_stretch_breathing">Respira lento y parejo sintiendo un estiramiento suave en la parte baja de la pantorrilla.</string>
+    <string name="exercise_wall_soleus_stretch_phase_extend">Flexiona suave</string>
+    <string name="exercise_wall_soleus_stretch_phase_hold">Sostén</string>
+    <string name="exercise_wall_soleus_stretch_phase_return">Regresa alto</string>
+
+    <string name="exercise_step_calf_stretch_title">Estiramiento de Pantorrilla en Escalón</string>
+    <string name="exercise_step_calf_stretch_steady_cue">Deja que el talón trasero baje suave bajo el escalón sin hacer rebotes</string>
+    <string name="exercise_step_calf_stretch_setup">Ponte con seguridad en un escalón bajo con el antepié trasero apoyado y talón libre.</string>
+    <string name="exercise_step_calf_stretch_breathing">Respira con calma mientras la pantorrilla se suelta en un estiramiento cómodo.</string>
+    <string name="exercise_step_calf_stretch_phase_extend">Baja talón</string>
+    <string name="exercise_step_calf_stretch_phase_hold">Sostén</string>
+    <string name="exercise_step_calf_stretch_phase_return">Nivela pie</string>
+
+    <string name="exercise_knee_to_wall_df_title">Rodilla a la Pared para Tobillo</string>
+    <string name="exercise_knee_to_wall_df_steady_cue">Mantén el talón delantero pegado al suelo al deslizar tu rodilla hacia la pared</string>
+    <string name="exercise_knee_to_wall_df_setup">Ponte frente a una pared en paso corto apoyando ligeramente las yemas al frente.</string>
+    <string name="exercise_knee_to_wall_df_breathing">Exhala suave al llevar la rodilla adelante. Inhala al volver erguido.</string>
+    <string name="exercise_knee_to_wall_df_phase_extend">Desliza rodilla</string>
+    <string name="exercise_knee_to_wall_df_phase_hold">Sostén suave</string>
+    <string name="exercise_knee_to_wall_df_phase_return">Regresa suave</string>
+
+    <string name="exercise_banded_ankle_mob_title">Movilización de Tobillo con Banda</string>
+    <string name="exercise_banded_ankle_mob_steady_cue">Mantén el talón plano en el escalón al llevar la rodilla suavemente sobre los dedos</string>
+    <string name="exercise_banded_ankle_mob_setup">Apoya un pie en un escalón bajo con una banda anclada atrás rodeando tu tobillo.</string>
+    <string name="exercise_banded_ankle_mob_breathing">Exhala al llevar la rodilla adelante con suavidad. Inhala al regresar.</string>
+    <string name="exercise_banded_ankle_mob_phase_extend">Inclina adelante</string>
+    <string name="exercise_banded_ankle_mob_phase_hold">Sostén rango</string>
+    <string name="exercise_banded_ankle_mob_phase_return">Vuelve alto</string>
+
+    <string name="exercise_ankle_band_dorsiflex_title">Flexión Dorsal de Tobillo con Banda</string>
+    <string name="exercise_ankle_band_dorsiflex_steady_cue">Mantén quieta la pierna al tirar suavemente los dedos hacia tu espinilla</string>
+    <string name="exercise_ankle_band_dorsiflex_setup">Siéntate en el tapete con piernas estiradas y una banda ligera anclada al frente en tu pie.</string>
+    <string name="exercise_ankle_band_dorsiflex_breathing">Exhala al tirar del pie contra la banda. Inhala lento al soltar.</string>
+    <string name="exercise_ankle_band_dorsiflex_phase_extend">Tira hacia ti</string>
+    <string name="exercise_ankle_band_dorsiflex_phase_hold">Sostén arriba</string>
+    <string name="exercise_ankle_band_dorsiflex_phase_return">Suelta lento</string>
+
+    <string name="exercise_ankle_band_plantarflex_title">Empuje Plantar de Tobillo con Banda</string>
+    <string name="exercise_ankle_band_plantarflex_steady_cue">Empuja el antepié suavemente hacia adelante como un pedal contra la banda</string>
+    <string name="exercise_ankle_band_plantarflex_setup">Siéntate erguido en el tapete sujetando una banda elástica alrededor del antepié.</string>
+    <string name="exercise_ankle_band_plantarflex_breathing">Exhala al presionar las puntas hacia adelante. Inhala al regresar con control.</string>
+    <string name="exercise_ankle_band_plantarflex_phase_extend">Empuja abajo</string>
+    <string name="exercise_ankle_band_plantarflex_phase_hold">Sostén empuje</string>
+    <string name="exercise_ankle_band_plantarflex_phase_return">Regresa lento</string>
+
+    <string name="exercise_ankle_band_eversion_title">Eversión de Tobillo con Banda</string>
+    <string name="exercise_ankle_band_eversion_steady_cue">Mantén la rodilla firme mientras el borde externo del pie presiona hacia afuera</string>
+    <string name="exercise_ankle_band_eversion_setup">Siéntate cómodo en el tapete con una banda circular alrededor de ambos pies.</string>
+    <string name="exercise_ankle_band_eversion_breathing">Exhala al girar suavemente el pie hacia afuera. Inhala al volver al centro.</string>
+    <string name="exercise_ankle_band_eversion_phase_extend">Empuja afuera</string>
+    <string name="exercise_ankle_band_eversion_phase_hold">Sostén firme</string>
+    <string name="exercise_ankle_band_eversion_phase_return">Vuelve lento</string>
+
+    <string name="exercise_tibialis_wall_raise_title">Elevaciones de Tibial en Pared</string>
+    <string name="exercise_tibialis_wall_raise_steady_cue">Mantén las rodillas rectas mientras ambas puntas suben hacia tus espinillas</string>
+    <string name="exercise_tibialis_wall_raise_setup">Apoya tu espalda con comodidad contra una pared y adelanta los talones un paso.</string>
+    <string name="exercise_tibialis_wall_raise_breathing">Exhala al levantar suavemente las puntas. Inhala lento al bajar los pies.</string>
+    <string name="exercise_tibialis_wall_raise_phase_extend">Sube puntas</string>
+    <string name="exercise_tibialis_wall_raise_phase_hold">Sostén arriba</string>
+    <string name="exercise_tibialis_wall_raise_phase_return">Baja lento</string>
+
+    <string name="exercise_foam_roll_calves_title">Rodillo en Pantorrillas</string>
+    <string name="exercise_foam_roll_calves_steady_cue">Desliza suavemente a lo largo de la pantorrilla manteniendo presión cómoda</string>
+    <string name="exercise_foam_roll_calves_setup">Siéntate en el tapete con una pantorrilla sobre el rodillo y el otro pie apoyado.</string>
+    <string name="exercise_foam_roll_calves_breathing">Respira con calma y rueda despacio desde arriba del tobillo hasta debajo de la rodilla.</string>
+    <string name="exercise_foam_roll_calves_phase_extend">Rueda adelante</string>
+    <string name="exercise_foam_roll_calves_phase_hold">Pausa suave</string>
+    <string name="exercise_foam_roll_calves_phase_return">Rueda atrás</string>
+
+    <string name="exercise_plantar_ball_roll_title">Masaje de Arco con Pelota</string>
+    <string name="exercise_plantar_ball_roll_steady_cue">Rueda la pelota suavemente del talón al antepié con una presión cómoda</string>
+    <string name="exercise_plantar_ball_roll_setup">Siéntate erguido en una silla firme con una pelota de movilidad bajo el arco del pie.</string>
+    <string name="exercise_plantar_ball_roll_breathing">Respira despacio y relajado mientras liberas tensión en la planta del pie.</string>
+    <string name="exercise_plantar_ball_roll_phase_extend">Rueda adelante</string>
+    <string name="exercise_plantar_ball_roll_phase_hold">Pausa suave</string>
+    <string name="exercise_plantar_ball_roll_phase_return">Rueda atrás</string>
+
+    <string name="exercise_ball_squeeze_heel_raise_title">Elevación de Talón Apretando Pelota</string>
+    <string name="exercise_ball_squeeze_heel_raise_steady_cue">Mantén presión suave y pareja sobre la pelota entre tus tobillos al subir</string>
+    <string name="exercise_ball_squeeze_heel_raise_setup">Ponte de pie sosteniendo una pelota blanda pequeña entre los tobillos internos.</string>
+    <string name="exercise_ball_squeeze_heel_raise_breathing">Exhala al elevar recto sin que los tobillos se abran. Inhala al bajar lento.</string>
+    <string name="exercise_ball_squeeze_heel_raise_phase_extend">Sube y aprieta</string>
+    <string name="exercise_ball_squeeze_heel_raise_phase_hold">Sostén alineado</string>
+    <string name="exercise_ball_squeeze_heel_raise_phase_return">Baja lento</string>
+
+    <string name="exercise_ankle_pumps_title">Bombeo de Tobillos Boca Arriba</string>
+    <string name="exercise_ankle_pumps_steady_cue">Mueve con suavidad en tu rango cómodo llevando dedos hacia ti y luego lejos</string>
+    <string name="exercise_ankle_pumps_setup">Acuéstate cómodo boca arriba con ambas piernas descansando rectas en el tapete.</string>
+    <string name="exercise_ankle_pumps_breathing">Respira de forma natural con un ritmo suave y sin prisa en cada movimiento.</string>
+    <string name="exercise_ankle_pumps_phase_extend">Tira dedos</string>
+    <string name="exercise_ankle_pumps_phase_hold">Pausa</string>
+    <string name="exercise_ankle_pumps_phase_return">Apunta lejos</string>
+
+    <string name="exercise_kneeling_toe_rock_title">Balanceo de Rodillas para Dedos</string>
+    <string name="exercise_kneeling_toe_rock_steady_cue">Lleva tus caderas suavemente atrás hacia los talones en un estiramiento cómodo</string>
+    <string name="exercise_kneeling_toe_rock_setup">Arrodíllate con suavidad sobre un tapete acolchado con los dedos apoyados debajo.</string>
+    <string name="exercise_kneeling_toe_rock_breathing">Exhala al llevar el peso atrás suavemente. Inhala al volver erguido.</string>
+    <string name="exercise_kneeling_toe_rock_phase_extend">Lleva atrás</string>
+    <string name="exercise_kneeling_toe_rock_phase_hold">Sostén suave</string>
+    <string name="exercise_kneeling_toe_rock_phase_return">Vuelve alto</string>
+
+    <!-- Equilibrio de Pie y Marcha -->
+    <string name="exercise_romberg_stance_title">Equilibrio con Pies Juntos</string>
+    <string name="exercise_romberg_stance_steady_cue">Ponte erguido con pies juntos y peso repartido con calma en ambos arcos</string>
+    <string name="exercise_romberg_stance_setup">Ponte de pie cerca de una pared o mueble con ambos pies juntos cómodamente.</string>
+    <string name="exercise_romberg_stance_breathing">Mantén la mirada suave al frente y respira lento sintiendo un apoyo firme.</string>
+    <string name="exercise_romberg_stance_phase_extend">Centra postura</string>
+    <string name="exercise_romberg_stance_phase_hold">Sostén calma</string>
+    <string name="exercise_romberg_stance_phase_return">Relaja suave</string>
+
+    <string name="exercise_tandem_stance_title">Equilibrio Talón-Punta</string>
+    <string name="exercise_tandem_stance_steady_cue">Coloca un talón justo delante de los otros dedos con caderas al frente</string>
+    <string name="exercise_tandem_stance_setup">Ponte de pie junto a una pared colocando un pie en línea directa frente al otro.</string>
+    <string name="exercise_tandem_stance_breathing">Respira parejo y sin prisa repartiendo tu peso igual entre ambos pies.</string>
+    <string name="exercise_tandem_stance_phase_extend">Fija equilibrio</string>
+    <string name="exercise_tandem_stance_phase_hold">Sostén firme</string>
+    <string name="exercise_tandem_stance_phase_return">Relaja pies</string>
+
+    <string name="exercise_single_leg_stance_title">Equilibrio a Una Pierna</string>
+    <string name="exercise_single_leg_stance_steady_cue">Mantén tu pie de apoyo estable con caderas niveladas y rodilla suave</string>
+    <string name="exercise_single_leg_stance_setup">Ponte erguido junto a un apoyo firme y despega suavemente un pie del suelo.</string>
+    <string name="exercise_single_leg_stance_breathing">Fija la vista en un punto quieto y respira parejo mientras equilibras.</string>
+    <string name="exercise_single_leg_stance_phase_extend">Eleva pie</string>
+    <string name="exercise_single_leg_stance_phase_hold">Sostén estable</string>
+    <string name="exercise_single_leg_stance_phase_return">Baja pie</string>
+
+    <string name="exercise_single_leg_head_turns_title">Giros de Cabeza a Una Pierna</string>
+    <string name="exercise_single_leg_head_turns_steady_cue">Gira la cabeza suave de lado a lado manteniendo tranquilo tu tobillo de apoyo</string>
+    <string name="exercise_single_leg_head_turns_setup">Equilíbrate seguro cerca de un apoyo sobre un pie con hombros relajados.</string>
+    <string name="exercise_single_leg_head_turns_breathing">Respira con calma mientras tus ojos y cabeza giran suave a derecha e izquierda.</string>
+    <string name="exercise_single_leg_head_turns_phase_extend">Gira suave</string>
+    <string name="exercise_single_leg_head_turns_phase_hold">Mirada firme</string>
+    <string name="exercise_single_leg_head_turns_phase_return">Vuelve suave</string>
+
+    <string name="exercise_single_leg_reach_tap_title">Alcance en Reloj a Una Pierna</string>
+    <string name="exercise_single_leg_reach_tap_steady_cue">Mantén la rodilla de apoyo alineada sobre el pie al tocar suavemente con el otro</string>
+    <string name="exercise_single_leg_reach_tap_setup">Equilíbrate sobre una pierna con rodilla suave y espacio libre alrededor.</string>
+    <string name="exercise_single_leg_reach_tap_breathing">Inhala al alcanzar y tocar suave. Exhala al volver erguido al centro.</string>
+    <string name="exercise_single_leg_reach_tap_phase_extend">Alcanza y toca</string>
+    <string name="exercise_single_leg_reach_tap_phase_hold">Toque suave</string>
+    <string name="exercise_single_leg_reach_tap_phase_return">Vuelve alto</string>
+
+    <string name="exercise_high_knee_march_title">Marcha con Rodilla Alta Apoyada</string>
+    <string name="exercise_high_knee_march_steady_cue">Mantente alto en tu cadera de apoyo mientras la otra rodilla sube suave</string>
+    <string name="exercise_high_knee_march_setup">Ponte erguido frente a una pared apoyando ligeramente las yemas para equilibrio.</string>
+    <string name="exercise_high_knee_march_breathing">Exhala al elevar la rodilla a la altura de la cadera. Inhala al bajar suave.</string>
+    <string name="exercise_high_knee_march_phase_extend">Sube rodilla</string>
+    <string name="exercise_high_knee_march_phase_hold">Sostén alto</string>
+    <string name="exercise_high_knee_march_phase_return">Baja suave</string>
+
+    <string name="exercise_soft_landing_stick_title">Aterrizaje Suave Controlado</string>
+    <string name="exercise_soft_landing_stick_steady_cue">Amortigua en silencio con tobillos, rodillas y caderas sin que las rodillas cedan</string>
+    <string name="exercise_soft_landing_stick_setup">Ponte erguido en espacio despejado elevándote suave sobre las puntas.</string>
+    <string name="exercise_soft_landing_stick_breathing">Exhala suavemente al fijar el aterrizaje silencioso y sostener el equilibrio.</string>
+    <string name="exercise_soft_landing_stick_phase_extend">Baja y fija</string>
+    <string name="exercise_soft_landing_stick_phase_hold">Sostén firme</string>
+    <string name="exercise_soft_landing_stick_phase_return">Vuelve alto</string>
+
+    <string name="exercise_lateral_hop_stick_title">Salto Lateral y Fijación</string>
+    <string name="exercise_lateral_hop_stick_steady_cue">Desplázate suave de lado y sostén un aterrizaje estable a una pierna</string>
+    <string name="exercise_lateral_hop_stick_setup">Ponte listo sobre una pierna con espacio despejado hacia un costado.</string>
+    <string name="exercise_lateral_hop_stick_breathing">Exhala al amortiguar suave el aterrizaje alineando tu rodilla sobre el pie.</string>
+    <string name="exercise_lateral_hop_stick_phase_extend">Impulsa y fija</string>
+    <string name="exercise_lateral_hop_stick_phase_hold">Congela firme</string>
+    <string name="exercise_lateral_hop_stick_phase_return">Reinicia base</string>
 </resources>

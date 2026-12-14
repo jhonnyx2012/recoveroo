@@ -5,9 +5,14 @@ import com.jhonnyb.recoveroo.domain.model.ExerciseScaleGroup
 import com.jhonnyb.recoveroo.domain.model.GuidedExerciseItem
 import com.jhonnyb.recoveroo.domain.model.StageBoundingBox
 import com.jhonnyb.recoveroo.domain.usecase.ExercisePoseEvaluator
+import com.jhonnyb.recoveroo.ui.animation.choreographies.ankleMobilityBatch2Specs
+import com.jhonnyb.recoveroo.ui.animation.choreographies.balanceGaitBatch2Specs
+import com.jhonnyb.recoveroo.ui.animation.choreographies.calvesStrengthBatch2Specs
 import com.jhonnyb.recoveroo.ui.animation.choreographies.coreBatch1Specs
 import com.jhonnyb.recoveroo.ui.animation.choreographies.hipsGlutesMobilityBatch1Specs
 import com.jhonnyb.recoveroo.ui.animation.choreographies.hipsGlutesStrengthBatch1Specs
+import com.jhonnyb.recoveroo.ui.animation.choreographies.kneesRehabBatch2Specs
+import com.jhonnyb.recoveroo.ui.animation.choreographies.kneesStrengthBatch2Specs
 import com.jhonnyb.recoveroo.ui.animation.choreographies.lowerBackBatch1Specs
 
 object ExerciseMediaKeys {
@@ -106,6 +111,67 @@ object ExerciseMediaKeys {
     const val HIP_THRUST_BENCH: String = "hip_thrust_bench"
     const val HIP_HITCH_STEP: String = "hip_hitch_step"
     const val BANDED_HIP_FLEXOR_MARCH: String = "banded_hip_flexor_march"
+
+    // Batch 2 — Knees (+28)
+    const val QUAD_SET_TOWEL: String = "quad_set_towel"
+    const val SHORT_ARC_QUAD: String = "short_arc_quad"
+    const val TERMINAL_KNEE_EXT_TKE: String = "terminal_knee_ext_tke"
+    const val STRAP_HEEL_SLIDES: String = "strap_heel_slides"
+    const val WALL_HEEL_SLIDES: String = "wall_heel_slides"
+    const val BANDED_KNEE_EXTENSION: String = "banded_knee_extension"
+    const val WALL_SIT_ISO: String = "wall_sit_iso"
+    const val SINGLE_LEG_WALL_SIT: String = "single_leg_wall_sit"
+    const val PRONE_KNEE_HANG: String = "prone_knee_hang"
+    const val SEATED_HAMSTRING_ISO: String = "seated_hamstring_iso"
+    const val SEATED_SCIATIC_SLIDER: String = "seated_sciatic_slider"
+    const val STANDING_QUAD_STRETCH: String = "standing_quad_stretch"
+    const val PRONE_STRAP_QUAD_STRETCH: String = "prone_strap_quad_stretch"
+    const val FOAM_ROLL_QUADS: String = "foam_roll_quads"
+    const val MINI_SQUAT: String = "mini_squat"
+    const val GOBLET_SQUAT: String = "goblet_squat"
+    const val SPANISH_SQUAT: String = "spanish_squat"
+    const val SINGLE_LEG_SIT_TO_STAND: String = "single_leg_sit_to_stand"
+    const val STATIC_SPLIT_SQUAT: String = "static_split_squat"
+    const val REVERSE_LUNGE: String = "reverse_lunge"
+    const val FORWARD_STEP_UP: String = "forward_step_up"
+    const val LATERAL_STEP_UP: String = "lateral_step_up"
+    const val ANTERIOR_STEP_DOWN: String = "anterior_step_down"
+    const val HEEL_TAP_STEP_DOWN: String = "heel_tap_step_down"
+    const val BANDED_LEG_CURL: String = "banded_leg_curl"
+    const val SLIDER_HAMSTRING_CURL: String = "slider_hamstring_curl"
+    const val ASSISTED_NORDIC_LOWER: String = "assisted_nordic_lower"
+    const val FOAM_ROLL_ITB_THIGH: String = "foam_roll_itb_thigh"
+
+    // Batch 2 — Calves & Ankles (+19)
+    const val SINGLE_LEG_CALF_RAISE: String = "single_leg_calf_raise"
+    const val SEATED_SOLEUS_RAISE: String = "seated_soleus_raise"
+    const val ISO_CALF_HOLD: String = "iso_calf_hold"
+    const val ALFREDSON_ECC_STRAIGHT: String = "alfredson_ecc_straight"
+    const val ALFREDSON_ECC_BENT: String = "alfredson_ecc_bent"
+    const val RATHLEFF_PLANTAR_RAISE: String = "rathleff_plantar_raise"
+    const val WALL_SOLEUS_STRETCH: String = "wall_soleus_stretch"
+    const val STEP_CALF_STRETCH: String = "step_calf_stretch"
+    const val KNEE_TO_WALL_DF: String = "knee_to_wall_df"
+    const val BANDED_ANKLE_MOB: String = "banded_ankle_mob"
+    const val ANKLE_BAND_DORSIFLEX: String = "ankle_band_dorsiflex"
+    const val ANKLE_BAND_PLANTARFLEX: String = "ankle_band_plantarflex"
+    const val ANKLE_BAND_EVERSION: String = "ankle_band_eversion"
+    const val TIBIALIS_WALL_RAISE: String = "tibialis_wall_raise"
+    const val FOAM_ROLL_CALVES: String = "foam_roll_calves"
+    const val PLANTAR_BALL_ROLL: String = "plantar_ball_roll"
+    const val BALL_SQUEEZE_HEEL_RAISE: String = "ball_squeeze_heel_raise"
+    const val ANKLE_PUMPS: String = "ankle_pumps"
+    const val KNEELING_TOE_ROCK: String = "kneeling_toe_rock"
+
+    // Batch 2 — Standing Balance & Gait (+8)
+    const val ROMBERG_STANCE: String = "romberg_stance"
+    const val TANDEM_STANCE: String = "tandem_stance"
+    const val SINGLE_LEG_STANCE: String = "single_leg_stance"
+    const val SINGLE_LEG_HEAD_TURNS: String = "single_leg_head_turns"
+    const val SINGLE_LEG_REACH_TAP: String = "single_leg_reach_tap"
+    const val HIGH_KNEE_MARCH: String = "high_knee_march"
+    const val SOFT_LANDING_STICK: String = "soft_landing_stick"
+    const val LATERAL_HOP_STICK: String = "lateral_hop_stick"
 }
 
 object ExerciseChoreographyCatalog {
@@ -115,7 +181,12 @@ object ExerciseChoreographyCatalog {
             lowerBackBatch1Specs +
             coreBatch1Specs +
             hipsGlutesStrengthBatch1Specs +
-            hipsGlutesMobilityBatch1Specs
+            hipsGlutesMobilityBatch1Specs +
+            kneesRehabBatch2Specs +
+            kneesStrengthBatch2Specs +
+            calvesStrengthBatch2Specs +
+            ankleMobilityBatch2Specs +
+            balanceGaitBatch2Specs
 
     private val specsByMediaKey: Map<String, ExerciseAnimationSpec> =
         allSpecs.associateBy { it.mediaKey }

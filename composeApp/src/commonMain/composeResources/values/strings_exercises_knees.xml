@@ -47,4 +47,228 @@
     <string name="exercise_lying_leg_curl_phase_extend">Curl heels</string>
     <string name="exercise_lying_leg_curl_phase_hold">Hold top</string>
     <string name="exercise_lying_leg_curl_phase_return">Lower slowly</string>
+
+    <string name="exercise_quad_set_towel_title">Isometric Quad Set</string>
+    <string name="exercise_quad_set_towel_steady_cue">Press the back of your knee gently into the towel and tighten your thigh</string>
+    <string name="exercise_quad_set_towel_setup">Lie on your back with a small rolled towel placed comfortably under one knee.</string>
+    <string name="exercise_quad_set_towel_breathing">Exhale softly as your front thigh tightens. Breathe evenly while holding.</string>
+    <string name="exercise_quad_set_towel_phase_extend">Press knee</string>
+    <string name="exercise_quad_set_towel_phase_hold">Hold firm</string>
+    <string name="exercise_quad_set_towel_phase_return">Relax thigh</string>
+
+    <string name="exercise_short_arc_quad_title">Short Arc Quad over Roller</string>
+    <string name="exercise_short_arc_quad_steady_cue">Keep your knee resting on the roller as your heel lifts to straighten</string>
+    <string name="exercise_short_arc_quad_setup">Lie on your back with a foam roller placed beneath one knee and heel on the mat.</string>
+    <string name="exercise_short_arc_quad_breathing">Exhale as your knee straightens smoothly. Inhale slowly as your heel lowers.</string>
+    <string name="exercise_short_arc_quad_phase_extend">Straighten knee</string>
+    <string name="exercise_short_arc_quad_phase_hold">Hold straight</string>
+    <string name="exercise_short_arc_quad_phase_return">Lower heel</string>
+
+    <string name="exercise_terminal_knee_ext_tke_title">Banded Terminal Knee Extension</string>
+    <string name="exercise_terminal_knee_ext_tke_steady_cue">Drive your heel into the floor and straighten your knee against the band</string>
+    <string name="exercise_terminal_knee_ext_tke_setup">Stand facing an anchored band looped behind one knee with a gentle knee bend.</string>
+    <string name="exercise_terminal_knee_ext_tke_breathing">Exhale as your knee locks straight smoothly. Inhale as it softens forward.</string>
+    <string name="exercise_terminal_knee_ext_tke_phase_extend">Lock straight</string>
+    <string name="exercise_terminal_knee_ext_tke_phase_hold">Squeeze quad</string>
+    <string name="exercise_terminal_knee_ext_tke_phase_return">Soften knee</string>
+
+    <string name="exercise_strap_heel_slides_title">Strap-Assisted Heel Slides</string>
+    <string name="exercise_strap_heel_slides_steady_cue">Use the strap to guide your heel smoothly inward within comfortable range</string>
+    <string name="exercise_strap_heel_slides_setup">Lie on your back with a strap or towel looped around your working foot.</string>
+    <string name="exercise_strap_heel_slides_breathing">Exhale gently as the strap assists your knee bend. Inhale as your leg extends.</string>
+    <string name="exercise_strap_heel_slides_phase_extend">Guide heel in</string>
+    <string name="exercise_strap_heel_slides_phase_hold">Gentle hold</string>
+    <string name="exercise_strap_heel_slides_phase_return">Extend leg</string>
+
+    <string name="exercise_wall_heel_slides_title">Wall Heel Slides</string>
+    <string name="exercise_wall_heel_slides_steady_cue">Let gravity guide your heel smoothly down the wall within pain-free range</string>
+    <string name="exercise_wall_heel_slides_setup">Lie on your back facing a wall with both heels resting comfortably up the wall.</string>
+    <string name="exercise_wall_heel_slides_breathing">Exhale softly as one heel glides down. Inhale as you slide back up the wall.</string>
+    <string name="exercise_wall_heel_slides_phase_extend">Slide down</string>
+    <string name="exercise_wall_heel_slides_phase_hold">Hold bend</string>
+    <string name="exercise_wall_heel_slides_phase_return">Slide up</string>
+
+    <string name="exercise_banded_knee_extension_title">Banded Seated Knee Extension</string>
+    <string name="exercise_banded_knee_extension_steady_cue">Sit tall and extend one knee smoothly against the band without leaning</string>
+    <string name="exercise_banded_knee_extension_setup">Sit upright on a chair with a light band anchored behind your working ankle.</string>
+    <string name="exercise_banded_knee_extension_breathing">Exhale as you straighten your leg against tension. Inhale as you lower slowly.</string>
+    <string name="exercise_banded_knee_extension_phase_extend">Extend leg</string>
+    <string name="exercise_banded_knee_extension_phase_hold">Hold top</string>
+    <string name="exercise_banded_knee_extension_phase_return">Lower slowly</string>
+
+    <string name="exercise_wall_sit_iso_title">Isometric Wall Sit</string>
+    <string name="exercise_wall_sit_iso_steady_cue">Keep your back resting flat against the wall with knees over midfoot</string>
+    <string name="exercise_wall_sit_iso_setup">Stand with your back against a wall and walk feet forward a comfortable step.</string>
+    <string name="exercise_wall_sit_iso_breathing">Take calm, steady breaths while holding a comfortable depth without straining.</string>
+    <string name="exercise_wall_sit_iso_phase_extend">Slide down</string>
+    <string name="exercise_wall_sit_iso_phase_hold">Hold steady</string>
+    <string name="exercise_wall_sit_iso_phase_return">Stand tall</string>
+
+    <string name="exercise_single_leg_wall_sit_title">Single-Leg Wall Sit</string>
+    <string name="exercise_single_leg_wall_sit_steady_cue">Keep your pelvis level against the wall as one leg extends straight ahead</string>
+    <string name="exercise_single_leg_wall_sit_setup">Settle into a comfortable shallow wall sit with both feet evenly grounded.</string>
+    <string name="exercise_single_leg_wall_sit_breathing">Exhale as one foot lifts smoothly. Breathe calmly throughout the hold.</string>
+    <string name="exercise_single_leg_wall_sit_phase_extend">Lift leg</string>
+    <string name="exercise_single_leg_wall_sit_phase_hold">Hold level</string>
+    <string name="exercise_single_leg_wall_sit_phase_return">Place foot</string>
+
+    <string name="exercise_prone_knee_hang_title">Prone Knee Extension Hang</string>
+    <string name="exercise_prone_knee_hang_steady_cue">Let your lower leg relax off the bench edge to gently straighten your knee</string>
+    <string name="exercise_prone_knee_hang_setup">Lie face down on a sturdy bench with your kneecaps resting just off the edge.</string>
+    <string name="exercise_prone_knee_hang_breathing">Take slow, unhurried breaths while letting your thigh and calf soften.</string>
+    <string name="exercise_prone_knee_hang_phase_extend">Relax knee</string>
+    <string name="exercise_prone_knee_hang_phase_hold">Hold &amp; soften</string>
+    <string name="exercise_prone_knee_hang_phase_return">Rest easy</string>
+
+    <string name="exercise_seated_hamstring_iso_title">Seated Hamstring Heel Dig</string>
+    <string name="exercise_seated_hamstring_iso_steady_cue">Press your heel gently down and back into the floor without moving your foot</string>
+    <string name="exercise_seated_hamstring_iso_setup">Sit upright on a sturdy chair with one heel planted slightly ahead of your knee.</string>
+    <string name="exercise_seated_hamstring_iso_breathing">Exhale as the back of your thigh engages calmly. Inhale as you release.</string>
+    <string name="exercise_seated_hamstring_iso_phase_extend">Dig heel</string>
+    <string name="exercise_seated_hamstring_iso_phase_hold">Hold steady</string>
+    <string name="exercise_seated_hamstring_iso_phase_return">Release</string>
+
+    <string name="exercise_seated_sciatic_slider_title">Seated Sciatic Nerve Slider</string>
+    <string name="exercise_seated_sciatic_slider_steady_cue">Extend your knee and look gently up, then lower your foot and nod softly</string>
+    <string name="exercise_seated_sciatic_slider_setup">Sit comfortably near the front edge of a chair with shoulders relaxed.</string>
+    <string name="exercise_seated_sciatic_slider_breathing">Breathe smoothly and stop immediately if you feel sharp pain or tingling.</string>
+    <string name="exercise_seated_sciatic_slider_phase_extend">Extend &amp; look up</string>
+    <string name="exercise_seated_sciatic_slider_phase_hold">Glide smooth</string>
+    <string name="exercise_seated_sciatic_slider_phase_return">Lower &amp; nod</string>
+
+    <string name="exercise_standing_quad_stretch_title">Standing Quad Stretch</string>
+    <string name="exercise_standing_quad_stretch_steady_cue">Keep knees parallel and pelvis softly tucked as your heel draws back</string>
+    <string name="exercise_standing_quad_stretch_setup">Stand tall beside a wall resting one hand lightly for balance.</string>
+    <string name="exercise_standing_quad_stretch_breathing">Take calm, even breaths while feeling a mild stretch along your front thigh.</string>
+    <string name="exercise_standing_quad_stretch_phase_extend">Draw heel</string>
+    <string name="exercise_standing_quad_stretch_phase_hold">Hold stretch</string>
+    <string name="exercise_standing_quad_stretch_phase_return">Lower foot</string>
+
+    <string name="exercise_prone_strap_quad_stretch_title">Prone Strap Quad Stretch</string>
+    <string name="exercise_prone_strap_quad_stretch_steady_cue">Keep hips resting flat on the mat as the strap guides your heel gently in</string>
+    <string name="exercise_prone_strap_quad_stretch_setup">Lie face down with a towel or strap looped comfortably around one ankle.</string>
+    <string name="exercise_prone_strap_quad_stretch_breathing">Exhale as your heel draws smoothly toward your hip. Breathe gently as you hold.</string>
+    <string name="exercise_prone_strap_quad_stretch_phase_extend">Guide heel</string>
+    <string name="exercise_prone_strap_quad_stretch_phase_hold">Hold stretch</string>
+    <string name="exercise_prone_strap_quad_stretch_phase_return">Release slow</string>
+
+    <string name="exercise_foam_roll_quads_title">Foam Roll Quadriceps</string>
+    <string name="exercise_foam_roll_quads_steady_cue">Glide smoothly along your front thighs while staying clear of kneecaps</string>
+    <string name="exercise_foam_roll_quads_setup">Prop on forearms face down with a foam roller placed beneath your mid thighs.</string>
+    <string name="exercise_foam_roll_quads_breathing">Breathe calmly and roll unhurriedly over tender spots without tensing up.</string>
+    <string name="exercise_foam_roll_quads_phase_extend">Roll forward</string>
+    <string name="exercise_foam_roll_quads_phase_hold">Pause soft</string>
+    <string name="exercise_foam_roll_quads_phase_return">Roll back</string>
+
+    <string name="exercise_mini_squat_title">Bodyweight Mini Squat</string>
+    <string name="exercise_mini_squat_steady_cue">Send hips gently back with knees tracking cleanly over your midfoot</string>
+    <string name="exercise_mini_squat_setup">Stand tall with feet hip-width apart and weight balanced evenly on both feet.</string>
+    <string name="exercise_mini_squat_breathing">Inhale smoothly as you lower into a comfortable squat. Exhale as you stand.</string>
+    <string name="exercise_mini_squat_phase_extend">Lower smoothly</string>
+    <string name="exercise_mini_squat_phase_hold">Hold steady</string>
+    <string name="exercise_mini_squat_phase_return">Press tall</string>
+
+    <string name="exercise_goblet_squat_title">Goblet Squat</string>
+    <string name="exercise_goblet_squat_steady_cue">Hold the weight close to your chest and track knees evenly over toes</string>
+    <string name="exercise_goblet_squat_setup">Stand slightly wider than hips holding a light weight centered at your chest.</string>
+    <string name="exercise_goblet_squat_breathing">Inhale calmly on the way down. Exhale as you drive evenly through both feet.</string>
+    <string name="exercise_goblet_squat_phase_extend">Squat down</string>
+    <string name="exercise_goblet_squat_phase_hold">Pause</string>
+    <string name="exercise_goblet_squat_phase_return">Stand tall</string>
+
+    <string name="exercise_spanish_squat_title">Spanish Band Squat</string>
+    <string name="exercise_spanish_squat_steady_cue">Sit back smoothly against the band keeping your shins upright and steady</string>
+    <string name="exercise_spanish_squat_setup">Loop a sturdy anchored band behind both knees and step back until taut.</string>
+    <string name="exercise_spanish_squat_breathing">Inhale as you sit comfortably back. Breathe calmly and evenly during the hold.</string>
+    <string name="exercise_spanish_squat_phase_extend">Sit back</string>
+    <string name="exercise_spanish_squat_phase_hold">Hold upright</string>
+    <string name="exercise_spanish_squat_phase_return">Stand tall</string>
+
+    <string name="exercise_single_leg_sit_to_stand_title">Single-Leg Sit-to-Stand</string>
+    <string name="exercise_single_leg_sit_to_stand_steady_cue">Keep your standing knee aligned over your toes as you press smoothly up</string>
+    <string name="exercise_single_leg_sit_to_stand_setup">Sit tall near the front edge of a sturdy chair with one foot hovering slightly.</string>
+    <string name="exercise_single_leg_sit_to_stand_breathing">Exhale as you stand smoothly on one leg. Inhale slowly as you sit back down.</string>
+    <string name="exercise_single_leg_sit_to_stand_phase_extend">Stand tall</string>
+    <string name="exercise_single_leg_sit_to_stand_phase_hold">Balance</string>
+    <string name="exercise_single_leg_sit_to_stand_phase_return">Sit slowly</string>
+
+    <string name="exercise_static_split_squat_title">Static Split Squat</string>
+    <string name="exercise_static_split_squat_steady_cue">Drop your back knee straight down and drive smoothly through your front foot</string>
+    <string name="exercise_static_split_squat_setup">Stand tall in a comfortable split stance with your back heel lifted off the mat.</string>
+    <string name="exercise_static_split_squat_breathing">Inhale smoothly as you lower straight down. Exhale as you press back upright.</string>
+    <string name="exercise_static_split_squat_phase_extend">Lower straight</string>
+    <string name="exercise_static_split_squat_phase_hold">Pause</string>
+    <string name="exercise_static_split_squat_phase_return">Press up</string>
+
+    <string name="exercise_reverse_lunge_title">Reverse Lunge</string>
+    <string name="exercise_reverse_lunge_steady_cue">Step smoothly backward keeping your front shin upright and knee aligned</string>
+    <string name="exercise_reverse_lunge_setup">Stand tall with feet hip-width apart and space clear behind you.</string>
+    <string name="exercise_reverse_lunge_breathing">Inhale as you step back and lower softly. Exhale as you step back together.</string>
+    <string name="exercise_reverse_lunge_phase_extend">Step back</string>
+    <string name="exercise_reverse_lunge_phase_hold">Hold steady</string>
+    <string name="exercise_reverse_lunge_phase_return">Return tall</string>
+
+    <string name="exercise_forward_step_up_title">Forward Step-Up</string>
+    <string name="exercise_forward_step_up_steady_cue">Press evenly through your top foot without pushing off your back toes</string>
+    <string name="exercise_forward_step_up_setup">Stand facing a low sturdy step with one full foot planted firmly on top.</string>
+    <string name="exercise_forward_step_up_breathing">Exhale as you step smoothly tall onto the step. Inhale slowly as you step down.</string>
+    <string name="exercise_forward_step_up_phase_extend">Step tall</string>
+    <string name="exercise_forward_step_up_phase_hold">Stand steady</string>
+    <string name="exercise_forward_step_up_phase_return">Lower slowly</string>
+
+    <string name="exercise_lateral_step_up_title">Lateral Step-Up</string>
+    <string name="exercise_lateral_step_up_steady_cue">Keep hips level and standing knee aligned as you step smoothly up</string>
+    <string name="exercise_lateral_step_up_setup">Stand sideways beside a low step with your inside foot planted cleanly on top.</string>
+    <string name="exercise_lateral_step_up_breathing">Exhale as you press tall onto the step. Inhale as you lower your foot down.</string>
+    <string name="exercise_lateral_step_up_phase_extend">Press up</string>
+    <string name="exercise_lateral_step_up_phase_hold">Hold tall</string>
+    <string name="exercise_lateral_step_up_phase_return">Lower softly</string>
+
+    <string name="exercise_anterior_step_down_title">Eccentric Step-Down</string>
+    <string name="exercise_anterior_step_down_steady_cue">Lower slowly keeping your standing knee aligned smoothly over your toes</string>
+    <string name="exercise_anterior_step_down_setup">Stand tall on a low step with your free leg resting lightly off the edge.</string>
+    <string name="exercise_anterior_step_down_breathing">Inhale slowly as your free heel lowers toward the floor. Exhale as you rise.</string>
+    <string name="exercise_anterior_step_down_phase_extend">Lower slowly</string>
+    <string name="exercise_anterior_step_down_phase_hold">Light touch</string>
+    <string name="exercise_anterior_step_down_phase_return">Press tall</string>
+
+    <string name="exercise_heel_tap_step_down_title">Heel-Tap Step-Down</string>
+    <string name="exercise_heel_tap_step_down_steady_cue">Bend your stance knee smoothly to tap your front heel lightly on the floor</string>
+    <string name="exercise_heel_tap_step_down_setup">Stand near the front edge of a low step with toes pointing straight ahead.</string>
+    <string name="exercise_heel_tap_step_down_breathing">Inhale during the slow controlled tap. Exhale as you stand back tall.</string>
+    <string name="exercise_heel_tap_step_down_phase_extend">Tap heel</string>
+    <string name="exercise_heel_tap_step_down_phase_hold">Light tap</string>
+    <string name="exercise_heel_tap_step_down_phase_return">Stand tall</string>
+
+    <string name="exercise_banded_leg_curl_title">Banded Prone Leg Curl</string>
+    <string name="exercise_banded_leg_curl_steady_cue">Keep hips resting flat on the mat as one heel curls against the band</string>
+    <string name="exercise_banded_leg_curl_setup">Lie face down with a light band anchored behind your working ankle.</string>
+    <string name="exercise_banded_leg_curl_breathing">Exhale as your heel curls smoothly up. Inhale slowly as you lower back down.</string>
+    <string name="exercise_banded_leg_curl_phase_extend">Curl heel</string>
+    <string name="exercise_banded_leg_curl_phase_hold">Hold top</string>
+    <string name="exercise_banded_leg_curl_phase_return">Lower slowly</string>
+
+    <string name="exercise_slider_hamstring_curl_title">Towel-Slide Hamstring Curl</string>
+    <string name="exercise_slider_hamstring_curl_steady_cue">Keep hips lifted lightly as heels glide smoothly out and back on the towel</string>
+    <string name="exercise_slider_hamstring_curl_setup">Lie on your back with both heels resting on a folded towel on a smooth floor.</string>
+    <string name="exercise_slider_hamstring_curl_breathing">Inhale slowly as heels slide straight out. Exhale as you draw heels back in.</string>
+    <string name="exercise_slider_hamstring_curl_phase_extend">Slide out</string>
+    <string name="exercise_slider_hamstring_curl_phase_hold">Control long</string>
+    <string name="exercise_slider_hamstring_curl_phase_return">Pull heels in</string>
+
+    <string name="exercise_assisted_nordic_lower_title">Assisted Nordic Hamstring Lower</string>
+    <string name="exercise_assisted_nordic_lower_steady_cue">Keep hips straight as you lean slowly forward supported by the band</string>
+    <string name="exercise_assisted_nordic_lower_setup">Kneel tall on a padded mat holding an anchored band securely across your chest.</string>
+    <string name="exercise_assisted_nordic_lower_breathing">Inhale slowly as you lean forward with control. Exhale as you return upright.</string>
+    <string name="exercise_assisted_nordic_lower_phase_extend">Lean slowly</string>
+    <string name="exercise_assisted_nordic_lower_phase_hold">Control lean</string>
+    <string name="exercise_assisted_nordic_lower_phase_return">Return tall</string>
+
+    <string name="exercise_foam_roll_itb_thigh_title">Foam Roll Outer Thigh</string>
+    <string name="exercise_foam_roll_itb_thigh_steady_cue">Use your planted foot to keep pressure comfortable along your outer thigh</string>
+    <string name="exercise_foam_roll_itb_thigh_setup">Lie on your side propped on a forearm with a foam roller under your outer thigh.</string>
+    <string name="exercise_foam_roll_itb_thigh_breathing">Breathe calmly and glide smoothly from hip to just above your knee.</string>
+    <string name="exercise_foam_roll_itb_thigh_phase_extend">Glide down</string>
+    <string name="exercise_foam_roll_itb_thigh_phase_hold">Pause soft</string>
+    <string name="exercise_foam_roll_itb_thigh_phase_return">Glide up</string>
 </resources>

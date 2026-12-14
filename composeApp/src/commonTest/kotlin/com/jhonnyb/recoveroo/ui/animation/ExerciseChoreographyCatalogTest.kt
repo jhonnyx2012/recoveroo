@@ -50,7 +50,7 @@ class ExerciseChoreographyCatalogTest {
 
     @Test
     fun allCatalogSpecsResolveToDedicatedCopyResourcesAndBounds() {
-        assertEquals(89, ExerciseChoreographyCatalog.allSpecs.size)
+        assertEquals(144, ExerciseChoreographyCatalog.allSpecs.size)
         val birdDogTitle = ExerciseCopyCatalog.resolve(ExerciseMediaKeys.BIRD_DOG).title
 
         ExerciseChoreographyCatalog.allSpecs.forEach { spec ->
