@@ -522,4 +522,88 @@ class ExerciseAnimationInvariantsTest {
             "Isometric Calf Hold must stay locked high on tiptoes throughout cycle, got rest=${iso.restPose.nearAnkle.y}, peak=${iso.peakPose.nearAnkle.y}",
         )
     }
+
+    @Test
+    fun allCrownPinnedFrontalExercisesKeepWorkingElbowOutwardOfShoulder() {
+        val issues = mutableListOf<String>()
+        ExerciseChoreographyCatalog.allSpecs.forEach { spec ->
+            val rig = spec.frontalRig ?: return@forEach
+            if (!rig.pinWorkingHandToHeadCrown) return@forEach
+            val leftPinned = rig.restPose.leftWrist.y < rig.restPose.leftShoulder.y
+            for (step in 0..12) {
+                val pose = ExercisePoseEvaluator.evaluateFrontalFrame(
+                    spec = spec,
+                    cycleProgress = step / 12f,
+                    peakHoldRatio = 0.30f,
+                    activeSide = ExerciseSide.LEFT,
+                ).pose
+                if (leftPinned && pose.leftElbow.x >= pose.leftShoulder.x - 6f) {
+                    issues += "${spec.mediaKey} step=$step left elbow folded inward across face (${pose.leftElbow.x} vs sh=${pose.leftShoulder.x})"
+                    break
+                } else if (!leftPinned && pose.rightElbow.x <= pose.rightShoulder.x + 6f) {
+                    issues += "${spec.mediaKey} step=$step right elbow folded inward across face (${pose.rightElbow.x} vs sh=${pose.rightShoulder.x})"
+                    break
+                }
+            }
+        }
+        assertTrue(issues.isEmpty(), "Crown-pinned elbow regressions:\n" + issues.joinToString("\n"))
+    }
+
+    @Test
+    fun allQuadrupedThreadExercisesStartStraightAndSweepWithoutElbowBuckling() {
+        val issues = mutableListOf<String>()
+        ExerciseChoreographyCatalog.allSpecs.forEach { spec ->
+            val rig = spec.frontalRig ?: return@forEach
+            if (!rig.isFrontQuadrupedThread) return@forEach
+            val rest = rig.restPose
+            if (abs(rest.leftElbow.x - (rest.leftShoulder.x + rest.leftWrist.x) * 0.5f) > 1.0f ||
+                abs(rest.rightElbow.x - (rest.rightShoulder.x + rest.rightWrist.x) * 0.5f) > 1.0f
+            ) {
+                issues += "${spec.mediaKey} rest pose must start with both arms straight vertical pillars"
+            }
+            for (step in 0..16) {
+                val pose = ExercisePoseEvaluator.evaluateFrontalFrame(
+                    spec = spec,
+                    cycleProgress = step / 16f,
+                    peakHoldRatio = 0.30f,
+                    activeSide = ExerciseSide.LEFT,
+                ).pose
+                val midX = (pose.rightShoulder.x + pose.rightWrist.x) * 0.5f
+                val midY = (pose.rightShoulder.y + pose.rightWrist.y) * 0.5f
+                if (hypot(pose.rightElbow.x - midX, pose.rightElbow.y - midY) > 1.0f) {
+                    issues += "${spec.mediaKey} step=$step threading elbow buckled off straight reach"
+                    break
+                }
+                if (pose.rightWrist.y > 156.5f || (pose.rightHand?.y ?: 0f) > 156.5f) {
+                    issues += "${spec.mediaKey} step=$step threading wrist/hand dipped below floor mat"
+                    break
+                }
+            }
+        }
+        assertTrue(issues.isEmpty(), "Quadruped thread regressions:\n" + issues.joinToString("\n"))
+    }
+
+    @Test
+    fun copenhagenLongLeverPreventsKneeValgusAndKeepsBottomFootBelowBench() {
+        val spec = ExerciseChoreographyCatalog.resolveSpec(ExerciseMediaKeys.COPENHAGEN_LONG_LEVER)
+        for (step in 0..20) {
+            val pose = ExercisePoseEvaluator.evaluateFrontalFrame(
+                spec = spec,
+                cycleProgress = step / 20f,
+                peakHoldRatio = 0.30f,
+                activeSide = ExerciseSide.LEFT,
+            ).pose
+            val midX = (pose.leftHip.x + pose.leftAnkle.x) * 0.5f
+            val midY = (pose.leftHip.y + pose.leftAnkle.y) * 0.5f
+            val deviation = hypot(pose.leftKnee.x - midX, pose.leftKnee.y - midY)
+            assertTrue(
+                deviation < 0.85f,
+                "Copenhagen Long Lever top knee bent at step=$step (valgus deviation=$deviation)",
+            )
+            assertTrue(
+                pose.rightFoot.y >= 131.5f,
+                "Copenhagen Long Lever bottom foot clipped bench seat at step=$step (y=${pose.rightFoot.y})",
+            )
+        }
+    }
 }
