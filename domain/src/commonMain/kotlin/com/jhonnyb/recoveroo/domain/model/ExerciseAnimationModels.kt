@@ -28,6 +28,7 @@ enum class HandPosture {
     OPEN_PALM_UP,
     FLAT_SURFACE,
     GRIP_FIST,
+    PALM_UP_CUPPED_FIST,
     PRAYER_PRESSED,
     WRAP_GRIP,
 }
@@ -58,8 +59,10 @@ enum class StageAnchorJoint {
     HIP,
     NEAR_ELBOW,
     NEAR_WRIST,
+    NEAR_HAND,
     FAR_ELBOW,
     FAR_WRIST,
+    FAR_HAND,
     NEAR_KNEE,
     NEAR_ANKLE,
     NEAR_FOOT,
@@ -91,11 +94,13 @@ sealed interface StageEquipmentProp {
             offsetY = 8.5f,
         ),
         val radius: Float = 7.5f,
+        val isRolling: Boolean = false,
     ) : StageEquipmentProp
 
     data class Dumbbells(
         val showFarWrist: Boolean = true,
         val showNearWrist: Boolean = true,
+        val isSideProfileDisc: Boolean = false,
     ) : StageEquipmentProp
 
     data class ResistanceBand(

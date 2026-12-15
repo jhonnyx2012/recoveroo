@@ -110,6 +110,7 @@ internal fun resolveProfileFlatBlend(
 ): Float {
     if (posture == HandPosture.FLAT_SURFACE) return 1f
     if (posture == HandPosture.GRIP_FIST ||
+        posture == HandPosture.PALM_UP_CUPPED_FIST ||
         posture == HandPosture.PRAYER_PRESSED ||
         posture == HandPosture.WRAP_GRIP
     ) {
@@ -386,6 +387,69 @@ internal fun DrawScope.drawOptionOneHand(
                             strokeWidth = FistCreaseStroke.width,
                             cap = StrokeCap.Round,
                         )
+                    }
+                }
+
+                HandPosture.PALM_UP_CUPPED_FIST -> {
+                    val pad = outlineBoost * 0.50f
+                    val wr = r + pad
+                    reusablePath.reset()
+                    reusablePath.moveTo(0f, wr)
+                    reusablePath.cubicTo(
+                        2.6f,
+                        wr + 0.15f,
+                        5.4f,
+                        wr + 0.15f,
+                        7.6f,
+                        1.8f + pad,
+                    )
+                    reusablePath.cubicTo(
+                        9.4f,
+                        0.8f + pad,
+                        9.8f,
+                        -1.2f - pad,
+                        8.6f,
+                        -3.2f - pad,
+                    )
+                    reusablePath.cubicTo(
+                        7.5f,
+                        -4.6f - pad,
+                        5.2f,
+                        -4.9f - pad,
+                        3.6f,
+                        -3.9f - pad,
+                    )
+                    reusablePath.cubicTo(
+                        2.3f,
+                        -3.1f - pad,
+                        1.4f,
+                        -wr - 0.1f,
+                        0f,
+                        -wr,
+                    )
+                    reusablePath.cubicTo(
+                        -wr * 0.95f,
+                        -wr * 0.72f,
+                        -wr * 0.95f,
+                        wr * 0.72f,
+                        0f,
+                        wr,
+                    )
+                    reusablePath.close()
+                    drawPath(path = reusablePath, color = fillColor)
+                    if (contourCueColor != null && outlineBoost <= 0.01f) {
+                        reusablePath.reset()
+                        reusablePath.moveTo(4.0f, -3.2f)
+                        reusablePath.quadraticTo(6.4f, -3.5f, 7.9f, -1.8f)
+                        drawPath(path = reusablePath, color = contourCueColor, style = PalmContourStroke)
+                        reusablePath.reset()
+                        reusablePath.moveTo(4.4f, -1.6f)
+                        reusablePath.quadraticTo(6.8f, -1.8f, 8.2f, -0.2f)
+                        drawPath(path = reusablePath, color = contourCueColor, style = PalmContourStroke)
+                        reusablePath.reset()
+                        reusablePath.moveTo(4.6f, 0.0f)
+                        reusablePath.quadraticTo(6.6f, -0.1f, 7.6f, 1.1f)
+                        drawPath(path = reusablePath, color = contourCueColor, style = PalmContourStroke)
                     }
                 }
 

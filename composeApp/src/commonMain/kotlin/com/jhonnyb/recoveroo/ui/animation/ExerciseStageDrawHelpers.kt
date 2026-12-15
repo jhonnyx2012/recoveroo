@@ -243,6 +243,7 @@ internal fun DrawScope.drawSageReleaseBall(
     center: JointPoint,
     radius: Float,
     palette: AppPalette,
+    isRolling: Boolean = false,
 ) {
     val offset = Offset(center.x, center.y)
     drawCircle(color = palette.primary, radius = radius, center = offset)
@@ -252,6 +253,18 @@ internal fun DrawScope.drawSageReleaseBall(
         radius = (radius * 0.24f).coerceAtLeast(1.4f),
         center = Offset(offset.x - radius * 0.29f, offset.y - radius * 0.29f),
     )
+    if (isRolling) {
+        val theta = (center.x / radius.coerceAtLeast(1f)).toDouble()
+        val markerOffset = Offset(
+            x = offset.x + (cos(theta) * radius * 0.54).toFloat(),
+            y = offset.y + (sin(theta) * radius * 0.54).toFloat(),
+        )
+        drawCircle(
+            color = palette.figureOutline.copy(alpha = 0.88f),
+            radius = (radius * 0.24f).coerceAtLeast(1.1f),
+            center = markerOffset,
+        )
+    }
 }
 
 internal fun DrawScope.drawFloorMatLine(

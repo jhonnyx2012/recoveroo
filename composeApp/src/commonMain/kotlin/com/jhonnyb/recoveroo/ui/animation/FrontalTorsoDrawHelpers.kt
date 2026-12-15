@@ -497,20 +497,20 @@ internal fun DrawScope.drawFrontQuadrupedThreadBody(
     // 2. Smooth rounded rotating upper back / chest sloping toward twisted shoulders
     val torsoCol = colorFor(FrontalBodyPart.TORSO)
     reusablePath.reset()
-    reusablePath.moveTo(pose.leftHip.x - 4.5f, pose.leftHip.y + 6f)
-    reusablePath.quadraticTo(hipMidX, hipMidY - 1.5f, pose.rightHip.x + 4.5f, pose.rightHip.y + 6f)
+    reusablePath.moveTo(pose.leftHip.x - 4.5f, pose.leftHip.y + 3f)
+    reusablePath.quadraticTo(hipMidX, hipMidY - 4f, pose.rightHip.x + 4.5f, pose.rightHip.y + 3f)
     reusablePath.quadraticTo(
         pose.rightHip.x + 3.0f,
-        (pose.rightHip.y + pose.rightShoulder.y) * 0.5f + 3f,
+        (pose.rightHip.y + pose.rightShoulder.y) * 0.5f + 2f,
         pose.rightShoulder.x + 3.5f,
         pose.rightShoulder.y + 2f,
     )
     reusablePath.quadraticTo(shMidX, shMidY + 7f, pose.leftShoulder.x - 3.5f, pose.leftShoulder.y + 2f)
     reusablePath.quadraticTo(
         pose.leftHip.x - 3.0f,
-        (pose.leftHip.y + pose.leftShoulder.y) * 0.5f + 3f,
+        (pose.leftHip.y + pose.leftShoulder.y) * 0.5f + 2f,
         pose.leftHip.x - 4.5f,
-        pose.leftHip.y + 6f,
+        pose.leftHip.y + 3f,
     )
     reusablePath.close()
     if (outlineColor != null) {

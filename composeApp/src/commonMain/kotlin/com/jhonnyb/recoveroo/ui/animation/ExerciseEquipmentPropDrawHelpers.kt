@@ -57,8 +57,10 @@ internal fun DrawScope.drawEquipmentPropsBehindFigure(
             }
 
             is StageEquipmentProp.MobilityBall -> {
-                val center = ExercisePoseEvaluator.resolvePropAnchor(prop.anchor, pose, isLimbSwapped)
-                drawSageReleaseBall(center = center, radius = prop.radius, palette = palette)
+                if (!prop.isRolling) {
+                    val center = ExercisePoseEvaluator.resolvePropAnchor(prop.anchor, pose, isLimbSwapped)
+                    drawSageReleaseBall(center = center, radius = prop.radius, palette = palette)
+                }
             }
 
             is StageEquipmentProp.TowelOrStrap -> {
@@ -103,8 +105,30 @@ internal fun DrawScope.drawEquipmentPropsBetweenLimbs(
     for (index in props.indices) {
         when (val prop = props[index]) {
             is StageEquipmentProp.Dumbbells -> {
-                if (prop.showFarWrist) {
+                if (prop.isSideProfileDisc) {
+                    if (prop.showNearWrist) {
+                        drawSideProfileDumbbellDisc(
+                            elbow = pose.nearElbow,
+                            wrist = pose.nearWrist,
+                            handTip = pose.nearHand,
+                            isFarDisc = true,
+                            palette = palette,
+                        )
+                    }
+                } else if (prop.showFarWrist) {
                     drawDumbbellAtWrist(wrist = pose.farWrist, isFar = true, palette = palette)
+                }
+            }
+
+            is StageEquipmentProp.MobilityBall -> {
+                if (prop.isRolling) {
+                    val center = ExercisePoseEvaluator.resolvePropAnchor(prop.anchor, pose, isLimbSwapped)
+                    drawSageReleaseBall(
+                        center = center,
+                        radius = prop.radius,
+                        palette = palette,
+                        isRolling = true,
+                    )
                 }
             }
 
@@ -160,7 +184,17 @@ internal fun DrawScope.drawEquipmentPropsInFrontOfFigure(
         when (val prop = props[index]) {
             is StageEquipmentProp.Dumbbells -> {
                 if (prop.showNearWrist) {
-                    drawDumbbellAtWrist(wrist = pose.nearWrist, isFar = false, palette = palette)
+                    if (prop.isSideProfileDisc) {
+                        drawSideProfileDumbbellDisc(
+                            elbow = pose.nearElbow,
+                            wrist = pose.nearWrist,
+                            handTip = pose.nearHand,
+                            isFarDisc = false,
+                            palette = palette,
+                        )
+                    } else {
+                        drawDumbbellAtWrist(wrist = pose.nearWrist, isFar = false, palette = palette)
+                    }
                 }
             }
 

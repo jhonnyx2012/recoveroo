@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import com.jhonnyb.recoveroo.domain.model.JointPoint
 import com.jhonnyb.recoveroo.ui.theme.AppPalette
 import kotlin.math.PI
+import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
@@ -272,4 +273,42 @@ internal fun DrawScope.drawDowelOrCane(
         strokeWidth = 1.0f,
         cap = StrokeCap.Round,
     )
+}
+
+internal fun DrawScope.drawSideProfileDumbbellDisc(
+    elbow: JointPoint,
+    wrist: JointPoint,
+    handTip: JointPoint?,
+    isFarDisc: Boolean,
+    palette: AppPalette,
+) {
+    val tip = handTip ?: deriveDefaultHandTip(elbow = elbow, wrist = wrist)
+    val dx = tip.x - wrist.x
+    val dy = tip.y - wrist.y
+    val angle = if (hypot(dx, dy) > 0.01f) atan2(dy.toDouble(), dx.toDouble()) else 0.0
+    val cosA = cos(angle).toFloat()
+    val sinA = sin(angle).toFloat()
+    val palmX = wrist.x + cosA * 5.2f + sinA * 1.3f
+    val palmY = wrist.y + sinA * 5.2f - cosA * 1.3f
+
+    // Exact Recoveroo dumbbell material palette matching drawDumbbellAtWrist
+    val plateFill = if (palette.isDark) palette.canvas else palette.textPrimary.copy(alpha = 0.80f)
+    val plateBorder = if (palette.isDark) palette.figureBack else palette.textPrimary
+    val plateSideFill = palette.figureOutline
+
+    if (isFarDisc) {
+        val farCenter = Offset(palmX + 3.8f, palmY - 2.6f)
+        drawCircle(color = plateFill, radius = 5.0f, center = farCenter)
+        drawCircle(color = plateBorder, radius = 5.0f, center = farCenter, style = PropShapeOutlineStroke)
+    } else {
+        val nearX = palmX - 2.6f
+        val nearY = palmY + 1.8f
+        val rimCenter = Offset(nearX + 1.1f, nearY - 0.8f)
+        val faceCenter = Offset(nearX, nearY)
+        drawCircle(color = plateSideFill, radius = 5.0f, center = rimCenter)
+        drawCircle(color = plateBorder, radius = 5.0f, center = rimCenter, style = PropShapeOutlineStroke)
+        drawCircle(color = plateFill, radius = 4.9f, center = faceCenter)
+        drawCircle(color = plateBorder, radius = 4.9f, center = faceCenter, style = PropShapeOutlineStroke)
+        drawCircle(color = plateBorder, radius = 1.5f, center = faceCenter)
+    }
 }

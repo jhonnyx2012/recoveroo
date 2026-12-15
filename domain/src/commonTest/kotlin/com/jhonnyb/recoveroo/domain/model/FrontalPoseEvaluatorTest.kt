@@ -370,7 +370,7 @@ class FrontalPoseEvaluatorTest {
     }
 
     @Test
-    fun crownPinnedArmKeepsWristLockedToHeadCrownThroughoutTilt() {
+    fun crownPinnedArmKeepsWristLockedToHeadCrownAndElbowBentOutward() {
         val trapSpec = ExerciseAnimationSpec.frontal(
             mediaKey = "crown_pin_test",
             scaleGroup = ExerciseScaleGroup.VERTICAL,
@@ -381,11 +381,13 @@ class FrontalPoseEvaluatorTest {
             restPose = standingRestPose.copy(
                 leftElbow = JointPoint(132.5f, 38f),
                 leftWrist = JointPoint(154.5f, 25.2f),
+                leftHand = JointPoint(163.5f, 25.0f),
             ),
             peakPose = standingRestPose.copy(
                 head = JointPoint(150.5f, 38.2f),
                 leftElbow = JointPoint(125.8f, 45.2f),
                 leftWrist = JointPoint(144.2f, 30.8f),
+                leftHand = JointPoint(153.0f, 27.5f),
             ),
             activeBodyParts = setOf(FrontalBodyPart.HEAD_NECK),
         )
@@ -402,6 +404,81 @@ class FrontalPoseEvaluatorTest {
                 kotlin.math.abs(curDist - startDist) < 1.0f,
                 "Expected wrist-to-head distance to stay pinned ($curDist vs $startDist)",
             )
+            assertTrue(
+                pose.leftElbow.x < pose.leftShoulder.x - 8f,
+                "Expected left crown-pinned elbow to bend outward left of shoulder (${pose.leftElbow.x} vs ${pose.leftShoulder.x})",
+            )
+            val hand = requireNotNull(pose.leftHand)
+            assertTrue(
+                hand.y <= pose.head.y - 4f,
+                "Expected crown-pinned hand to stay resting atop the head (${hand.y} vs ${pose.head.y})",
+            )
+        }
+    }
+
+    @Test
+    fun quadrupedThreadArmSlidesFlushAlongFloorMatWithoutDippingBelow() {
+        val threadSpec = ExerciseAnimationSpec.frontal(
+            mediaKey = "thread_slide_test",
+            scaleGroup = ExerciseScaleGroup.FLOOR,
+            bilateralMode = ExerciseBilateralMode.OPPOSITE_LIMB_SWAP,
+            stageSurface = StageSurface.FLOOR_MAT,
+            breathTarget = ExerciseBreathTarget.NONE,
+            isFrontQuadrupedThread = true,
+            restPose = FrontalBodyPose(
+                head = JointPoint(160f, 96f),
+                neckBase = JointPoint(160f, 108f),
+                leftShoulder = JointPoint(145f, 111f),
+                rightShoulder = JointPoint(175f, 111f),
+                leftElbow = JointPoint(144.5f, 134f),
+                leftWrist = JointPoint(145f, 155.8f),
+                leftHand = JointPoint(137.5f, 155.8f),
+                rightElbow = JointPoint(172.2f, 133.8f),
+                rightWrist = JointPoint(175f, 155.8f),
+                rightHand = JointPoint(167.5f, 155.8f),
+                leftHip = JointPoint(152f, 92f),
+                rightHip = JointPoint(168f, 92f),
+                leftKnee = JointPoint(150f, 153f),
+                leftAnkle = JointPoint(150f, 153.5f),
+                leftFoot = JointPoint(143f, 155.5f),
+                rightKnee = JointPoint(170f, 153f),
+                rightAnkle = JointPoint(170f, 153.5f),
+                rightFoot = JointPoint(177f, 155.5f),
+            ),
+            peakPose = FrontalBodyPose(
+                head = JointPoint(157.5f, 148.5f),
+                neckBase = JointPoint(154f, 138f),
+                leftShoulder = JointPoint(143f, 123f),
+                rightShoulder = JointPoint(160f, 145f),
+                leftElbow = JointPoint(128f, 140.5f),
+                leftWrist = JointPoint(145f, 155.8f),
+                leftHand = JointPoint(137.5f, 155.8f),
+                rightElbow = JointPoint(137.3f, 146.6f),
+                rightWrist = JointPoint(117f, 155.8f),
+                rightHand = JointPoint(109.5f, 155.8f),
+                leftHip = JointPoint(152f, 92f),
+                rightHip = JointPoint(168f, 92f),
+                leftKnee = JointPoint(150f, 153f),
+                leftAnkle = JointPoint(150f, 153.5f),
+                leftFoot = JointPoint(143f, 155.5f),
+                rightKnee = JointPoint(170f, 153f),
+                rightAnkle = JointPoint(170f, 153.5f),
+                rightFoot = JointPoint(177f, 155.5f),
+            ),
+            activeBodyParts = setOf(FrontalBodyPart.TORSO, FrontalBodyPart.RIGHT_ARM),
+        )
+
+        for (step in 0..20) {
+            val pose = ExercisePoseEvaluator.evaluateFrontalFrame(
+                spec = threadSpec,
+                cycleProgress = step / 20f,
+                peakHoldRatio = 0.30f,
+                activeSide = ExerciseSide.LEFT,
+            ).pose
+            assertEquals(155.8f, pose.rightWrist.y, 0.05f)
+            assertEquals(155.8f, pose.leftWrist.y, 0.05f)
+            assertTrue(pose.rightElbow.y <= 155.8f, "Expected threading elbow above floor mat (${pose.rightElbow.y})")
+            assertTrue(requireNotNull(pose.rightHand).y <= 156.2f, "Expected threading hand above floor mat")
         }
     }
 }
