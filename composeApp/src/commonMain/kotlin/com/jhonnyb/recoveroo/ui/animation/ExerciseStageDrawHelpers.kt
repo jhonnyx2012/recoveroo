@@ -25,7 +25,7 @@ import kotlin.math.hypot
 import kotlin.math.sin
 
 internal const val STAGE_FLOOR_MAT_STROKE_WIDTH: Float = 5.5f
-private const val STAGE_WALL_FACE_X: Float = 118f
+private const val STAGE_WALL_FACE_X: Float = 116.25f
 private val PerspectiveMatStroke = Stroke(width = 1.4f)
 private val BenchTopStroke = Stroke(width = 1.4f)
 private val DumbbellOutlineStroke = Stroke(width = 1.0f)
@@ -283,17 +283,17 @@ internal fun DrawScope.drawFloorMatLine(
 }
 
 private fun DrawScope.drawOverheadMat(palette: AppPalette) {
-    val matCorner = CornerRadius(10f, 10f)
+    val matCorner = CornerRadius(8f, 8f)
     drawRoundRect(
         color = palette.matFill.copy(alpha = 0.56f),
-        topLeft = Offset(76f, 18f),
-        size = Size(168f, 164f),
+        topLeft = Offset(119f, 14f),
+        size = Size(82f, 170f),
         cornerRadius = matCorner,
     )
     drawRoundRect(
         color = palette.matFill,
-        topLeft = Offset(76f, 18f),
-        size = Size(168f, 164f),
+        topLeft = Offset(119f, 14f),
+        size = Size(82f, 170f),
         cornerRadius = matCorner,
         style = PerspectiveMatStroke,
     )

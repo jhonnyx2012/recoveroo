@@ -606,4 +606,41 @@ class ExerciseAnimationInvariantsTest {
             )
         }
     }
+
+    @Test
+    fun allWallLeftExercisesKeepHandsAndLimbsOutsideWallFace() {
+        val wallRightFaceX = 118.0f
+        val minWristOrHandX = wallRightFaceX + 2.4f // 120.4f: zero penetration into wall face
+        val issues = mutableListOf<String>()
+        ExerciseChoreographyCatalog.allSpecs.forEach { spec ->
+            if (spec.stageSurface != StageSurface.WALL_LEFT || spec.isFrontalRig) return@forEach
+            for (step in 0..16) {
+                val frame = ExercisePoseEvaluator.evaluateFrame(spec, step / 16f, 0.30f, ExerciseSide.LEFT)
+                val pose = frame.pose
+                val nearHand = resolveProfileHandTip(
+                    spec = spec,
+                    pose = pose,
+                    isNear = true,
+                    posture = resolveProfileHandPosture(spec, isNear = true, isLimbSwapped = frame.isLimbSwapped),
+                    flatBlend = 1f,
+                )
+                val farHand = resolveProfileHandTip(
+                    spec = spec,
+                    pose = pose,
+                    isNear = false,
+                    posture = resolveProfileHandPosture(spec, isNear = false, isLimbSwapped = frame.isLimbSwapped),
+                    flatBlend = 1f,
+                )
+                if (pose.nearWrist.x < minWristOrHandX || nearHand.x < minWristOrHandX) {
+                    issues += "${spec.mediaKey} near wrist/hand penetrated WALL_LEFT (wristX=${pose.nearWrist.x}, handX=${nearHand.x})"
+                    break
+                }
+                if (pose.farWrist.x < minWristOrHandX || farHand.x < minWristOrHandX) {
+                    issues += "${spec.mediaKey} far wrist/hand penetrated WALL_LEFT (wristX=${pose.farWrist.x}, handX=${farHand.x})"
+                    break
+                }
+            }
+        }
+        assertTrue(issues.isEmpty(), "Found WALL_LEFT penetrations:\n" + issues.joinToString("\n"))
+    }
 }

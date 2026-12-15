@@ -200,30 +200,61 @@ object ExercisePoseEvaluator {
             endFarEnd = endPose.farAnkle,
         )
 
-        val farArm = interpolateTwoBoneChain(
-            currentRoot = shoulder,
-            startRoot = startPose.shoulder,
-            startMid = startPose.farElbow,
-            startEnd = startPose.farWrist,
-            endRoot = endPose.shoulder,
-            endMid = endPose.farElbow,
-            endEnd = endPose.farWrist,
-            fraction = lift,
-            allowOutOfPlaneAxialSweep = true,
-            forcePlantedIk = syncedArmIk,
-        )
-        val nearArm = interpolateTwoBoneChain(
-            currentRoot = shoulder,
-            startRoot = startPose.shoulder,
-            startMid = startPose.nearElbow,
-            startEnd = startPose.nearWrist,
-            endRoot = endPose.shoulder,
-            endMid = endPose.nearElbow,
-            endEnd = endPose.nearWrist,
-            fraction = lift,
-            allowOutOfPlaneAxialSweep = true,
-            forcePlantedIk = syncedArmIk,
-        )
+        val slideNearWall = spec.stageSurface == StageSurface.WALL_LEFT &&
+            abs(startPose.nearWrist.x - endPose.nearWrist.x) <= 1.0f &&
+            startPose.nearWrist.x <= 125.0f &&
+            abs(startPose.nearWrist.y - endPose.nearWrist.y) > 4.0f
+        val slideFarWall = spec.stageSurface == StageSurface.WALL_LEFT &&
+            abs(startPose.farWrist.x - endPose.farWrist.x) <= 1.0f &&
+            startPose.farWrist.x <= 125.0f &&
+            abs(startPose.farWrist.y - endPose.farWrist.y) > 4.0f
+
+        val farArm = if (slideFarWall) {
+            solveWallSlidingArm(
+                currentShoulder = shoulder,
+                startShoulder = startPose.shoulder,
+                startElbow = startPose.farElbow,
+                startWrist = startPose.farWrist,
+                endWrist = endPose.farWrist,
+                fraction = lift,
+            )
+        } else {
+            interpolateTwoBoneChain(
+                currentRoot = shoulder,
+                startRoot = startPose.shoulder,
+                startMid = startPose.farElbow,
+                startEnd = startPose.farWrist,
+                endRoot = endPose.shoulder,
+                endMid = endPose.farElbow,
+                endEnd = endPose.farWrist,
+                fraction = lift,
+                allowOutOfPlaneAxialSweep = true,
+                forcePlantedIk = syncedArmIk,
+            )
+        }
+        val nearArm = if (slideNearWall) {
+            solveWallSlidingArm(
+                currentShoulder = shoulder,
+                startShoulder = startPose.shoulder,
+                startElbow = startPose.nearElbow,
+                startWrist = startPose.nearWrist,
+                endWrist = endPose.nearWrist,
+                fraction = lift,
+            )
+        } else {
+            interpolateTwoBoneChain(
+                currentRoot = shoulder,
+                startRoot = startPose.shoulder,
+                startMid = startPose.nearElbow,
+                startEnd = startPose.nearWrist,
+                endRoot = endPose.shoulder,
+                endMid = endPose.nearElbow,
+                endEnd = endPose.nearWrist,
+                fraction = lift,
+                allowOutOfPlaneAxialSweep = true,
+                forcePlantedIk = syncedArmIk,
+            )
+        }
         val stepFacingRight = (startPose.nearFoot.x - startPose.nearAnkle.x) >= 0f
         val farLeg = if (spec.stageSurface == StageSurface.STEP_LOW &&
             startPose.farAnkle.y > 145f &&
@@ -1143,6 +1174,27 @@ object ExercisePoseEvaluator {
             null
         }
         return CrownPinnedArmResult(elbow = straightElbow, wrist = slidingWrist, hand = slidingHand)
+    }
+
+    private fun solveWallSlidingArm(
+        currentShoulder: JointPoint,
+        startShoulder: JointPoint,
+        startElbow: JointPoint,
+        startWrist: JointPoint,
+        endWrist: JointPoint,
+        fraction: Float,
+    ): Pair<JointPoint, JointPoint> {
+        val slidingWrist = lerpPoint(startWrist, endWrist, fraction)
+        val upperLen = distance(startShoulder, startElbow)
+        val lowerLen = distance(startElbow, startWrist)
+        val elbow = solveTwoBoneMid(
+            root = currentShoulder,
+            target = slidingWrist,
+            upperLength = upperLen,
+            lowerLength = lowerLen,
+            bendSign = -1.0,
+        )
+        return elbow to slidingWrist
     }
 
     private fun evaluateGravityHopFrontalPose(
