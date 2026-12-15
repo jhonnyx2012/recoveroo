@@ -223,23 +223,54 @@ internal fun DrawScope.drawFrontalShinAndFoot(
     outlineColor: Color?,
     reusablePath: Path,
 ) {
+    val outlinePad = if (outlineColor != null) FRONTAL_OUTLINE_BOOST * 0.5f else 0f
+    val (groundedAnkle, groundedFoot) = resolveGroundedFootPair(
+        ankle = ankle,
+        foot = foot,
+        heelRadius = 2.75f,
+        toeRadius = 1.85f,
+        outlinePad = outlinePad,
+        allowFloorGrounding = true,
+    )
     if (outlineColor != null) {
-        drawFrontalSegment(knee, ankle, 6.8f + FRONTAL_OUTLINE_BOOST, outlineColor)
-        drawBalancedAnatomicalFoot(
-            ankle = ankle,
-            rawFoot = foot,
-            heelRadius = 3.2f + FRONTAL_OUTLINE_BOOST * 0.5f,
-            toeRadius = 2.0f + FRONTAL_OUTLINE_BOOST * 0.5f,
+        drawSculptedCalf(
+            knee = knee,
+            ankle = groundedAnkle,
+            foot = groundedFoot,
+            kneeRadius = 3.4f + outlinePad,
+            calfBulgeRadius = 3.75f + outlinePad,
+            ankleRadius = 2.75f + outlinePad,
+            color = outlineColor,
+            symmetric = true,
+            reusablePath = reusablePath,
+        )
+        drawAnatomicalHeelFoot(
+            ankle = groundedAnkle,
+            rawFoot = groundedFoot,
+            heelRadius = 2.75f + outlinePad,
+            toeRadius = 1.85f + outlinePad,
+            heelProjection = 1.2f,
             color = outlineColor,
             reusablePath = reusablePath,
         )
     }
-    drawFrontalSegment(knee, ankle, 6.8f, color)
-    drawBalancedAnatomicalFoot(
-        ankle = ankle,
-        rawFoot = foot,
-        heelRadius = 3.2f,
-        toeRadius = 2.0f,
+    drawSculptedCalf(
+        knee = knee,
+        ankle = groundedAnkle,
+        foot = groundedFoot,
+        kneeRadius = 3.4f,
+        calfBulgeRadius = 3.75f,
+        ankleRadius = 2.75f,
+        color = color,
+        symmetric = true,
+        reusablePath = reusablePath,
+    )
+    drawAnatomicalHeelFoot(
+        ankle = groundedAnkle,
+        rawFoot = groundedFoot,
+        heelRadius = 2.75f,
+        toeRadius = 1.85f,
+        heelProjection = 1.2f,
         color = color,
         reusablePath = reusablePath,
     )
@@ -255,25 +286,70 @@ internal fun DrawScope.drawFrontalLegChain(
     outlineColor: Color?,
     reusablePath: Path,
 ) {
+    val outlinePad = if (outlineColor != null) FRONTAL_OUTLINE_BOOST * 0.5f else 0f
+    val (groundedAnkle, groundedFoot) = resolveGroundedFootPair(
+        ankle = ankle,
+        foot = foot,
+        heelRadius = 2.75f,
+        toeRadius = 1.85f,
+        outlinePad = outlinePad,
+        allowFloorGrounding = true,
+    )
     if (outlineColor != null) {
-        drawFrontalSegment(hip, knee, 7.8f + FRONTAL_OUTLINE_BOOST, outlineColor)
-        drawFrontalSegment(knee, ankle, 6.8f + FRONTAL_OUTLINE_BOOST, outlineColor)
-        drawBalancedAnatomicalFoot(
-            ankle = ankle,
-            rawFoot = foot,
-            heelRadius = 3.2f + FRONTAL_OUTLINE_BOOST * 0.5f,
-            toeRadius = 1.75f + FRONTAL_OUTLINE_BOOST * 0.5f,
+        drawTaperedCapsule(
+            start = hip,
+            end = knee,
+            startRadius = 3.9f + outlinePad,
+            endRadius = 3.45f + outlinePad,
+            color = outlineColor,
+            reusablePath = reusablePath,
+        )
+        drawSculptedCalf(
+            knee = knee,
+            ankle = groundedAnkle,
+            foot = groundedFoot,
+            kneeRadius = 3.4f + outlinePad,
+            calfBulgeRadius = 3.75f + outlinePad,
+            ankleRadius = 2.75f + outlinePad,
+            color = outlineColor,
+            symmetric = true,
+            reusablePath = reusablePath,
+        )
+        drawAnatomicalHeelFoot(
+            ankle = groundedAnkle,
+            rawFoot = groundedFoot,
+            heelRadius = 2.75f + outlinePad,
+            toeRadius = 1.85f + outlinePad,
+            heelProjection = 1.2f,
             color = outlineColor,
             reusablePath = reusablePath,
         )
     }
-    drawFrontalSegment(hip, knee, 7.8f, thighColor)
-    drawFrontalSegment(knee, ankle, 6.8f, shinColor)
-    drawBalancedAnatomicalFoot(
-        ankle = ankle,
-        rawFoot = foot,
-        heelRadius = 3.2f,
-        toeRadius = 1.75f,
+    drawTaperedCapsule(
+        start = hip,
+        end = knee,
+        startRadius = 3.9f,
+        endRadius = 3.45f,
+        color = thighColor,
+        reusablePath = reusablePath,
+    )
+    drawSculptedCalf(
+        knee = knee,
+        ankle = groundedAnkle,
+        foot = groundedFoot,
+        kneeRadius = 3.4f,
+        calfBulgeRadius = 3.75f,
+        ankleRadius = 2.75f,
+        color = shinColor,
+        symmetric = true,
+        reusablePath = reusablePath,
+    )
+    drawAnatomicalHeelFoot(
+        ankle = groundedAnkle,
+        rawFoot = groundedFoot,
+        heelRadius = 2.75f,
+        toeRadius = 1.85f,
+        heelProjection = 1.2f,
         color = shinColor,
         reusablePath = reusablePath,
     )

@@ -27,7 +27,7 @@ import com.jhonnyb.recoveroo.domain.usecase.ExercisePoseEvaluator
 import com.jhonnyb.recoveroo.ui.animation.ExerciseChoreographyCatalog
 import com.jhonnyb.recoveroo.ui.animation.ExerciseMediaKeys
 import com.jhonnyb.recoveroo.ui.animation.PROFILE_HAND_LENGTH
-import com.jhonnyb.recoveroo.ui.animation.drawBalancedAnatomicalFoot
+import com.jhonnyb.recoveroo.ui.animation.drawAnatomicalHeelFoot
 import com.jhonnyb.recoveroo.ui.animation.drawEquipmentPropsBehindFigure
 import com.jhonnyb.recoveroo.ui.animation.drawEquipmentPropsBetweenLimbs
 import com.jhonnyb.recoveroo.ui.animation.drawEquipmentPropsInFrontOfFigure
@@ -37,13 +37,16 @@ import com.jhonnyb.recoveroo.ui.animation.drawFrontalFigure
 import com.jhonnyb.recoveroo.ui.animation.drawIsometricCornerFigure
 import com.jhonnyb.recoveroo.ui.animation.drawIsometricPullArrow
 import com.jhonnyb.recoveroo.ui.animation.drawOptionOneHand
+import com.jhonnyb.recoveroo.ui.animation.drawSculptedCalf
 import com.jhonnyb.recoveroo.ui.animation.drawStageSurfaceBackground
 import com.jhonnyb.recoveroo.ui.animation.drawTaperedCapsule
 import com.jhonnyb.recoveroo.ui.animation.palmContourColorFor
+import com.jhonnyb.recoveroo.ui.animation.resolveGroundedFootPair
 import com.jhonnyb.recoveroo.ui.animation.resolveProfileFlatBlend
 import com.jhonnyb.recoveroo.ui.animation.resolveProfileHandPosture
 import com.jhonnyb.recoveroo.ui.animation.resolveProfileHandTip
 import com.jhonnyb.recoveroo.ui.animation.resolveProfilePalmSign
+import com.jhonnyb.recoveroo.ui.animation.supportsFlatFloorGrounding
 import com.jhonnyb.recoveroo.ui.theme.AppPalette
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
@@ -58,7 +61,7 @@ private const val HEAD_RADIUS = 11.5f
 private const val SHADOW_OFFSET_X = 1.5f
 private const val SHADOW_OFFSET_Y = 2.2f
 
-private val SpineStrokeBase = Stroke(width = 14.5f, cap = StrokeCap.Round)
+private val SpineStrokeBase = Stroke(width = 14.2f, cap = StrokeCap.Round)
 
 @Composable
 fun ExerciseAnimationStage(
@@ -220,6 +223,7 @@ fun ExerciseAnimationStage(
                                 colorFor = { _, _ -> palette.figureShadow },
                             )
                             drawNearLeg(
+                                spec = spec,
                                 pose = frame.pose,
                                 widthBoost = 0f,
                                 footPath = reusablePath,
@@ -273,12 +277,14 @@ fun ExerciseAnimationStage(
                             )
                         }
                         drawNearLeg(
+                            spec = spec,
                             pose = frame.pose,
                             widthBoost = FOREGROUND_OUTLINE_BOOST,
                             footPath = reusablePath,
                             colorFor = { palette.figureOutline },
                         )
                         drawNearLeg(
+                            spec = spec,
                             pose = frame.pose,
                             widthBoost = 0f,
                             footPath = reusablePath,
@@ -374,23 +380,56 @@ private fun DrawScope.drawBackAndTorso(
     colorFor: (ExerciseBodyPart?, Boolean) -> Color,
 ) {
     val farShinColor = colorFor(ExerciseBodyPart.FAR_SHIN, true)
-    drawSegment(pose.hip, pose.farKnee, 10.5f, colorFor(ExerciseBodyPart.FAR_THIGH, true))
-    drawSegment(pose.farKnee, pose.farAnkle, 9.0f, farShinColor)
-    drawBalancedAnatomicalFoot(
+    val (farAnkle, farFoot) = resolveGroundedFootPair(
         ankle = pose.farAnkle,
-        rawFoot = pose.farFoot,
-        heelRadius = 4.0f,
-        toeRadius = 2.0f,
+        foot = pose.farFoot,
+        heelRadius = 2.90f,
+        toeRadius = 1.90f,
+        outlinePad = 0f,
+        allowFloorGrounding = spec.stageSurface.supportsFlatFloorGrounding(),
+    )
+    drawTaperedCapsule(
+        start = pose.hip,
+        end = pose.farKnee,
+        startRadius = 5.8f,
+        endRadius = 4.3f,
+        color = colorFor(ExerciseBodyPart.FAR_THIGH, true),
+        reusablePath = footPath,
+    )
+    drawSculptedCalf(
+        knee = pose.farKnee,
+        ankle = farAnkle,
+        foot = farFoot,
+        kneeRadius = 4.2f,
+        calfBulgeRadius = 4.85f,
+        ankleRadius = 2.90f,
+        color = farShinColor,
+        symmetric = false,
+        reusablePath = footPath,
+    )
+    drawAnatomicalHeelFoot(
+        ankle = farAnkle,
+        rawFoot = farFoot,
+        heelRadius = 2.90f,
+        toeRadius = 1.90f,
+        heelProjection = 1.5f,
         color = farShinColor,
         reusablePath = footPath,
     )
     val farArmColor = colorFor(ExerciseBodyPart.FAR_ARM, true)
-    drawSegment(pose.shoulder, pose.farElbow, 9.2f, farArmColor)
+    drawTaperedCapsule(
+        start = pose.shoulder,
+        end = pose.farElbow,
+        startRadius = 4.25f,
+        endRadius = 3.65f,
+        color = farArmColor,
+        reusablePath = footPath,
+    )
     drawTaperedCapsule(
         start = pose.farElbow,
         end = pose.farWrist,
-        startRadius = 4.0f,
-        endRadius = 2.4f,
+        startRadius = 3.6f,
+        endRadius = 2.35f,
         color = farArmColor,
         reusablePath = footPath,
     )
@@ -453,19 +492,47 @@ private fun DrawScope.drawBackAndTorso(
 }
 
 private fun DrawScope.drawNearLeg(
+    spec: ExerciseAnimationSpec,
     pose: BodyPose,
     widthBoost: Float,
     footPath: Path,
     colorFor: (ExerciseBodyPart) -> Color,
 ) {
     val nearShinColor = colorFor(ExerciseBodyPart.NEAR_SHIN)
-    drawSegment(pose.hip, pose.nearKnee, 11.5f + widthBoost, colorFor(ExerciseBodyPart.NEAR_THIGH))
-    drawSegment(pose.nearKnee, pose.nearAnkle, 9.5f + widthBoost, nearShinColor)
-    drawBalancedAnatomicalFoot(
+    val pad = widthBoost * 0.5f
+    val (nearAnkle, nearFoot) = resolveGroundedFootPair(
         ankle = pose.nearAnkle,
-        rawFoot = pose.nearFoot,
-        heelRadius = 4.2f + widthBoost * 0.5f,
-        toeRadius = 2.1f + widthBoost * 0.5f,
+        foot = pose.nearFoot,
+        heelRadius = 3.15f,
+        toeRadius = 2.0f,
+        outlinePad = FOREGROUND_OUTLINE_BOOST * 0.5f,
+        allowFloorGrounding = spec.stageSurface.supportsFlatFloorGrounding(),
+    )
+    drawTaperedCapsule(
+        start = pose.hip,
+        end = pose.nearKnee,
+        startRadius = 6.4f + pad,
+        endRadius = 4.65f + pad,
+        color = colorFor(ExerciseBodyPart.NEAR_THIGH),
+        reusablePath = footPath,
+    )
+    drawSculptedCalf(
+        knee = pose.nearKnee,
+        ankle = nearAnkle,
+        foot = nearFoot,
+        kneeRadius = 4.55f + pad,
+        calfBulgeRadius = 5.25f + pad,
+        ankleRadius = 3.15f + pad,
+        color = nearShinColor,
+        symmetric = false,
+        reusablePath = footPath,
+    )
+    drawAnatomicalHeelFoot(
+        ankle = nearAnkle,
+        rawFoot = nearFoot,
+        heelRadius = 3.15f + pad,
+        toeRadius = 2.0f + pad,
+        heelProjection = 1.6f,
         color = nearShinColor,
         reusablePath = footPath,
     )
@@ -483,12 +550,20 @@ private fun DrawScope.drawNearArm(
     colorFor: (ExerciseBodyPart) -> Color,
 ) {
     val nearArmColor = colorFor(ExerciseBodyPart.NEAR_ARM)
-    drawSegment(pose.shoulder, pose.nearElbow, 9.6f + widthBoost, nearArmColor)
+    val pad = widthBoost * 0.5f
+    drawTaperedCapsule(
+        start = pose.shoulder,
+        end = pose.nearElbow,
+        startRadius = 4.45f + pad,
+        endRadius = 3.85f + pad,
+        color = nearArmColor,
+        reusablePath = handPath,
+    )
     drawTaperedCapsule(
         start = pose.nearElbow,
         end = pose.nearWrist,
-        startRadius = 4.3f + widthBoost * 0.5f,
-        endRadius = 2.5f + widthBoost * 0.5f,
+        startRadius = 3.8f + pad,
+        endRadius = 2.5f + pad,
         color = nearArmColor,
         reusablePath = handPath,
     )

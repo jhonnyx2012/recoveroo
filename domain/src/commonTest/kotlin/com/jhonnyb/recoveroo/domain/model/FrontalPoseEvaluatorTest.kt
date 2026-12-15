@@ -430,12 +430,12 @@ class FrontalPoseEvaluatorTest {
                 neckBase = JointPoint(160f, 108f),
                 leftShoulder = JointPoint(145f, 111f),
                 rightShoulder = JointPoint(175f, 111f),
-                leftElbow = JointPoint(144.5f, 134f),
+                leftElbow = JointPoint(145f, 133.4f),
                 leftWrist = JointPoint(145f, 155.8f),
-                leftHand = JointPoint(137.5f, 155.8f),
-                rightElbow = JointPoint(172.2f, 133.8f),
+                leftHand = JointPoint(138.5f, 155.8f),
+                rightElbow = JointPoint(175f, 133.4f),
                 rightWrist = JointPoint(175f, 155.8f),
-                rightHand = JointPoint(167.5f, 155.8f),
+                rightHand = JointPoint(181.5f, 155.8f),
                 leftHip = JointPoint(152f, 92f),
                 rightHip = JointPoint(168f, 92f),
                 leftKnee = JointPoint(150f, 153f),
@@ -447,14 +447,14 @@ class FrontalPoseEvaluatorTest {
             ),
             peakPose = FrontalBodyPose(
                 head = JointPoint(157.5f, 148.5f),
-                neckBase = JointPoint(154f, 138f),
+                neckBase = JointPoint(154f, 139f),
                 leftShoulder = JointPoint(143f, 123f),
-                rightShoulder = JointPoint(160f, 145f),
-                leftElbow = JointPoint(128f, 140.5f),
+                rightShoulder = JointPoint(160f, 148f),
+                leftElbow = JointPoint(129f, 139.0f),
                 leftWrist = JointPoint(145f, 155.8f),
-                leftHand = JointPoint(137.5f, 155.8f),
-                rightElbow = JointPoint(137.3f, 146.6f),
-                rightWrist = JointPoint(117f, 155.8f),
+                leftHand = JointPoint(138.5f, 155.8f),
+                rightElbow = JointPoint(138.0f, 151.9f),
+                rightWrist = JointPoint(116.0f, 155.8f),
                 rightHand = JointPoint(109.5f, 155.8f),
                 leftHip = JointPoint(152f, 92f),
                 rightHip = JointPoint(168f, 92f),
@@ -477,8 +477,77 @@ class FrontalPoseEvaluatorTest {
             ).pose
             assertEquals(155.8f, pose.rightWrist.y, 0.05f)
             assertEquals(155.8f, pose.leftWrist.y, 0.05f)
-            assertTrue(pose.rightElbow.y <= 155.8f, "Expected threading elbow above floor mat (${pose.rightElbow.y})")
-            assertTrue(requireNotNull(pose.rightHand).y <= 156.2f, "Expected threading hand above floor mat")
+            assertEquals((pose.rightShoulder.x + pose.rightWrist.x) * 0.5f, pose.rightElbow.x, 0.1f)
+            assertEquals((pose.rightShoulder.y + pose.rightWrist.y) * 0.5f, pose.rightElbow.y, 0.1f)
+            assertEquals(155.8f, requireNotNull(pose.rightHand).y, 0.05f)
+        }
+    }
+
+    @Test
+    fun copenhagenLongLeverKeepsTopLegStraightWithZeroKneeValgus() {
+        val copenhagenSpec = ExerciseAnimationSpec.frontal(
+            mediaKey = "copenhagen_long_test",
+            scaleGroup = ExerciseScaleGroup.FLOOR,
+            bilateralMode = ExerciseBilateralMode.HORIZONTAL_MIRROR,
+            stageSurface = StageSurface.BENCH_REAR,
+            breathTarget = ExerciseBreathTarget.NONE,
+            restPose = FrontalBodyPose(
+                head = JointPoint(230f, 114f),
+                neckBase = JointPoint(216f, 117.5f),
+                leftShoulder = JointPoint(208f, 108f),
+                rightShoulder = JointPoint(213f, 129.5f),
+                leftElbow = JointPoint(188f, 110f),
+                leftWrist = JointPoint(170f, 125.5f),
+                rightElbow = JointPoint(215f, 152.5f),
+                rightWrist = JointPoint(239f, 152.5f),
+                leftHip = JointPoint(168f, 126.5f),
+                rightHip = JointPoint(171f, 141.5f),
+                leftKnee = JointPoint(131.9f, 121.0f),
+                leftAnkle = JointPoint(95.8f, 115.5f),
+                leftFoot = JointPoint(93.3f, 106.0f),
+                rightKnee = JointPoint(135.4f, 147.0f),
+                rightAnkle = JointPoint(99.8f, 152.5f),
+                rightFoot = JointPoint(97.3f, 144.0f),
+            ),
+            peakPose = FrontalBodyPose(
+                head = JointPoint(233f, 112f),
+                neckBase = JointPoint(219f, 116f),
+                leftShoulder = JointPoint(212f, 106.5f),
+                rightShoulder = JointPoint(215f, 128.5f),
+                leftElbow = JointPoint(190f, 99f),
+                leftWrist = JointPoint(170f, 112.5f),
+                rightElbow = JointPoint(215f, 152.5f),
+                rightWrist = JointPoint(239f, 152.5f),
+                leftHip = JointPoint(168f, 113.5f),
+                rightHip = JointPoint(171f, 128.5f),
+                leftKnee = JointPoint(131.5f, 114.5f),
+                leftAnkle = JointPoint(95.0f, 115.5f),
+                leftFoot = JointPoint(92.5f, 106.0f),
+                rightKnee = JointPoint(135.6f, 135.0f),
+                rightAnkle = JointPoint(100.2f, 141.5f),
+                rightFoot = JointPoint(97.7f, 133.0f),
+            ),
+            activeBodyParts = setOf(FrontalBodyPart.LEFT_THIGH, FrontalBodyPart.LEFT_SHIN, FrontalBodyPart.TORSO),
+        )
+
+        for (step in 0..20) {
+            val pose = ExercisePoseEvaluator.evaluateFrontalFrame(
+                spec = copenhagenSpec,
+                cycleProgress = step / 20f,
+                peakHoldRatio = 0.30f,
+                activeSide = ExerciseSide.LEFT,
+            ).pose
+            val midX = (pose.leftHip.x + pose.leftAnkle.x) * 0.5f
+            val midY = (pose.leftHip.y + pose.leftAnkle.y) * 0.5f
+            val kneeDeviation = kotlin.math.hypot(pose.leftKnee.x - midX, pose.leftKnee.y - midY)
+            assertTrue(
+                kneeDeviation < 0.75f,
+                "Expected Copenhagen Long Lever top knee to stay strictly straight (deviation=$kneeDeviation)",
+            )
+            assertTrue(
+                pose.rightFoot.y >= 131.5f,
+                "Expected bottom foot to stay strictly beneath bench seat (y=${pose.rightFoot.y})",
+            )
         }
     }
 }

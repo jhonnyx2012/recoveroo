@@ -518,17 +518,38 @@ object ExercisePoseEvaluator {
             null
         }
 
-        val leftArm = when {
-            leftCrown != null -> leftCrown.elbow to leftCrown.wrist
-            slideLeftThreadArm -> solveFloorSlidingThreadArm(
+        val leftThread = if (slideLeftThreadArm) {
+            solveFloorSlidingThreadArm(
                 currentShoulder = leftShoulder,
                 startShoulder = startPose.leftShoulder,
                 startElbow = startPose.leftElbow,
                 startWrist = startPose.leftWrist,
                 endWrist = endPose.leftWrist,
+                startHand = startPose.leftHand,
+                endHand = endPose.leftHand,
                 fraction = lift,
-                bendSign = -1.0,
             )
+        } else {
+            null
+        }
+        val rightThread = if (slideRightThreadArm) {
+            solveFloorSlidingThreadArm(
+                currentShoulder = rightShoulder,
+                startShoulder = startPose.rightShoulder,
+                startElbow = startPose.rightElbow,
+                startWrist = startPose.rightWrist,
+                endWrist = endPose.rightWrist,
+                startHand = startPose.rightHand,
+                endHand = endPose.rightHand,
+                fraction = lift,
+            )
+        } else {
+            null
+        }
+
+        val leftArm = when {
+            leftCrown != null -> leftCrown.elbow to leftCrown.wrist
+            leftThread != null -> leftThread.elbow to leftThread.wrist
             else -> interpolateTwoBoneChain(
                 currentRoot = leftShoulder,
                 startRoot = startPose.leftShoulder,
@@ -544,15 +565,7 @@ object ExercisePoseEvaluator {
         }
         val rightArm = when {
             rightCrown != null -> rightCrown.elbow to rightCrown.wrist
-            slideRightThreadArm -> solveFloorSlidingThreadArm(
-                currentShoulder = rightShoulder,
-                startShoulder = startPose.rightShoulder,
-                startElbow = startPose.rightElbow,
-                startWrist = startPose.rightWrist,
-                endWrist = endPose.rightWrist,
-                fraction = lift,
-                bendSign = 1.0,
-            )
+            rightThread != null -> rightThread.elbow to rightThread.wrist
             else -> interpolateTwoBoneChain(
                 currentRoot = rightShoulder,
                 startRoot = startPose.rightShoulder,
@@ -602,7 +615,7 @@ object ExercisePoseEvaluator {
             endFoot = endPose.rightFoot,
             fraction = lift,
         )
-        val leftHand = leftCrown?.hand ?: interpolateOptionalHand(
+        val leftHand = leftCrown?.hand ?: leftThread?.hand ?: interpolateOptionalHand(
             currentWrist = leftArm.second,
             startWrist = startPose.leftWrist,
             startHand = startPose.leftHand,
@@ -610,7 +623,7 @@ object ExercisePoseEvaluator {
             endHand = endPose.leftHand,
             fraction = lift,
         )
-        val rightHand = rightCrown?.hand ?: interpolateOptionalHand(
+        val rightHand = rightCrown?.hand ?: rightThread?.hand ?: interpolateOptionalHand(
             currentWrist = rightArm.second,
             startWrist = startPose.rightWrist,
             startHand = startPose.rightHand,
@@ -1103,20 +1116,33 @@ object ExercisePoseEvaluator {
         startElbow: JointPoint,
         startWrist: JointPoint,
         endWrist: JointPoint,
+        startHand: JointPoint?,
+        endHand: JointPoint?,
         fraction: Float,
-        bendSign: Double,
-    ): Pair<JointPoint, JointPoint> {
-        val slidingWrist = lerpPoint(startWrist, endWrist, fraction)
-        val upperLen = distance(startShoulder, startElbow)
-        val lowerLen = distance(startElbow, startWrist)
-        val elbow = solveTwoBoneMid(
-            root = currentShoulder,
-            target = slidingWrist,
-            upperLength = upperLen,
-            lowerLength = lowerLen,
-            bendSign = bendSign,
+    ): CrownPinnedArmResult {
+        val matY = startWrist.y
+        val armLen = distance(startShoulder, startElbow) + distance(startElbow, startWrist)
+        val dy = (matY - currentShoulder.y).coerceIn(0f, armLen)
+        val dirSign = if (endWrist.x < startWrist.x) -1f else 1f
+        val dx = dirSign * kotlin.math.sqrt((armLen * armLen - dy * dy).coerceAtLeast(0f))
+        val slidingWrist = JointPoint(x = currentShoulder.x + dx, y = matY)
+        val straightElbow = JointPoint(
+            x = currentShoulder.x + dx * 0.5f,
+            y = currentShoulder.y + dy * 0.5f,
         )
-        return elbow to slidingWrist
+        val slidingHand = if (startHand != null && endHand != null) {
+            val startOffsetX = startHand.x - startWrist.x
+            val endOffsetX = endHand.x - endWrist.x
+            val turnT = (fraction / 0.25f).coerceIn(0f, 1f)
+            val smoothTurn = turnT * turnT * (3f - 2f * turnT)
+            JointPoint(
+                x = slidingWrist.x + lerp(startOffsetX, endOffsetX, smoothTurn),
+                y = matY,
+            )
+        } else {
+            null
+        }
+        return CrownPinnedArmResult(elbow = straightElbow, wrist = slidingWrist, hand = slidingHand)
     }
 
     private fun evaluateGravityHopFrontalPose(

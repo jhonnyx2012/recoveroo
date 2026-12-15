@@ -517,9 +517,9 @@ internal fun DrawScope.drawIsometricCornerFigure(
     val nearHip = JointPoint(pose.hip.x - 6f, pose.hip.y + 10f)
 
     // Straight resting far leg
-    drawLineSegment(farHip, pose.farKnee, 10.5f, backColor)
-    drawLineSegment(pose.farKnee, pose.farAnkle, 9.0f, backColor)
-    drawBalancedAnatomicalFoot(pose.farAnkle, pose.farFoot, 3.8f, 1.9f, backColor, reusablePath)
+    drawTaperedCapsule(farHip, pose.farKnee, 5.4f, 4.1f, backColor, reusablePath)
+    drawSculptedCalf(pose.farKnee, pose.farAnkle, pose.farFoot, 4.0f, 4.6f, 2.85f, backColor, false, reusablePath)
+    drawAnatomicalHeelFoot(pose.farAnkle, pose.farFoot, 2.85f, 1.85f, 1.4f, backColor, reusablePath)
 
     // Neck + Separated-Shoulder Quad Torso + Head
     drawLineSegment(pose.shoulder, pose.head, 8.5f, bodyColor)
@@ -583,21 +583,15 @@ internal fun DrawScope.drawIsometricCornerFigure(
 
     // Lifted working leg crossing over the torso
     val workingLegColor = if (ExerciseBodyPart.NEAR_THIGH in activeBodyParts) activeColor else bodyColor
+    val pad = outlineBoost * 0.5f
     if (!isShadow) {
-        drawLineSegment(nearHip, pose.nearKnee, 11.5f + outlineBoost, palette.figureOutline)
-        drawLineSegment(pose.nearKnee, pose.nearAnkle, 9.5f + outlineBoost, palette.figureOutline)
-        drawBalancedAnatomicalFoot(
-            ankle = pose.nearAnkle,
-            rawFoot = pose.nearFoot,
-            heelRadius = 4.0f + outlineBoost * 0.5f,
-            toeRadius = 2.0f + outlineBoost * 0.5f,
-            color = palette.figureOutline,
-            reusablePath = reusablePath,
-        )
+        drawTaperedCapsule(nearHip, pose.nearKnee, 5.8f + pad, 4.4f + pad, palette.figureOutline, reusablePath)
+        drawSculptedCalf(pose.nearKnee, pose.nearAnkle, pose.nearFoot, 4.3f + pad, 4.95f + pad, 3.0f + pad, palette.figureOutline, false, reusablePath)
+        drawAnatomicalHeelFoot(pose.nearAnkle, pose.nearFoot, 3.0f + pad, 1.95f + pad, 1.5f, palette.figureOutline, reusablePath)
     }
-    drawLineSegment(nearHip, pose.nearKnee, 11.5f, workingLegColor)
-    drawLineSegment(pose.nearKnee, pose.nearAnkle, 9.5f, workingLegColor)
-    drawBalancedAnatomicalFoot(pose.nearAnkle, pose.nearFoot, 4.0f, 2.0f, workingLegColor, reusablePath)
+    drawTaperedCapsule(nearHip, pose.nearKnee, 5.8f, 4.4f, workingLegColor, reusablePath)
+    drawSculptedCalf(pose.nearKnee, pose.nearAnkle, pose.nearFoot, 4.3f, 4.95f, 3.0f, workingLegColor, false, reusablePath)
+    drawAnatomicalHeelFoot(pose.nearAnkle, pose.nearFoot, 3.0f, 1.95f, 1.5f, workingLegColor, reusablePath)
 
     // Opposite (far) pulling arm in muted tone gripping the knee with tapered forearm & Option 1 hand
     val farHandTip = pose.farHand ?: deriveDefaultHandTip(pose.farElbow, pose.farWrist, 6.6f)
