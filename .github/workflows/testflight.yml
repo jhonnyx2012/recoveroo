@@ -6,7 +6,7 @@ on:
       marketing_version:
         description: "Marketing version (CFBundleShortVersionString)"
         required: false
-        default: "0.1.0"
+        default: "0.1.1"
         type: string
 
 jobs:
@@ -72,7 +72,7 @@ jobs:
       - name: Archive Release Build (iPhone & iPad)
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-          MARKETING_VER: ${{ inputs.marketing_version || '0.1.0' }}
+          MARKETING_VER: ${{ inputs.marketing_version || '0.1.1' }}
           BUILD_NUM: ${{ github.run_number }}
         run: |
           set -euo pipefail

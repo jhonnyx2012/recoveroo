@@ -9,7 +9,7 @@ val releaseVersionCode = providers.gradleProperty("versionCode")
     .map(String::toInt)
     .orElse(1)
 val releaseVersionName = providers.gradleProperty("versionName")
-    .orElse("0.1.0")
+    .orElse("0.1.1")
 
 val keystorePath = providers.environmentVariable("ANDROID_KEYSTORE_PATH").orNull
 val keystorePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").orNull

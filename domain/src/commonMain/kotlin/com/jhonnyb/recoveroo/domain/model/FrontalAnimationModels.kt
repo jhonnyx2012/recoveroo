@@ -73,6 +73,9 @@ data class FrontalRigSpec(
     val pinWorkingHandToHeadCrown: Boolean = false,
     val leftHandPosture: HandPosture = HandPosture.AUTO,
     val rightHandPosture: HandPosture = HandPosture.AUTO,
+    val isTopDownChildsPose: Boolean = false,
+    val splitHelpingForearmInFront: Boolean = false,
+    val isFrontQuadrupedThread: Boolean = false,
 )
 
 data class EvaluatedFrontalFrame(

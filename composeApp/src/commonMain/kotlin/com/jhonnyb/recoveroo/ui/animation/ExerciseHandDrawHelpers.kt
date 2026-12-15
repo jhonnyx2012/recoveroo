@@ -32,11 +32,18 @@ import kotlin.math.sin
 
 private val PalmContourStroke = Stroke(width = 0.82f, cap = StrokeCap.Round, join = StrokeJoin.Round)
 private val FistCreaseStroke = Stroke(width = 0.78f, cap = StrokeCap.Round)
+private const val FLOOR_CONTACT_THRESHOLD = 6.0f
+private const val FLOOR_CONTACT_START_Y_OFFSET = 3.5f
+private const val MIN_FLOOR_MORPH_LIFT_SPAN = 24.0f
+private const val FLOOR_MORPH_TRAVEL_RATIO = 0.65f
+private const val WALL_CONTACT_X_THRESHOLD = 126.0f
+private const val WALL_MORPH_PULL_SPAN = 10.0f
+internal const val PROFILE_HAND_LENGTH = 8.6f
 
 internal fun deriveDefaultHandTip(
     elbow: JointPoint,
     wrist: JointPoint,
-    length: Float = 7.0f,
+    length: Float = PROFILE_HAND_LENGTH,
 ): JointPoint {
     val dx = wrist.x - elbow.x
     val dy = wrist.y - elbow.y
@@ -48,54 +55,190 @@ internal fun deriveDefaultHandTip(
     )
 }
 
+private fun StageSurface.hasProfileFloorBaseline(): Boolean =
+    this != StageSurface.NONE &&
+        this != StageSurface.PERSPECTIVE_MAT &&
+        this != StageSurface.ISOMETRIC_CORNER_MAT &&
+        this != StageSurface.OVERHEAD_MAT
+
 internal fun resolveProfileHandPosture(
     spec: ExerciseAnimationSpec,
-    pose: BodyPose,
     isNear: Boolean,
+    isLimbSwapped: Boolean = false,
 ): HandPosture {
-    val explicit = if (isNear) spec.nearHandPosture else spec.farHandPosture
+    val originalIsNear = if (isLimbSwapped) !isNear else isNear
+    val explicit = if (originalIsNear) spec.nearHandPosture else spec.farHandPosture
     if (explicit != HandPosture.AUTO) return explicit
 
-    val targetJoint = if (isNear) StageAnchorJoint.NEAR_WRIST else StageAnchorJoint.FAR_WRIST
-    if (isJointHoldingProp(spec.equipmentProps, targetJoint, isNear)) {
+    val targetJoint = if (originalIsNear) StageAnchorJoint.NEAR_WRIST else StageAnchorJoint.FAR_WRIST
+    if (isJointHoldingProp(spec.equipmentProps, targetJoint, isNear = originalIsNear)) {
         return HandPosture.GRIP_FIST
     }
 
-    val wrist = if (isNear) pose.nearWrist else pose.farWrist
+    val restWrist = if (originalIsNear) spec.restPose.nearWrist else spec.restPose.farWrist
+    val peakWrist = if (originalIsNear) spec.peakPose.nearWrist else spec.peakPose.farWrist
     val matBaseline = ExercisePoseEvaluator.FLOOR_MAT_BASELINE_Y
-    if (spec.stageSurface != StageSurface.NONE && wrist.y >= matBaseline - 5.5f) {
+    if (spec.stageSurface.hasProfileFloorBaseline() &&
+        restWrist.y >= matBaseline - FLOOR_CONTACT_THRESHOLD &&
+        peakWrist.y >= matBaseline - FLOOR_CONTACT_THRESHOLD
+    ) {
         return HandPosture.FLAT_SURFACE
     }
-    if (spec.stageSurface == StageSurface.WALL_LEFT && wrist.x <= 126f) {
+    if (spec.stageSurface == StageSurface.WALL_LEFT &&
+        restWrist.x <= WALL_CONTACT_X_THRESHOLD &&
+        peakWrist.x <= WALL_CONTACT_X_THRESHOLD
+    ) {
         return HandPosture.FLAT_SURFACE
     }
-    val isSupine = abs(pose.shoulder.y - pose.hip.y) < 22f &&
-        (pose.nearKnee.y < pose.hip.y - 8f || pose.nearFoot.y < pose.nearAnkle.y - 4f) &&
-        pose.head.y <= pose.shoulder.y + 8f
-    if (isSupine) {
+    if (isSupineProfilePose(spec.restPose) && isSupineProfilePose(spec.peakPose)) {
         return HandPosture.OPEN_PALM_UP
     }
     return HandPosture.OPEN_PALM_DOWN
 }
 
+private fun isSupineProfilePose(pose: BodyPose): Boolean =
+    abs(pose.shoulder.y - pose.hip.y) < 22f &&
+        (pose.nearKnee.y < pose.hip.y - 8f || pose.nearFoot.y < pose.nearAnkle.y - 4f) &&
+        pose.head.y <= pose.shoulder.y + 8f
+
+internal fun resolveProfileFlatBlend(
+    spec: ExerciseAnimationSpec,
+    pose: BodyPose,
+    isNear: Boolean,
+    posture: HandPosture,
+    isLimbSwapped: Boolean = false,
+): Float {
+    if (posture == HandPosture.FLAT_SURFACE) return 1f
+    if (posture == HandPosture.GRIP_FIST ||
+        posture == HandPosture.PRAYER_PRESSED ||
+        posture == HandPosture.WRAP_GRIP
+    ) {
+        return 0f
+    }
+    val originalIsNear = if (isLimbSwapped) !isNear else isNear
+    val explicit = if (originalIsNear) spec.nearHandPosture else spec.farHandPosture
+    if (explicit != HandPosture.AUTO) return 0f
+
+    val wrist = if (isNear) pose.nearWrist else pose.farWrist
+    val restWrist = if (originalIsNear) spec.restPose.nearWrist else spec.restPose.farWrist
+    val peakWrist = if (originalIsNear) spec.peakPose.nearWrist else spec.peakPose.farWrist
+    val matBaseline = ExercisePoseEvaluator.FLOOR_MAT_BASELINE_Y
+    val touchesFloorInCycle = spec.stageSurface.hasProfileFloorBaseline() &&
+        (restWrist.y >= matBaseline - FLOOR_CONTACT_THRESHOLD || peakWrist.y >= matBaseline - FLOOR_CONTACT_THRESHOLD)
+    if (touchesFloorInCycle) {
+        val liftSpan = (abs(restWrist.y - peakWrist.y) * FLOOR_MORPH_TRAVEL_RATIO).coerceAtLeast(MIN_FLOOR_MORPH_LIFT_SPAN)
+        val contactY = matBaseline - FLOOR_CONTACT_START_Y_OFFSET
+        return ((wrist.y - (contactY - liftSpan)) / liftSpan).coerceIn(0f, 1f)
+    }
+    val touchesWallInCycle = spec.stageSurface == StageSurface.WALL_LEFT &&
+        (restWrist.x <= WALL_CONTACT_X_THRESHOLD || peakWrist.x <= WALL_CONTACT_X_THRESHOLD)
+    if (touchesWallInCycle) {
+        return (((WALL_CONTACT_X_THRESHOLD + 4f) - wrist.x) / WALL_MORPH_PULL_SPAN).coerceIn(0f, 1f)
+    }
+    return 0f
+}
+
+internal fun resolveProfileHandTip(
+    spec: ExerciseAnimationSpec,
+    pose: BodyPose,
+    isNear: Boolean,
+    posture: HandPosture,
+    flatBlend: Float,
+    handLength: Float = PROFILE_HAND_LENGTH,
+): JointPoint {
+    val explicitTip = if (isNear) pose.nearHand else pose.farHand
+    if (explicitTip != null) return explicitTip
+
+    val elbow = if (isNear) pose.nearElbow else pose.farElbow
+    val wrist = if (isNear) pose.nearWrist else pose.farWrist
+    val defaultTip = deriveDefaultHandTip(elbow = elbow, wrist = wrist, length = handLength)
+    if (posture != HandPosture.FLAT_SURFACE && flatBlend <= 0.02f) {
+        return defaultTip
+    }
+
+    val contactY = ExercisePoseEvaluator.FLOOR_MAT_BASELINE_Y - FLOOR_CONTACT_START_Y_OFFSET
+    val surfaceTip = when {
+        spec.stageSurface == StageSurface.WALL_LEFT && wrist.x <= WALL_CONTACT_X_THRESHOLD + 4f -> {
+            JointPoint(wrist.x, wrist.y - handLength)
+        }
+
+        spec.stageSurface.hasProfileFloorBaseline() && (posture == HandPosture.FLAT_SURFACE || flatBlend > 0.02f) -> {
+            val isFloorLyingSupine = pose.shoulder.y >= ExercisePoseEvaluator.FLOOR_MAT_BASELINE_Y - 26f &&
+                isSupineProfilePose(spec.restPose) &&
+                isSupineProfilePose(spec.peakPose)
+            val dirX = when {
+                wrist.x < pose.hip.x - 12f && pose.shoulder.y < pose.hip.y - 16f -> -1f
+                isFloorLyingSupine -> if (pose.hip.x >= pose.shoulder.x) 1f else -1f
+                else -> if (pose.head.x >= pose.hip.x) 1f else -1f
+            }
+            JointPoint(wrist.x + dirX * handLength, wrist.y)
+        }
+
+        else -> defaultTip
+    }
+    val floorProximityBlend = ((wrist.y - (contactY - MIN_FLOOR_MORPH_LIFT_SPAN)) / MIN_FLOOR_MORPH_LIFT_SPAN)
+        .coerceIn(0f, 1f)
+    val blend = when {
+        posture == HandPosture.FLAT_SURFACE -> 1f
+        spec.stageSurface == StageSurface.WALL_LEFT && wrist.x <= WALL_CONTACT_X_THRESHOLD + 4f -> flatBlend.coerceIn(0f, 1f)
+        else -> minOf(flatBlend.coerceIn(0f, 1f), floorProximityBlend)
+    }
+    if (blend >= 0.999f) return surfaceTip
+    if (blend <= 0.001f) return defaultTip
+    val defaultAngle = atan2((defaultTip.y - wrist.y).toDouble(), (defaultTip.x - wrist.x).toDouble())
+    val surfaceAngle = atan2((surfaceTip.y - wrist.y).toDouble(), (surfaceTip.x - wrist.x).toDouble())
+    var deltaAngle = surfaceAngle - defaultAngle
+    while (deltaAngle > PI) deltaAngle -= 2.0 * PI
+    while (deltaAngle < -PI) deltaAngle += 2.0 * PI
+    val blendedAngle = defaultAngle + deltaAngle * blend
+    return JointPoint(
+        x = wrist.x + (cos(blendedAngle) * handLength).toFloat(),
+        y = wrist.y + (sin(blendedAngle) * handLength).toFloat(),
+    )
+}
+
+internal fun resolveProfilePalmSign(
+    handDx: Float,
+    handDy: Float,
+    posture: HandPosture,
+    stageSurface: StageSurface,
+    wrist: JointPoint,
+): Float {
+    if (posture == HandPosture.FLAT_SURFACE &&
+        stageSurface == StageSurface.WALL_LEFT &&
+        wrist.x <= WALL_CONTACT_X_THRESHOLD + 4f &&
+        abs(handDy) > abs(handDx)
+    ) {
+        // Pointing UP along WALL_LEFT (angle = -90deg): local -y faces LEFT (-x) into the wall.
+        return if (handDy < 0f) -1f else 1f
+    }
+    return if (handDx < -0.5f) -1f else 1f
+}
+
 internal fun resolveFrontalHandPosture(
     spec: ExerciseAnimationSpec,
-    pose: FrontalBodyPose,
     isLeft: Boolean,
+    isLimbSwapped: Boolean = false,
 ): HandPosture {
     val frontalRig = spec.frontalRig
-    val explicit = if (isLeft) frontalRig?.leftHandPosture else frontalRig?.rightHandPosture
+    val originalIsLeft = if (isLimbSwapped) !isLeft else isLeft
+    val explicit = if (originalIsLeft) frontalRig?.leftHandPosture else frontalRig?.rightHandPosture
     if (explicit != null && explicit != HandPosture.AUTO) return explicit
 
-    val targetJoint = if (isLeft) StageAnchorJoint.FAR_WRIST else StageAnchorJoint.NEAR_WRIST
-    if (isJointHoldingProp(spec.equipmentProps, targetJoint, isNear = !isLeft)) {
+    val targetJoint = if (originalIsLeft) StageAnchorJoint.FAR_WRIST else StageAnchorJoint.NEAR_WRIST
+    if (isJointHoldingProp(spec.equipmentProps, targetJoint, isNear = !originalIsLeft)) {
         return HandPosture.GRIP_FIST
     }
 
-    val wrist = if (isLeft) pose.leftWrist else pose.rightWrist
-    val matBaseline = ExercisePoseEvaluator.FLOOR_MAT_BASELINE_Y
-    if (spec.stageSurface != StageSurface.NONE && wrist.y >= matBaseline - 5.5f) {
-        return HandPosture.FLAT_SURFACE
+    if (frontalRig != null && spec.stageSurface != StageSurface.NONE && spec.stageSurface != StageSurface.OVERHEAD_MAT) {
+        val restWrist = if (originalIsLeft) frontalRig.restPose.leftWrist else frontalRig.restPose.rightWrist
+        val peakWrist = if (originalIsLeft) frontalRig.peakPose.leftWrist else frontalRig.peakPose.rightWrist
+        val matBaseline = ExercisePoseEvaluator.FLOOR_MAT_BASELINE_Y
+        if (restWrist.y >= matBaseline - FLOOR_CONTACT_THRESHOLD &&
+            peakWrist.y >= matBaseline - FLOOR_CONTACT_THRESHOLD
+        ) {
+            return HandPosture.FLAT_SURFACE
+        }
     }
     return HandPosture.OPEN_PALM_DOWN
 }
@@ -210,13 +353,14 @@ internal fun DrawScope.drawOptionOneHand(
     contourCueColor: Color?,
     outlineBoost: Float,
     reusablePath: Path,
+    flatBlend: Float = if (posture == HandPosture.FLAT_SURFACE) 1f else 0f,
 ) {
     val dx = handTip.x - wrist.x
     val dy = handTip.y - wrist.y
     val dist = hypot(dx, dy)
     val angleDeg = if (dist > 0.01f) (atan2(dy.toDouble(), dx.toDouble()) * 180.0 / PI).toFloat() else 0f
     val r = wristRadius.coerceAtLeast(1.6f)
-    val length = handLength.coerceIn(5.4f, 9.2f)
+    val length = handLength.coerceIn(5.4f, 9.6f)
     val s = when (posture) {
         HandPosture.OPEN_PALM_UP -> -palmSign
         else -> palmSign
@@ -226,8 +370,8 @@ internal fun DrawScope.drawOptionOneHand(
         rotate(degrees = angleDeg, pivot = Offset.Zero) {
             when (posture) {
                 HandPosture.GRIP_FIST -> {
-                    val fistLength = r * 2.25f + outlineBoost * 0.5f
-                    val fistHalfH = r * 1.10f + outlineBoost * 0.5f
+                    val fistLength = r * 2.25f + outlineBoost * 0.55f
+                    val fistHalfH = r * 1.10f + outlineBoost * 0.55f
                     drawRoundRect(
                         color = fillColor,
                         topLeft = Offset(-r * 0.65f, -fistHalfH),
@@ -245,54 +389,44 @@ internal fun DrawScope.drawOptionOneHand(
                     }
                 }
 
-                HandPosture.FLAT_SURFACE -> {
-                    // Razor-flush flat underside matching exact wrist radius (zero wrist bump!)
-                    val pad = outlineBoost * 0.5f
-                    val flatY = s * (r + pad)
-                    val topY = -s * (r + pad)
-                    reusablePath.reset()
-                    reusablePath.moveTo(-r * 0.55f, topY)
-                    reusablePath.cubicTo(
-                        length * 0.28f,
-                        topY * 0.92f,
-                        length * 0.72f,
-                        -s * (r * 0.38f + pad),
-                        length + pad,
-                        s * (r * 0.22f),
+                HandPosture.WRAP_GRIP -> {
+                    // Cupped helping hand wrapping cleanly over a crossed arm (Cross-Body Shoulder Stretch)
+                    val pad = outlineBoost * 0.58f
+                    val wrapLen = (r * 2.95f).coerceAtLeast(5.8f) + pad
+                    val halfH = r * 1.25f + pad
+                    drawRoundRect(
+                        color = fillColor,
+                        topLeft = Offset(-r * 0.65f, -halfH),
+                        size = Size(wrapLen, halfH * 2f),
+                        cornerRadius = CornerRadius(halfH * 0.88f, halfH * 0.88f),
                     )
-                    reusablePath.cubicTo(
-                        length + pad + 0.5f,
-                        s * (r * 0.55f),
-                        length * 0.96f,
-                        flatY,
-                        length * 0.80f,
-                        flatY,
-                    )
-                    reusablePath.lineTo(-r * 0.55f, flatY)
-                    reusablePath.cubicTo(
-                        -r * 1.05f,
-                        flatY * 0.78f,
-                        -r * 1.05f,
-                        topY * 0.78f,
-                        -r * 0.55f,
-                        topY,
-                    )
-                    reusablePath.close()
-                    drawPath(path = reusablePath, color = fillColor)
                     if (contourCueColor != null && outlineBoost <= 0.01f) {
                         drawLine(
                             color = contourCueColor,
-                            start = Offset(0.2f, s * r * 0.58f),
-                            end = Offset(length * 0.74f, s * r * 0.58f),
-                            strokeWidth = PalmContourStroke.width,
+                            start = Offset(wrapLen * 0.38f, -halfH * 0.42f),
+                            end = Offset(wrapLen * 0.80f, -halfH * 0.42f),
+                            strokeWidth = FistCreaseStroke.width,
+                            cap = StrokeCap.Round,
+                        )
+                        drawLine(
+                            color = contourCueColor,
+                            start = Offset(wrapLen * 0.42f, 0f),
+                            end = Offset(wrapLen * 0.84f, 0f),
+                            strokeWidth = FistCreaseStroke.width,
+                            cap = StrokeCap.Round,
+                        )
+                        drawLine(
+                            color = contourCueColor,
+                            start = Offset(wrapLen * 0.38f, halfH * 0.42f),
+                            end = Offset(wrapLen * 0.80f, halfH * 0.42f),
+                            strokeWidth = FistCreaseStroke.width,
                             cap = StrokeCap.Round,
                         )
                     }
                 }
 
                 HandPosture.PRAYER_PRESSED -> {
-                    // Flush pressed vertical palms meeting cleanly along the centerline
-                    val pad = outlineBoost * 0.5f
+                    val pad = outlineBoost * 0.55f
                     val innerY = s * (r * 0.14f + pad * 0.2f)
                     val outerY = -s * (r + pad)
                     reusablePath.reset()
@@ -335,62 +469,74 @@ internal fun DrawScope.drawOptionOneHand(
                     }
                 }
 
+                HandPosture.FLAT_SURFACE,
                 HandPosture.AUTO,
                 HandPosture.OPEN_PALM_DOWN,
                 HandPosture.OPEN_PALM_UP,
                 -> {
-                    // Approved Option 1 · Flush-Step Thumb (subtle thumb tucked inside wrist baseline)
-                    // + subtle palm-side contour line clearly distinguishing palm vs back of hand!
-                    val pad = outlineBoost * 0.5f
-                    val topR = r + pad
-                    val palmR = r + pad
+                    // Continuous Bezier morph between untouched Option 1 open hand (f = 0)
+                    // and settled smooth flat-bottomed surface wedge (f = 1) at constant hand length.
+                    val f = if (posture == HandPosture.FLAT_SURFACE) 1f else flatBlend.coerceIn(0f, 1f)
+                    val pad = outlineBoost * 0.60f
+                    val bigR = r + pad
+                    val tipR = r * 0.48f + pad
+                    val flatY = s * bigR
+                    val topY = -s * bigR
+                    val tipTopY = flatY - s * (tipR * 2f)
+
+                    val m0x = lerpFloat(-r * 0.65f, 0f, f)
+                    val m0y = lerpFloat(-s * bigR * 0.94f, topY, f)
                     reusablePath.reset()
-                    reusablePath.moveTo(-r * 0.65f, -s * topR * 0.94f)
+                    reusablePath.moveTo(m0x, m0y)
                     reusablePath.cubicTo(
-                        r * 0.45f,
-                        -s * topR * 0.90f,
-                        length * 0.62f,
-                        -s * topR * 0.76f,
-                        length * 0.95f + pad,
-                        -s * topR * 0.44f,
+                        lerpFloat(r * 0.45f, length * 0.36f, f),
+                        lerpFloat(-s * bigR * 0.90f, topY * 0.94f, f),
+                        lerpFloat(length * 0.62f, length * 0.68f, f),
+                        lerpFloat(-s * bigR * 0.76f, tipTopY * 1.15f - s * 0.4f, f),
+                        lerpFloat(length * 0.95f + pad, length - tipR * 0.15f, f),
+                        lerpFloat(-s * bigR * 0.44f, tipTopY, f),
                     )
                     reusablePath.cubicTo(
-                        length + 0.55f + pad,
-                        -s * topR * 0.28f,
-                        length + 0.55f + pad,
-                        s * palmR * 0.20f,
-                        length * 0.92f + pad,
-                        s * palmR * 0.32f,
+                        lerpFloat(length + 0.55f + pad, length + tipR * 0.95f, f),
+                        lerpFloat(-s * bigR * 0.28f, tipTopY, f),
+                        lerpFloat(length + 0.55f + pad, length + tipR * 0.95f, f),
+                        lerpFloat(s * bigR * 0.20f, flatY, f),
+                        lerpFloat(length * 0.92f + pad, length - tipR * 0.15f, f),
+                        lerpFloat(s * bigR * 0.32f, flatY, f),
                     )
                     reusablePath.cubicTo(
-                        length * 0.74f,
-                        s * palmR * 0.42f,
-                        length * 0.56f,
-                        s * palmR * 0.44f,
-                        length * 0.48f,
-                        s * palmR * 0.52f,
+                        lerpFloat(length * 0.74f, length * 0.72f, f),
+                        lerpFloat(s * bigR * 0.42f, flatY, f),
+                        lerpFloat(length * 0.56f, length * 0.54f, f),
+                        lerpFloat(s * bigR * 0.44f, flatY, f),
+                        lerpFloat(length * 0.48f, length * 0.48f, f),
+                        lerpFloat(s * bigR * 0.52f, flatY, f),
                     )
                     reusablePath.cubicTo(
-                        length * 0.52f,
-                        s * palmR * 0.78f,
-                        length * 0.44f,
-                        s * palmR * 0.98f,
-                        length * 0.30f,
-                        s * palmR * 0.99f,
+                        lerpFloat(length * 0.52f, length * 0.42f, f),
+                        lerpFloat(s * bigR * 0.78f, flatY, f),
+                        lerpFloat(length * 0.44f, length * 0.36f, f),
+                        lerpFloat(s * bigR * 0.98f, flatY, f),
+                        lerpFloat(length * 0.30f, length * 0.30f, f),
+                        lerpFloat(s * bigR * 0.99f, flatY, f),
                     )
-                    reusablePath.lineTo(-r * 0.50f, s * palmR * 0.98f)
+                    reusablePath.lineTo(
+                        lerpFloat(-r * 0.50f, 0f, f),
+                        lerpFloat(s * bigR * 0.98f, flatY, f),
+                    )
                     reusablePath.cubicTo(
-                        -r * 1.05f,
-                        s * palmR * 0.86f,
-                        -r * 1.10f,
-                        -s * topR * 0.52f,
-                        -r * 0.65f,
-                        -s * topR * 0.94f,
+                        lerpFloat(-r * 1.05f, -bigR * 0.92f, f),
+                        lerpFloat(s * bigR * 0.86f, flatY * 0.72f, f),
+                        lerpFloat(-r * 1.10f, -bigR * 0.92f, f),
+                        lerpFloat(-s * bigR * 0.52f, topY * 0.72f, f),
+                        m0x,
+                        m0y,
                     )
                     reusablePath.close()
                     drawPath(path = reusablePath, color = fillColor)
 
-                    if (contourCueColor != null && outlineBoost <= 0.01f) {
+                    if (contourCueColor != null && outlineBoost <= 0.01f && f < 0.95f) {
+                        val fadedCue = contourCueColor.copy(alpha = contourCueColor.alpha * (1f - f))
                         reusablePath.reset()
                         reusablePath.moveTo(0.2f, s * r * 0.55f)
                         reusablePath.quadraticTo(
@@ -405,10 +551,13 @@ internal fun DrawScope.drawOptionOneHand(
                             length * 0.84f,
                             s * r * 0.19f,
                         )
-                        drawPath(path = reusablePath, color = contourCueColor, style = PalmContourStroke)
+                        drawPath(path = reusablePath, color = fadedCue, style = PalmContourStroke)
                     }
                 }
             }
         }
     }
 }
+
+private fun lerpFloat(start: Float, end: Float, fraction: Float): Float =
+    start + (end - start) * fraction

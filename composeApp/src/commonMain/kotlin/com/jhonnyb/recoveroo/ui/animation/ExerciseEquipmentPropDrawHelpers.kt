@@ -3,6 +3,7 @@ package com.jhonnyb.recoveroo.ui.animation
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -17,16 +18,14 @@ import kotlin.math.hypot
 
 private val PropOutlineStroke = Stroke(width = 1.1f)
 private val StepOutlineStroke = Stroke(width = 1.1f)
-private val StrapLoopStroke = Stroke(width = 2.4f, cap = StrokeCap.Round)
 private val StepCornerRadius = CornerRadius(4f, 4f)
 private val StepTreadCornerRadius = CornerRadius(3.5f, 3.5f)
-private val RollerCornerRadius = CornerRadius(8f, 8f)
-private val FoldedTowelCornerRadius = CornerRadius(3f, 3f)
 
 internal fun DrawScope.drawEquipmentPropsBehindFigure(
     props: List<StageEquipmentProp>,
     pose: BodyPose,
     isLimbSwapped: Boolean,
+    reusablePath: Path,
     palette: AppPalette,
 ) {
     if (props.isEmpty()) return
@@ -44,15 +43,17 @@ internal fun DrawScope.drawEquipmentPropsBehindFigure(
             }
 
             is StageEquipmentProp.FoamRoller -> {
-                val center = ExercisePoseEvaluator.resolvePropAnchor(prop.centerAnchor, pose, isLimbSwapped)
-                drawFoamRoller(
-                    center = center,
-                    radius = prop.radius,
-                    isLengthwise = prop.isLengthwise,
-                    isVertical = prop.isVertical,
-                    length = prop.length,
-                    palette = palette,
-                )
+                if (!prop.drawBetweenLimbs) {
+                    val center = ExercisePoseEvaluator.resolvePropAnchor(prop.centerAnchor, pose, isLimbSwapped)
+                    drawFoamRoller(
+                        center = center,
+                        radius = prop.radius,
+                        isLengthwise = prop.isLengthwise,
+                        isVertical = prop.isVertical,
+                        length = prop.length,
+                        palette = palette,
+                    )
+                }
             }
 
             is StageEquipmentProp.MobilityBall -> {
@@ -63,12 +64,22 @@ internal fun DrawScope.drawEquipmentPropsBehindFigure(
             is StageEquipmentProp.TowelOrStrap -> {
                 if (prop.endAnchor == null && prop.startAnchor is StagePropAnchor.FixedPoint) {
                     val center = ExercisePoseEvaluator.resolvePropAnchor(prop.startAnchor, pose, isLimbSwapped)
-                    drawFoldedTowelPad(
-                        center = center,
-                        width = prop.foldedWidth,
-                        height = prop.foldedHeight,
-                        palette = palette,
-                    )
+                    if (prop.isRolled) {
+                        drawRolledTowelCoil(
+                            center = center,
+                            kneeY = pose.nearKnee.y,
+                            matBaselineY = matBaselineY,
+                            reusablePath = reusablePath,
+                            palette = palette,
+                        )
+                    } else {
+                        drawFoldedTowelPad(
+                            center = center,
+                            width = prop.foldedWidth,
+                            height = prop.foldedHeight,
+                            palette = palette,
+                        )
+                    }
                 }
             }
 
@@ -84,9 +95,11 @@ internal fun DrawScope.drawEquipmentPropsBetweenLimbs(
     props: List<StageEquipmentProp>,
     pose: BodyPose,
     isLimbSwapped: Boolean,
+    reusablePath: Path,
     palette: AppPalette,
 ) {
     if (props.isEmpty()) return
+    val matBaselineY = ExercisePoseEvaluator.FLOOR_MAT_BASELINE_Y
     for (index in props.indices) {
         when (val prop = props[index]) {
             is StageEquipmentProp.Dumbbells -> {
@@ -95,15 +108,39 @@ internal fun DrawScope.drawEquipmentPropsBetweenLimbs(
                 }
             }
 
+            is StageEquipmentProp.FoamRoller -> {
+                if (prop.drawBetweenLimbs) {
+                    val center = ExercisePoseEvaluator.resolvePropAnchor(prop.centerAnchor, pose, isLimbSwapped)
+                    drawFoamRoller(
+                        center = center,
+                        radius = prop.radius,
+                        isLengthwise = prop.isLengthwise,
+                        isVertical = prop.isVertical,
+                        length = prop.length,
+                        palette = palette,
+                    )
+                }
+            }
+
             is StageEquipmentProp.TowelOrStrap -> {
                 if (prop.endAnchor == null && prop.startAnchor !is StagePropAnchor.FixedPoint) {
                     val center = ExercisePoseEvaluator.resolvePropAnchor(prop.startAnchor, pose, isLimbSwapped)
-                    drawFoldedTowelPad(
-                        center = center,
-                        width = prop.foldedWidth,
-                        height = prop.foldedHeight,
-                        palette = palette,
-                    )
+                    if (prop.isRolled) {
+                        drawRolledTowelCoil(
+                            center = center,
+                            kneeY = pose.nearKnee.y,
+                            matBaselineY = matBaselineY,
+                            reusablePath = reusablePath,
+                            palette = palette,
+                        )
+                    } else {
+                        drawFoldedTowelPad(
+                            center = center,
+                            width = prop.foldedWidth,
+                            height = prop.foldedHeight,
+                            palette = palette,
+                        )
+                    }
                 }
             }
 
@@ -213,7 +250,19 @@ internal fun DrawScope.drawFrontalEquipmentPropsBehindFigure(
                 }
             }
 
-            is StageEquipmentProp.ResistanceBand,
+            is StageEquipmentProp.ResistanceBand -> {
+                if (prop.isLoop && prop.wrapAtMidfoot) {
+                    drawMidfootBandStrand(
+                        leftAnkle = pose.leftAnkle,
+                        leftFoot = pose.leftFoot,
+                        rightAnkle = pose.rightAnkle,
+                        rightFoot = pose.rightFoot,
+                        isBehind = true,
+                        palette = palette,
+                    )
+                }
+            }
+
             is StageEquipmentProp.Dumbbells,
             is StageEquipmentProp.DowelOrCane,
             -> Unit
@@ -240,12 +289,23 @@ internal fun DrawScope.drawFrontalEquipmentPropsInFrontOfFigure(
             }
 
             is StageEquipmentProp.ResistanceBand -> {
-                drawResistanceBand(
-                    prop = prop,
-                    start = ExercisePoseEvaluator.resolveFrontalPropAnchor(prop.startAnchor, pose, isLimbSwapped),
-                    end = ExercisePoseEvaluator.resolveFrontalPropAnchor(prop.endAnchor, pose, isLimbSwapped),
-                    palette = palette,
-                )
+                if (prop.isLoop && prop.wrapAtMidfoot) {
+                    drawMidfootBandStrand(
+                        leftAnkle = pose.leftAnkle,
+                        leftFoot = pose.leftFoot,
+                        rightAnkle = pose.rightAnkle,
+                        rightFoot = pose.rightFoot,
+                        isBehind = false,
+                        palette = palette,
+                    )
+                } else {
+                    drawResistanceBand(
+                        prop = prop,
+                        start = ExercisePoseEvaluator.resolveFrontalPropAnchor(prop.startAnchor, pose, isLimbSwapped),
+                        end = ExercisePoseEvaluator.resolveFrontalPropAnchor(prop.endAnchor, pose, isLimbSwapped),
+                        palette = palette,
+                    )
+                }
             }
 
             is StageEquipmentProp.TowelOrStrap -> {
@@ -372,191 +432,47 @@ private fun DrawScope.drawResistanceBand(
     )
 }
 
-private fun DrawScope.drawFoamRoller(
-    center: JointPoint,
-    radius: Float,
-    isLengthwise: Boolean,
-    isVertical: Boolean,
-    length: Float,
+private fun DrawScope.drawMidfootBandStrand(
+    leftAnkle: JointPoint,
+    leftFoot: JointPoint,
+    rightAnkle: JointPoint,
+    rightFoot: JointPoint,
+    isBehind: Boolean,
     palette: AppPalette,
 ) {
-    val safeRadius = radius.coerceAtLeast(4f)
-    if (isLengthwise && isVertical) {
-        val safeLength = length.coerceAtLeast(safeRadius * 2f)
-        val diameter = safeRadius * 2f
-        val left = center.x - safeRadius
-        val top = center.y - safeLength * 0.5f
-        drawRoundRect(
-            color = palette.primary,
-            topLeft = Offset(left, top),
-            size = Size(diameter, safeLength),
-            cornerRadius = RollerCornerRadius,
-        )
-        drawRoundRect(
-            color = palette.figureOutline,
-            topLeft = Offset(left, top),
-            size = Size(diameter, safeLength),
-            cornerRadius = RollerCornerRadius,
-            style = PropOutlineStroke,
-        )
+    val startX = leftAnkle.x + (leftFoot.x - leftAnkle.x) * 0.55f
+    val startY = leftAnkle.y + (leftFoot.y - leftAnkle.y) * 0.55f
+    val endX = rightAnkle.x + (rightFoot.x - rightAnkle.x) * 0.55f
+    val endY = rightAnkle.y + (rightFoot.y - rightAnkle.y) * 0.55f
+    val dx = endX - startX
+    val dy = endY - startY
+    val len = hypot(dx, dy).coerceAtLeast(1f)
+    val nx = (-dy / len) * 1.4f
+    val ny = (dx / len) * 1.4f
+    if (isBehind) {
         drawLine(
-            color = palette.canvas.copy(alpha = 0.34f),
-            start = Offset(center.x - safeRadius * 0.38f, top + safeRadius),
-            end = Offset(center.x - safeRadius * 0.38f, top + safeLength - safeRadius),
-            strokeWidth = 1.6f,
+            color = palette.primary.copy(alpha = 0.62f),
+            start = Offset(startX - nx, startY - ny - 1.4f),
+            end = Offset(endX - nx, endY - ny - 1.4f),
+            strokeWidth = 2.0f,
             cap = StrokeCap.Round,
         )
-        return
-    }
-    if (isLengthwise) {
-        val safeLength = length.coerceAtLeast(safeRadius * 2f)
-        val left = center.x - safeLength * 0.5f
-        val top = center.y - safeRadius
-        val diameter = safeRadius * 2f
-        drawRoundRect(
-            color = palette.primary,
-            topLeft = Offset(left, top),
-            size = Size(safeLength, diameter),
-            cornerRadius = RollerCornerRadius,
-        )
-        drawRoundRect(
-            color = palette.figureOutline,
-            topLeft = Offset(left, top),
-            size = Size(safeLength, diameter),
-            cornerRadius = RollerCornerRadius,
-            style = PropOutlineStroke,
-        )
-        drawLine(
-            color = palette.canvas.copy(alpha = 0.32f),
-            start = Offset(left + safeRadius, center.y - safeRadius * 0.42f),
-            end = Offset(left + safeLength - safeRadius, center.y - safeRadius * 0.42f),
-            strokeWidth = 1.6f,
-            cap = StrokeCap.Round,
-        )
-        return
-    }
-
-    val centerOffset = Offset(center.x, center.y)
-    drawCircle(color = palette.primary, radius = safeRadius, center = centerOffset)
-    drawCircle(
-        color = palette.figureOutline,
-        radius = safeRadius,
-        center = centerOffset,
-        style = PropOutlineStroke,
-    )
-    drawCircle(color = palette.surfaceVariant, radius = safeRadius * 0.42f, center = centerOffset)
-    drawCircle(
-        color = palette.figureOutline.copy(alpha = 0.55f),
-        radius = safeRadius * 0.42f,
-        center = centerOffset,
-        style = PropOutlineStroke,
-    )
-}
-
-private fun DrawScope.drawFoldedTowelPad(
-    center: JointPoint,
-    width: Float,
-    height: Float,
-    palette: AppPalette,
-) {
-    val safeWidth = width.coerceAtLeast(10f)
-    val safeHeight = height.coerceAtLeast(4f)
-    val topLeft = Offset(center.x - safeWidth * 0.5f, center.y - safeHeight * 0.5f)
-    val padSize = Size(safeWidth, safeHeight)
-    drawRoundRect(
-        color = palette.primarySoft,
-        topLeft = topLeft,
-        size = padSize,
-        cornerRadius = FoldedTowelCornerRadius,
-    )
-    drawRoundRect(
-        color = palette.primary,
-        topLeft = topLeft,
-        size = padSize,
-        cornerRadius = FoldedTowelCornerRadius,
-        style = PropOutlineStroke,
-    )
-    drawLine(
-        color = palette.primary.copy(alpha = 0.72f),
-        start = Offset(center.x - safeWidth * 0.34f, center.y),
-        end = Offset(center.x + safeWidth * 0.34f, center.y),
-        strokeWidth = 1.0f,
-        cap = StrokeCap.Round,
-    )
-}
-
-private fun DrawScope.drawHeldStrap(
-    start: JointPoint,
-    end: JointPoint,
-    palette: AppPalette,
-) {
-    val startOffset = Offset(start.x, start.y)
-    val endOffset = Offset(end.x, end.y)
-    drawLine(
-        color = palette.figureOutline,
-        start = startOffset,
-        end = endOffset,
-        strokeWidth = 4.4f,
-        cap = StrokeCap.Round,
-    )
-    drawLine(
-        color = palette.primary,
-        start = startOffset,
-        end = endOffset,
-        strokeWidth = 2.8f,
-        cap = StrokeCap.Round,
-    )
-    drawCircle(
-        color = palette.primary,
-        radius = 4.5f,
-        center = endOffset,
-        style = StrapLoopStroke,
-    )
-}
-
-private fun DrawScope.drawDowelOrCane(
-    start: JointPoint,
-    end: JointPoint,
-    extensionPastEnds: Float,
-    palette: AppPalette,
-) {
-    val dx = end.x - start.x
-    val dy = end.y - start.y
-    val length = hypot(dx, dy)
-    val ext = extensionPastEnds.coerceAtLeast(0f)
-    val startOffset: Offset
-    val endOffset: Offset
-    if (length > 0.001f) {
-        val ux = dx / length
-        val uy = dy / length
-        startOffset = Offset(start.x - ux * ext, start.y - uy * ext)
-        endOffset = Offset(end.x + ux * ext, end.y + uy * ext)
     } else {
-        startOffset = Offset(start.x - ext, start.y)
-        endOffset = Offset(end.x + ext, end.y)
+        drawLine(
+            color = palette.figureOutline,
+            start = Offset(startX, startY - 0.6f),
+            end = Offset(endX, endY - 0.6f),
+            strokeWidth = 3.0f,
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = palette.primary,
+            start = Offset(startX, startY - 0.6f),
+            end = Offset(endX, endY - 0.6f),
+            strokeWidth = 2.1f,
+            cap = StrokeCap.Round,
+        )
     }
-
-    drawLine(
-        color = palette.figureOutline,
-        start = startOffset,
-        end = endOffset,
-        strokeWidth = 6.2f,
-        cap = StrokeCap.Round,
-    )
-    drawLine(
-        color = palette.primary,
-        start = startOffset,
-        end = endOffset,
-        strokeWidth = 4.2f,
-        cap = StrokeCap.Round,
-    )
-    drawLine(
-        color = palette.canvas.copy(alpha = 0.35f),
-        start = startOffset,
-        end = endOffset,
-        strokeWidth = 1.0f,
-        cap = StrokeCap.Round,
-    )
 }
 
 private fun StageEquipmentProp.ResistanceBand.hasFixedAnchor(): Boolean =

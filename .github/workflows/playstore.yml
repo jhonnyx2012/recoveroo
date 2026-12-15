@@ -6,7 +6,7 @@ on:
       version_name:
         description: "Marketing version (versionName)"
         required: false
-        default: "0.1.0"
+        default: "0.1.1"
         type: string
       version_code:
         description: "Optional explicit versionCode override (defaults to github.run_number)"
@@ -83,7 +83,7 @@ jobs:
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n' | base64 --decode > "$KEYSTORE_PATH"
           printf '%s' "$PLAY_SERVICE_ACCOUNT_JSON_BASE64" | tr -d '\r\n' | base64 --decode > "$SERVICE_ACCOUNT_PATH"
 
-          VERSION_NAME="${INPUT_VERSION_NAME:-0.1.0}"
+          VERSION_NAME="${INPUT_VERSION_NAME:-0.1.1}"
           VERSION_CODE="${INPUT_VERSION_CODE:-$GITHUB_RUN_NUMBER}"
 
           echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"

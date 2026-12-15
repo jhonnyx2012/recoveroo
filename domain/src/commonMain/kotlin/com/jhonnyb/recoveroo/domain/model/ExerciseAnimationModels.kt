@@ -29,6 +29,7 @@ enum class HandPosture {
     FLAT_SURFACE,
     GRIP_FIST,
     PRAYER_PRESSED,
+    WRAP_GRIP,
 }
 
 enum class ExerciseMotionCurve {
@@ -41,10 +42,12 @@ enum class StageSurface {
     FLOOR_MAT,
     PERSPECTIVE_MAT,
     ISOMETRIC_CORNER_MAT,
+    OVERHEAD_MAT,
     WALL_LEFT,
     WALL_BACK,
     BENCH_SEATED,
     BENCH_REAR,
+    BENCH_LONG,
     STEP_LOW,
 }
 
@@ -99,6 +102,7 @@ sealed interface StageEquipmentProp {
         val startAnchor: StagePropAnchor,
         val endAnchor: StagePropAnchor,
         val isLoop: Boolean = false,
+        val wrapAtMidfoot: Boolean = false,
     ) : StageEquipmentProp
 
     data class FoamRoller(
@@ -107,6 +111,7 @@ sealed interface StageEquipmentProp {
         val isLengthwise: Boolean = false,
         val length: Float = 54f,
         val isVertical: Boolean = false,
+        val drawBetweenLimbs: Boolean = false,
     ) : StageEquipmentProp
 
     data class TowelOrStrap(
@@ -114,6 +119,7 @@ sealed interface StageEquipmentProp {
         val endAnchor: StagePropAnchor? = null,
         val foldedWidth: Float = 22f,
         val foldedHeight: Float = 7.5f,
+        val isRolled: Boolean = false,
     ) : StageEquipmentProp
 
     data class StepOrStairs(
@@ -246,6 +252,9 @@ data class ExerciseAnimationSpec(
             leftHandPosture: HandPosture = HandPosture.AUTO,
             rightHandPosture: HandPosture = HandPosture.AUTO,
             motionCurve: ExerciseMotionCurve = ExerciseMotionCurve.SMOOTH_CUBIC,
+            isTopDownChildsPose: Boolean = false,
+            splitHelpingForearmInFront: Boolean = false,
+            isFrontQuadrupedThread: Boolean = false,
         ): ExerciseAnimationSpec = ExerciseAnimationSpec(
             mediaKey = mediaKey,
             scaleGroup = scaleGroup,
@@ -265,6 +274,9 @@ data class ExerciseAnimationSpec(
                 pinWorkingHandToHeadCrown = pinWorkingHandToHeadCrown,
                 leftHandPosture = leftHandPosture,
                 rightHandPosture = rightHandPosture,
+                isTopDownChildsPose = isTopDownChildsPose,
+                splitHelpingForearmInFront = splitHelpingForearmInFront,
+                isFrontQuadrupedThread = isFrontQuadrupedThread,
             ),
         )
     }

@@ -26,7 +26,7 @@ import com.jhonnyb.recoveroo.domain.model.StageSurface
 import com.jhonnyb.recoveroo.domain.usecase.ExercisePoseEvaluator
 import com.jhonnyb.recoveroo.ui.animation.ExerciseChoreographyCatalog
 import com.jhonnyb.recoveroo.ui.animation.ExerciseMediaKeys
-import com.jhonnyb.recoveroo.ui.animation.deriveDefaultHandTip
+import com.jhonnyb.recoveroo.ui.animation.PROFILE_HAND_LENGTH
 import com.jhonnyb.recoveroo.ui.animation.drawBalancedAnatomicalFoot
 import com.jhonnyb.recoveroo.ui.animation.drawEquipmentPropsBehindFigure
 import com.jhonnyb.recoveroo.ui.animation.drawEquipmentPropsBetweenLimbs
@@ -40,13 +40,18 @@ import com.jhonnyb.recoveroo.ui.animation.drawOptionOneHand
 import com.jhonnyb.recoveroo.ui.animation.drawStageSurfaceBackground
 import com.jhonnyb.recoveroo.ui.animation.drawTaperedCapsule
 import com.jhonnyb.recoveroo.ui.animation.palmContourColorFor
+import com.jhonnyb.recoveroo.ui.animation.resolveProfileFlatBlend
 import com.jhonnyb.recoveroo.ui.animation.resolveProfileHandPosture
+import com.jhonnyb.recoveroo.ui.animation.resolveProfileHandTip
+import com.jhonnyb.recoveroo.ui.animation.resolveProfilePalmSign
 import com.jhonnyb.recoveroo.ui.theme.AppPalette
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.PI
 import kotlin.math.min
+import kotlin.math.sin
 
 private const val FOREGROUND_OUTLINE_BOOST = 1.4f
 private const val HEAD_RADIUS = 11.5f
@@ -169,6 +174,7 @@ fun ExerciseAnimationStage(
                         props = spec.equipmentProps,
                         pose = frame.pose,
                         isLimbSwapped = frame.isLimbSwapped,
+                        reusablePath = reusablePath,
                         palette = palette,
                     )
 
@@ -206,19 +212,27 @@ fun ExerciseAnimationStage(
                                 spec = spec,
                                 pose = frame.pose,
                                 activeBodyParts = frame.activeBodyParts,
+                                isLimbSwapped = frame.isLimbSwapped,
                                 isShadow = true,
                                 spinePath = spinePath,
                                 footPath = reusablePath,
                                 palette = palette,
                                 colorFor = { _, _ -> palette.figureShadow },
                             )
-                            drawNearLimbs(
+                            drawNearLeg(
+                                pose = frame.pose,
+                                widthBoost = 0f,
+                                footPath = reusablePath,
+                                colorFor = { palette.figureShadow },
+                            )
+                            drawNearArm(
                                 spec = spec,
                                 pose = frame.pose,
                                 activeBodyParts = frame.activeBodyParts,
+                                isLimbSwapped = frame.isLimbSwapped,
                                 isShadow = true,
                                 widthBoost = 0f,
-                                footPath = reusablePath,
+                                handPath = reusablePath,
                                 palette = palette,
                                 colorFor = { palette.figureShadow },
                             )
@@ -227,6 +241,7 @@ fun ExerciseAnimationStage(
                             spec = spec,
                             pose = frame.pose,
                             activeBodyParts = frame.activeBodyParts,
+                            isLimbSwapped = frame.isLimbSwapped,
                             isShadow = false,
                             spinePath = spinePath,
                             footPath = reusablePath,
@@ -244,25 +259,52 @@ fun ExerciseAnimationStage(
                             props = spec.equipmentProps,
                             pose = frame.pose,
                             isLimbSwapped = frame.isLimbSwapped,
+                            reusablePath = reusablePath,
                             palette = palette,
                         )
-                        drawNearLimbs(
+                        if (spec.mediaKey == ExerciseMediaKeys.ISO_CALF_HOLD) {
+                            val pulseAlpha = 0.16f + 0.14f * (0.5f + 0.5f * sin(cycleProgress * 2.0 * PI).toFloat())
+                            drawLine(
+                                color = palette.secondary.copy(alpha = pulseAlpha),
+                                start = Offset(frame.pose.nearKnee.x, frame.pose.nearKnee.y),
+                                end = Offset(frame.pose.nearAnkle.x, frame.pose.nearAnkle.y),
+                                strokeWidth = 13.5f,
+                                cap = StrokeCap.Round,
+                            )
+                        }
+                        drawNearLeg(
+                            pose = frame.pose,
+                            widthBoost = FOREGROUND_OUTLINE_BOOST,
+                            footPath = reusablePath,
+                            colorFor = { palette.figureOutline },
+                        )
+                        drawNearLeg(
+                            pose = frame.pose,
+                            widthBoost = 0f,
+                            footPath = reusablePath,
+                            colorFor = { part ->
+                                if (part in frame.activeBodyParts) palette.secondary else palette.figureBody
+                            },
+                        )
+                        drawNearArm(
                             spec = spec,
                             pose = frame.pose,
                             activeBodyParts = frame.activeBodyParts,
+                            isLimbSwapped = frame.isLimbSwapped,
                             isShadow = false,
                             widthBoost = FOREGROUND_OUTLINE_BOOST,
-                            footPath = reusablePath,
+                            handPath = reusablePath,
                             palette = palette,
                             colorFor = { palette.figureOutline },
                         )
-                        drawNearLimbs(
+                        drawNearArm(
                             spec = spec,
                             pose = frame.pose,
                             activeBodyParts = frame.activeBodyParts,
+                            isLimbSwapped = frame.isLimbSwapped,
                             isShadow = false,
                             widthBoost = 0f,
-                            footPath = reusablePath,
+                            handPath = reusablePath,
                             palette = palette,
                             colorFor = { part ->
                                 if (part in frame.activeBodyParts) palette.secondary else palette.figureBody
@@ -286,6 +328,7 @@ private fun DrawScope.drawContactShadow(
     pose: BodyPose,
     palette: AppPalette,
 ) {
+    if (spec.stageSurface == StageSurface.OVERHEAD_MAT) return
     val hasDumbbells = spec.equipmentProps.any { it is StageEquipmentProp.Dumbbells }
     val hasStepProp = spec.equipmentProps.any { it is StageEquipmentProp.StepOrStairs }
     val isGroundedStanding = spec.stageSurface == StageSurface.WALL_LEFT ||
@@ -297,6 +340,7 @@ private fun DrawScope.drawContactShadow(
     val centerX = when {
         spec.stageSurface == StageSurface.BENCH_SEATED -> 160f
         spec.stageSurface == StageSurface.BENCH_REAR -> 168f
+        spec.stageSurface == StageSurface.BENCH_LONG -> 110f
         spec.stageSurface == StageSurface.WALL_LEFT && !hasStepProp -> 150f
         spec.stageSurface == StageSurface.STEP_LOW || hasDumbbells || hasStepProp -> pose.nearAnkle.x
         else -> (pose.hip.x + pose.shoulder.x) * 0.5f
@@ -306,10 +350,10 @@ private fun DrawScope.drawContactShadow(
     } else {
         ExercisePoseEvaluator.FLOOR_MAT_BASELINE_Y + 1f
     }
-    val radiusX = if (isGroundedStanding) {
-        18f
-    } else {
-        max(32f, abs(pose.shoulder.x - pose.hip.x) * 0.8f + 16f)
+    val radiusX = when {
+        spec.stageSurface == StageSurface.BENCH_LONG -> 58f
+        isGroundedStanding -> 18f
+        else -> max(32f, abs(pose.shoulder.x - pose.hip.x) * 0.8f + 16f)
     }
     drawOval(
         color = palette.figureShadow,
@@ -322,6 +366,7 @@ private fun DrawScope.drawBackAndTorso(
     spec: ExerciseAnimationSpec,
     pose: BodyPose,
     activeBodyParts: Set<ExerciseBodyPart>,
+    isLimbSwapped: Boolean,
     isShadow: Boolean,
     spinePath: Path,
     footPath: Path,
@@ -349,19 +394,41 @@ private fun DrawScope.drawBackAndTorso(
         color = farArmColor,
         reusablePath = footPath,
     )
-    val farHandTip = pose.farHand ?: deriveDefaultHandTip(pose.farElbow, pose.farWrist, 7.2f)
-    val farPosture = resolveProfileHandPosture(spec = spec, pose = pose, isNear = false)
+    val farPosture = resolveProfileHandPosture(spec = spec, isNear = false, isLimbSwapped = isLimbSwapped)
+    val farFlatBlend = resolveProfileFlatBlend(
+        spec = spec,
+        pose = pose,
+        isNear = false,
+        posture = farPosture,
+        isLimbSwapped = isLimbSwapped,
+    )
+    val farHandTip = resolveProfileHandTip(
+        spec = spec,
+        pose = pose,
+        isNear = false,
+        posture = farPosture,
+        flatBlend = farFlatBlend,
+        handLength = PROFILE_HAND_LENGTH,
+    )
+    val farPalmSign = resolveProfilePalmSign(
+        handDx = farHandTip.x - pose.farWrist.x,
+        handDy = farHandTip.y - pose.farWrist.y,
+        posture = farPosture,
+        stageSurface = spec.stageSurface,
+        wrist = pose.farWrist,
+    )
     drawOptionOneHand(
         wrist = pose.farWrist,
         handTip = farHandTip,
         posture = farPosture,
         wristRadius = 2.4f,
-        handLength = 7.2f,
-        palmSign = 1f,
+        handLength = PROFILE_HAND_LENGTH,
+        palmSign = farPalmSign,
         fillColor = farArmColor,
         contourCueColor = palmContourColorFor(ExerciseBodyPart.FAR_ARM in activeBodyParts, isShadow, palette),
         outlineBoost = 0f,
         reusablePath = footPath,
+        flatBlend = farFlatBlend,
     )
     drawSegment(pose.shoulder, pose.head, 8.5f, colorFor(ExerciseBodyPart.NECK, false))
 
@@ -385,14 +452,10 @@ private fun DrawScope.drawBackAndTorso(
     )
 }
 
-private fun DrawScope.drawNearLimbs(
-    spec: ExerciseAnimationSpec,
+private fun DrawScope.drawNearLeg(
     pose: BodyPose,
-    activeBodyParts: Set<ExerciseBodyPart>,
-    isShadow: Boolean,
     widthBoost: Float,
     footPath: Path,
-    palette: AppPalette,
     colorFor: (ExerciseBodyPart) -> Color,
 ) {
     val nearShinColor = colorFor(ExerciseBodyPart.NEAR_SHIN)
@@ -406,25 +469,59 @@ private fun DrawScope.drawNearLimbs(
         color = nearShinColor,
         reusablePath = footPath,
     )
+}
+
+private fun DrawScope.drawNearArm(
+    spec: ExerciseAnimationSpec,
+    pose: BodyPose,
+    activeBodyParts: Set<ExerciseBodyPart>,
+    isLimbSwapped: Boolean,
+    isShadow: Boolean,
+    widthBoost: Float,
+    handPath: Path,
+    palette: AppPalette,
+    colorFor: (ExerciseBodyPart) -> Color,
+) {
     val nearArmColor = colorFor(ExerciseBodyPart.NEAR_ARM)
     drawSegment(pose.shoulder, pose.nearElbow, 9.6f + widthBoost, nearArmColor)
     drawTaperedCapsule(
         start = pose.nearElbow,
         end = pose.nearWrist,
         startRadius = 4.3f + widthBoost * 0.5f,
-        endRadius = 2.6f + widthBoost * 0.5f,
+        endRadius = 2.5f + widthBoost * 0.5f,
         color = nearArmColor,
-        reusablePath = footPath,
+        reusablePath = handPath,
     )
-    val nearHandTip = pose.nearHand ?: deriveDefaultHandTip(pose.nearElbow, pose.nearWrist, 7.6f)
-    val nearPosture = resolveProfileHandPosture(spec = spec, pose = pose, isNear = true)
+    val nearPosture = resolveProfileHandPosture(spec = spec, isNear = true, isLimbSwapped = isLimbSwapped)
+    val nearFlatBlend = resolveProfileFlatBlend(
+        spec = spec,
+        pose = pose,
+        isNear = true,
+        posture = nearPosture,
+        isLimbSwapped = isLimbSwapped,
+    )
+    val nearHandTip = resolveProfileHandTip(
+        spec = spec,
+        pose = pose,
+        isNear = true,
+        posture = nearPosture,
+        flatBlend = nearFlatBlend,
+        handLength = PROFILE_HAND_LENGTH,
+    )
+    val nearPalmSign = resolveProfilePalmSign(
+        handDx = nearHandTip.x - pose.nearWrist.x,
+        handDy = nearHandTip.y - pose.nearWrist.y,
+        posture = nearPosture,
+        stageSurface = spec.stageSurface,
+        wrist = pose.nearWrist,
+    )
     drawOptionOneHand(
         wrist = pose.nearWrist,
         handTip = nearHandTip,
         posture = nearPosture,
-        wristRadius = 2.6f,
-        handLength = 7.6f,
-        palmSign = 1f,
+        wristRadius = 2.5f,
+        handLength = PROFILE_HAND_LENGTH,
+        palmSign = nearPalmSign,
         fillColor = nearArmColor,
         contourCueColor = if (widthBoost > 0f) {
             null
@@ -432,7 +529,8 @@ private fun DrawScope.drawNearLimbs(
             palmContourColorFor(ExerciseBodyPart.NEAR_ARM in activeBodyParts, isShadow, palette)
         },
         outlineBoost = widthBoost,
-        reusablePath = footPath,
+        reusablePath = handPath,
+        flatBlend = nearFlatBlend,
     )
 }
 

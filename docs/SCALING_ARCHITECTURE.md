@@ -15,7 +15,7 @@
 | **Body Regions (`BodyArea`)** | 7 regions | **8 regions** — keep all 7 existing areas untouched + add **`ELBOW_WRIST_HAND`** |
 | **Exercise Variations** | Flat standalone `Exercise` rows | **Movement Families (`familyId` + `variantLabel`)** with live-updating **variation chips** in Picker Preview & `EditExerciseBottomSheet`. *Load/support modifier chips deferred to V1.1+.* |
 | **Equipment (`ExerciseEquipment`)** | 5 values derived 1:1 from `ExerciseStageProp` | **10 Lean Home-Rehab items** decoupled into `requiredEquipment: List<ExerciseEquipment>` on `Exercise` (existing 5 + `RESISTANCE_BAND`, `FOAM_ROLLER`, `TOWEL_OR_STRAP`, `STEP_OR_STAIRS`, `DOWEL_OR_CANE`) |
-| **Pure-Compose Rigging** | 14-joint side-profile `BodyPose` (`restPose ↔ peakPose`) | **2-Pose Full-Body Rigs**: existing 14-joint Profile + **Composable Surfaces & 5 New Props** + **Frontal Full-Body 2-Pose Rig** (separated L/R shoulders & hips). *Zero multi-keyframe/orbital/close-up zoom rewrites in this phase.* |
+| **Pure-Compose Rigging** | 14-joint side-profile `BodyPose` (`restPose ↔ peakPose`) | **2-Pose Full-Body Rigs**: **16-joint Profile** (14 core + 2 optional hand-tip joints `nearHand`/`farHand`) + **18-joint Frontal Full-Body Rig** (16 core + 2 optional hand-tip joints `leftHand`/`rightHand`, separated L/R shoulders & hips, top-down & split-arm support) + **11 Composable Surfaces & 7 Props**. *Zero multi-keyframe/orbital/close-up zoom rewrites in this phase.* |
 | **Player Execution Modes** | `REPETITIONS` & `TIMED_HOLD` | **Unchanged (`REPETITIONS` & `TIMED_HOLD`)** — zero player state machine or audio rewrites |
 | **Clinical References** | None | **Internal-only** in [MASTER_EXERCISE_CATALOG.md](MASTER_EXERCISE_CATALOG.md) for anatomical accuracy; **no user-visible external videos or URLs** |
 | **Localization & Authoring** | 29 × 7 keys in flat `strings.xml` | **Modular EN/ES exercise localization** + `.agents/skills/create-exercise/SKILL.md` v2 |
@@ -88,26 +88,26 @@ All animations remain **100% pure-Compose `Canvas`**, zero-allocation per frame,
 ```mermaid
 flowchart TD
     Stage["ExerciseAnimationStage (Single Compose Canvas)"] --> Router["RigView Router"]
-    Router --> R1["Profile 14-Joint Rig (Existing — 29 legacy poses untouched)"]
-    Router --> R2["Frontal 2-Pose Full-Body Rig (Separated L/R Shoulders & Hips)"]
+    Router --> R1["Profile 16-Joint Rig (14 core + 2 optional hand-tip joints)"]
+    Router --> R2["Frontal 18-Joint Rig (16 core + 2 optional hand-tip joints, L/R shoulders & hips)"]
 
-    Stage --> L1["Layer 1: Composable StageSurface (Floor Mat / Perspective Mat / Corner Mat / Wall / Bench / Step / None)"]
-    Stage --> L2["Layer 2: Dynamic StageEquipmentProp List (Band / Foam Roller / Towel-Strap / Step / Dowel / Dumbbells / Ball)"]
-    Stage --> L3["Layer 3: Active Rig Figure (Warm Earth & Soft Stone D3)"]
+    Stage --> L1["Layer 1: Composable StageSurface (Floor / Perspective / Corner / Overhead Mat, Wall, Seated/Rear/Long Bench, Step, None)"]
+    Stage --> L2["Layer 2: Dynamic StageEquipmentProp List (Band, Foam Roller, Rolled Towel/Strap, Step, Dowel, Dumbbells, Ball)"]
+    Stage --> L3["Layer 3: Active Rig Figure (Coastal Pine & Peach Light/Dark)"]
 ```
 
-### 4.1 Composable Stage Surfaces & 5 New Prop Renderers
+### 4.1 Composable Stage Surfaces & 7 Prop Renderers
 Split monolithic `ExerciseStageProp` into:
-1. **`StageSurface`:** `NONE`, `FLOOR_MAT`, `PERSPECTIVE_MAT`, `ISOMETRIC_CORNER_MAT`, `WALL_LEFT`, `BENCH_SEATED`, `BENCH_REAR`, `STEP_LOW`.
-2. **`List<StageEquipmentProp>`:** Existing `MOBILITY_BALL` + `DUMBBELLS`, plus 5 new pure-Compose prop renderers:
-   - `RESISTANCE_BAND` (stretching elastic line/loop between wall/floor anchor and active wrist/knee/foot)
-   - `FOAM_ROLLER` (horizontal under mid-back/thigh or lengthwise)
-   - `TOWEL_OR_STRAP` (held strap for hamstring/shoulder stretches or folded towel under knee/neck)
+1. **`StageSurface` (11 Surfaces):** `NONE`, `FLOOR_MAT`, `PERSPECTIVE_MAT`, `ISOMETRIC_CORNER_MAT`, `OVERHEAD_MAT`, `WALL_LEFT`, `WALL_BACK`, `BENCH_SEATED`, `BENCH_REAR`, `BENCH_LONG`, `STEP_LOW`.
+2. **`List<StageEquipmentProp>` (7 Props):** Existing `MOBILITY_BALL` + `DUMBBELLS`, plus 5 pure-Compose prop renderers:
+   - `RESISTANCE_BAND` (stretching elastic line/loop with optional `wrapAtMidfoot` split-instep wrap)
+   - `FOAM_ROLLER` (horizontal, lengthwise, vertical, or `drawBetweenLimbs` foreground/between-limb layering)
+   - `TOWEL_OR_STRAP` (held strap, folded towel, or `isRolled` end-on spiral rolled towel)
    - `STEP_OR_STAIRS` (raised platform for step-downs, calf drops, heel raises)
    - `DOWEL_OR_CANE` (straight calm-sage bar for shoulder flexion/ER & spine-neutral hip hinge)
 
 ### 4.2 Frontal Full-Body 2-Pose Rig
-Adds a clean coronal/front-facing `FrontalBodyPose` (separated `leftShoulder`/`rightShoulder`, `leftHip`/`rightHip`, L/R elbows/wrists/knees/ankles/feet, and subtle head tilt/turn cue) evaluated by the same `restPose ↔ peakPose` polar/closed-chain math.
+Adds a clean coronal/front-facing `FrontalBodyPose` (16 core joints: `head`, `neckBase`, L/R `shoulder`, `elbow`, `wrist`, `hip`, `knee`, `ankle`, `foot` + 2 optional hand tips `leftHand`/`rightHand`, plus subtle `headTurnOffset` cue, optional `isTopDownChildsPose`, and `splitHelpingForearmInFront`) evaluated by the same `restPose ↔ peakPose` polar/closed-chain math.
 - **Unlocks:** Wall Angels, Band Pull-Aparts, Banded Shoulder ER/IR, Doorway Pec Stretch, Upper Trap/Scalene Neck Stretches, Side-Lying Hip Abduction, Hip Hitch, Copenhagen Adductor, Lateral Band Walks, Anterior Step-Downs, Standing Balance, and full-body Elbow/Wrist stretches.
 - **Variation Pose Reuse:** Variations inside the same Movement Family reuse shared base postures via `.copy(...)` helpers so authoring ~200 exercises stays fast and consistent.
 

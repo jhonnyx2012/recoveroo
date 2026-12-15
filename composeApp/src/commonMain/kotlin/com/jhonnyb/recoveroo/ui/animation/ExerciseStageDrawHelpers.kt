@@ -60,6 +60,10 @@ internal fun DrawScope.drawStageSurfaceBackground(
             drawPath(path = reusablePath, color = palette.matFill)
         }
 
+        StageSurface.OVERHEAD_MAT -> {
+            drawOverheadMat(palette = palette)
+        }
+
         StageSurface.FLOOR_MAT -> {
             drawFloorMatLine(visibleLeft, visibleRight, matBaselineY, palette)
         }
@@ -87,13 +91,17 @@ internal fun DrawScope.drawStageSurfaceBackground(
 
         StageSurface.BENCH_SEATED -> {
             drawFloorMatLine(visibleLeft, visibleRight, matBaselineY, palette)
-            drawUnifiedBench(
-                leftX = 118f,
-                topY = 120f,
-                width = 40f,
-                matBaselineY = matBaselineY,
-                palette = palette,
-            )
+            if (spec.isFrontalRig) {
+                drawFrontalSeatedChair(matBaselineY = matBaselineY, palette = palette)
+            } else {
+                drawUnifiedBench(
+                    leftX = 118f,
+                    topY = 120f,
+                    width = 40f,
+                    matBaselineY = matBaselineY,
+                    palette = palette,
+                )
+            }
         }
 
         StageSurface.BENCH_REAR -> {
@@ -102,6 +110,17 @@ internal fun DrawScope.drawStageSurfaceBackground(
                 leftX = 74f,
                 topY = 118f,
                 width = 40f,
+                matBaselineY = matBaselineY,
+                palette = palette,
+            )
+        }
+
+        StageSurface.BENCH_LONG -> {
+            drawFloorMatLine(visibleLeft, visibleRight, matBaselineY, palette)
+            drawUnifiedBench(
+                leftX = 46f,
+                topY = 118f,
+                width = 128f,
                 matBaselineY = matBaselineY,
                 palette = palette,
             )
@@ -246,6 +265,86 @@ internal fun DrawScope.drawFloorMatLine(
         start = Offset(leftX, matBaselineY + 3f),
         end = Offset(rightX, matBaselineY + 3f),
         strokeWidth = STAGE_FLOOR_MAT_STROKE_WIDTH,
+        cap = StrokeCap.Round,
+    )
+}
+
+private fun DrawScope.drawOverheadMat(palette: AppPalette) {
+    val matCorner = CornerRadius(10f, 10f)
+    drawRoundRect(
+        color = palette.matFill.copy(alpha = 0.56f),
+        topLeft = Offset(76f, 18f),
+        size = Size(168f, 164f),
+        cornerRadius = matCorner,
+    )
+    drawRoundRect(
+        color = palette.matFill,
+        topLeft = Offset(76f, 18f),
+        size = Size(168f, 164f),
+        cornerRadius = matCorner,
+        style = PerspectiveMatStroke,
+    )
+}
+
+private fun DrawScope.drawFrontalSeatedChair(
+    matBaselineY: Float,
+    palette: AppPalette,
+) {
+    val chairStroke = Stroke(width = 1.1f)
+    // Proportional backrest behind seated torso
+    drawRoundRect(
+        color = palette.matFill.copy(alpha = 0.38f),
+        topLeft = Offset(142f, 93f),
+        size = Size(36f, 30f),
+        cornerRadius = CornerRadius(4.5f, 4.5f),
+    )
+    drawRoundRect(
+        color = palette.matFill,
+        topLeft = Offset(142f, 93f),
+        size = Size(36f, 30f),
+        cornerRadius = CornerRadius(4.5f, 4.5f),
+        style = chairStroke,
+    )
+    // Proportional lower seat cushion (y = 123..129) so both soles sit flush on floor
+    drawRoundRect(
+        color = palette.matFill,
+        topLeft = Offset(136f, 123f),
+        size = Size(48f, 6.0f),
+        cornerRadius = CornerRadius(3f, 3f),
+    )
+    drawRoundRect(
+        color = palette.primary.copy(alpha = 0.38f),
+        topLeft = Offset(136f, 123f),
+        size = Size(48f, 6.0f),
+        cornerRadius = CornerRadius(3f, 3f),
+        style = chairStroke,
+    )
+    drawRoundRect(
+        color = palette.figureShadow,
+        topLeft = Offset(140f, 129f),
+        size = Size(40f, 4.0f),
+        cornerRadius = CornerRadius(2f, 2f),
+    )
+    // Chair legs cleanly outside shins down to floor mat
+    drawLine(
+        color = palette.matFill,
+        start = Offset(141f, 129f),
+        end = Offset(141f, matBaselineY),
+        strokeWidth = 3.2f,
+        cap = StrokeCap.Round,
+    )
+    drawLine(
+        color = palette.matFill,
+        start = Offset(179f, 129f),
+        end = Offset(179f, matBaselineY),
+        strokeWidth = 3.2f,
+        cap = StrokeCap.Round,
+    )
+    drawLine(
+        color = palette.matFill.copy(alpha = 0.52f),
+        start = Offset(141f, 146f),
+        end = Offset(179f, 146f),
+        strokeWidth = 2.0f,
         cap = StrokeCap.Round,
     )
 }

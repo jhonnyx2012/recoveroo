@@ -224,28 +224,63 @@ object ExercisePoseEvaluator {
             allowOutOfPlaneAxialSweep = true,
             forcePlantedIk = syncedArmIk,
         )
-        val farLeg = interpolateTwoBoneChain(
-            currentRoot = hip,
-            startRoot = startPose.hip,
-            startMid = startPose.farKnee,
-            startEnd = startPose.farAnkle,
-            endRoot = endPose.hip,
-            endMid = endPose.farKnee,
-            endEnd = endPose.farAnkle,
-            fraction = lift,
-            forcePlantedIk = syncedLegIk,
-        )
-        val nearLeg = interpolateTwoBoneChain(
-            currentRoot = hip,
-            startRoot = startPose.hip,
-            startMid = startPose.nearKnee,
-            startEnd = startPose.nearAnkle,
-            endRoot = endPose.hip,
-            endMid = endPose.nearKnee,
-            endEnd = endPose.nearAnkle,
-            fraction = lift,
-            forcePlantedIk = syncedLegIk,
-        )
+        val stepFacingRight = (startPose.nearFoot.x - startPose.nearAnkle.x) >= 0f
+        val farLeg = if (spec.stageSurface == StageSurface.STEP_LOW &&
+            startPose.farAnkle.y > 145f &&
+            endPose.farAnkle.y < 138f
+        ) {
+            interpolateStepClearanceLeg(
+                currentRoot = hip,
+                startRoot = startPose.hip,
+                startMid = startPose.farKnee,
+                startEnd = startPose.farAnkle,
+                endRoot = endPose.hip,
+                endMid = endPose.farKnee,
+                endEnd = endPose.farAnkle,
+                fraction = lift,
+                facingRight = stepFacingRight,
+            )
+        } else {
+            interpolateTwoBoneChain(
+                currentRoot = hip,
+                startRoot = startPose.hip,
+                startMid = startPose.farKnee,
+                startEnd = startPose.farAnkle,
+                endRoot = endPose.hip,
+                endMid = endPose.farKnee,
+                endEnd = endPose.farAnkle,
+                fraction = lift,
+                forcePlantedIk = syncedLegIk,
+            )
+        }
+        val nearLeg = if (spec.stageSurface == StageSurface.STEP_LOW &&
+            startPose.nearAnkle.y > 145f &&
+            endPose.nearAnkle.y < 138f
+        ) {
+            interpolateStepClearanceLeg(
+                currentRoot = hip,
+                startRoot = startPose.hip,
+                startMid = startPose.nearKnee,
+                startEnd = startPose.nearAnkle,
+                endRoot = endPose.hip,
+                endMid = endPose.nearKnee,
+                endEnd = endPose.nearAnkle,
+                fraction = lift,
+                facingRight = stepFacingRight,
+            )
+        } else {
+            interpolateTwoBoneChain(
+                currentRoot = hip,
+                startRoot = startPose.hip,
+                startMid = startPose.nearKnee,
+                startEnd = startPose.nearAnkle,
+                endRoot = endPose.hip,
+                endMid = endPose.nearKnee,
+                endEnd = endPose.nearAnkle,
+                fraction = lift,
+                forcePlantedIk = syncedLegIk,
+            )
+        }
 
         val farFoot = interpolateFoot(
             currentAnkle = farLeg.second,
@@ -726,6 +761,13 @@ object ExercisePoseEvaluator {
                 maximumY = max(maximumY, 178f)
             }
 
+            StageSurface.OVERHEAD_MAT -> {
+                minimumX = min(minimumX, 76f)
+                maximumX = max(maximumX, 244f)
+                minimumY = min(minimumY, 18f)
+                maximumY = max(maximumY, 182f)
+            }
+
             StageSurface.WALL_LEFT -> {
                 minimumX = min(minimumX, 94f)
                 maximumY = max(maximumY, FLOOR_MAT_BASELINE_Y + 7f)
@@ -738,12 +780,23 @@ object ExercisePoseEvaluator {
             }
 
             StageSurface.BENCH_SEATED -> {
-                minimumX = min(minimumX, 116f)
+                if (spec.isFrontalRig) {
+                    minimumX = min(minimumX, 134f)
+                    maximumX = max(maximumX, 186f)
+                } else {
+                    minimumX = min(minimumX, 116f)
+                }
                 maximumY = max(maximumY, FLOOR_MAT_BASELINE_Y + 7f)
             }
 
             StageSurface.BENCH_REAR -> {
                 minimumX = min(minimumX, 74f)
+                maximumY = max(maximumY, FLOOR_MAT_BASELINE_Y + 7f)
+            }
+
+            StageSurface.BENCH_LONG -> {
+                minimumX = min(minimumX, 46f)
+                maximumX = max(maximumX, 174f)
                 maximumY = max(maximumY, FLOOR_MAT_BASELINE_Y + 7f)
             }
 
@@ -1304,6 +1357,36 @@ object ExercisePoseEvaluator {
         target: JointPoint,
         mid: JointPoint,
     ): Float = (target.x - origin.x) * (mid.y - origin.y) - (target.y - origin.y) * (mid.x - origin.x)
+
+    private fun interpolateStepClearanceLeg(
+        currentRoot: JointPoint,
+        startRoot: JointPoint,
+        startMid: JointPoint,
+        startEnd: JointPoint,
+        endRoot: JointPoint,
+        endMid: JointPoint,
+        endEnd: JointPoint,
+        fraction: Float,
+        facingRight: Boolean,
+    ): Pair<JointPoint, JointPoint> {
+        val clearance = sin(fraction * PI).toFloat()
+        val baseAnkle = lerpPoint(startEnd, endEnd, fraction)
+        val liftedAnkle = JointPoint(
+            x = baseAnkle.x + (if (facingRight) -3.5f else 3.5f) * clearance,
+            y = baseAnkle.y - 18.0f * clearance,
+        )
+        val upperLen = lerp(distance(startRoot, startMid), distance(endRoot, endMid), fraction)
+        val lowerLen = lerp(distance(startMid, startEnd), distance(endMid, endEnd), fraction)
+        val bendSign = if (facingRight) -1.0 else 1.0
+        val liftedKnee = solveTwoBoneMid(
+            root = currentRoot,
+            target = liftedAnkle,
+            upperLength = upperLen,
+            lowerLength = lowerLen,
+            bendSign = bendSign,
+        )
+        return liftedKnee to liftedAnkle
+    }
 
     private fun solveTwoBoneMid(
         root: JointPoint,
