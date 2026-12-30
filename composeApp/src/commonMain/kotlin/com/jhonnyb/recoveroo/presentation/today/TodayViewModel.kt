@@ -2,10 +2,6 @@ package com.jhonnyb.recoveroo.presentation.today
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
-import com.jhonnyb.recoveroo.domain.model.ExerciseSummary
-import com.jhonnyb.recoveroo.domain.model.RoutineExerciseDetail
-import com.jhonnyb.recoveroo.domain.model.RoutineOverview
 import com.jhonnyb.recoveroo.domain.model.RoutineWithExercises
 import com.jhonnyb.recoveroo.domain.model.SessionLog
 import com.jhonnyb.recoveroo.domain.repository.RoutineRepository
@@ -107,11 +103,13 @@ class TodayViewModel(
             .groupingBy { it.routineId }
             .eachCount()
 
-        val overviews = activeRoutines.map { routineWithExercises ->
-            routineWithExercises.toRoutineOverview(
-                completedSessionsToday = todayCompletedCountsByRoutineId[routineWithExercises.routine.id] ?: 0,
-            )
-        }
+        val overviews = activeRoutines
+            .map { routineWithExercises ->
+                routineWithExercises.toRoutineOverview(
+                    completedSessionsToday = todayCompletedCountsByRoutineId[routineWithExercises.routine.id] ?: 0,
+                )
+            }
+            .sortedBy { it.isGoalMetToday }
         val remainingSessionsToday = overviews.sumOf { it.remainingSessionsToday }
         val phase = when {
             overviews.isEmpty() -> TodayScreenPhase.EMPTY_DAY_ONE
@@ -122,6 +120,7 @@ class TodayViewModel(
         val recoverySnapshot = buildRecoverySnapshot(
             recentSessions = recentSessions,
             todayEpochDay = todayEpochDay,
+            todayDayOfWeekIndex = todayDayOfWeekIndex,
         )
 
         return TodayState(
@@ -145,12 +144,12 @@ class TodayViewModel(
     private fun buildRecoverySnapshot(
         recentSessions: List<SessionLog>,
         todayEpochDay: Long,
-    ): TodayRecoverySnapshot? {
+        todayDayOfWeekIndex: Int,
+    ): TodayRecoverySnapshot {
         val windowStartEpochDay = todayEpochDay - (RECOVERY_SNAPSHOT_WINDOW_DAYS - 1)
         val weekSessions = recentSessions
             .filter { session -> session.completedAtEpochMilliseconds.toLocalEpochDay() >= windowStartEpochDay }
             .sortedBy { it.completedAtEpochMilliseconds }
-        if (weekSessions.isEmpty()) return null
 
         val painScores = weekSessions.mapNotNull { it.painScore }
         val averageTenths = if (painScores.isNotEmpty()) {
@@ -158,10 +157,32 @@ class TodayViewModel(
         } else {
             null
         }
+        val painByEpochDay = weekSessions
+            .filter { it.painScore != null }
+            .groupBy { it.completedAtEpochMilliseconds.toLocalEpochDay() }
+        val windowDays = RECOVERY_SNAPSHOT_WINDOW_DAYS.toInt()
+        val dailyPainSlots = (0 until windowDays).map { offset ->
+            val slotEpochDay = windowStartEpochDay + offset.toLong()
+            val slotScores = painByEpochDay[slotEpochDay].orEmpty().mapNotNull { it.painScore }
+            val slotAverageTenths = if (slotScores.isNotEmpty()) {
+                ((slotScores.sum() * 10) + (slotScores.size / 2)) / slotScores.size
+            } else {
+                null
+            }
+            val daysBeforeToday = (windowDays - 1) - offset
+            val daysInWeek = SessionLog.DAYS_IN_WEEK
+            val dayOfWeekIndex = ((todayDayOfWeekIndex - daysBeforeToday) % daysInWeek + daysInWeek) % daysInWeek
+            DailyPainSlot(
+                dayOfWeekIndex = dayOfWeekIndex,
+                isToday = slotEpochDay == todayEpochDay,
+                averagePainScoreTenths = slotAverageTenths,
+            )
+        }
         return TodayRecoverySnapshot(
             sessionsLastSevenDays = weekSessions.size,
             averagePainScoreTenths = averageTenths,
             recentPainScores = painScores.takeLast(MAX_SNAPSHOT_BARS),
+            dailyPainSlots = dailyPainSlots,
         )
     }
 
@@ -170,57 +191,6 @@ class TodayViewModel(
             .toLocalDateTime(timeZone)
             .date
             .toEpochDays()
-
-    private fun RoutineWithExercises.toRoutineOverview(
-        completedSessionsToday: Int,
-    ): RoutineOverview = RoutineOverview(
-        identifier = routine.id,
-        name = routine.name,
-        estimatedMinutes = estimatedDurationMinutes,
-        breakDurationSeconds = routine.breakDurationSeconds,
-        completedSessionsToday = completedSessionsToday,
-        dailyTargetSessions = routine.dailyTargetCount,
-        exercises = exercises.mapIndexed { index, detail ->
-            val routineExercise = detail.routineExercise
-            val targetValue = when (routineExercise.mode) {
-                ExerciseExecutionMode.TIMED_HOLD -> routineExercise.holdSeconds
-                ExerciseExecutionMode.REPETITIONS -> routineExercise.targetRepetitions
-            }
-            ExerciseSummary(
-                orderNumber = index + 1,
-                title = detail.exercise.name,
-                targetDescription = formatTargetDescription(detail),
-                mediaKey = detail.exercise.mediaKey,
-                mode = routineExercise.mode,
-                isBilateral = detail.exercise.isBilateral,
-                targetValue = targetValue,
-                sets = routineExercise.sets,
-            )
-        },
-        requiredEquipment = requiredEquipment,
-    )
-
-    private fun formatTargetDescription(detail: RoutineExerciseDetail): String {
-        val routineExercise = detail.routineExercise
-        val baseLabel = when (routineExercise.mode) {
-            ExerciseExecutionMode.TIMED_HOLD -> if (detail.exercise.isBilateral) {
-                "${routineExercise.holdSeconds}s / side"
-            } else {
-                "${routineExercise.holdSeconds} sec"
-            }
-
-            ExerciseExecutionMode.REPETITIONS -> if (detail.exercise.isBilateral) {
-                "${routineExercise.targetRepetitions} / side"
-            } else {
-                "${routineExercise.targetRepetitions} reps"
-            }
-        }
-        return if (routineExercise.sets > 1) {
-            "$baseLabel · ${routineExercise.sets} sets"
-        } else {
-            baseLabel
-        }
-    }
 
     companion object {
         private const val RECENT_SESSIONS_LIMIT: Int = 90

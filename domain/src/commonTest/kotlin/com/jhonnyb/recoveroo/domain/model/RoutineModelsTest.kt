@@ -311,6 +311,34 @@ class RoutineModelsTest {
         )
     }
 
+    @Test
+    fun toRoutineOverviewMapsExercisesEquipmentAndThreeMovePreviewBoundary() {
+        val routineWithExercises = RoutineWithExercises(
+            routine = sampleRoutine(breakDurationSeconds = 8),
+            exercises = listOf(
+                sampleDetail(index = 1, name = "Cat-Cow"),
+                sampleDetail(index = 2, name = "Bird Dog"),
+                sampleDetail(index = 3, name = "Glute Bridge"),
+                sampleDetail(index = 4, name = "Dead Bug"),
+                sampleDetail(index = 5, name = "Child's Pose"),
+            ),
+        )
+
+        val overview = routineWithExercises.toRoutineOverview(completedSessionsToday = 1)
+
+        assertEquals("routine-1", overview.identifier)
+        assertEquals("Lower Back Recovery", overview.name)
+        assertEquals(routineWithExercises.estimatedDurationMinutes, overview.estimatedMinutes)
+        assertEquals(8, overview.breakDurationSeconds)
+        assertEquals(1, overview.completedSessionsToday)
+        assertEquals(2, overview.dailyTargetSessions)
+        assertEquals(5, overview.exercises.size)
+        assertEquals(3, overview.visibleExercises.size)
+        assertEquals(2, overview.hiddenExerciseCount)
+        assertEquals(8, overview.exercises.first().targetValue)
+        assertEquals(2, overview.exercises.first().sets)
+    }
+
     private fun sampleRoutine(breakDurationSeconds: Int = 5): Routine = Routine(
         id = "routine-1",
         name = "Lower Back Recovery",

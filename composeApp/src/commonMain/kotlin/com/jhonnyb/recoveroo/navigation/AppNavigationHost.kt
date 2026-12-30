@@ -82,6 +82,7 @@ import com.jhonnyb.recoveroo.presentation.today.TodayIntent
 import com.jhonnyb.recoveroo.presentation.today.TodayViewModel
 import com.jhonnyb.recoveroo.ui.components.MainNavigationScaffold
 import com.jhonnyb.recoveroo.ui.components.RecoverooModalBottomSheet
+import com.jhonnyb.recoveroo.ui.components.toSkyTimeOfDay
 import com.jhonnyb.recoveroo.ui.screens.checkin.PostSessionCheckInScreen
 import com.jhonnyb.recoveroo.ui.screens.editor.RoutineEditorScreen
 import com.jhonnyb.recoveroo.ui.screens.picker.ExerciseLibraryPickerScreen
@@ -634,21 +635,18 @@ private fun MainTabsRoute(
                 TopLevelDestination.ROUTINES -> RoutinesScreen(
                     state = routinesState,
                     onIntent = routinesViewModel::onIntent,
+                    timeOfDay = todayState.greeting.toSkyTimeOfDay(),
                     scrollToTopTrigger = scrollToTopCounts[TopLevelDestination.ROUTINES] ?: 0,
                 )
 
                 TopLevelDestination.PROGRESS -> ProgressRoute(
                     scrollToTopTrigger = scrollToTopCounts[TopLevelDestination.PROGRESS] ?: 0,
-                    onGoToToday = {
-                        onShellIntent(ApplicationShellIntent.SelectTopLevelDestination(TopLevelDestination.TODAY))
-                    },
+                    onGoToToday = { onShellIntent(ApplicationShellIntent.SelectTopLevelDestination(TopLevelDestination.TODAY)) },
                 )
 
                 TopLevelDestination.SETTINGS -> SettingsRoute(
                     scrollToTopTrigger = scrollToTopCounts[TopLevelDestination.SETTINGS] ?: 0,
-                    onOpenSafetyNotice = {
-                        onShellIntent(ApplicationShellIntent.OpenSafetyDialog)
-                    },
+                    onOpenSafetyNotice = { onShellIntent(ApplicationShellIntent.OpenSafetyDialog) },
                 )
             }
         }

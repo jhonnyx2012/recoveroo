@@ -1,0 +1,166 @@
+---
+name: redesign-screen
+description: >-
+  End-to-end guide for redesigning Recoveroo screens with our locked Fresh
+  Meadow Light / Soft Dusk Dark design system, reusable Compose components,
+  adaptive min/max-width rules, >=14sp legibility floor, lightweight
+  phase-deferred animation budget, HTML/SVG prototyping gate, Android Studio
+  Compose Preview verification, and EN/ES localization parity. Use whenever
+  prototyping or implementing a screen UI/UX revamp in Recoveroo.
+---
+
+# Redesign Screen — Recoveroo UI/UX System & Refactoring Skill
+
+Use this skill whenever designing, prototyping, or refactoring any screen in Recoveroo so every screen shares one cohesive visual language, maximizes Compose component reuse with minimal architectural churn, stays featherweight on Android and Apple Silicon iOS, and passes all architecture/localization guards.
+
+> **Living Reference Implementation:** Inspect `TodayHomeScreen.kt`, `TodayDioramaHeader.kt`, `RoutinesScreen.kt`, `RoutinesPracticeHeader.kt`, `PracticeStudioPalette.kt`, `RoutineSummaryCard.kt`, `RoutineExercisePreviewWell.kt`, `TodayRecoverySnapshotCard.kt`, `TodayEmptyStateCard.kt`, and `WeeklyActivityRow.kt` as the canonical shipped reference for this design system.
+
+---
+
+## 1. Visual Identity & Hard Guardrails
+
+* **Brand Feeling:** Calm, warm, tactile physical-therapy recovery companion — crisp flat architectural surfaces, soft nature-inspired tint accents, gentle micro-life, zero visual clutter, and **never** a Duolingo clone (no aggressive red streak pressure, no noisy cartoon gamification).
+* **Canonical Product Vocabulary & Focused Scope:**
+  * Always call user programs **routines** (never mix "plans" and "routines" for the same concept), and never hardcode catalog counts (e.g., `"50 exercises"`) into copy because the library evolves.
+  * Keep each tab faithful to its single purpose — e.g., `Routines` is strictly for creating, customizing, and launching routines (do **not** duplicate daily completion counts, streaks, or progress telemetry from `Today` or `Progress`).
+  * Keep headers across top-level tabs cohesive in curved bottom arch (`22.dp` standard / `14.dp` compact landscape), curve-to-content clearance (`28.dp` / `22.dp` compact landscape), expanded/collapsed proportions (`244–282.dp → 64.dp`, compact landscape `138.dp → 52.dp`), and shared **time-of-day lighting** (`SkyTimeOfDay`: Morning / Afternoon / Evening) even in Light mode (e.g., arched studio window showing sunrise, bright afternoon sky, or twilight moon/stars + silvery moonbeam).
+* **Typography (`AppTypography.kt`):**
+  * Bundled official Google Fonts **Nunito**: `Regular 400`, `Medium 500`, `SemiBold 600`, `Bold 700`, `ExtraBold 800`, and `Black 900` (`nunito_black.ttf`, verified `OS/2 usWeightClass = 900`).
+  * Use **`FontWeight.Black` (900)** intentionally for hero display greetings/titles (`27–32.sp`) so Android Skia grayscale rendering matches Chrome's chunky display feel; use **`FontWeight.ExtraBold` (800)** for hero subtitles, card headings, duration crests, and primary buttons; use tabular numerals (`fontFeatureSettings = "tnum"`) on durations, counts, streaks, and chart metrics.
+  * **Strict `≥ 14.sp` Minimum Label Rule:** Routine/card titles use `20–21.sp`, primary list rows use `15–16.sp`, and **all labels, chips, metadata, secondary subtitles, disclaimers, weekday letters (tablet), and chart axis labels (tablet) must be `≥ 14.sp`**. Never blindly transcribe `10px`/`11px`/`12px` from CSS prototypes into Compose `sp` — they read far too small on tablets. The *only* allowed exceptions below `14.sp` are ultra-tight compact phone (`360.dp`) sparkline axis ticks (`13.sp`) or compact phone landscape (`height < 420.dp`) labels (`12–13.sp`) where `14.sp` would physically clip.
+* **Guided Session Player Off-Limits:** Never redesign or alter `GuidedSessionPlayerScreen` layout/overlays/controls unless explicitly requested; it automatically inherits updated `AppPalette` colors cleanly.
+* **One Screen at a Time:** Always prototype, lock, and verify one screen completely before moving to the next. Never make major UX/architectural decisions without asking the user first.
+
+---
+
+## 2. Locked Color System & 4-Theme Contract (`AppPalette.kt`)
+
+Always read colors from `LocalAppPalette.current` (never hardcode hexes in screens). `AppColorTheme` supports `MEADOW` (default), `TERRACOTTA`, `COASTAL`, and `LAVENDER` across **Light** and **Soft Dusk Dark** (lifted charcoal-slate canvas, crisp cards, pure white primary text — never pitch-black OLED void).
+
+### Fresh Meadow Default Tokens
+| Token | Light (`Fresh Meadow`) | Dark (`Soft Dusk`) | Usage |
+| --- | --- | --- | --- |
+| `canvas` | `#F5F6F2` | `#2D353C` | Screen background |
+| `surface` | `#FFFFFF` | `#3C464F` | Cards, dock, side rail, icon badges |
+| `surfaceVariant` (well) | `#ECEEE7` | `#303941` | Recessed inner exercise lists, chips, chart wells |
+| `border` | `#DCE2D8` | `#4E5A65` | Crisp `1.5.dp` flat card & button outline (`0.dp` shadow) |
+| `plaqueEdge` | `#D2D9CC` | `#22292F` | Navigation dock/rail `2.dp` edge & `4.dp` lip |
+| `primaryBright / primary / primaryDeep` | `#278C61 / #1F7550 / #155539` | `#2A9668 / #217E56 / #15563A` | Tactile CTA gradient (`Bright → Primary`) + `3.dp` `Deep` lip, completed states |
+| `primarySoft` | `#DCF2E7` | `#274E42` | Tinted banners, active nav slot, duration crests, streak cushion, tonal secondary buttons (`Edit`) |
+| `secondaryPillBorder / secondaryPillLip` | `#611F7550 / #A8D4BE` | `#6B91EEC4 / #17332A` | Actionable tonal pill border (`1.5.dp`) & tactile lip (`3.5.dp`) so secondary actions (`Edit`) clearly look tappable |
+| `accentText` | `#1A6B48` | `#91EEC4` | Tinted text on `primarySoft` (Dark streak cushion uses `#FFFFFF` via `cushionText`) |
+| `gold` | `#C68A18` | `#FAD87A` | Celebratory stars & streak highlights |
+| `textPrimary / textMuted / textHint` | `#141A17 / #424E48 / #69756E` | `#FFFFFF / #DCE4E9 / #A8B5BE` | Typographic hierarchy |
+
+### Semantic Pain Scale (1–5)
+* `1` Very comfortable / calm green → `2` Mild sage-teal → `3` Moderate warm amber → `4` Elevated coral-orange → `5` High terracotta-red (`palette.painColorForScore(score)`). Always pair color with numeric labels (`1–5`) for accessibility.
+
+---
+
+## 3. Reusability-First Component Architecture (Minimal Churn Rule)
+
+**Core Rule:** Prefer **replacing or extending existing shared composables in-place** over creating one-off widgets or duplicating headers/cards per state. Do **not** touch `:data`, Room, DataStore, DI, or Navigation unless a screen genuinely requires a small domain/UI-state field (and confirm any non-UI delta first).
+
+### Shipped Shared Primitive Inventory (`composeApp/.../ui/`)
+1. **`RecoverooSurfacePrimitives.kt` (`RecoverooSurfaceCard`):** Solid `surface` container, `26.dp` corner radius (`22.dp` compact landscape), `1.5.dp` solid `border`, `0.dp` shadow elevation. Supports optional `primarySoft` tinted header band (separated by `1.dp` `border`) for calm empty states and featured blocks.
+2. **`RecoverooActionButtons.kt` (`RecoverooActionPillButton`, `RecoverooSecondaryPillButton`, `RecoverooSafetyInfoButton`):** Full-width tactile pill (`999.dp` radius), vertical gradient `primaryBright → primary`, `3.dp` `primaryDeep` bottom lip, white circular left icon disc (`ActionPillIcon.PLAY` / `PLUS` / `CHECK`), plus calm tonal secondary pill and `32.dp` `(i)` safety button.
+3. **`MainNavigationScaffold.kt`, `AppBottomNavigationBar.kt`, `AppNavigationRail.kt`:**
+   * **Portrait Phone:** Floating Crafted 4-Slot Capsule Dock (`24.dp` radius, `2.dp` `plaqueEdge`, `4.dp` bottom lip, `primarySoft` active slot, `maxWidth = 410.dp`) above subtle canvas gradient fade.
+   * **Landscape / Medium / Tablet:** Dock-Matched Top-Aligned Side Rail (`76.dp` tablet/foldable, `72.dp` compact phone landscape, `2.dp` `plaqueEdge` right border, **no logo**, **no rounded outer screen frame**).
+4. **`AdaptiveWindowLayout.kt` (`LocalAdaptiveWindowLayout`, `WindowWidthTier`):** Provides `COMPACT` (`< 600.dp`), `MEDIUM` (`600–839.dp`), `EXPANDED` (`≥ 840.dp`), `isCompactHeight` (`< 420.dp`), `horizontalScreenPadding`, and `contentPaneSupportsTwoColumns` (`contentPaneWidth >= 680.dp`).
+5. **`WeeklyActivityRow.kt`:** 5-state (`COMPLETED`, `MISSED`, `TODAY_READY` with pulsing dot, `TODAY_DONE`, `UPCOMING`) squircles (`35.dp` phone / `42.dp` tablet / `30.dp` compact landscape). Supports live-measured quadratic Bézier curve alignment via `arcDepth` + `archContainerWidthPx` (`0.dp` flat on Progress).
+6. **`TodayRecoverySnapshotCard.kt` (`PainTrendSparkline`):** Reusable zero-allocation `Canvas` sparkline over a 7-day rolling window (`dailyPainSlots`), semantic pain 1–5 dots, rest-day gap ticks, and zero-session / 1-session empty-continuity helper copy.
+7. **`CompanionFigure.kt` + `CompanionDrawHelpers.kt` + `PracticeStretchRooDrawHelpers.kt` + `PracticeStretchMotion.kt` (Roo):** Shared mascot composable (`DioramaHero`, `PracticeStretch`, etc.) sharing `drawHeadGeometry(...)` for identical facial/ear proportions across screens, torso-clipped collar (`clipPath(paths.torso)`), C1-continuous procedural motion loops, and `animate: Boolean` pause hook.
+8. **`TodayDioramaHeader.kt` + `LivingSkyDrawHelpers.kt` & `RoutinesPracticeHeader.kt` + `PracticeStudioDrawHelpers.kt` + `PracticeStudioPalette.kt`:** Reference single-header reuse patterns handling Populated, Zero-Data, and Empty states via props (`collapseProgressProvider`, `timeOfDay`, action visibility) — **never** fork a separate empty-state header, and always support smooth scroll-collapse across **all 4 form factors including Compact Landscape**.
+9. **`RoutineSummaryCard.kt` + `RoutineExercisePreviewWell.kt` & `RoutineEquipmentRow.kt`:** Shared routine summary card (`RoutineOverview.MAXIMUM_VISIBLE_EXERCISES = 3` + smooth `AnimatedVisibility` inline `Show N more` / `Show less` toggle with rotating vector chevron, duration crest, equipment chips, tactile Play/Repeat CTA, plus optional `onEditRoutine` management mode with tactile tonal `Edit` pill, whole-card tap-to-edit, and 0-move draft hint).
+10. **`TodayEmptyStateCard.kt` (`RecoverooEmptyCrestCard`, `TodayEmptyStateCard`, `RoutinesEmptyStateCard`):** Shared **Soft Tinted Crest Card** (`primarySoft` header band + custom vector badge + reassuring copy + `FlowRow` feature cue chips + `RecoverooActionPillButton`).
+
+---
+
+## 4. Adaptive Layout, Centering & Empty-State Rules
+
+1. **Card Width & Multi-Column Threshold (`AdaptiveWindowLayout`):**
+   * Enforce **`minWidth = 320.dp`** per card — never squish two narrow cards side-by-side on phones or compact phone landscape.
+   * Switch to a **2-column grid** only when the available content pane (excluding side rail) is **`>= 680.dp`** (`contentPaneSupportsTwoColumns`). Pair odd trailing cards with companion summary cards (e.g., 1 routine + pain trend) so tablets never leave awkward empty right halves.
+   * Constrain single-column cards to a centered readable `maxWidth` (`440.dp–480.dp`).
+2. **Compact Landscape Safety (`height < 420.dp`):**
+   * Every screen in `ui/screens/` **must** remain vertically scrollable (`LazyColumn`, `verticalScroll`, or `ResponsiveScrollableColumn` — enforced by `:composeApp:verifyUiArchitecture`).
+   * Shrink tall decorative headers in compact landscape (e.g., `148.dp` / `122.dp` collapsing to `52.dp`) so primary content and CTAs stay immediately reachable.
+   * Respect `WindowInsets.safeDrawing` (including horizontal cutout insets in landscape).
+3. **Standardized Empty & Zero-Data States:**
+   * **Full Empty State (no routines/logs yet):** Keep the screen's signature header intact (reusing the same header component, lowering/simplifying decorative chrome cleanly), hide irrelevant progress chrome (weekly strip, bottom disclaimer), and **center the Soft Tinted Crest Card both vertically and horizontally** in the remaining blank space inside a scrollable container (`BoxWithConstraints` + `heightIn(min = availableBlankHeight)`).
+   * **Populated Zero-Data Edge Case (e.g., routines exist, 0 sessions logged):** Never abruptly hide companion widgets (like the streak pill or pain trend card) when a user has 0 sessions — keep them visible with warm starter messaging (`"Start your streak today"`, empty chart baseline + `"Complete a session to start tracking your pain trend"`).
+
+---
+
+## 5. Battle-Tested HTML-to-Compose Calibration & Pitfall Checklist
+
+Apply these hard-won lessons from shipped redesigns (`Today`, `Routines`) to avoid multi-round visual back-and-forth:
+
+1. **Never Lump `MEDIUM` (Foldable `600–839.dp`) and `EXPANDED` (Tablet `≥ 840.dp`) Together for Hero Art:**
+   * A hero illustration or mascot sized for `1280.dp` (`260×152.dp`) will collide with left-aligned header text on a `700.dp` unfolded foldable!
+   * Always tier large decorative elements across `COMPACT` / `MEDIUM` / `EXPANDED` (`isExpandedTablet`) and `COMPACT_LANDSCAPE`, clamp landscape hero placement clear of edge windows/decorations in narrow split-screen widths, and **verify `≥ 12.dp` vertical OR horizontal bounding-box clearance** between header text, hero art, and trailing actions at `412.dp`, `700.dp`, `840.dp`, `1280.dp`, and `800×360.dp`.
+2. **Use Live-Measured Mathematical Alignment — Never Hardcoded Ratio Arrays:**
+   * Whenever child UI elements dock onto a curved or width-dependent canvas shape (e.g., `WeeklyActivityRow` half-docked on `TodayDioramaHeader`'s quadratic Bézier arch), measure the real container and child widths via `onSizeChanged` and apply the **exact same curve equation** (`-archDepthPx * u²`) to both the canvas path and the child's `graphicsLayer { translationY = ... }`.
+   * When collapsing a header into a compact top bar (e.g., animated mini-Roo + title + `+ New` pill), align all elements mathematically to the exact `collapsedContent * 0.5f` vertical centerline AND size `miniSlotWidth` for the mascot's **peak motion envelope** (not its resting width) so outstretched limbs/ears never crowd the title.
+3. **Keep Curves, Proportions & Props Subtle:**
+   * Wide tablet panes (`1200.dp+`) dramatically amplify deep arches and oversized graphics. Keep header curves subtle (`22.dp`, `14.dp` compact landscape), keep generous curve-to-content breathing room (`28.dp` / `22.dp` landscape), keep mascot scale consistent with `Today`, and keep studio props minimal and low-contrast (muted mat, small dumbbells — never busy multi-prop clutter).
+4. **Isolate Phone vs. Tablet Adjustments:**
+   * When refining tablet proportions after phone is approved, gate changes strictly behind `widthTier != COMPACT` (or `isExpandedTablet` / `MEDIUM`) so verified phone layouts stay untouched. Conversely, gate compact-only tweaks (such as smaller ambient sun/moon radius `16.dp` vs `22.dp` on tablet) behind `< 600.dp`.
+5. **Stress-Test Spanish (`es`) Copy & Single-Glyph Vector Icons on `360.dp` Narrow Phones:**
+   * Spanish strings are typically 15–30% longer than English. Never pack two long text labels on one horizontal `Row` on `360.dp` phones — stack card titles (`maxLines = 2`), use `FlowRow` for chips, and test `locale = "es"` at `360.dp` in previews.
+   * **Never embed Unicode chevrons/arrows (`▾`, `▴`, `→`) in `strings.xml` when the composable already draws a vector icon** — otherwise users see double chevrons!
+6. **Smooth Vectors, Tangent-Anchored Light Beams & C1-Continuous Motion Loops:**
+   * Draw organic sky/ambient elements (clouds, hills) as **single continuous cubic-Bézier paths** and draw window light beams as **one continuous polygon tangent-anchored to the window arch and sill** (never bolt a separate floor oval onto a trapezoid — they drift out of alignment across widths and Light/Dark modes).
+   * Keep ambient drift cycles genuinely calm (`220s+` full cycle). For piecewise character loops (reach → hold → return → pause), ensure **C1 continuity (matching value + zero velocity at every segment boundary)** so animations never glitch or snap at peak stretch, and lock it with a dense frame-delta unit test (`PracticeStretchMotionTest`).
+   * Always clip mascot collars/bands with `clipPath(paths.torso)` so bending poses never poke outside the torso silhouette.
+7. **Smooth Inline Disclosures & Scroll-Position Preservation (Prototype + Compose):**
+   * Every show/hide disclosure (`Show N more` / `Show less`) must animate smoothly (`AnimatedVisibility(expandVertically + fadeIn / shrinkVertically + fadeOut)` + `AnimatedContent` label fade + `graphicsLayer { rotationZ }` chevron) — never swap lists instantaneously.
+   * **Never jump scroll back to the top on inline toggle!** In HTML prototypes, toggle card sections **in-place** (never call full `render()` which rebuilds the scroller and resets `scrollTop = 0`). In Compose `LazyColumn`, preserve stable row `key`s and use adaptive post-collapse `BringIntoViewRequester` (sized to actual collapsed header height + `LocalBottomBarContentPadding`) so expanding never moves scroll and collapsing only gently keeps the toggle on screen when needed.
+8. **Android Studio KMP Preview & Shell Tooling Discipline:**
+   * **Compose Resource Cache:** After adding new fonts (`*.ttf`) or `strings.xml` keys, always run `:androidApp:assembleDebug` *before* calling `studio_show_in_memory_compose_preview` or `studio_render_compose_preview`, or LayoutLib will fail with a missing-resource error.
+   * **KMP `:composeApp` `contextFilePath` Trick:** `studio_show_in_memory_compose_preview` fails on `commonMain` files (no LayoutLib `RenderResult`) and fails on `:androidApp/MainActivity.kt` if referencing `:domain` models. Pass an existing `:composeApp/src/androidMain/...` file (e.g., `BottomSheetPlatformConfig.android.kt`) so previews compile with full access to both `:composeApp` and `:domain`.
+   * **Direct Inline Visual PNGs (`dpi=72..95`):** Using `device = "spec:width=...,height=...,dpi=85"` keeps rendered PNGs under `~65KB` so Android Studio's MCP harness returns crisp PNGs **inline** alongside the XML bounds tree — letting you visually verify sunbeams, contrast, chevrons, and alignment directly instead of auditing XML blind! Still audit XML pixel bounds across all 4 form factors (`412dp`, `700dp`, `1280dp`, `800×360dp`) plus `360dp` Spanish (`locale = "es"`).
+   * **Windows Shell:** Always pass `pty = false` to `studio_run_shell_command` when executing PowerShell verification scripts (`scripts/verify.ps1`).
+
+---
+
+## 6. Lightweight Performance & Animation Budget (Mandatory)
+
+Animations should make Recoveroo feel gently alive without ever feeling heavy or draining battery:
+1. **Defer High-Frequency Reads to Layout/Draw:** Pass `() -> Float` providers (`collapseProgressProvider`, `archContainerWidthPx`) and read animated `State<Float>.value` strictly inside `Canvas {}`, `Modifier.drawBehind {}`, `Modifier.graphicsLayer {}`, or `Modifier.offset {}` — never trigger Composition on scroll or animation frames.
+2. **Zero Allocations in `DrawScope`:** Pre-allocate `Path`, `Stroke`, and `Brush` via `remember` (or file-level `val`) and call `path.reset()` per frame.
+3. **Auto-Pause Infinite Animations:** Gate `rememberInfiniteTransition` drivers (clouds, twinkling stars, Roo idle, Today focus pulse) on visibility & lifecycle (`isActive && lifecycle.currentState.isAtLeast(RESUMED)`). When collapsed (`progress >= 0.96f`), off-screen, or backgrounded, **zero frames tick**.
+4. **Zero Heavy GPU Effects:** Avoid `Modifier.blur()`, `RenderEffect`, and animated drop shadows. Use crisp solid `1.5.dp` borders (`shadowElevation = 0.dp`) and simple flat vector shapes.
+5. **Stable Compose Inputs & Lazy Keys:** Annotate UI state models `@Immutable` / `@Stable`, use `derivedStateOf` for scroll thresholds, and always set `key = { it.id }` + `contentType` on `LazyColumn` / `LazyGrid` items.
+
+---
+
+## 7. Screen-by-Screen Redesign Workflow
+
+Follow this exact 4-phase gate for every screen:
+
+### Phase 1 — Inspect & Audit Existing Screen
+1. Read the current screen, its `*Contract.kt`, `*ViewModel.kt`, shared components in `ui/components/`, and EN/ES `strings.xml` entries.
+2. Identify what can be **reused directly** from `ui/components/` and flag any tiny non-UI delta (if any) before designing.
+
+### Phase 2 — Interactive HTML/SVG Prototype Gate (Mandatory Before Kotlin Edits)
+1. Build a self-contained HTML/SVG prototype in the conversation artifact directory using **Nunito** and crisp inline `<svg>` (never stretched `<canvas>`).
+2. Include interactive controls for:
+   * **Light & Soft Dusk Dark**
+   * **All 4 Themes** (`Meadow`, `Terracotta`, `Coastal`, `Lavender`)
+   * **Time of Day** (`Morning`, `Afternoon`, `Evening`) whenever the header has sky or window lighting
+   * **Key Screen States** (Populated, Zero-Data / 0-Move Draft, Empty, Edge/Done states)
+   * **Form Factors** (Phone `392×780`, Compact Landscape `660×360`, Foldable `700×840`, Tablet `1280×800`, with interactive scroll-collapse enabled on **all** form factors including Compact Landscape, and in-place animated card expand/collapse that preserves `scrollTop`).
+3. Iterate visually with the user until the screen is **explicitly locked**. Do not edit production Kotlin files before sign-off.
+
+### Phase 3 — Incremental Compose Implementation & Android Studio Preview Verification
+1. Keep every file under **700 lines** (`:composeApp:verifyUiArchitecture`), decompose top-level screens into scannable ~25–50 line outlines, extract dedicated theme/draw/motion helpers when a file approaches ~550 lines, and maintain **exactly one `@Preview` per visual file** wrapped in `AppTheme` (`.agents/rules/compose-ui.md`).
+2. Add/update all visible copy and content descriptions in **both** `composeResources/values/strings.xml` and `composeResources/values-es/strings.xml` (natural phrasing, matching lengths, zero `\'`/`\"` backslash escapes, zero duplicate Unicode chevron glyphs beside vector icons).
+3. Build `:androidApp:assembleDebug`, then verify with Android Studio's Compose tools:
+   * **`studio_show_in_memory_compose_preview`** using `:composeApp/src/androidMain/.../BottomSheetPlatformConfig.android.kt` as `contextFilePath` and `dpi=72..95` so crisp PNGs render inline alongside XML bounds across Phone (`412dp`), Foldable (`700dp`), Tablet (`1280dp`), Compact Landscape (`800×360dp`), Collapsed Header, Time-of-Day variants, and `360dp` Spanish (`locale = "es"`).
+   * Audit both the inline pixels and XML bounds for zero overlap, `≥ 14.sp` legibility, `≥ 48.dp` touch targets, and Light/Dark visibility.
+
+### Phase 4 — Automated & Device Verification
+1. Run `powershell -ExecutionPolicy Bypass -File .\scripts\verify.ps1` (`pty = false` on Windows) — validates `:domain:verifyDomainImmutability`, `:domain:jvmTest`, `:data:testAndroidHostTest`, `:composeApp:verifyUiArchitecture`, `:composeApp:testAndroidHostTest` (including `LocalizationParityTest`), and `:androidApp:assembleDebug`.
+2. Verify Light/Dark, Portrait/Landscape, and Spanish copy on an Android device or emulator before moving to the next screen.

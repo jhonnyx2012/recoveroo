@@ -1,275 +1,351 @@
 package com.jhonnyb.recoveroo.ui.components
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.jhonnyb.recoveroo.domain.model.ExerciseSummary
+import androidx.compose.ui.unit.sp
 import com.jhonnyb.recoveroo.domain.model.RoutineOverview
 import com.jhonnyb.recoveroo.generated.resources.Res
-import com.jhonnyb.recoveroo.generated.resources.routine_exercise_numbered_format
-import com.jhonnyb.recoveroo.generated.resources.routine_metadata_summary
-import com.jhonnyb.recoveroo.generated.resources.routine_metadata_summary_empty
-import com.jhonnyb.recoveroo.generated.resources.routine_metadata_summary_single
-import com.jhonnyb.recoveroo.generated.resources.today_completed_badge
-import com.jhonnyb.recoveroo.generated.resources.today_completed_repeat_action
-import com.jhonnyb.recoveroo.generated.resources.today_hidden_exercises_more
-import com.jhonnyb.recoveroo.generated.resources.today_start_session
-import com.jhonnyb.recoveroo.ui.animation.localizedExerciseTargetDescription
-import com.jhonnyb.recoveroo.ui.animation.localizedExerciseTitle
+import com.jhonnyb.recoveroo.generated.resources.routines_card_cadence_meta
+import com.jhonnyb.recoveroo.generated.resources.routines_card_draft_empty_meta
+import com.jhonnyb.recoveroo.generated.resources.routines_card_draft_well_hint
+import com.jhonnyb.recoveroo.generated.resources.routines_edit_action
+import com.jhonnyb.recoveroo.generated.resources.today_play_routine
+import com.jhonnyb.recoveroo.generated.resources.today_repeat_routine
+import com.jhonnyb.recoveroo.generated.resources.today_routine_done_meta
+import com.jhonnyb.recoveroo.generated.resources.today_routine_duration_min
+import com.jhonnyb.recoveroo.generated.resources.today_routine_moves
+import com.jhonnyb.recoveroo.generated.resources.today_routine_progress_meta
 import com.jhonnyb.recoveroo.ui.animation.localizedRoutineName
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
+import com.jhonnyb.recoveroo.ui.theme.LocalAdaptiveWindowLayout
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
+import com.jhonnyb.recoveroo.ui.theme.WindowWidthTier
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+
+private const val CREST_SUBTITLE_ALPHA = 0.85f
+private val EditPillShape = RoundedCornerShape(999.dp)
+private val TactileEditButtonHeight = 56.dp
+private val TactileEditBottomLip = 3.5.dp
 
 @Composable
 fun RoutineSummaryCard(
     routine: RoutineOverview,
     onStartSession: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onEditRoutine: ((String) -> Unit)? = null,
 ) {
-    val palette = LocalAppPalette.current
+    val isCompactWidth = LocalAdaptiveWindowLayout.current.widthTier == WindowWidthTier.COMPACT
+    val isManagementMode = onEditRoutine != null
+    var isExercisesExpanded by rememberSaveable(routine.identifier) { mutableStateOf(false) }
 
-    Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = palette.surface,
-        border = BorderStroke(1.dp, palette.border),
+    RecoverooSurfaceCard(
         modifier = modifier.fillMaxWidth(),
+        onClick = onEditRoutine?.let { editRoutine -> { editRoutine(routine.identifier) } },
     ) {
         Column(
-            modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(if (isCompactWidth) 16.dp else 18.dp),
+            verticalArrangement = Arrangement.spacedBy(if (isCompactWidth) 12.dp else 14.dp),
         ) {
-            RoutineCardHeader(routine = routine)
-            RoutineEquipmentRow(
-                equipment = routine.requiredEquipment,
-                modifier = Modifier.fillMaxWidth(),
+            RoutineCardHeader(
+                routine = routine,
+                isCompactWidth = isCompactWidth,
+                isManagementMode = isManagementMode,
             )
-            RoutineExercisePreviewList(
-                visibleExercises = routine.visibleExercises,
-                hiddenExerciseCount = routine.hiddenExerciseCount,
-            )
-            RoutineStartActionButton(
-                isGoalMetToday = routine.isGoalMetToday,
-                enabled = routine.canStartSession,
-                onClick = { onStartSession(routine.identifier) },
+            if (routine.requiredEquipment.isNotEmpty()) {
+                RoutineEquipmentRow(
+                    equipment = routine.requiredEquipment,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            if (routine.exercises.isNotEmpty()) {
+                RoutineExercisePreviewWell(
+                    routine = routine,
+                    isExpanded = isExercisesExpanded,
+                    isCompactWidth = isCompactWidth,
+                    onToggleExpanded = { isExercisesExpanded = !isExercisesExpanded },
+                )
+            } else if (isManagementMode) {
+                RoutineEmptyDraftWell(isCompactWidth = isCompactWidth)
+            }
+            RoutineCardActionsRow(
+                routine = routine,
+                isCompactWidth = isCompactWidth,
+                onStartSession = onStartSession,
+                onEditRoutine = onEditRoutine,
             )
         }
     }
 }
 
 @Composable
-private fun RoutineCardHeader(routine: RoutineOverview) {
+private fun RoutineCardHeader(
+    routine: RoutineOverview,
+    isCompactWidth: Boolean,
+    isManagementMode: Boolean,
+) {
     val palette = LocalAppPalette.current
-    val metadataText = when (routine.exercises.size) {
-        0 -> stringResource(
-            Res.string.routine_metadata_summary_empty,
-            routine.breakDurationSeconds,
-        )
-
-        1 -> stringResource(
-            Res.string.routine_metadata_summary_single,
-            routine.estimatedMinutes,
-            routine.breakDurationSeconds,
-        )
-
-        else -> stringResource(
-            Res.string.routine_metadata_summary,
-            routine.exercises.size,
-            routine.estimatedMinutes,
-            routine.breakDurationSeconds,
-        )
+    val brk = routine.breakDurationSeconds
+    val done = routine.completedSessionsToday
+    val goal = routine.dailyTargetSessions
+    val metaText = when {
+        isManagementMode && !routine.canStartSession -> stringResource(Res.string.routines_card_draft_empty_meta, brk)
+        isManagementMode -> stringResource(Res.string.routines_card_cadence_meta, goal, brk)
+        routine.isGoalMetToday -> stringResource(Res.string.today_routine_done_meta, done, goal, brk)
+        else -> stringResource(Res.string.today_routine_progress_meta, done, goal, brk)
     }
+    val metaColor = if (!isManagementMode && routine.isGoalMetToday) palette.accentText else palette.textMuted
 
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = Alignment.Top,
     ) {
         Column(
             modifier = Modifier
                 .weight(1f)
                 .padding(end = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
                 text = localizedRoutineName(routine.name),
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontSize = if (isCompactWidth) 20.sp else 21.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                ),
                 color = palette.textPrimary,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = metadataText,
-                style = MaterialTheme.typography.bodyMedium,
-                color = palette.textMuted,
+                text = metaText,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    fontFeatureSettings = "tnum",
+                ),
+                color = metaColor,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
-        DailyProgressBadge(routine = routine)
-    }
-}
-
-@Composable
-private fun DailyProgressBadge(routine: RoutineOverview) {
-    val palette = LocalAppPalette.current
-    val isPartialProgress = routine.completedSessionsToday > 0 && !routine.isGoalMetToday
-    val backgroundColor = if (isPartialProgress) palette.secondarySoft else palette.primarySoft
-    val contentColor = if (isPartialProgress) palette.secondary else palette.primary
-    val badgeText = if (routine.isGoalMetToday) {
-        stringResource(Res.string.today_completed_badge, routine.dailyProgressBadge)
-    } else {
-        routine.dailyProgressBadge
-    }
-
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(9.dp))
-            .background(backgroundColor)
-            .padding(horizontal = 10.dp, vertical = 5.dp),
-    ) {
-        Text(
-            text = badgeText,
-            style = MaterialTheme.typography.labelMedium,
-            color = contentColor,
+        RoutineDurationCrest(
+            estimatedMinutes = routine.estimatedMinutes,
+            moveCount = routine.exercises.size,
+            isCompactWidth = isCompactWidth,
         )
     }
 }
 
 @Composable
-private fun RoutineExercisePreviewList(
-    visibleExercises: List<ExerciseSummary>,
-    hiddenExerciseCount: Int,
+private fun RoutineDurationCrest(
+    estimatedMinutes: Int,
+    moveCount: Int,
+    isCompactWidth: Boolean,
 ) {
     val palette = LocalAppPalette.current
 
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        visibleExercises.forEach { exercise ->
-            RoutineExercisePreviewRow(exercise = exercise)
-        }
-        if (hiddenExerciseCount > 0) {
-            Text(
-                text = pluralStringResource(
-                    Res.plurals.today_hidden_exercises_more,
-                    hiddenExerciseCount,
-                    hiddenExerciseCount,
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = palette.textMuted,
-            )
-        }
-    }
-}
-
-@Composable
-private fun RoutineExercisePreviewRow(exercise: ExerciseSummary) {
-    val palette = LocalAppPalette.current
-    val resolvedTitle = localizedExerciseTitle(
-        mediaKey = exercise.mediaKey,
-        fallbackName = exercise.title,
-    )
-    val resolvedTarget = localizedExerciseTargetDescription(exercise)
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+    Column(
+        modifier = Modifier
+            .clip(RoundedCornerShape(14.dp))
+            .background(palette.primarySoft)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(1.dp),
     ) {
         Text(
-            text = stringResource(
-                Res.string.routine_exercise_numbered_format,
-                exercise.orderNumber,
-                resolvedTitle,
+            text = stringResource(Res.string.today_routine_duration_min, estimatedMinutes),
+            style = MaterialTheme.typography.labelLarge.copy(
+                fontSize = if (isCompactWidth) 15.sp else 16.sp,
+                fontWeight = FontWeight.ExtraBold,
+                fontFeatureSettings = "tnum",
             ),
-            style = MaterialTheme.typography.bodyLarge,
-            color = palette.textPrimary,
+            color = palette.accentText,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = 12.dp),
         )
         Text(
-            text = resolvedTarget,
-            style = MaterialTheme.typography.bodyMedium,
-            color = palette.textMuted,
+            text = pluralStringResource(Res.plurals.today_routine_moves, moveCount, moveCount),
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontFeatureSettings = "tnum",
+            ),
+            color = palette.accentText.copy(alpha = CREST_SUBTITLE_ALPHA),
             maxLines = 1,
         )
     }
 }
 
 @Composable
-private fun RoutineStartActionButton(
-    isGoalMetToday: Boolean,
-    enabled: Boolean,
+private fun RoutineEmptyDraftWell(isCompactWidth: Boolean) {
+    val palette = LocalAppPalette.current
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(palette.surfaceVariant)
+            .padding(horizontal = if (isCompactWidth) 12.dp else 14.dp, vertical = 12.dp),
+    ) {
+        Text(
+            text = stringResource(Res.string.routines_card_draft_well_hint),
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+            ),
+            color = palette.textMuted,
+        )
+    }
+}
+
+@Composable
+private fun RoutineCardActionsRow(
+    routine: RoutineOverview,
+    isCompactWidth: Boolean,
+    onStartSession: (String) -> Unit,
+    onEditRoutine: ((String) -> Unit)?,
+) {
+    if (onEditRoutine != null) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RoutineTactileEditButton(
+                isCompactWidth = isCompactWidth,
+                onClick = { onEditRoutine(routine.identifier) },
+            )
+            RecoverooActionPillButton(
+                text = stringResource(Res.string.today_play_routine),
+                onClick = { onStartSession(routine.identifier) },
+                enabled = routine.canStartSession,
+                icon = ActionPillIcon.PLAY,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    } else if (routine.isGoalMetToday) {
+        RecoverooSecondaryPillButton(
+            text = stringResource(Res.string.today_repeat_routine),
+            onClick = { onStartSession(routine.identifier) },
+            enabled = routine.canStartSession,
+            icon = ActionPillIcon.CHECK,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    } else {
+        RecoverooActionPillButton(
+            text = stringResource(Res.string.today_play_routine),
+            onClick = { onStartSession(routine.identifier) },
+            enabled = routine.canStartSession,
+            icon = ActionPillIcon.PLAY,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Suppress("MagicNumber")
+@Composable
+private fun RoutineTactileEditButton(
+    isCompactWidth: Boolean,
     onClick: () -> Unit,
 ) {
     val palette = LocalAppPalette.current
+    val pencilPath = remember { Path() }
 
-    if (isGoalMetToday) {
-        OutlinedButton(
-            onClick = onClick,
-            enabled = enabled,
-            shape = RoundedCornerShape(14.dp),
-            border = BorderStroke(1.dp, palette.primary.copy(alpha = 0.55f)),
-            colors = ButtonDefaults.outlinedButtonColors(
-                containerColor = palette.primarySoft,
-                contentColor = palette.primary,
-            ),
+    Box(
+        modifier = Modifier
+            .height(TactileEditButtonHeight)
+            .clip(EditPillShape)
+            .background(palette.secondaryPillLip)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(bottom = TactileEditBottomLip),
+    ) {
+        Row(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
+                .fillMaxHeight()
+                .clip(EditPillShape)
+                .background(palette.primarySoft)
+                .border(1.5.dp, palette.secondaryPillBorder, EditPillShape)
+                .padding(horizontal = if (isCompactWidth) 16.dp else 18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            Canvas(modifier = Modifier.size(16.dp)) {
+                val w = size.width
+                val h = size.height
+                val stroke = Stroke(width = 1.9.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+                pencilPath.reset()
+                pencilPath.moveTo(w * 0.68f, h * 0.15f)
+                pencilPath.lineTo(w * 0.85f, h * 0.32f)
+                pencilPath.lineTo(w * 0.34f, h * 0.83f)
+                pencilPath.lineTo(w * 0.14f, h * 0.86f)
+                pencilPath.lineTo(w * 0.17f, h * 0.66f)
+                pencilPath.close()
+                drawPath(path = pencilPath, color = palette.accentText, style = stroke)
+                drawLine(
+                    color = palette.accentText,
+                    start = Offset(w * 0.57f, h * 0.26f),
+                    end = Offset(w * 0.74f, h * 0.43f),
+                    strokeWidth = 1.7.dp.toPx(),
+                    cap = StrokeCap.Round,
+                )
+            }
             Text(
-                text = stringResource(Res.string.today_completed_repeat_action),
-                style = MaterialTheme.typography.labelLarge,
-            )
-        }
-    } else {
-        Button(
-            onClick = onClick,
-            enabled = enabled,
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = palette.primary,
-                contentColor = palette.onPrimary,
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-        ) {
-            Text(
-                text = stringResource(Res.string.today_start_session),
-                style = MaterialTheme.typography.labelLarge,
+                text = stringResource(Res.string.routines_edit_action),
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontSize = 15.5.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                ),
+                color = palette.accentText,
+                maxLines = 1,
             )
         }
     }
 }
 
-@Preview
+@Preview(widthDp = 380)
 @Composable
 private fun RoutineSummaryCardPreview() {
     AppTheme {
-        RoutineSummaryCard(
-            routine = RoutineOverview.sampleLowerBackRecovery(),
-            onStartSession = {},
-        )
+        Surface(color = LocalAppPalette.current.canvas) {
+            RoutineSummaryCard(
+                routine = RoutineOverview.sampleLowerBackRecovery(),
+                onStartSession = {},
+                onEditRoutine = {},
+                modifier = Modifier.padding(14.dp),
+            )
+        }
     }
 }

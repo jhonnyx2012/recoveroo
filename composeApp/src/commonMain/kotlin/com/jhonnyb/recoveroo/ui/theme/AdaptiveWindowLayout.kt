@@ -100,8 +100,17 @@ data class AdaptiveWindowLayout(
     val modalSheetHeightFraction: Float
         get() = if (useTwoPaneLayout) 0.90f else 0.92f
 
+    val isCompactHeight: Boolean
+        get() = heightTier == WindowHeightTier.COMPACT
+
     val navigationRailWidth: Dp
-        get() = if (widthTier == WindowWidthTier.EXPANDED) 96.dp else 88.dp
+        get() = if (isCompactHeight) 72.dp else 76.dp
+
+    val availableContentWidth: Dp
+        get() = if (useNavigationRail) windowWidth - navigationRailWidth else windowWidth
+
+    val contentPaneSupportsTwoColumns: Boolean
+        get() = availableContentWidth >= TWO_COLUMN_PANE_MIN_WIDTH_DP
 
     val typographyScale: Float
         get() = when (widthTier) {
@@ -116,6 +125,7 @@ data class AdaptiveWindowLayout(
         val MEDIUM_HEIGHT_BREAKPOINT_DP: Dp = 480.dp
         val EXPANDED_HEIGHT_BREAKPOINT_DP: Dp = 900.dp
         val HORIZONTAL_HERO_BREAKPOINT_DP: Dp = 720.dp
+        val TWO_COLUMN_PANE_MIN_WIDTH_DP: Dp = 680.dp
         const val MODAL_SHEET_WIDTH_FRACTION: Float = 0.88f
         val MODAL_SHEET_MIN_WIDTH_DP: Dp = 640.dp
         val MODAL_SHEET_MAX_WIDTH_DP: Dp = 1200.dp

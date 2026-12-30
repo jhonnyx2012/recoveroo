@@ -93,12 +93,63 @@ class TodayViewModelTest {
                 WeekDayStatus.COMPLETED,
                 WeekDayStatus.COMPLETED,
                 WeekDayStatus.COMPLETED,
-                WeekDayStatus.TODAY,
-                WeekDayStatus.INCOMPLETE,
-                WeekDayStatus.INCOMPLETE,
+                WeekDayStatus.TODAY_DONE,
+                WeekDayStatus.UPCOMING,
+                WeekDayStatus.UPCOMING,
             ),
             state.weekDayStatuses,
         )
+    }
+
+    @Test
+    fun undoneRoutinesSortAheadOfCompletedRoutinesAndBuildSevenDailyPainSlots() = runTest {
+        val doneRoutine = sampleRoutineWithExercises(id = "routine-done", name = "Morning Mobility", dailyTarget = 1)
+        val pendingRoutine = sampleRoutineWithExercises(id = "routine-pending", name = "Evening Wind-Down", dailyTarget = 1)
+        val sessions = listOf(
+            sampleSessionLog(id = "s-mon", routineId = "routine-done", completedAt = fridayNoonUtcMillis - 4 * millisPerDay)
+                .copy(painScore = 4),
+            sampleSessionLog(id = "s-fri", routineId = "routine-done", completedAt = fridayNoonUtcMillis)
+                .copy(painScore = 2),
+        )
+        val viewModel = TodayViewModel(
+            routineRepository = FakeRoutineRepository(initialRoutines = listOf(doneRoutine, pendingRoutine)),
+            sessionLogRepository = FakeSessionLogRepository(initialSessions = sessions),
+            currentTimeMillisProvider = { fridayNoonUtcMillis },
+            timeZone = TimeZone.UTC,
+        )
+
+        val state = viewModel.state.value
+        assertEquals(listOf("routine-pending", "routine-done"), state.routines.map { it.identifier })
+        val slots = state.recoverySnapshot?.dailyPainSlots.orEmpty()
+        assertEquals(7, slots.size)
+        // Friday today -> rolling 7 days: Sa(5), Su(6), Mo(0), Tu(1), We(2), Th(3), Fr(4, isToday=true)
+        assertEquals(listOf(5, 6, 0, 1, 2, 3, 4), slots.map { it.dayOfWeekIndex })
+        assertTrue(slots.last().isToday)
+        assertEquals(40, slots[2].averagePainScoreTenths) // Monday
+        assertEquals(20, slots[6].averagePainScoreTenths) // Friday (today)
+        assertEquals(null, slots[0].averagePainScoreTenths)
+    }
+
+    @Test
+    fun activeRoutineWithZeroSessionsStillBuildsEmptySevenDayRecoverySnapshot() = runTest {
+        val routine = sampleRoutineWithExercises(id = "routine-back", name = "Daily Recovery", dailyTarget = 2)
+        val viewModel = TodayViewModel(
+            routineRepository = FakeRoutineRepository(initialRoutines = listOf(routine)),
+            sessionLogRepository = FakeSessionLogRepository(),
+            currentTimeMillisProvider = { fridayNoonUtcMillis },
+            timeZone = TimeZone.UTC,
+        )
+
+        val state = viewModel.state.value
+        assertEquals(TodayScreenPhase.ACTIVE_ROUTINES, state.phase)
+        assertEquals(0, state.streakDayCount)
+        val snapshot = state.recoverySnapshot
+        assertTrue(snapshot != null)
+        assertEquals(0, snapshot.sessionsLastSevenDays)
+        assertEquals(null, snapshot.averagePainScoreTenths)
+        assertEquals(7, snapshot.dailyPainSlots.size)
+        assertTrue(snapshot.dailyPainSlots.all { it.averagePainScoreTenths == null })
+        assertTrue(snapshot.dailyPainSlots.last().isToday)
     }
 
     @Test

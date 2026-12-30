@@ -5,6 +5,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -37,21 +37,31 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
-import kotlin.math.abs
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.jhonnyb.recoveroo.navigation.TopLevelDestination
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
+
+private val BottomDockMaxWidth = 410.dp
+private val BottomDockCornerRadius = 24.dp
+private val BottomDockLipDepth = 4.dp
+private val BottomBarTabSpacing = 6.dp
+private val ActivePillCornerRadius = 17.dp
+private const val TAB_CONTENT_COLOR_DURATION_MS = 220
 
 @Composable
 fun AppBottomNavigationBar(
@@ -61,48 +71,59 @@ fun AppBottomNavigationBar(
     pageOffsetProvider: (() -> Float)? = null,
 ) {
     val palette = LocalAppPalette.current
+    val fadeBrush = remember(palette.canvas) {
+        Brush.verticalGradient(
+            0.0f to Color.Transparent,
+            0.48f to palette.canvas.copy(alpha = 0.90f),
+            1.0f to palette.canvas,
+        )
+    }
 
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = palette.surface,
-        tonalElevation = 0.dp,
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(fadeBrush)
+            .windowInsetsPadding(
+                WindowInsets.safeDrawing.only(
+                    WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
+                ),
+            )
+            .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 11.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        Column {
-            NavigationTopBorder(borderColor = palette.border)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .windowInsetsPadding(
-                        WindowInsets.safeDrawing.only(
-                            WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom,
-                        ),
-                    ),
-                contentAlignment = Alignment.Center,
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(max = BottomDockMaxWidth)
+                .padding(bottom = BottomDockLipDepth)
+                .drawBehind {
+                    val cornerPx = BottomDockCornerRadius.toPx()
+                    val lipPx = BottomDockLipDepth.toPx()
+                    drawRoundRect(
+                        color = palette.plaqueEdge,
+                        topLeft = Offset(x = 0f, y = lipPx),
+                        size = size,
+                        cornerRadius = CornerRadius(cornerPx, cornerPx),
+                    )
+                },
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(BottomDockCornerRadius),
+                color = palette.surface,
+                border = BorderStroke(2.dp, palette.plaqueEdge),
+                tonalElevation = 0.dp,
+                shadowElevation = 0.dp,
             ) {
                 NavigationTabRow(
                     selectedDestination = selectedDestination,
                     onSelectDestination = onSelectDestination,
                     pageOffsetProvider = pageOffsetProvider,
-                    modifier = Modifier.widthIn(max = CompactFormMaxContentWidth),
                 )
             }
         }
     }
 }
-
-@Composable
-private fun NavigationTopBorder(borderColor: Color) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(1.dp)
-            .background(borderColor),
-    )
-}
-
-private val BottomBarTabSpacing = 8.dp
-private val ActivePillCornerRadius = 14.dp
-private const val TAB_CONTENT_COLOR_DURATION_MS = 220
 
 @Composable
 private fun NavigationTabRow(
@@ -125,7 +146,7 @@ private fun NavigationTabRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .padding(6.dp)
             .drawBehind {
                 if (tabCount <= 0) return@drawBehind
                 val spacingPx = BottomBarTabSpacing.toPx()
@@ -139,7 +160,7 @@ private fun NavigationTabRow(
                 val pillLeft = visualIndex * (pillWidth + spacingPx)
                 val cornerRadiusPx = ActivePillCornerRadius.toPx()
                 drawRoundRect(
-                    color = palette.primary,
+                    color = palette.primarySoft,
                     topLeft = Offset(x = pillLeft, y = 0f),
                     size = Size(width = pillWidth, height = size.height),
                     cornerRadius = CornerRadius(cornerRadiusPx, cornerRadiusPx),
@@ -168,13 +189,13 @@ private fun RowScope.NavigationTabItemPill(
 ) {
     val palette = LocalAppPalette.current
     val animatedFallbackColor by animateColorAsState(
-        targetValue = if (isSelected) palette.onPrimary else palette.textMuted,
+        targetValue = if (isSelected) palette.accentText else palette.textMuted,
         animationSpec = tween(durationMillis = TAB_CONTENT_COLOR_DURATION_MS),
         label = "BottomBarTabContentColor",
     )
     val contentColor = if (pageOffsetProvider != null) {
         val overlapFraction = (1f - abs(pageOffsetProvider() - destination.ordinal)).coerceIn(0f, 1f)
-        lerp(palette.textMuted, palette.onPrimary, overlapFraction)
+        lerp(palette.textMuted, palette.accentText, overlapFraction)
     } else {
         animatedFallbackColor
     }
@@ -184,18 +205,21 @@ private fun RowScope.NavigationTabItemPill(
             .weight(1f)
             .clip(RoundedCornerShape(ActivePillCornerRadius))
             .clickable(onClick = onSelect)
-            .padding(vertical = 8.dp, horizontal = 6.dp),
+            .padding(vertical = 7.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         DestinationVectorIcon(
             destination = destination,
             tint = contentColor,
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(20.dp),
         )
         Text(
             text = stringResource(destination.labelResource),
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+            ),
             color = contentColor,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -224,7 +248,7 @@ internal fun DestinationVectorIcon(
     Canvas(modifier = modifier) {
         val iconWidth = size.width
         val iconHeight = size.height
-        val strokeWidth = iconWidth * 0.095f
+        val strokeWidth = iconWidth * 0.10f
         val iconStroke = Stroke(width = strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
         when (destination) {
@@ -239,23 +263,69 @@ internal fun DestinationVectorIcon(
                     close()
                 }
                 drawPath(houseOutlinePath, color = tint, style = iconStroke)
-                drawLine(tint, Offset(iconWidth * 0.42f, iconHeight * 0.84f), Offset(iconWidth * 0.42f, iconHeight * 0.60f), strokeWidth, StrokeCap.Round)
-                drawLine(tint, Offset(iconWidth * 0.58f, iconHeight * 0.84f), Offset(iconWidth * 0.58f, iconHeight * 0.60f), strokeWidth, StrokeCap.Round)
-                drawLine(tint, Offset(iconWidth * 0.42f, iconHeight * 0.60f), Offset(iconWidth * 0.58f, iconHeight * 0.60f), strokeWidth, StrokeCap.Round)
+                drawLine(
+                    tint,
+                    Offset(iconWidth * 0.42f, iconHeight * 0.84f),
+                    Offset(iconWidth * 0.42f, iconHeight * 0.60f),
+                    strokeWidth,
+                    StrokeCap.Round,
+                )
+                drawLine(
+                    tint,
+                    Offset(iconWidth * 0.58f, iconHeight * 0.84f),
+                    Offset(iconWidth * 0.58f, iconHeight * 0.60f),
+                    strokeWidth,
+                    StrokeCap.Round,
+                )
+                drawLine(
+                    tint,
+                    Offset(iconWidth * 0.42f, iconHeight * 0.60f),
+                    Offset(iconWidth * 0.58f, iconHeight * 0.60f),
+                    strokeWidth,
+                    StrokeCap.Round,
+                )
             }
 
             TopLevelDestination.ROUTINES -> {
                 RoutineRowVerticalFractions.forEach { rowCenterY ->
-                    drawCircle(color = tint, radius = iconWidth * 0.055f, center = Offset(iconWidth * 0.22f, iconHeight * rowCenterY))
-                    drawLine(tint, Offset(iconWidth * 0.38f, iconHeight * rowCenterY), Offset(iconWidth * 0.82f, iconHeight * rowCenterY), strokeWidth, StrokeCap.Round)
+                    drawCircle(
+                        color = tint,
+                        radius = iconWidth * 0.055f,
+                        center = Offset(iconWidth * 0.22f, iconHeight * rowCenterY),
+                    )
+                    drawLine(
+                        tint,
+                        Offset(iconWidth * 0.38f, iconHeight * rowCenterY),
+                        Offset(iconWidth * 0.82f, iconHeight * rowCenterY),
+                        strokeWidth,
+                        StrokeCap.Round,
+                    )
                 }
             }
 
             TopLevelDestination.PROGRESS -> {
                 val barWidth = iconWidth * 0.16f
-                drawRoundRect(tint, Offset(iconWidth * 0.18f, iconHeight * 0.54f), Size(barWidth, iconHeight * 0.30f), CornerRadius(3f, 3f), style = iconStroke)
-                drawRoundRect(tint, Offset(iconWidth * 0.42f, iconHeight * 0.36f), Size(barWidth, iconHeight * 0.48f), CornerRadius(3f, 3f), style = iconStroke)
-                drawRoundRect(tint, Offset(iconWidth * 0.66f, iconHeight * 0.20f), Size(barWidth, iconHeight * 0.64f), CornerRadius(3f, 3f), style = iconStroke)
+                drawRoundRect(
+                    tint,
+                    Offset(iconWidth * 0.18f, iconHeight * 0.54f),
+                    Size(barWidth, iconHeight * 0.30f),
+                    CornerRadius(3f, 3f),
+                    style = iconStroke,
+                )
+                drawRoundRect(
+                    tint,
+                    Offset(iconWidth * 0.42f, iconHeight * 0.36f),
+                    Size(barWidth, iconHeight * 0.48f),
+                    CornerRadius(3f, 3f),
+                    style = iconStroke,
+                )
+                drawRoundRect(
+                    tint,
+                    Offset(iconWidth * 0.66f, iconHeight * 0.20f),
+                    Size(barWidth, iconHeight * 0.64f),
+                    CornerRadius(3f, 3f),
+                    style = iconStroke,
+                )
             }
 
             TopLevelDestination.SETTINGS -> {
@@ -301,9 +371,11 @@ internal fun DestinationVectorIcon(
 @Composable
 private fun AppBottomNavigationBarPreview() {
     AppTheme {
-        AppBottomNavigationBar(
-            selectedDestination = TopLevelDestination.TODAY,
-            onSelectDestination = {},
-        )
+        Box(modifier = Modifier.background(LocalAppPalette.current.canvas)) {
+            AppBottomNavigationBar(
+                selectedDestination = TopLevelDestination.TODAY,
+                onSelectDestination = {},
+            )
+        }
     }
 }

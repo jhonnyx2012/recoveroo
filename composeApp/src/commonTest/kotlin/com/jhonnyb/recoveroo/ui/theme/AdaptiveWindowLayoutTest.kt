@@ -38,13 +38,15 @@ class AdaptiveWindowLayoutTest {
         assertEquals(2, halfSplitLayout.cardGridColumns)
         assertEquals(1, halfSplitLayout.routineCardColumns)
         assertEquals(680.dp, halfSplitLayout.routineListMaxWidth)
-        assertEquals(88.dp, halfSplitLayout.navigationRailWidth)
+        assertEquals(76.dp, halfSplitLayout.navigationRailWidth)
+        assertFalse(halfSplitLayout.contentPaneSupportsTwoColumns)
         assertFalse(halfSplitLayout.useHorizontalHeroLayout)
 
         assertEquals(WindowWidthTier.MEDIUM, portraitIpadLayout.widthTier)
         assertEquals(WindowHeightTier.EXPANDED, portraitIpadLayout.heightTier)
         assertTrue(portraitIpadLayout.useNavigationRail)
         assertTrue(portraitIpadLayout.useHorizontalHeroLayout)
+        assertTrue(portraitIpadLayout.contentPaneSupportsTwoColumns)
         assertEquals(2, portraitIpadLayout.cardGridColumns)
         assertEquals(1, portraitIpadLayout.routineCardColumns)
         assertEquals(680.dp, portraitIpadLayout.routineListMaxWidth)
@@ -61,9 +63,10 @@ class AdaptiveWindowLayoutTest {
         assertTrue(ipadLandscapeLayout.isMultiColumnSupported)
         assertTrue(ipadLandscapeLayout.useTwoPaneLayout)
         assertTrue(ipadLandscapeLayout.useHorizontalHeroLayout)
+        assertTrue(ipadLandscapeLayout.contentPaneSupportsTwoColumns)
         assertEquals(2, ipadLandscapeLayout.cardGridColumns)
         assertEquals(2, ipadLandscapeLayout.routineCardColumns)
-        assertEquals(96.dp, ipadLandscapeLayout.navigationRailWidth)
+        assertEquals(76.dp, ipadLandscapeLayout.navigationRailWidth)
         assertEquals(1120.dp, ipadLandscapeLayout.contentMaxWidth)
         assertEquals(1120.dp, ipadLandscapeLayout.routineListMaxWidth)
     }
@@ -71,11 +74,15 @@ class AdaptiveWindowLayoutTest {
     @Test
     fun `landscape phone reports compact height tier while keeping horizontal hero capability`() {
         val landscapePhoneLayout = AdaptiveWindowLayout.fromSize(width = 874.dp, height = 402.dp)
+        val compactLandscapeLayout = AdaptiveWindowLayout.fromSize(width = 660.dp, height = 360.dp)
 
         assertEquals(WindowWidthTier.EXPANDED, landscapePhoneLayout.widthTier)
         assertEquals(WindowHeightTier.COMPACT, landscapePhoneLayout.heightTier)
         assertTrue(landscapePhoneLayout.useNavigationRail)
+        assertTrue(landscapePhoneLayout.isCompactHeight)
+        assertEquals(72.dp, landscapePhoneLayout.navigationRailWidth)
         assertTrue(landscapePhoneLayout.useHorizontalHeroLayout)
+        assertFalse(compactLandscapeLayout.contentPaneSupportsTwoColumns)
     }
 
     @Test

@@ -27,10 +27,18 @@ enum class TimeOfDayGreeting {
 }
 
 @Immutable
+data class DailyPainSlot(
+    val dayOfWeekIndex: Int,
+    val isToday: Boolean,
+    val averagePainScoreTenths: Int?,
+)
+
+@Immutable
 data class TodayRecoverySnapshot(
     val sessionsLastSevenDays: Int,
     val averagePainScoreTenths: Int?,
     val recentPainScores: List<Int>,
+    val dailyPainSlots: List<DailyPainSlot> = emptyList(),
 )
 
 @Immutable

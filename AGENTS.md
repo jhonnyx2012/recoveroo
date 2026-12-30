@@ -28,6 +28,7 @@ Act as a **Staff Kotlin Multiplatform & Compose Multiplatform Architect** specia
 - **End-to-End Ticket Delivery Workflow:** `.agents/skills/implement-ticket/SKILL.md`
 - **Trello, Penpot & Continuous Integration Workflows:** `.agents/skills/project-sync/SKILL.md`
 - **Creating & Rigging New Compose Exercises:** `.agents/skills/create-exercise/SKILL.md`
+- **Redesigning Screens (Design System, Prototyping & Adaptive Calibration):** `.agents/skills/redesign-screen/SKILL.md`
 
 ## Verification Harness
 - **Windows PowerShell:** `powershell -ExecutionPolicy Bypass -File .\scripts\verify.ps1`

@@ -8,33 +8,34 @@ import kotlin.test.assertTrue
 class RoutineOverviewTest {
 
     @Test
-    fun routineBelowFourExerciseCapDisplaysAllExercisesWithZeroHiddenCount() {
-        val routine = createRoutineWithExerciseCount(count = 3)
+    fun routineBelowThreeExerciseCapDisplaysAllExercisesWithZeroHiddenCount() {
+        val routine = createRoutineWithExerciseCount(count = 2)
 
-        assertEquals(3, routine.visibleExercises.size)
+        assertEquals(2, routine.visibleExercises.size)
         assertEquals(0, routine.hiddenExerciseCount)
     }
 
     @Test
-    fun routineAtExactFourExerciseBoundaryDisplaysAllExercisesWithZeroHiddenCount() {
+    fun routineAtExactThreeExerciseBoundaryDisplaysAllExercisesWithZeroHiddenCount() {
         val routine = createRoutineWithExerciseCount(
             count = RoutineOverview.MAXIMUM_VISIBLE_EXERCISES,
         )
 
+        assertEquals(3, RoutineOverview.MAXIMUM_VISIBLE_EXERCISES)
         assertEquals(RoutineOverview.MAXIMUM_VISIBLE_EXERCISES, routine.visibleExercises.size)
         assertEquals(0, routine.hiddenExerciseCount)
     }
 
     @Test
-    fun routineExceedingFourExerciseCapTruncatesPreviewAndReportsRemainingCount() {
+    fun routineExceedingThreeExerciseCapTruncatesPreviewAndReportsRemainingCount() {
         val routine = createRoutineWithExerciseCount(count = 6)
 
         assertEquals(RoutineOverview.MAXIMUM_VISIBLE_EXERCISES, routine.visibleExercises.size)
         assertEquals(
-            listOf("1. Exercise 1", "2. Exercise 2", "3. Exercise 3", "4. Exercise 4"),
+            listOf("1. Exercise 1", "2. Exercise 2", "3. Exercise 3"),
             routine.visibleExercises.map { it.numberedTitle },
         )
-        assertEquals(2, routine.hiddenExerciseCount)
+        assertEquals(3, routine.hiddenExerciseCount)
     }
 
     @Test

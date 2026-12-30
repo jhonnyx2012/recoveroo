@@ -66,6 +66,38 @@
     <string name="weekday_today_completed">%1$s, hoy, sesión completada</string>
     <string name="weekday_today_open">%1$s, hoy, sin sesión registrada</string>
     <string name="weekday_open">%1$s, sin sesión registrada</string>
+    <string name="weekday_missed">%1$s, sin sesión</string>
+    <string name="weekday_upcoming">%1$s, próximo</string>
+    <string name="weekday_monday_two">Lu</string>
+    <string name="weekday_tuesday_two">Ma</string>
+    <string name="weekday_wednesday_two">Mi</string>
+    <string name="weekday_thursday_two">Ju</string>
+    <string name="weekday_friday_two">Vi</string>
+    <string name="weekday_saturday_two">Sá</string>
+    <string name="weekday_sunday_two">Do</string>
+    <string name="today_header_subtitle">Pequeños pasos, gran progreso</string>
+    <string name="today_play_routine">Comenzar rutina</string>
+    <string name="today_repeat_routine">Repetir rutina</string>
+    <string name="today_empty_eyebrow">Tu espacio diario de recuperación</string>
+    <string name="today_empty_chip_animations">Animaciones guiadas</string>
+    <string name="today_empty_chip_voice">Guía de voz suave</string>
+    <string name="today_empty_chip_pain">Registro de dolor</string>
+    <string name="today_empty_build_label">Crear mi primera rutina</string>
+    <string name="today_routine_duration_min">%1$d min</string>
+    <plurals name="today_routine_moves">
+        <item quantity="one">1 ejercicio</item>
+        <item quantity="other">%1$d ejercicios</item>
+    </plurals>
+    <string name="today_routine_progress_meta">%1$d/%2$d hoy · pausas de %3$ds</string>
+    <string name="today_routine_done_meta">✓ %1$d/%2$d listo hoy · pausas de %3$ds</string>
+    <string name="today_pain_trend_title">Dolor en los últimos 7 días</string>
+    <string name="today_pain_trend_single_note">1 registro · la tendencia aparece tras 2+ días</string>
+    <string name="today_pain_trend_no_pain_note">Sin registros de dolor en los últimos 7 días</string>
+    <string name="today_pain_trend_empty_note">Completa una sesión para comenzar a seguir tu tendencia de dolor</string>
+    <string name="today_progress_snapshot_no_sessions">Sin sesiones registradas esta semana</string>
+    <string name="today_streak_start">Empieza tu racha hoy</string>
+    <string name="today_pain_axis_today">Hoy</string>
+    <string name="today_all_done_banner_title">Todo listo por hoy</string>
 
     <!-- Safety & About Dialog -->
     <string name="safety_dialog_title">Seguridad y acerca de Recoveroo</string>
@@ -139,17 +171,31 @@
 
     <!-- Routines, Progress & Secondary Destinations -->
     <string name="routines_title">Rutinas</string>
-    <string name="routines_subtitle">Tus planes indicados por especialistas</string>
+    <string name="routines_subtitle">Crea, ajusta y practica a tu ritmo</string>
     <string name="routines_new_action">+ Nueva</string>
+    <string name="routines_new_short_action">Nueva</string>
+    <string name="routines_new_wide_action">Nueva rutina</string>
     <string name="routines_daily_frequency_badge">%1$d× / día</string>
+    <string name="routines_card_cadence_meta">%1$d× al día · pausas de %2$ds</string>
+    <string name="routines_card_draft_empty_meta">Sin ejercicios aún · pausas de %1$ds</string>
+    <string name="routines_card_draft_well_hint">Toca Editar para elegir ejercicios y ajustar series o tiempos.</string>
+    <plurals name="routine_show_more_exercises">
+        <item quantity="one">Ver 1 más</item>
+        <item quantity="other">Ver %1$d más</item>
+    </plurals>
+    <string name="routine_show_less_exercises">Ver menos</string>
     <string name="routines_edit_action">Editar</string>
     <string name="routines_exercise_preview_overflow">%1$s · +%2$d</string>
     <string name="routine_exercise_numbered_format">%1$d. %2$s</string>
     <string name="routine_exercises_overflow">+%1$d ejercicios más</string>
     <string name="routines_empty_exercises_note">Aún no hay ejercicios agregados</string>
     <string name="routines_empty_title">Aún no tienes rutinas</string>
-    <string name="routines_empty_subtitle">Agrega los ejercicios que indicó tu especialista para crear tu primer plan de recuperación.</string>
+    <string name="routines_empty_eyebrow">Lista en menos de un minuto</string>
+    <string name="routines_empty_subtitle">Elige los ejercicios que te indicaron, ajusta series o tiempos y sigue el ritmo sin usar las manos.</string>
+    <string name="routines_empty_chip_sets">Series y tiempos a medida</string>
+    <string name="routines_empty_chip_guided">Animación y voz guiada</string>
     <string name="routines_empty_create_action">+ Crear rutina</string>
+    <string name="routines_empty_create_label">Crear rutina</string>
     <string name="equipment_needs_label">Necesitas:</string>
     <string name="equipment_floor_mat">Mat</string>
     <string name="equipment_chair_or_bench">Silla</string>

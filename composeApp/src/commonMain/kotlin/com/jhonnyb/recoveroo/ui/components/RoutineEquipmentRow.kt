@@ -66,7 +66,7 @@ fun RoutineEquipmentRow(
         Text(
             text = stringResource(Res.string.equipment_needs_label),
             style = MaterialTheme.typography.labelMedium.copy(
-                fontSize = 12.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
             ),
             color = palette.textMuted,
@@ -75,7 +75,7 @@ fun RoutineEquipmentRow(
             Text(
                 text = stringResource(item.labelResource()),
                 style = MaterialTheme.typography.labelMedium.copy(
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                 ),
                 color = palette.textPrimary,
@@ -83,7 +83,7 @@ fun RoutineEquipmentRow(
                     .clip(RoundedCornerShape(9.dp))
                     .background(palette.surfaceVariant)
                     .border(1.dp, palette.border, RoundedCornerShape(9.dp))
-                    .padding(horizontal = 8.dp, vertical = 3.dp),
+                    .padding(horizontal = 9.dp, vertical = 4.dp),
             )
         }
     }

@@ -8,8 +8,10 @@ enum class FeelingTag {
 
 enum class WeekDayStatus {
     COMPLETED,
-    TODAY,
-    INCOMPLETE,
+    MISSED,
+    TODAY_READY,
+    TODAY_DONE,
+    UPCOMING,
 }
 
 data class SessionLog(
@@ -74,9 +76,11 @@ data class SessionLog(
             return (0 until DAYS_IN_WEEK).map { dayIndex ->
                 val dayEpoch = mondayEpochDay + dayIndex.toLong()
                 when {
-                    dayIndex == clampedTodayIndex -> WeekDayStatus.TODAY
+                    dayIndex == clampedTodayIndex && dayEpoch in completedEpochDays -> WeekDayStatus.TODAY_DONE
+                    dayIndex == clampedTodayIndex -> WeekDayStatus.TODAY_READY
+                    dayIndex > clampedTodayIndex -> WeekDayStatus.UPCOMING
                     dayEpoch in completedEpochDays -> WeekDayStatus.COMPLETED
-                    else -> WeekDayStatus.INCOMPLETE
+                    else -> WeekDayStatus.MISSED
                 }
             }
         }

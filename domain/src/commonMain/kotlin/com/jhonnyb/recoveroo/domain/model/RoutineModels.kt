@@ -148,6 +148,19 @@ data class RoutineWithExercises(
     fun hiddenPreviewExerciseCount(maxVisible: Int = DEFAULT_MAX_PREVIEW_EXERCISES): Int =
         (exercises.size - maxVisible.coerceAtLeast(0)).coerceAtLeast(0)
 
+    fun toRoutineOverview(completedSessionsToday: Int = 0): RoutineOverview = RoutineOverview(
+        identifier = routine.id,
+        name = routine.name,
+        estimatedMinutes = estimatedDurationMinutes,
+        breakDurationSeconds = routine.breakDurationSeconds,
+        completedSessionsToday = completedSessionsToday,
+        dailyTargetSessions = routine.dailyTargetCount,
+        exercises = exercises.mapIndexed { index, detail ->
+            detail.toExerciseSummary(orderNumber = index + 1)
+        },
+        requiredEquipment = requiredEquipment,
+    )
+
     companion object {
         const val DEFAULT_MAX_PREVIEW_EXERCISES: Int = 5
         const val INITIAL_SESSION_BREAK_EXTRA_SECONDS: Int = 3
@@ -163,4 +176,39 @@ data class RoutineWithExercises(
             )
         }
     }
+}
+
+private fun RoutineExerciseDetail.toExerciseSummary(orderNumber: Int): ExerciseSummary {
+    val targetValue = when (routineExercise.mode) {
+        ExerciseExecutionMode.TIMED_HOLD -> routineExercise.holdSeconds
+        ExerciseExecutionMode.REPETITIONS -> routineExercise.targetRepetitions
+    }
+    val baseLabel = when (routineExercise.mode) {
+        ExerciseExecutionMode.TIMED_HOLD -> if (exercise.isBilateral) {
+            "${routineExercise.holdSeconds}s / side"
+        } else {
+            "${routineExercise.holdSeconds} sec"
+        }
+
+        ExerciseExecutionMode.REPETITIONS -> if (exercise.isBilateral) {
+            "${routineExercise.targetRepetitions} / side"
+        } else {
+            "${routineExercise.targetRepetitions} reps"
+        }
+    }
+    val fallbackTargetDescription = if (routineExercise.sets > 1) {
+        "$baseLabel · ${routineExercise.sets} sets"
+    } else {
+        baseLabel
+    }
+    return ExerciseSummary(
+        orderNumber = orderNumber,
+        title = exercise.name,
+        targetDescription = fallbackTargetDescription,
+        mediaKey = exercise.mediaKey,
+        mode = routineExercise.mode,
+        isBilateral = exercise.isBilateral,
+        targetValue = targetValue,
+        sets = routineExercise.sets,
+    )
 }

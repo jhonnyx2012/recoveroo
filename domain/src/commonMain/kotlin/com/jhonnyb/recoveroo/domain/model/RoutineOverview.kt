@@ -29,7 +29,7 @@ data class RoutineOverview(
         get() = exercises.isNotEmpty()
 
     companion object {
-        const val MAXIMUM_VISIBLE_EXERCISES: Int = 4
+        const val MAXIMUM_VISIBLE_EXERCISES: Int = 3
 
         fun sampleLowerBackRecovery(): RoutineOverview = RoutineOverview(
             identifier = "prescribed-recovery-program",

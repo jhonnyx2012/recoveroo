@@ -2,6 +2,7 @@ package com.jhonnyb.recoveroo.presentation.routines
 
 import com.jhonnyb.recoveroo.domain.model.BodyArea
 import com.jhonnyb.recoveroo.domain.model.Exercise
+import com.jhonnyb.recoveroo.domain.model.ExerciseEquipment
 import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
 import com.jhonnyb.recoveroo.domain.model.Routine
 import com.jhonnyb.recoveroo.domain.model.RoutineExercise
@@ -44,19 +45,23 @@ class RoutinesViewModelTest {
     }
 
     @Test
-    fun activeRoutinesAreMappedWithDurationAndExercisePreviewCaps() = runTest {
+    fun activeRoutinesMapToRoutineOverviewWithThreeMovePreviewCapAndEquipment() = runTest {
         val activeRoutine = sampleRoutineWithExercises(
             id = "routine-back",
             name = "Lower Back Recovery",
-            dailyTargetCount = 2,
-            breakDurationSeconds = 5,
-            exerciseNames = listOf("Cat-Cow", "Bird Dog", "Glute Bridge", "Dead Bug", "Child's Pose", "Pelvic Tilt"),
+            exerciseNames = listOf(
+                "Cat-Cow",
+                "Bird Dog",
+                "Glute Bridge",
+                "Dead Bug",
+                "Child's Pose",
+                "Pelvic Tilt",
+            ),
+            requiredEquipment = listOf(ExerciseEquipment.FLOOR_MAT),
         )
         val archivedRoutine = sampleRoutineWithExercises(
             id = "routine-old",
-            name = "Old Plan",
-            dailyTargetCount = 1,
-            breakDurationSeconds = 10,
+            name = "Old Routine",
             exerciseNames = listOf("Chin Tuck"),
             isArchived = true,
         )
@@ -67,19 +72,20 @@ class RoutinesViewModelTest {
         val routines = viewModel.state.value.routines
         assertFalse(viewModel.state.value.isLoading)
         assertEquals(1, routines.size)
-        val item = routines.first()
-        assertEquals("routine-back", item.id)
-        assertEquals("Lower Back Recovery", item.name)
-        assertEquals(2, item.dailyTargetCount)
-        assertEquals(6, item.exerciseCount)
-        assertEquals(5, item.breakDurationSeconds)
-        assertEquals(activeRoutine.estimatedDurationMinutes, item.estimatedDurationMinutes)
+        val overview = routines.first()
+        assertEquals("routine-back", overview.identifier)
+        assertEquals("Lower Back Recovery", overview.name)
+        assertEquals(2, overview.dailyTargetSessions)
+        assertEquals(6, overview.exercises.size)
+        assertEquals(8, overview.breakDurationSeconds)
+        assertEquals(activeRoutine.estimatedDurationMinutes, overview.estimatedMinutes)
         assertEquals(
-            listOf("Cat-Cow", "Bird Dog", "Glute Bridge", "Dead Bug", "Child's Pose"),
-            item.previewExerciseNames,
+            listOf("Cat-Cow", "Bird Dog", "Glute Bridge"),
+            overview.visibleExercises.map { it.title },
         )
-        assertEquals(1, item.hiddenExerciseCount)
-        assertTrue(item.canStartSession)
+        assertEquals(3, overview.hiddenExerciseCount)
+        assertEquals(listOf(ExerciseEquipment.FLOOR_MAT), overview.requiredEquipment)
+        assertTrue(overview.canStartSession)
     }
 
     @Test
@@ -87,8 +93,6 @@ class RoutinesViewModelTest {
         val routine = sampleRoutineWithExercises(
             id = "routine-back",
             name = "Lower Back Recovery",
-            dailyTargetCount = 2,
-            breakDurationSeconds = 5,
             exerciseNames = listOf("Cat-Cow"),
         )
         val viewModel = RoutinesViewModel(
@@ -115,12 +119,10 @@ class RoutinesViewModelTest {
     }
 
     @Test
-    fun startingEmptyRoutineOrEditingUnknownRoutineEmitsNoNavigationEffect() = runTest {
+    fun draftRoutineWithoutMovesAllowsEditingButBlocksStartingSession() = runTest {
         val emptyRoutine = sampleRoutineWithExercises(
             id = "routine-empty",
-            name = "Draft Plan",
-            dailyTargetCount = 1,
-            breakDurationSeconds = 5,
+            name = "Draft Routine",
             exerciseNames = emptyList(),
         )
         val viewModel = RoutinesViewModel(
@@ -131,50 +133,36 @@ class RoutinesViewModelTest {
             viewModel.effects.collect { emittedEffects += it }
         }
 
-        assertFalse(viewModel.state.value.routines.first().canStartSession)
+        val overview = viewModel.state.value.routines.single()
+        assertFalse(overview.canStartSession)
+        assertTrue(overview.visibleExercises.isEmpty())
+        assertEquals(0, overview.hiddenExerciseCount)
+
         viewModel.onIntent(RoutinesIntent.StartSession("routine-empty"))
         viewModel.onIntent(RoutinesIntent.StartSession("missing-routine"))
         viewModel.onIntent(RoutinesIntent.EditRoutine("missing-routine"))
-
         assertTrue(emittedEffects.isEmpty())
+
+        viewModel.onIntent(RoutinesIntent.EditRoutine("routine-empty"))
+        assertEquals<List<RoutinesEffect>>(
+            listOf(RoutinesEffect.NavigateToEditRoutine("routine-empty")),
+            emittedEffects,
+        )
         collector.cancel()
-    }
-
-    @Test
-    fun richCardPresentationEnablesForOneOrTwoRoutinesAndDisablesForZeroOrThreePlus() {
-        val repository = FakeRoutineRepository(initialRoutines = emptyList())
-        val viewModel = RoutinesViewModel(routineRepository = repository)
-
-        assertFalse(viewModel.state.value.useRichCardPresentation)
-
-        val r1 = sampleRoutineWithExercises("r1", "Lower Back", 2, 8, listOf("Cat-Cow", "Bird Dog"))
-        val r2 = sampleRoutineWithExercises("r2", "Hip Mobility", 1, 5, listOf("Clamshell"))
-        val r3 = sampleRoutineWithExercises("r3", "Calf Strength", 1, 5, listOf("Wall Slide"))
-
-        repository.setRoutines(listOf(r1))
-        assertTrue(viewModel.state.value.useRichCardPresentation)
-        assertEquals(2, viewModel.state.value.routines.single().exerciseSummaries.size)
-
-        repository.setRoutines(listOf(r1, r2))
-        assertTrue(viewModel.state.value.useRichCardPresentation)
-
-        repository.setRoutines(listOf(r1, r2, r3))
-        assertFalse(viewModel.state.value.useRichCardPresentation)
     }
 
     private fun sampleRoutineWithExercises(
         id: String,
         name: String,
-        dailyTargetCount: Int,
-        breakDurationSeconds: Int,
         exerciseNames: List<String>,
+        requiredEquipment: List<ExerciseEquipment> = emptyList(),
         isArchived: Boolean = false,
     ): RoutineWithExercises {
         val routine = Routine(
             id = id,
             name = name,
-            dailyTargetCount = dailyTargetCount,
-            breakDurationSeconds = breakDurationSeconds,
+            dailyTargetCount = 2,
+            breakDurationSeconds = 8,
             createdAtEpochMilliseconds = 1_700_000_000_000L,
             isArchived = isArchived,
         )
@@ -192,6 +180,7 @@ class RoutinesViewModelTest {
                 defaultHoldSeconds = 3,
                 defaultRepetitionPaceSeconds = 5.0f,
                 cues = emptyList(),
+                requiredEquipment = requiredEquipment,
             )
             RoutineExerciseDetail(
                 routineExercise = RoutineExercise(

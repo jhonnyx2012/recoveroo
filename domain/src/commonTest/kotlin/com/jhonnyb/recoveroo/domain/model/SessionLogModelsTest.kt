@@ -55,7 +55,7 @@ class SessionLogModelsTest {
     }
 
     @Test
-    fun weeklyConsistencyMarksPastCompletedTodayAndRemainingDays() {
+    fun weeklyConsistencyMarksPastCompletedMissedTodayDoneAndUpcomingDays() {
         val fridayEpochDay = 20_004L
         val statuses = SessionLog.buildCurrentWeekStatuses(
             completedEpochDays = setOf(20_000L, 20_001L, 20_003L, fridayEpochDay),
@@ -67,14 +67,21 @@ class SessionLogModelsTest {
             listOf(
                 WeekDayStatus.COMPLETED, // Mon
                 WeekDayStatus.COMPLETED, // Tue
-                WeekDayStatus.INCOMPLETE, // Wed
+                WeekDayStatus.MISSED, // Wed
                 WeekDayStatus.COMPLETED, // Thu
-                WeekDayStatus.TODAY, // Fri
-                WeekDayStatus.INCOMPLETE, // Sat
-                WeekDayStatus.INCOMPLETE, // Sun
+                WeekDayStatus.TODAY_DONE, // Fri
+                WeekDayStatus.UPCOMING, // Sat
+                WeekDayStatus.UPCOMING, // Sun
             ),
             statuses,
         )
+
+        val readyStatuses = SessionLog.buildCurrentWeekStatuses(
+            completedEpochDays = setOf(20_000L, 20_003L),
+            todayEpochDay = fridayEpochDay,
+            todayDayOfWeekIndex = 4,
+        )
+        assertEquals(WeekDayStatus.TODAY_READY, readyStatuses[4])
     }
 
     private fun createSessionLog(
