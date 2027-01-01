@@ -159,6 +159,60 @@ class ProgressViewModelTest {
         assertEquals(3.0, readyProgress().painTrend[12].averagePainScore)
     }
 
+    @Test
+    fun recentSessionsStartAtThreeAndPageInBatchesOfTenWithFourteenDayBodyFeelCounts() = runProgressTest {
+        val sessions = (0 until 25).map { index ->
+            val timestamp = midnight - (index * 86_400_000L).milliseconds
+            val feeling = when (index % 3) {
+                0 -> FeelingTag.GOOD
+                1 -> FeelingTag.MANAGEABLE
+                else -> FeelingTag.STIFF
+            }
+            SessionLog(
+                id = "session-$index",
+                routineId = "routine",
+                startedAtEpochMilliseconds = timestamp.toEpochMilliseconds() - 10_000,
+                completedAtEpochMilliseconds = timestamp.toEpochMilliseconds(),
+                totalDurationSeconds = 10,
+                completedExercises = 1,
+                totalExercises = 1,
+                painScore = 2,
+                feelingTag = feeling,
+            )
+        }
+        createViewModel(FakeSessionLogRepository(initialSessions = sessions))
+        runCurrent()
+
+        val initial = assertIs<ProgressState.Ready>(viewModel.state.value)
+        assertEquals(3, initial.progress.recentSessions.size)
+        assertEquals(25, initial.totalSessionCount)
+        assertEquals(22, initial.remainingSessionCount)
+        assertFalse(initial.canShowFewerSessions)
+        // 14-day window contains indices 0..13: GOOD(0,3,6,9,12)=5, MANAGEABLE(1,4,7,10,13)=5, STIFF(2,5,8,11)=4
+        assertEquals(BodyFeelingSummary(goodCount = 5, manageableCount = 5, stiffCount = 4), initial.bodyFeelingSummary)
+
+        viewModel.onIntent(ProgressIntent.LoadMoreSessions)
+        runCurrent()
+        val afterFirstLoad = assertIs<ProgressState.Ready>(viewModel.state.value)
+        assertEquals(13, afterFirstLoad.progress.recentSessions.size)
+        assertEquals(12, afterFirstLoad.remainingSessionCount)
+        assertTrue(afterFirstLoad.canShowFewerSessions)
+
+        viewModel.onIntent(ProgressIntent.LoadMoreSessions)
+        runCurrent()
+        assertEquals(23, readyProgress().recentSessions.size)
+
+        viewModel.onIntent(ProgressIntent.LoadMoreSessions)
+        runCurrent()
+        val allLoaded = assertIs<ProgressState.Ready>(viewModel.state.value)
+        assertEquals(25, allLoaded.progress.recentSessions.size)
+        assertEquals(0, allLoaded.remainingSessionCount)
+
+        viewModel.onIntent(ProgressIntent.ShowFewerSessions)
+        runCurrent()
+        assertEquals(3, readyProgress().recentSessions.size)
+    }
+
     private fun runProgressTest(test: suspend TestScope.() -> Unit) = runTest {
         try {
             test()

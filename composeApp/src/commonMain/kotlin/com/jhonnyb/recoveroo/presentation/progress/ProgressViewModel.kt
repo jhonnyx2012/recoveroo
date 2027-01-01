@@ -2,6 +2,8 @@ package com.jhonnyb.recoveroo.presentation.progress
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.jhonnyb.recoveroo.domain.model.FeelingTag
+import com.jhonnyb.recoveroo.domain.model.ProgressSession
 import com.jhonnyb.recoveroo.domain.model.SessionProgress
 import com.jhonnyb.recoveroo.domain.repository.SessionLogRepository
 import kotlinx.coroutines.Job
@@ -16,14 +18,18 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Instant
 
 class ProgressViewModel(
     private val sessionLogRepository: SessionLogRepository,
@@ -33,6 +39,8 @@ class ProgressViewModel(
 
     private val mutableState = MutableStateFlow<ProgressState>(ProgressState.Loading)
     val state: StateFlow<ProgressState> = mutableState.asStateFlow()
+
+    private val visibleSessionLimit = MutableStateFlow(ProgressState.INITIAL_VISIBLE_SESSION_COUNT)
 
     private val effectChannel = Channel<ProgressEffect>(Channel.BUFFERED)
     val effects: Flow<ProgressEffect> = effectChannel.receiveAsFlow()
@@ -51,6 +59,14 @@ class ProgressViewModel(
                     effectChannel.trySend(ProgressEffect.NavigateToToday)
                 }
             }
+
+            ProgressIntent.LoadMoreSessions -> {
+                visibleSessionLimit.update { current -> current + ProgressState.SESSION_PAGE_SIZE }
+            }
+
+            ProgressIntent.ShowFewerSessions -> {
+                visibleSessionLimit.value = ProgressState.INITIAL_VISIBLE_SESSION_COUNT
+            }
         }
     }
 
@@ -61,7 +77,7 @@ class ProgressViewModel(
         }
         historyJob = viewModelScope.launch {
             val history = flow { emitAll(sessionLogRepository.getProgressSessions()) }
-            combine(history, localDays()) { sessions, (day, timeZone) ->
+            combine(history, localDays(), visibleSessionLimit) { sessions, (day, timeZone), sessionLimit ->
                 if (sessions.isEmpty()) {
                     ProgressState.Empty
                 } else {
@@ -70,9 +86,15 @@ class ProgressViewModel(
                             sessions = sessions,
                             today = day,
                             timeZone = timeZone,
-                            recentSessionLimit = SessionLogRepository.DEFAULT_RECENT_SESSION_LIMIT,
+                            recentSessionLimit = sessionLimit,
                         ),
                         timeZone = timeZone,
+                        totalSessionCount = sessions.size,
+                        bodyFeelingSummary = computeWindowFeelingSummary(
+                            sessions = sessions,
+                            today = day,
+                            timeZone = timeZone,
+                        ),
                     )
                 }
             }.catch {
@@ -81,6 +103,35 @@ class ProgressViewModel(
                 mutableState.value = nextState
             }
         }
+    }
+
+    private fun computeWindowFeelingSummary(
+        sessions: List<ProgressSession>,
+        today: LocalDate,
+        timeZone: TimeZone,
+    ): BodyFeelingSummary {
+        val windowStart = today.minus(SessionProgress.PAIN_TREND_DAYS - 1, DateTimeUnit.DAY)
+        var good = 0
+        var manageable = 0
+        var stiff = 0
+        sessions.forEach { session ->
+            val sessionDate = Instant.fromEpochMilliseconds(session.completedAtEpochMilliseconds)
+                .toLocalDateTime(timeZone)
+                .date
+            if (sessionDate in windowStart..today) {
+                when (session.feelingTag) {
+                    FeelingTag.GOOD -> good++
+                    FeelingTag.MANAGEABLE -> manageable++
+                    FeelingTag.STIFF -> stiff++
+                    null -> Unit
+                }
+            }
+        }
+        return BodyFeelingSummary(
+            goodCount = good,
+            manageableCount = manageable,
+            stiffCount = stiff,
+        )
     }
 
     private fun localDays() = flow {

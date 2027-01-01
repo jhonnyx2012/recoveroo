@@ -1,6 +1,7 @@
 package com.jhonnyb.recoveroo.presentation.shell
 
 import com.jhonnyb.recoveroo.domain.model.AppLanguage
+import com.jhonnyb.recoveroo.domain.model.ColorThemePreference
 import com.jhonnyb.recoveroo.domain.model.ThemePreference
 import com.jhonnyb.recoveroo.domain.model.UserPreferences
 import com.jhonnyb.recoveroo.fakes.FakeAudioCueService
@@ -48,6 +49,7 @@ class ApplicationShellViewModelTest {
         assertTrue(viewModel.state.value.isPreferencesLoaded)
         assertFalse(viewModel.state.value.hasAcceptedDisclaimer)
         assertEquals(ThemePreference.SYSTEM, viewModel.state.value.themePreference)
+        assertEquals(ColorThemePreference.MEADOW, viewModel.state.value.colorThemePreference)
         assertEquals(TopLevelDestination.TODAY, viewModel.state.value.selectedDestination)
         assertFalse(viewModel.state.value.isSafetyDialogVisible)
     }
@@ -80,8 +82,10 @@ class ApplicationShellViewModelTest {
         )
 
         preferencesRepository.updateThemePreference(ThemePreference.LIGHT)
+        preferencesRepository.updateColorThemePreference(ColorThemePreference.TERRACOTTA)
 
         assertEquals(ThemePreference.LIGHT, viewModel.state.value.themePreference)
+        assertEquals(ColorThemePreference.TERRACOTTA, viewModel.state.value.colorThemePreference)
     }
 
     @Test

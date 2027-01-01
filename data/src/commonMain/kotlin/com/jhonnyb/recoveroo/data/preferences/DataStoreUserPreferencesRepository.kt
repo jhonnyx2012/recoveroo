@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.jhonnyb.recoveroo.domain.model.AppLanguage
 import com.jhonnyb.recoveroo.domain.model.BackgroundAudioMode
+import com.jhonnyb.recoveroo.domain.model.ColorThemePreference
 import com.jhonnyb.recoveroo.domain.model.ThemePreference
 import com.jhonnyb.recoveroo.domain.model.UserPreferences
 import com.jhonnyb.recoveroo.domain.repository.UserPreferencesRepository
@@ -39,6 +40,7 @@ class DataStoreUserPreferencesRepository(
                         ?: UserPreferences.BREAK_DURATION_SHORT_SECONDS,
                 ),
                 themePreference = parseThemePreference(storedPreferences[THEME_PREFERENCE_KEY]),
+                colorThemePreference = parseColorThemePreference(storedPreferences[COLOR_THEME_PREFERENCE_KEY]),
                 appLanguage = parseAppLanguage(storedPreferences[APP_LANGUAGE_KEY]),
                 selectedVoiceIdsByLanguage = parseSelectedVoiceIds(storedPreferences),
                 backgroundAudioMode = parseBackgroundAudioMode(storedPreferences[BACKGROUND_AUDIO_MODE_KEY]),
@@ -62,6 +64,12 @@ class DataStoreUserPreferencesRepository(
     override suspend fun updateThemePreference(themePreference: ThemePreference) {
         dataStore.edit { mutablePreferences ->
             mutablePreferences[THEME_PREFERENCE_KEY] = themePreference.name
+        }
+    }
+
+    override suspend fun updateColorThemePreference(colorThemePreference: ColorThemePreference) {
+        dataStore.edit { mutablePreferences ->
+            mutablePreferences[COLOR_THEME_PREFERENCE_KEY] = colorThemePreference.name
         }
     }
 
@@ -98,6 +106,9 @@ class DataStoreUserPreferencesRepository(
     private fun parseThemePreference(rawValue: String?): ThemePreference =
         ThemePreference.entries.firstOrNull { it.name == rawValue } ?: ThemePreference.SYSTEM
 
+    private fun parseColorThemePreference(rawValue: String?): ColorThemePreference =
+        ColorThemePreference.entries.firstOrNull { it.name == rawValue } ?: ColorThemePreference.MEADOW
+
     private fun parseAppLanguage(rawValue: String?): AppLanguage =
         AppLanguage.entries.firstOrNull { it.name == rawValue } ?: defaultAppLanguageProvider()
 
@@ -133,6 +144,7 @@ class DataStoreUserPreferencesRepository(
         val DISCLAIMER_ACCEPTED_KEY = booleanPreferencesKey("disclaimer_accepted")
         val DEFAULT_BREAK_DURATION_SECONDS_KEY = intPreferencesKey("default_break_duration_seconds")
         val THEME_PREFERENCE_KEY = stringPreferencesKey("theme_preference")
+        val COLOR_THEME_PREFERENCE_KEY = stringPreferencesKey("color_theme_preference")
         val APP_LANGUAGE_KEY = stringPreferencesKey("app_language")
         val LEGACY_SELECTED_VOICE_ID_KEY = stringPreferencesKey("selected_voice_id")
         val SELECTED_VOICE_ID_EN_KEY = stringPreferencesKey("selected_voice_id_en")

@@ -31,6 +31,8 @@ import com.jhonnyb.recoveroo.ui.animation.DIORAMA_ROO_VIEWPORT_HEIGHT
 import com.jhonnyb.recoveroo.ui.animation.DIORAMA_ROO_VIEWPORT_WIDTH
 import com.jhonnyb.recoveroo.ui.animation.PRACTICE_STRETCH_ROO_VIEWPORT_HEIGHT
 import com.jhonnyb.recoveroo.ui.animation.PRACTICE_STRETCH_ROO_VIEWPORT_WIDTH
+import com.jhonnyb.recoveroo.ui.animation.PROGRESS_FLEX_ROO_VIEWPORT_HEIGHT
+import com.jhonnyb.recoveroo.ui.animation.PROGRESS_FLEX_ROO_VIEWPORT_WIDTH
 import com.jhonnyb.recoveroo.ui.animation.TODAY_COMPANION_VIEWPORT_HEIGHT
 import com.jhonnyb.recoveroo.ui.animation.TODAY_COMPANION_VIEWPORT_WIDTH
 import com.jhonnyb.recoveroo.ui.animation.drawCompanionScene
@@ -43,10 +45,12 @@ import kotlin.math.min
 
 private const val TWO_PI = (PI * 2.0).toFloat()
 private const val PRACTICE_STRETCH_STATIC_PHASE_RADIANS = (PI * 2.0 * 0.72).toFloat()
+private const val PROGRESS_FLEX_STATIC_PHASE_RADIANS = (PI * 2.0 * 0.58).toFloat()
 private const val WELCOME_CYCLE_DURATION_MS = 2400
 private const val TODAY_BREATHE_CYCLE_DURATION_MS = 4200
 private const val DIORAMA_HERO_CYCLE_DURATION_MS = 5600
 private const val PRACTICE_STRETCH_CYCLE_DURATION_MS = 7400
+private const val PROGRESS_FLEX_CYCLE_DURATION_MS = 5000
 private const val CELEBRATION_CYCLE_DURATION_MS = 1600
 private const val EMPTY_CYCLE_DURATION_MS = 3200
 private val DefaultFloorPropsAlphaProvider: () -> Float = { 1f }
@@ -56,6 +60,7 @@ enum class CompanionPose {
     TodayCompanion,
     DioramaHero,
     PracticeStretch,
+    ProgressFlex,
     Celebration,
     Empty,
 }
@@ -79,17 +84,23 @@ fun CompanionFigure(
             CompanionPose.TodayCompanion -> TODAY_COMPANION_VIEWPORT_WIDTH
             CompanionPose.DioramaHero -> DIORAMA_ROO_VIEWPORT_WIDTH
             CompanionPose.PracticeStretch -> PRACTICE_STRETCH_ROO_VIEWPORT_WIDTH
+            CompanionPose.ProgressFlex -> PROGRESS_FLEX_ROO_VIEWPORT_WIDTH
             else -> COMPANION_VIEWPORT_WIDTH
         }
         val viewportHeight = when (pose) {
             CompanionPose.TodayCompanion -> TODAY_COMPANION_VIEWPORT_HEIGHT
             CompanionPose.DioramaHero -> DIORAMA_ROO_VIEWPORT_HEIGHT
             CompanionPose.PracticeStretch -> PRACTICE_STRETCH_ROO_VIEWPORT_HEIGHT
+            CompanionPose.ProgressFlex -> PROGRESS_FLEX_ROO_VIEWPORT_HEIGHT
             else -> COMPANION_VIEWPORT_HEIGHT
         }
         val uniformScale = min(size.width / viewportWidth, size.height / viewportHeight)
         val offsetX = (size.width - viewportWidth * uniformScale) * 0.5f
-        val offsetY = if (pose == CompanionPose.DioramaHero || pose == CompanionPose.PracticeStretch) {
+        val offsetY = if (
+            pose == CompanionPose.DioramaHero ||
+            pose == CompanionPose.PracticeStretch ||
+            pose == CompanionPose.ProgressFlex
+        ) {
             size.height - viewportHeight * uniformScale
         } else {
             (size.height - viewportHeight * uniformScale) * 0.5f
@@ -118,10 +129,10 @@ private fun rememberCompanionPhaseState(
     animate: Boolean,
 ): State<Float> {
     if (!animate) {
-        val staticPhase = if (pose == CompanionPose.PracticeStretch) {
-            PRACTICE_STRETCH_STATIC_PHASE_RADIANS
-        } else {
-            0f
+        val staticPhase = when (pose) {
+            CompanionPose.PracticeStretch -> PRACTICE_STRETCH_STATIC_PHASE_RADIANS
+            CompanionPose.ProgressFlex -> PROGRESS_FLEX_STATIC_PHASE_RADIANS
+            else -> 0f
         }
         return remember(pose) { mutableFloatStateOf(staticPhase) }
     }
@@ -131,6 +142,7 @@ private fun rememberCompanionPhaseState(
         CompanionPose.TodayCompanion -> TODAY_BREATHE_CYCLE_DURATION_MS
         CompanionPose.DioramaHero -> DIORAMA_HERO_CYCLE_DURATION_MS
         CompanionPose.PracticeStretch -> PRACTICE_STRETCH_CYCLE_DURATION_MS
+        CompanionPose.ProgressFlex -> PROGRESS_FLEX_CYCLE_DURATION_MS
         CompanionPose.Celebration -> CELEBRATION_CYCLE_DURATION_MS
         CompanionPose.Empty -> EMPTY_CYCLE_DURATION_MS
     }

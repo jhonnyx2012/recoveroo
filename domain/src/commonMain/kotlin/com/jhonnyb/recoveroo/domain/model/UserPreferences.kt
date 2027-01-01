@@ -23,6 +23,13 @@ enum class ThemePreference {
     DARK,
 }
 
+enum class ColorThemePreference {
+    MEADOW,
+    TERRACOTTA,
+    COASTAL,
+    LAVENDER,
+}
+
 enum class BackgroundAudioMode {
     EXTERNAL_OR_SILENCE,
     BUILT_IN_CALM_AMBIENT,
@@ -39,6 +46,7 @@ data class UserPreferences(
     val hasAcceptedDisclaimer: Boolean = false,
     val defaultBreakDurationSeconds: Int = BREAK_DURATION_SHORT_SECONDS,
     val themePreference: ThemePreference = ThemePreference.SYSTEM,
+    val colorThemePreference: ColorThemePreference = ColorThemePreference.MEADOW,
     val appLanguage: AppLanguage = AppLanguage.ENGLISH,
     val selectedVoiceIdsByLanguage: Map<AppLanguage, String> = emptyMap(),
     val backgroundAudioMode: BackgroundAudioMode = BackgroundAudioMode.EXTERNAL_OR_SILENCE,

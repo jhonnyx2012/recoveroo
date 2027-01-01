@@ -82,6 +82,7 @@ enum class ActionPillIcon {
     PLAY,
     PLUS,
     CHECK,
+    ARROW_FORWARD,
     NONE,
 }
 
@@ -230,6 +231,34 @@ private fun ActionPillContent(
                                 color = iconTint,
                                 style = Stroke(
                                     width = 2.3.dp.toPx(),
+                                    cap = StrokeCap.Round,
+                                    join = StrokeJoin.Round,
+                                ),
+                            )
+                        }
+
+                        ActionPillIcon.ARROW_FORWARD -> {
+                            val stroke = 2.3.dp.toPx()
+                            val midY = size.height * 0.5f
+                            val leftX = size.width * 0.18f
+                            val rightX = size.width * 0.80f
+                            val headX = size.width * 0.56f
+                            drawLine(
+                                color = iconTint,
+                                start = Offset(leftX, midY),
+                                end = Offset(rightX, midY),
+                                strokeWidth = stroke,
+                                cap = StrokeCap.Round,
+                            )
+                            iconPath.reset()
+                            iconPath.moveTo(headX, size.height * 0.24f)
+                            iconPath.lineTo(rightX, midY)
+                            iconPath.lineTo(headX, size.height * 0.76f)
+                            drawPath(
+                                path = iconPath,
+                                color = iconTint,
+                                style = Stroke(
+                                    width = stroke,
                                     cap = StrokeCap.Round,
                                     join = StrokeJoin.Round,
                                 ),

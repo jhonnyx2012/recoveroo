@@ -2,6 +2,7 @@ package com.jhonnyb.recoveroo.presentation.shell
 
 import androidx.compose.runtime.Immutable
 import com.jhonnyb.recoveroo.domain.model.AppLanguage
+import com.jhonnyb.recoveroo.domain.model.ColorThemePreference
 import com.jhonnyb.recoveroo.domain.model.ThemePreference
 import com.jhonnyb.recoveroo.navigation.TopLevelDestination
 
@@ -10,6 +11,7 @@ data class ApplicationShellState(
     val isPreferencesLoaded: Boolean = false,
     val hasAcceptedDisclaimer: Boolean = false,
     val themePreference: ThemePreference = ThemePreference.SYSTEM,
+    val colorThemePreference: ColorThemePreference = ColorThemePreference.MEADOW,
     val appLanguage: AppLanguage = AppLanguage.ENGLISH,
     val selectedDestination: TopLevelDestination = TopLevelDestination.TODAY,
     val isSafetyDialogVisible: Boolean = false,

@@ -2,6 +2,7 @@ package com.jhonnyb.recoveroo.presentation.settings
 
 import com.jhonnyb.recoveroo.domain.model.AppLanguage
 import com.jhonnyb.recoveroo.domain.model.BackgroundAudioMode
+import com.jhonnyb.recoveroo.domain.model.ColorThemePreference
 import com.jhonnyb.recoveroo.domain.model.ThemePreference
 import com.jhonnyb.recoveroo.domain.model.UserPreferences
 import com.jhonnyb.recoveroo.domain.model.VoiceOption
@@ -57,6 +58,7 @@ class SettingsViewModelTest {
             initialPreferences = UserPreferences(
                 hasAcceptedDisclaimer = true,
                 themePreference = ThemePreference.DARK,
+                colorThemePreference = ColorThemePreference.LAVENDER,
                 selectedVoiceIdsByLanguage = mapOf(AppLanguage.ENGLISH to "en-us-calm"),
                 backgroundAudioMode = BackgroundAudioMode.BUILT_IN_CALM_AMBIENT,
             ),
@@ -73,6 +75,7 @@ class SettingsViewModelTest {
         assertFalse(state.isLoadingVoices)
         assertFalse(state.isVoicePickerVisible)
         assertEquals(ThemePreference.DARK, state.themePreference)
+        assertEquals(ColorThemePreference.LAVENDER, state.colorThemePreference)
         assertEquals(BackgroundAudioMode.BUILT_IN_CALM_AMBIENT, state.backgroundAudioMode)
         assertEquals("en-us-calm", state.selectedVoiceId)
         assertEquals(sampleVoices.first(), state.selectedVoiceOption)
@@ -109,6 +112,7 @@ class SettingsViewModelTest {
         )
 
         viewModel.onIntent(SettingsIntent.SelectTheme(ThemePreference.LIGHT))
+        viewModel.onIntent(SettingsIntent.SelectColorTheme(ColorThemePreference.COASTAL))
         viewModel.onIntent(SettingsIntent.SelectBackgroundAudioMode(BackgroundAudioMode.BUILT_IN_CALM_AMBIENT))
         viewModel.onIntent(SettingsIntent.OpenVoicePicker)
         assertTrue(viewModel.state.value.isVoicePickerVisible)
@@ -117,12 +121,14 @@ class SettingsViewModelTest {
 
         val updatedState = viewModel.state.value
         assertEquals(ThemePreference.LIGHT, updatedState.themePreference)
+        assertEquals(ColorThemePreference.COASTAL, updatedState.colorThemePreference)
         assertEquals(BackgroundAudioMode.BUILT_IN_CALM_AMBIENT, updatedState.backgroundAudioMode)
         assertEquals("en-gb-warm", updatedState.selectedVoiceId)
         assertEquals(sampleVoices[1], updatedState.selectedVoiceOption)
         assertFalse(updatedState.isVoicePickerVisible)
 
         assertEquals(ThemePreference.LIGHT, preferencesRepository.currentPreferences.themePreference)
+        assertEquals(ColorThemePreference.COASTAL, preferencesRepository.currentPreferences.colorThemePreference)
         assertEquals(
             BackgroundAudioMode.BUILT_IN_CALM_AMBIENT,
             preferencesRepository.currentPreferences.backgroundAudioMode,

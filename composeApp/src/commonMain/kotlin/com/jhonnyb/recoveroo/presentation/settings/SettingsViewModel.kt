@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.jhonnyb.recoveroo.domain.model.AppLanguage
 import com.jhonnyb.recoveroo.domain.model.BackgroundAudioMode
+import com.jhonnyb.recoveroo.domain.model.ColorThemePreference
 import com.jhonnyb.recoveroo.domain.model.ThemePreference
 import com.jhonnyb.recoveroo.domain.model.UserPreferences
 import com.jhonnyb.recoveroo.domain.repository.UserPreferencesRepository
@@ -39,6 +40,7 @@ class SettingsViewModel(
     fun onIntent(intent: SettingsIntent) {
         when (intent) {
             is SettingsIntent.SelectTheme -> handleSelectTheme(intent.themePreference)
+            is SettingsIntent.SelectColorTheme -> handleSelectColorTheme(intent.colorThemePreference)
             is SettingsIntent.SelectAppLanguage -> handleSelectAppLanguage(intent.appLanguage)
             is SettingsIntent.SelectBackgroundAudioMode -> handleSelectBackgroundAudioMode(intent.backgroundAudioMode)
             SettingsIntent.OpenVoicePicker -> {
@@ -75,6 +77,7 @@ class SettingsViewModel(
                     currentState.copy(
                         isLoaded = true,
                         themePreference = preferences.themePreference,
+                        colorThemePreference = preferences.colorThemePreference,
                         appLanguage = preferences.appLanguage,
                         backgroundAudioMode = preferences.backgroundAudioMode,
                         selectedVoiceId = preferences.selectedVoiceId,
@@ -110,6 +113,14 @@ class SettingsViewModel(
         mutableState.update { it.copy(themePreference = themePreference) }
         viewModelScope.launch {
             userPreferencesRepository.updateThemePreference(themePreference)
+        }
+    }
+
+    private fun handleSelectColorTheme(colorThemePreference: ColorThemePreference) {
+        if (mutableState.value.colorThemePreference == colorThemePreference) return
+        mutableState.update { it.copy(colorThemePreference = colorThemePreference) }
+        viewModelScope.launch {
+            userPreferencesRepository.updateColorThemePreference(colorThemePreference)
         }
     }
 

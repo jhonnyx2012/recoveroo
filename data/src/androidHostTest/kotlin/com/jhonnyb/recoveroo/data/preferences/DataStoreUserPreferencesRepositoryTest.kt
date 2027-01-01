@@ -2,6 +2,7 @@ package com.jhonnyb.recoveroo.data.preferences
 
 import com.jhonnyb.recoveroo.domain.model.AppLanguage
 import com.jhonnyb.recoveroo.domain.model.BackgroundAudioMode
+import com.jhonnyb.recoveroo.domain.model.ColorThemePreference
 import com.jhonnyb.recoveroo.domain.model.ThemePreference
 import com.jhonnyb.recoveroo.domain.model.UserPreferences
 import kotlinx.coroutines.CoroutineScope
@@ -37,6 +38,7 @@ class DataStoreUserPreferencesRepositoryTest {
             assertFalse(initialPreferences.hasAcceptedDisclaimer)
             assertEquals(UserPreferences.BREAK_DURATION_SHORT_SECONDS, initialPreferences.defaultBreakDurationSeconds)
             assertEquals(ThemePreference.SYSTEM, initialPreferences.themePreference)
+            assertEquals(ColorThemePreference.MEADOW, initialPreferences.colorThemePreference)
             assertEquals(AppLanguage.ENGLISH, initialPreferences.appLanguage)
             assertNull(initialPreferences.selectedVoiceId)
             assertEquals(BackgroundAudioMode.EXTERNAL_OR_SILENCE, initialPreferences.backgroundAudioMode)
@@ -59,6 +61,7 @@ class DataStoreUserPreferencesRepositoryTest {
         firstRepository.recordDisclaimerAcceptance()
         firstRepository.updateDefaultBreakDurationSeconds(UserPreferences.BREAK_DURATION_LONG_SECONDS)
         firstRepository.updateThemePreference(ThemePreference.DARK)
+        firstRepository.updateColorThemePreference(ColorThemePreference.COASTAL)
         firstRepository.updateAppLanguage(AppLanguage.SPANISH)
         firstRepository.updateSelectedVoiceId("  en-us-x-sfg-local  ", AppLanguage.ENGLISH)
         firstRepository.updateSelectedVoiceId("  es-mx-paulina  ", AppLanguage.SPANISH)
@@ -68,6 +71,7 @@ class DataStoreUserPreferencesRepositoryTest {
         assertTrue(updated.hasAcceptedDisclaimer)
         assertEquals(UserPreferences.BREAK_DURATION_LONG_SECONDS, updated.defaultBreakDurationSeconds)
         assertEquals(ThemePreference.DARK, updated.themePreference)
+        assertEquals(ColorThemePreference.COASTAL, updated.colorThemePreference)
         assertEquals(AppLanguage.SPANISH, updated.appLanguage)
         assertEquals("es-mx-paulina", updated.selectedVoiceId)
         assertEquals("en-us-x-sfg-local", updated.selectedVoiceIdFor(AppLanguage.ENGLISH))

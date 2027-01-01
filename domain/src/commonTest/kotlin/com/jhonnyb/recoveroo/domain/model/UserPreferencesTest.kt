@@ -15,6 +15,7 @@ class UserPreferencesTest {
         assertFalse(preferences.hasAcceptedDisclaimer)
         assertEquals(UserPreferences.BREAK_DURATION_SHORT_SECONDS, preferences.defaultBreakDurationSeconds)
         assertEquals(ThemePreference.SYSTEM, preferences.themePreference)
+        assertEquals(ColorThemePreference.MEADOW, preferences.colorThemePreference)
         assertEquals(AppLanguage.ENGLISH, preferences.appLanguage)
         assertNull(preferences.selectedVoiceId)
         assertEquals(BackgroundAudioMode.EXTERNAL_OR_SILENCE, preferences.backgroundAudioMode)

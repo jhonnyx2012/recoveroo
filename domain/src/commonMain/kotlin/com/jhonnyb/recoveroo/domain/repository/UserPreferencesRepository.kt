@@ -2,6 +2,7 @@ package com.jhonnyb.recoveroo.domain.repository
 
 import com.jhonnyb.recoveroo.domain.model.AppLanguage
 import com.jhonnyb.recoveroo.domain.model.BackgroundAudioMode
+import com.jhonnyb.recoveroo.domain.model.ColorThemePreference
 import com.jhonnyb.recoveroo.domain.model.ThemePreference
 import com.jhonnyb.recoveroo.domain.model.UserPreferences
 import kotlinx.coroutines.flow.Flow
@@ -14,6 +15,8 @@ interface UserPreferencesRepository {
     suspend fun updateDefaultBreakDurationSeconds(durationSeconds: Int)
 
     suspend fun updateThemePreference(themePreference: ThemePreference)
+
+    suspend fun updateColorThemePreference(colorThemePreference: ColorThemePreference)
 
     suspend fun updateAppLanguage(appLanguage: AppLanguage)
 

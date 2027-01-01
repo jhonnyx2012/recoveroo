@@ -38,6 +38,7 @@ class ApplicationShellViewModel(
                         isPreferencesLoaded = true,
                         hasAcceptedDisclaimer = preferences.hasAcceptedDisclaimer,
                         themePreference = preferences.themePreference,
+                        colorThemePreference = preferences.colorThemePreference,
                         appLanguage = preferences.appLanguage,
                     )
                 }

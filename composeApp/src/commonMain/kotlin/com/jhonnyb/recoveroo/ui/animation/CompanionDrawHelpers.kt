@@ -25,14 +25,9 @@ internal const val COMPANION_VIEWPORT_WIDTH = 144f
 internal const val COMPANION_VIEWPORT_HEIGHT = 116f
 internal const val TODAY_COMPANION_VIEWPORT_WIDTH = 104f
 internal const val TODAY_COMPANION_VIEWPORT_HEIGHT = 96f
-internal const val DIORAMA_ROO_VIEWPORT_WIDTH = 156f
-internal const val DIORAMA_ROO_VIEWPORT_HEIGHT = 91f
 
 private const val CENTER_X = 72f
 private const val TODAY_CENTER_X = 52f
-private const val DIORAMA_CENTER_X = 78f
-private const val DIORAMA_TOP_CROP_Y = 8f
-private const val DIORAMA_BOTTOM_Y = 99f
 private const val MAT_TOP_Y = 98f
 private const val MAT_HEIGHT = 10f
 private const val HALO_CENTER_Y = 62f
@@ -40,9 +35,7 @@ private const val HALO_CENTER_Y = 62f
 private val FeatureInk = Color(0xFF1E3335)
 
 private val CollarStroke = Stroke(width = 2.8f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-private val DioramaCollarStroke = Stroke(width = 3.4f, cap = StrokeCap.Round, join = StrokeJoin.Round)
 private val ArmStroke = Stroke(width = 8.4f, cap = StrokeCap.Round, join = StrokeJoin.Round)
-private val DioramaArmStroke = Stroke(width = 9.6f, cap = StrokeCap.Round, join = StrokeJoin.Round)
 private val MouthStroke = Stroke(width = 1.65f, cap = StrokeCap.Round, join = StrokeJoin.Round)
 private val EyeArcStroke = Stroke(width = 1.95f, cap = StrokeCap.Round, join = StrokeJoin.Round)
 
@@ -75,6 +68,7 @@ internal data class CompanionColorSet(
     val collarAccent: Color,
     val accentPrimary: Color,
     val accentSecondary: Color,
+    val goldAccent: Color,
 )
 
 @Immutable
@@ -103,7 +97,9 @@ internal fun resolveCompanionColors(
     val studio = palette.practiceStudio()
     val haloBase = if (pose == CompanionPose.Celebration) palette.secondarySoft else palette.primarySoft
     val haloAlpha = if (palette.isDark) 0.58f else 0.85f
-    val isHeroOrPractice = pose == CompanionPose.DioramaHero || pose == CompanionPose.PracticeStretch
+    val isHeroOrPractice = pose == CompanionPose.DioramaHero ||
+        pose == CompanionPose.PracticeStretch ||
+        pose == CompanionPose.ProgressFlex
     val collarColor = if (isHeroOrPractice && palette.isDark) {
         palette.primaryBright
     } else {
@@ -122,6 +118,7 @@ internal fun resolveCompanionColors(
         collarAccent = collarColor,
         accentPrimary = palette.primary,
         accentSecondary = palette.secondary,
+        goldAccent = palette.gold,
     )
 }
 
@@ -139,9 +136,15 @@ internal fun evaluateCompanionFrame(
     } else {
         0f
     }
+    val progressFlex = if (pose == CompanionPose.ProgressFlex) {
+        evaluateProgressFlexAmount(phaseRadians)
+    } else {
+        0f
+    }
     val lift = when (pose) {
         CompanionPose.DioramaHero,
         CompanionPose.PracticeStretch,
+        CompanionPose.ProgressFlex,
         -> 0f
 
         CompanionPose.TodayCompanion -> breath * 2.6f
@@ -153,6 +156,7 @@ internal fun evaluateCompanionFrame(
         CompanionPose.TodayCompanion -> primaryWave * 1.4f
         CompanionPose.DioramaHero -> primaryWave * 2.1f
         CompanionPose.PracticeStretch -> practiceReach * 34.0f
+        CompanionPose.ProgressFlex -> primaryWave * 1.6f
         CompanionPose.Celebration -> cosineWave * 4.5f
         CompanionPose.Empty -> -7.0f + primaryWave * 2.0f
     }
@@ -162,6 +166,7 @@ internal fun evaluateCompanionFrame(
         CompanionPose.Empty -> -8.6f + primaryWave * 2.8f
         CompanionPose.DioramaHero -> primaryWave * 2.0f
         CompanionPose.PracticeStretch -> practiceReach * 8.0f
+        CompanionPose.ProgressFlex -> -progressFlex * 4.5f + primaryWave * 1.4f
         CompanionPose.Welcome,
         CompanionPose.TodayCompanion,
         -> primaryWave * 2.8f
@@ -172,6 +177,7 @@ internal fun evaluateCompanionFrame(
         CompanionPose.Empty -> 6.3f + primaryWave * 2.8f
         CompanionPose.DioramaHero -> -primaryWave * 2.0f
         CompanionPose.PracticeStretch -> practiceReach * 8.0f
+        CompanionPose.ProgressFlex -> progressFlex * 4.5f - primaryWave * 1.4f
         CompanionPose.Welcome,
         CompanionPose.TodayCompanion,
         -> -primaryWave * 2.8f
@@ -183,10 +189,16 @@ internal fun evaluateCompanionFrame(
         CompanionPose.DioramaHero -> 0.14f
         else -> 0.22f
     }
-    val blinkClosed = if (pose == CompanionPose.PracticeStretch) {
-        isPracticeStretchHappyEyes(phaseRadians = phaseRadians, absReach = abs(practiceReach))
-    } else {
-        pose != CompanionPose.Celebration && abs(phaseRadians - blinkCenter) < blinkHalfWindow
+    val blinkClosed = when (pose) {
+        CompanionPose.PracticeStretch -> {
+            isPracticeStretchHappyEyes(phaseRadians = phaseRadians, absReach = abs(practiceReach))
+        }
+
+        CompanionPose.ProgressFlex -> {
+            isProgressFlexRestBlink(phaseRadians = phaseRadians, flexAmount = progressFlex)
+        }
+
+        else -> pose != CompanionPose.Celebration && abs(phaseRadians - blinkCenter) < blinkHalfWindow
     }
 
     val arms = evaluateCompanionArms(
@@ -217,7 +229,7 @@ internal fun evaluateCompanionFrame(
     )
 }
 
-private data class ArmOffsets(
+internal data class ArmOffsets(
     val leftShoulder: Offset,
     val leftElbow: Offset,
     val leftHand: Offset,
@@ -260,7 +272,9 @@ private fun evaluateCompanionArms(
 
     CompanionPose.DioramaHero -> evaluateDioramaHeroArms(phaseRadians)
 
-    CompanionPose.PracticeStretch -> ArmOffsets(
+    CompanionPose.PracticeStretch,
+    CompanionPose.ProgressFlex,
+    -> ArmOffsets(
         leftShoulder = Offset.Zero,
         leftElbow = Offset.Zero,
         leftHand = Offset.Zero,
@@ -291,36 +305,6 @@ private fun evaluateCompanionArms(
     )
 }
 
-private fun evaluateDioramaHeroArms(phaseRadians: Float): ArmOffsets {
-    val waveLift = when {
-        phaseRadians < 2.1f -> 1f
-        phaseRadians < 2.9f -> 1f - smoothStep((phaseRadians - 2.1f) / 0.8f)
-        phaseRadians < 4.7f -> 0f
-        phaseRadians < 5.5f -> smoothStep((phaseRadians - 4.7f) / 0.8f)
-        else -> 1f
-    }
-    val sway = sin(phaseRadians * 4f) * 4.2f * waveLift
-    return ArmOffsets(
-        leftShoulder = Offset(58.5f, 77f),
-        leftElbow = Offset(49.5f, 87f),
-        leftHand = Offset(58.5f, 94.7f),
-        rightShoulder = Offset(97.5f, 77f - waveLift * 2f),
-        rightElbow = Offset(lerpFloat(106.5f, 114f, waveLift), lerpFloat(87f, 70f, waveLift)),
-        rightHand = Offset(
-            lerpFloat(97.5f, 116f, waveLift) + sway,
-            lerpFloat(94.7f, 47f, waveLift) - sway * 0.35f,
-        ),
-    )
-}
-
-private fun smoothStep(t: Float): Float {
-    val c = t.coerceIn(0f, 1f)
-    return c * c * (3f - 2f * c)
-}
-
-private fun lerpFloat(start: Float, end: Float, fraction: Float): Float =
-    start + (end - start) * fraction
-
 internal fun DrawScope.drawCompanionScene(
     pose: CompanionPose,
     frame: CompanionFrame,
@@ -346,58 +330,19 @@ internal fun DrawScope.drawCompanionScene(
             )
         }
 
+        CompanionPose.ProgressFlex -> {
+            drawProgressFlexRoo(
+                frame = frame,
+                paths = paths,
+                colors = colors,
+            )
+        }
+
         else -> {
             drawBackdropAndMat(frame = frame, colors = colors)
             drawTorsoAndPaws(frame = frame, paths = paths, colors = colors)
             drawHead(pose = pose, frame = frame, paths = paths, colors = colors)
             drawContextualAccents(pose = pose, frame = frame, paths = paths, colors = colors)
-        }
-    }
-}
-
-private fun DrawScope.drawDioramaHeroRoo(
-    frame: CompanionFrame,
-    paths: CompanionScratchPaths,
-    colors: CompanionColorSet,
-) {
-    translate(top = -DIORAMA_TOP_CROP_Y) {
-        paths.leftArm.reset()
-        paths.leftArm.moveTo(frame.leftShoulder.x, frame.leftShoulder.y)
-        paths.leftArm.quadraticTo(frame.leftElbow.x, frame.leftElbow.y, frame.leftHand.x, frame.leftHand.y)
-        drawPath(path = paths.leftArm, color = colors.furFill, style = DioramaArmStroke)
-
-        paths.rightArm.reset()
-        paths.rightArm.moveTo(frame.rightShoulder.x, frame.rightShoulder.y)
-        paths.rightArm.quadraticTo(frame.rightElbow.x, frame.rightElbow.y, frame.rightHand.x, frame.rightHand.y)
-        drawPath(path = paths.rightArm, color = colors.furFill, style = DioramaArmStroke)
-
-        paths.torso.reset()
-        paths.torso.moveTo(58.5f, DIORAMA_BOTTOM_Y)
-        paths.torso.cubicTo(54.5f, 76f, 63f, 63f, DIORAMA_CENTER_X, 63f)
-        paths.torso.cubicTo(93f, 63f, 101.5f, 76f, 97.5f, DIORAMA_BOTTOM_Y)
-        paths.torso.close()
-        drawPath(path = paths.torso, color = colors.furFill, style = Fill)
-
-        paths.chest.reset()
-        paths.chest.moveTo(63.5f, DIORAMA_BOTTOM_Y)
-        paths.chest.lineTo(63.5f, 90.5f)
-        paths.chest.cubicTo(63.5f, 76.5f, 92.5f, 76.5f, 92.5f, 90.5f)
-        paths.chest.lineTo(92.5f, DIORAMA_BOTTOM_Y)
-        paths.chest.close()
-        drawPath(path = paths.chest, color = colors.creamFill, style = Fill)
-
-        paths.collar.reset()
-        paths.collar.moveTo(65f, 68.5f)
-        paths.collar.quadraticTo(DIORAMA_CENTER_X, 75.5f, 91f, 68.5f)
-        drawPath(path = paths.collar, color = colors.collarAccent, style = DioramaCollarStroke)
-
-        val neckPivot = Offset(DIORAMA_CENTER_X, 63f)
-        rotate(degrees = frame.headTiltDegrees, pivot = neckPivot) {
-            translate(left = DIORAMA_CENTER_X, top = 49f) {
-                scale(scaleX = 1.16f, scaleY = 1.16f, pivot = Offset.Zero) {
-                    drawHeadGeometry(pose = CompanionPose.DioramaHero, frame = frame, paths = paths, colors = colors)
-                }
-            }
         }
     }
 }
@@ -594,8 +539,11 @@ private fun DrawScope.drawFacialFeatures(
     paths.nose.close()
     drawPath(path = paths.nose, color = FeatureInk, style = Fill)
 
+    val isProgressHappy = pose == CompanionPose.ProgressFlex &&
+        isProgressFlexHappyEyes(evaluateProgressFlexAmount(frame.phaseRadians))
+
     paths.face.reset()
-    if (pose == CompanionPose.Celebration) {
+    if (pose == CompanionPose.Celebration || isProgressHappy) {
         paths.face.moveTo(-4.4f, 9.2f)
         paths.face.quadraticTo(0f, 13.2f, 4.4f, 9.2f)
     } else {
@@ -609,7 +557,7 @@ private fun DrawScope.drawFacialFeatures(
     val eyeY = -2.8f
     paths.face.reset()
     when {
-        pose == CompanionPose.Celebration -> {
+        pose == CompanionPose.Celebration || isProgressHappy -> {
             paths.face.moveTo(-10.5f, eyeY + 1.0f)
             paths.face.quadraticTo(-7.5f, eyeY - 3.1f, -4.5f, eyeY + 1.0f)
             paths.face.moveTo(4.5f, eyeY + 1.0f)
@@ -665,6 +613,7 @@ private fun DrawScope.drawContextualAccents(
         CompanionPose.TodayCompanion,
         CompanionPose.DioramaHero,
         CompanionPose.PracticeStretch,
+        CompanionPose.ProgressFlex,
         -> Unit
     }
 }

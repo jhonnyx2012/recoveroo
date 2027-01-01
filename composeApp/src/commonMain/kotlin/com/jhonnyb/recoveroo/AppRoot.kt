@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.jhonnyb.recoveroo.domain.model.ColorThemePreference
 import com.jhonnyb.recoveroo.domain.model.ThemePreference
 import com.jhonnyb.recoveroo.navigation.AppDestination
 import com.jhonnyb.recoveroo.navigation.AppNavigationHost
@@ -27,6 +28,7 @@ import com.jhonnyb.recoveroo.presentation.shell.ApplicationShellViewModel
 import com.jhonnyb.recoveroo.ui.components.ColdBootSplashOverlay
 import com.jhonnyb.recoveroo.ui.components.ColdBootSplashTracker
 import com.jhonnyb.recoveroo.ui.dialogs.SafetyNoticeDialog
+import com.jhonnyb.recoveroo.ui.theme.AppColorTheme
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
 import com.jhonnyb.recoveroo.ui.theme.ProvideAdaptiveWindowLayout
@@ -45,9 +47,18 @@ fun AppRoot() {
         ThemePreference.LIGHT -> false
         ThemePreference.DARK -> true
     }
+    val colorTheme = when (shellState.colorThemePreference) {
+        ColorThemePreference.MEADOW -> AppColorTheme.MEADOW
+        ColorThemePreference.TERRACOTTA -> AppColorTheme.TERRACOTTA
+        ColorThemePreference.COASTAL -> AppColorTheme.COASTAL
+        ColorThemePreference.LAVENDER -> AppColorTheme.LAVENDER
+    }
 
     ProvideAppLocale(appLanguage = shellState.appLanguage) {
-        AppTheme(darkTheme = isDarkTheme) {
+        AppTheme(
+            darkTheme = isDarkTheme,
+            colorTheme = colorTheme,
+        ) {
             val navigationController = rememberNavController()
             val palette = LocalAppPalette.current
 

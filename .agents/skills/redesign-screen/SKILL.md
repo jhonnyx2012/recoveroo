@@ -13,17 +13,20 @@ description: >-
 
 Use this skill whenever designing, prototyping, or refactoring any screen in Recoveroo so every screen shares one cohesive visual language, maximizes Compose component reuse with minimal architectural churn, stays featherweight on Android and Apple Silicon iOS, and passes all architecture/localization guards.
 
-> **Living Reference Implementation:** Inspect `TodayHomeScreen.kt`, `TodayDioramaHeader.kt`, `RoutinesScreen.kt`, `RoutinesPracticeHeader.kt`, `PracticeStudioPalette.kt`, `RoutineSummaryCard.kt`, `RoutineExercisePreviewWell.kt`, `TodayRecoverySnapshotCard.kt`, `TodayEmptyStateCard.kt`, and `WeeklyActivityRow.kt` as the canonical shipped reference for this design system.
+> **Living Reference Implementation:** Inspect `TodayHomeScreen.kt`, `TodayDioramaHeader.kt`, `RoutinesScreen.kt`, `RoutinesPracticeHeader.kt`, `PracticeStudioPalette.kt`, `ProgressScreen.kt`, `ProgressCourtyardHeader.kt`, `ProgressConsistencyCard.kt`, `ProgressPainAndFeelCard.kt`, `ProgressEmptyCard.kt`, `ProgressFlexRooDrawHelpers.kt`, `RoutineSummaryCard.kt`, `RoutineExercisePreviewWell.kt`, `TodayRecoverySnapshotCard.kt`, `TodayEmptyStateCard.kt`, and `WeeklyActivityRow.kt` as the canonical shipped reference for this design system.
 
 ---
 
 ## 1. Visual Identity & Hard Guardrails
 
-* **Brand Feeling:** Calm, warm, tactile physical-therapy recovery companion — crisp flat architectural surfaces, soft nature-inspired tint accents, gentle micro-life, zero visual clutter, and **never** a Duolingo clone (no aggressive red streak pressure, no noisy cartoon gamification).
-* **Canonical Product Vocabulary & Focused Scope:**
+* **Brand Feeling:** Warm, tactile, game-inspired physical-therapy recovery companion — crisp flat architectural surfaces, soft nature-inspired tint accents, expressive micro-life, zero visual clutter, and **never** a Duolingo clone (no aggressive red streak pressure, no noisy cartoon gamification).
+* **Canonical Product Vocabulary, Copy Tone & Focused Scope:**
   * Always call user programs **routines** (never mix "plans" and "routines" for the same concept), and never hardcode catalog counts (e.g., `"50 exercises"`) into copy because the library evolves.
+  * **Natural, Direct Copy (Avoid Overusing "Calm"):** Keep copy warm, clear, and straightforward (`"Every session counts"`, `"Lower is better"`, `"1–2 Low"`) — do **not** attach the word `"calm"` to every subtitle, legend, or empty-state message.
+  * **Faithful to Real Domain Rules (Zero Invented Mechanics):** Never invent untracked gamification mechanics (such as arbitrary milestone bars) during a UI revamp, and represent check-in rules accurately (**pain rating is required**, while **body feeling** `Good` / `Manageable` / `Stiff` is **optional**).
+  * **Zero Redundant Metrics & Zero Filler Icons:** Never repeat the same stat (such as `Current streak`) across a header pill, header subtitle, and stat card on the same screen, and never add pointless filler icons (like checkmarks on already-completed session history rows) — surface real, clearly labeled data (e.g., semantic `Pain 2/5` pill, never cramped stacked `2 /5` boxes).
   * Keep each tab faithful to its single purpose — e.g., `Routines` is strictly for creating, customizing, and launching routines (do **not** duplicate daily completion counts, streaks, or progress telemetry from `Today` or `Progress`).
-  * Keep headers across top-level tabs cohesive in curved bottom arch (`22.dp` standard / `14.dp` compact landscape), curve-to-content clearance (`28.dp` / `22.dp` compact landscape), expanded/collapsed proportions (`244–282.dp → 64.dp`, compact landscape `138.dp → 52.dp`), and shared **time-of-day lighting** (`SkyTimeOfDay`: Morning / Afternoon / Evening) even in Light mode (e.g., arched studio window showing sunrise, bright afternoon sky, or twilight moon/stars + silvery moonbeam).
+  * **Distinct Tab Header Worlds With Cohesive Craft:** Keep headers across top-level tabs cohesive in curved bottom arch (`20–22.dp` standard / `14.dp` compact landscape), tight curve-to-content clearance (`20–28.dp` / `16–22.dp` compact landscape), and smooth scroll-collapse (`216–282.dp → 64.dp`, compact landscape `126–138.dp → 52.dp`), while giving each tab its **own distinct visual world** instead of repeating sky/mountains everywhere (`Today` = Living Sky, `Routines` = Sunlit Studio, `Progress` = Botanical Courtyard Ribbon with tighter vertical framing and zero sky/mountains). Keep decorative header backgrounds purely decorative.
 * **Typography (`AppTypography.kt`):**
   * Bundled official Google Fonts **Nunito**: `Regular 400`, `Medium 500`, `SemiBold 600`, `Bold 700`, `ExtraBold 800`, and `Black 900` (`nunito_black.ttf`, verified `OS/2 usWeightClass = 900`).
   * Use **`FontWeight.Black` (900)** intentionally for hero display greetings/titles (`27–32.sp`) so Android Skia grayscale rendering matches Chrome's chunky display feel; use **`FontWeight.ExtraBold` (800)** for hero subtitles, card headings, duration crests, and primary buttons; use tabular numerals (`fontFeatureSettings = "tnum"`) on durations, counts, streaks, and chart metrics.
@@ -63,17 +66,18 @@ Always read colors from `LocalAppPalette.current` (never hardcode hexes in scree
 
 ### Shipped Shared Primitive Inventory (`composeApp/.../ui/`)
 1. **`RecoverooSurfacePrimitives.kt` (`RecoverooSurfaceCard`):** Solid `surface` container, `26.dp` corner radius (`22.dp` compact landscape), `1.5.dp` solid `border`, `0.dp` shadow elevation. Supports optional `primarySoft` tinted header band (separated by `1.dp` `border`) for calm empty states and featured blocks.
-2. **`RecoverooActionButtons.kt` (`RecoverooActionPillButton`, `RecoverooSecondaryPillButton`, `RecoverooSafetyInfoButton`):** Full-width tactile pill (`999.dp` radius), vertical gradient `primaryBright → primary`, `3.dp` `primaryDeep` bottom lip, white circular left icon disc (`ActionPillIcon.PLAY` / `PLUS` / `CHECK`), plus calm tonal secondary pill and `32.dp` `(i)` safety button.
+2. **`RecoverooActionButtons.kt` (`RecoverooActionPillButton`, `RecoverooSecondaryPillButton`, `RecoverooSafetyInfoButton`):** Full-width tactile pill (`999.dp` radius), vertical gradient `primaryBright → primary`, `3.5.dp` `primaryDeep` bottom lip, white `36.dp` circular icon disc **pinned at the start** (`ActionPillIcon.PLAY` / `PLUS` / `CHECK` / `ARROW_FORWARD` — use `ARROW_FORWARD` for tab navigation like `Go to Today`, not `PLAY`) with centered text, plus calm tonal secondary pill and `32.dp` `(i)` safety button.
 3. **`MainNavigationScaffold.kt`, `AppBottomNavigationBar.kt`, `AppNavigationRail.kt`:**
    * **Portrait Phone:** Floating Crafted 4-Slot Capsule Dock (`24.dp` radius, `2.dp` `plaqueEdge`, `4.dp` bottom lip, `primarySoft` active slot, `maxWidth = 410.dp`) above subtle canvas gradient fade.
    * **Landscape / Medium / Tablet:** Dock-Matched Top-Aligned Side Rail (`76.dp` tablet/foldable, `72.dp` compact phone landscape, `2.dp` `plaqueEdge` right border, **no logo**, **no rounded outer screen frame**).
 4. **`AdaptiveWindowLayout.kt` (`LocalAdaptiveWindowLayout`, `WindowWidthTier`):** Provides `COMPACT` (`< 600.dp`), `MEDIUM` (`600–839.dp`), `EXPANDED` (`≥ 840.dp`), `isCompactHeight` (`< 420.dp`), `horizontalScreenPadding`, and `contentPaneSupportsTwoColumns` (`contentPaneWidth >= 680.dp`).
 5. **`WeeklyActivityRow.kt`:** 5-state (`COMPLETED`, `MISSED`, `TODAY_READY` with pulsing dot, `TODAY_DONE`, `UPCOMING`) squircles (`35.dp` phone / `42.dp` tablet / `30.dp` compact landscape). Supports live-measured quadratic Bézier curve alignment via `arcDepth` + `archContainerWidthPx` (`0.dp` flat on Progress).
 6. **`TodayRecoverySnapshotCard.kt` (`PainTrendSparkline`):** Reusable zero-allocation `Canvas` sparkline over a 7-day rolling window (`dailyPainSlots`), semantic pain 1–5 dots, rest-day gap ticks, and zero-session / 1-session empty-continuity helper copy.
-7. **`CompanionFigure.kt` + `CompanionDrawHelpers.kt` + `PracticeStretchRooDrawHelpers.kt` + `PracticeStretchMotion.kt` (Roo):** Shared mascot composable (`DioramaHero`, `PracticeStretch`, etc.) sharing `drawHeadGeometry(...)` for identical facial/ear proportions across screens, torso-clipped collar (`clipPath(paths.torso)`), C1-continuous procedural motion loops, and `animate: Boolean` pause hook.
-8. **`TodayDioramaHeader.kt` + `LivingSkyDrawHelpers.kt` & `RoutinesPracticeHeader.kt` + `PracticeStudioDrawHelpers.kt` + `PracticeStudioPalette.kt`:** Reference single-header reuse patterns handling Populated, Zero-Data, and Empty states via props (`collapseProgressProvider`, `timeOfDay`, action visibility) — **never** fork a separate empty-state header, and always support smooth scroll-collapse across **all 4 form factors including Compact Landscape**.
+7. **`CompanionFigure.kt` + `CompanionDrawHelpers.kt` + `DioramaHeroRooDrawHelpers.kt` + `PracticeStretchRooDrawHelpers.kt` + `PracticeStretchMotion.kt` + `ProgressFlexRooDrawHelpers.kt` + `ProgressFlexMotion.kt` (Roo):** Shared mascot composable (`DioramaHero`, `PracticeStretch`, `ProgressFlex`, etc.) sharing `drawHeadGeometry(...)` for identical facial/ear proportions across screens, consistent hero scale across top-level tabs, arms anchored *inside* the torso silhouette (drawn behind the torso with smooth cubic-Bézier resting curves so arms never detach or form pointy elbows at rest), torso-clipped collar (`clipPath(paths.torso)`), C1-continuous procedural motion loops, and `animate: Boolean` pause hook.
+8. **`TodayDioramaHeader.kt` + `LivingSkyDrawHelpers.kt`, `RoutinesPracticeHeader.kt` + `PracticeStudioDrawHelpers.kt` + `PracticeStudioPalette.kt`, & `ProgressCourtyardHeader.kt`:** Reference single-header reuse patterns handling Populated, Zero-Data, and Empty states via props (`collapseProgressProvider`, action visibility) — **never** fork a separate empty-state header, and always support smooth scroll-collapse across **all 4 form factors including Compact Landscape**.
 9. **`RoutineSummaryCard.kt` + `RoutineExercisePreviewWell.kt` & `RoutineEquipmentRow.kt`:** Shared routine summary card (`RoutineOverview.MAXIMUM_VISIBLE_EXERCISES = 3` + smooth `AnimatedVisibility` inline `Show N more` / `Show less` toggle with rotating vector chevron, duration crest, equipment chips, tactile Play/Repeat CTA, plus optional `onEditRoutine` management mode with tactile tonal `Edit` pill, whole-card tap-to-edit, and 0-move draft hint).
-10. **`TodayEmptyStateCard.kt` (`RecoverooEmptyCrestCard`, `TodayEmptyStateCard`, `RoutinesEmptyStateCard`):** Shared **Soft Tinted Crest Card** (`primarySoft` header band + custom vector badge + reassuring copy + `FlowRow` feature cue chips + `RecoverooActionPillButton`).
+10. **`TodayEmptyStateCard.kt` & `ProgressEmptyCard.kt`:** Shared **Soft Tinted Crest Card** pattern (`primarySoft` header band + custom vector badge + reassuring copy + `FlowRow` feature cue chips + `RecoverooActionPillButton`).
+11. **`ProgressConsistencyCard.kt` & `ProgressPainAndFeelCard.kt`:** Shared progress overview widgets (`Recovery rhythm` stat tiles + recessed `WeeklyActivityRow` well; 14-day zero-allocation `Canvas` pain sparkline + `How your body felt` proportional bar + `ProgressSessionCard` with right-aligned semantic `Pain X/5` pill).
 
 ---
 
@@ -81,7 +85,8 @@ Always read colors from `LocalAppPalette.current` (never hardcode hexes in scree
 
 1. **Card Width & Multi-Column Threshold (`AdaptiveWindowLayout`):**
    * Enforce **`minWidth = 320.dp`** per card — never squish two narrow cards side-by-side on phones or compact phone landscape.
-   * Switch to a **2-column grid** only when the available content pane (excluding side rail) is **`>= 680.dp`** (`contentPaneSupportsTwoColumns`). Pair odd trailing cards with companion summary cards (e.g., 1 routine + pain trend) so tablets never leave awkward empty right halves.
+   * Switch to a **2-column grid** only when the available content pane (excluding side rail) is **`>= 680.dp`** (`contentPaneSupportsTwoColumns`). Always align 2-column rows to **`Alignment.Top`** (`align-items: start`) — never stretch a shorter left/right card vertically to match a taller neighbor (which creates awkward empty internal gaps). Pair odd trailing cards with companion summary cards (e.g., 1 routine + pain trend) so tablets never leave awkward empty right halves.
+   * For growing history lists (such as `Recent sessions`), keep initial rendering fast by showing a compact initial slice (e.g., **last 3**) and paging in-place in **batches of 10** (`Load 10 more` / `Show less`) without jumping scroll.
    * Constrain single-column cards to a centered readable `maxWidth` (`440.dp–480.dp`).
 2. **Compact Landscape Safety (`height < 420.dp`):**
    * Every screen in `ui/screens/` **must** remain vertically scrollable (`LazyColumn`, `verticalScroll`, or `ResponsiveScrollableColumn` — enforced by `:composeApp:verifyUiArchitecture`).
@@ -147,11 +152,13 @@ Follow this exact 4-phase gate for every screen:
 ### Phase 2 — Interactive HTML/SVG Prototype Gate (Mandatory Before Kotlin Edits)
 1. Build a self-contained HTML/SVG prototype in the conversation artifact directory using **Nunito** and crisp inline `<svg>` (never stretched `<canvas>`).
 2. Include interactive controls for:
+   * **Language (`EN / ES`)** so natural Spanish copy, chip wrapping, and narrow-phone fit are validated *before* writing Compose code
    * **Light & Soft Dusk Dark**
    * **All 4 Themes** (`Meadow`, `Terracotta`, `Coastal`, `Lavender`)
-   * **Time of Day** (`Morning`, `Afternoon`, `Evening`) whenever the header has sky or window lighting
-   * **Key Screen States** (Populated, Zero-Data / 0-Move Draft, Empty, Edge/Done states)
-   * **Form Factors** (Phone `392×780`, Compact Landscape `660×360`, Foldable `700×840`, Tablet `1280×800`, with interactive scroll-collapse enabled on **all** form factors including Compact Landscape, and in-place animated card expand/collapse that preserves `scrollTop`).
+   * **Time of Day** (`Morning`, `Afternoon`, `Evening`) only when the header uses sky or window lighting
+   * **2–3 Distinct Visual/Pose Options** whenever introducing a brand-new header scene or a new Roo animation pose
+   * **Key Screen States** (Populated with realistic multi-page data, Zero-Data / No-Pain / Streak-0 edge cases, Empty)
+   * **Form Factors** (Phone `392×780`, Compact Landscape `660×360`, Foldable `700×840`, Tablet `1280×800`, with interactive scroll-collapse enabled on **all** form factors including Compact Landscape, exact shipped button geometry such as start-pinned icon discs on `RecoverooActionPillButton`, and in-place animated card expand/collapse or batch paging that preserves `scrollTop`).
 3. Iterate visually with the user until the screen is **explicitly locked**. Do not edit production Kotlin files before sign-off.
 
 ### Phase 3 — Incremental Compose Implementation & Android Studio Preview Verification
