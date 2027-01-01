@@ -38,6 +38,11 @@ sealed interface SettingsIntent {
         val sampleText: String,
     ) : SettingsIntent
 
+    data class SelectAndPreviewVoice(
+        val voiceId: String?,
+        val sampleText: String,
+    ) : SettingsIntent
+
     data object OpenSafetyNotice : SettingsIntent
 }
 

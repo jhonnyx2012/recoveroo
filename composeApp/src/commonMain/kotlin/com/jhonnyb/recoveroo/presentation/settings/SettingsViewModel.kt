@@ -63,6 +63,10 @@ class SettingsViewModel(
 
             is SettingsIntent.SelectVoice -> handleSelectVoice(intent.voiceId)
             is SettingsIntent.PreviewVoice -> handlePreviewVoice(intent.voiceId, intent.sampleText)
+            is SettingsIntent.SelectAndPreviewVoice -> handleSelectAndPreviewVoice(
+                voiceId = intent.voiceId,
+                sampleText = intent.sampleText,
+            )
             SettingsIntent.OpenSafetyNotice -> {
                 effectChannel.trySend(SettingsEffect.OpenSafetyNotice)
             }
@@ -175,6 +179,25 @@ class SettingsViewModel(
             voiceId = UserPreferences.normalizeVoiceId(voiceId),
             sampleText = trimmedSample,
         )
+    }
+
+    private fun handleSelectAndPreviewVoice(
+        voiceId: String?,
+        sampleText: String,
+    ) {
+        val normalizedVoiceId = UserPreferences.normalizeVoiceId(voiceId)
+        val activeLanguage = mutableState.value.appLanguage
+        val hasChanged = mutableState.value.selectedVoiceId != normalizedVoiceId
+        mutableState.update { it.copy(selectedVoiceId = normalizedVoiceId) }
+        if (hasChanged) {
+            viewModelScope.launch {
+                userPreferencesRepository.updateSelectedVoiceId(
+                    voiceId = normalizedVoiceId,
+                    appLanguage = activeLanguage,
+                )
+            }
+        }
+        handlePreviewVoice(voiceId = normalizedVoiceId, sampleText = sampleText)
     }
 
     override fun onCleared() {

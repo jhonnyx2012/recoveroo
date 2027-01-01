@@ -1,11 +1,5 @@
 package com.jhonnyb.recoveroo.ui.components
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,12 +12,10 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,7 +24,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -82,7 +73,6 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-private const val SKY_DRIFT_CYCLE_MS = 220000
 private const val ACTIVE_COLLAPSE_THRESHOLD = 0.96f
 private const val SUBTITLE_FADE_END = 0.44f
 private const val CUSHION_FADE_END = 0.42f
@@ -539,31 +529,11 @@ private fun DioramaRooBasePlatform(
             )
         }
     } else {
-        Box(
-            modifier = modifier
-                .width(if (isCompactLandscape) 96.dp else 124.dp)
-                .height(if (isCompactLandscape) 9.dp else 11.dp)
-                .clip(RoundedCornerShape(999.dp))
-                .background(palette.matFill),
+        DioramaRooMat(
+            isCompactLandscape = isCompactLandscape,
+            modifier = modifier,
         )
     }
-}
-
-@Composable
-private fun rememberSkyDriftProgress(active: Boolean): State<Float> {
-    if (!active) {
-        return remember { mutableFloatStateOf(0f) }
-    }
-    val transition = rememberInfiniteTransition(label = "living-sky-drift")
-    return transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = SKY_DRIFT_CYCLE_MS, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "living-sky-drift-progress",
-    )
 }
 
 internal fun TimeOfDayGreeting.toSkyTimeOfDay(): SkyTimeOfDay = when (this) {

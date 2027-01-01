@@ -296,4 +296,39 @@ class SettingsViewModelTest {
         viewModel.onIntent(SettingsIntent.SelectVoice("en-gb-warm"))
         assertEquals(3, audioCueService.stopVoicePreviewCallCount)
     }
+
+    @Test
+    fun selectAndPreviewVoicePersistsNormalizedVoiceAndSpeaksSample() = runTest {
+        val preferencesRepository = FakeUserPreferencesRepository()
+        val audioCueService = FakeAudioCueService(availableVoices = sampleVoices)
+        val viewModel = SettingsViewModel(
+            userPreferencesRepository = preferencesRepository,
+            audioCueService = audioCueService,
+        )
+
+        viewModel.onIntent(
+            SettingsIntent.SelectAndPreviewVoice(
+                voiceId = "  en-gb-warm  ",
+                sampleText = "  Take a gentle breath and begin when ready.  ",
+            ),
+        )
+
+        assertEquals("en-gb-warm", viewModel.state.value.selectedVoiceId)
+        assertEquals("en-gb-warm", preferencesRepository.currentPreferences.selectedVoiceId)
+        assertEquals(
+            listOf("en-gb-warm" to "Take a gentle breath and begin when ready."),
+            audioCueService.previewedVoices,
+        )
+
+        viewModel.onIntent(
+            SettingsIntent.SelectAndPreviewVoice(
+                voiceId = "   ",
+                sampleText = "   ",
+            ),
+        )
+
+        assertNull(viewModel.state.value.selectedVoiceId)
+        assertNull(preferencesRepository.currentPreferences.selectedVoiceId)
+        assertEquals(1, audioCueService.previewedVoices.size)
+    }
 }

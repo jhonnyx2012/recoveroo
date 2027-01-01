@@ -132,6 +132,27 @@ internal fun AppearancePreferenceSection(
     onSelectTheme: (ThemePreference) -> Unit,
     onSelectColorTheme: (ColorThemePreference) -> Unit,
 ) {
+    SettingsSectionCard(
+        heading = stringResource(Res.string.settings_appearance_heading),
+        subtitle = stringResource(Res.string.settings_appearance_subtitle),
+    ) {
+        AppearanceControlsContent(
+            selectedTheme = selectedTheme,
+            selectedColorTheme = selectedColorTheme,
+            onSelectTheme = onSelectTheme,
+            onSelectColorTheme = onSelectColorTheme,
+        )
+    }
+}
+
+@Composable
+internal fun AppearanceControlsContent(
+    selectedTheme: ThemePreference,
+    selectedColorTheme: ColorThemePreference,
+    onSelectTheme: (ThemePreference) -> Unit,
+    onSelectColorTheme: (ColorThemePreference) -> Unit,
+    singleRowSwatches: Boolean = false,
+) {
     val palette = LocalAppPalette.current
     val themeOptions = listOf(
         ThemePreference.SYSTEM,
@@ -144,30 +165,26 @@ internal fun AppearancePreferenceSection(
         stringResource(Res.string.settings_theme_dark),
     )
 
-    SettingsSectionCard(
-        heading = stringResource(Res.string.settings_appearance_heading),
-        subtitle = stringResource(Res.string.settings_appearance_subtitle),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SettingsSubGroupLabel(text = stringResource(Res.string.settings_display_mode_label))
-            AnimatedSegmentedControl(
-                options = themeLabels,
-                selectedIndex = themeOptions.indexOf(selectedTheme).coerceAtLeast(0),
-                onSelect = { index -> onSelectTheme(themeOptions[index]) },
-                height = SegmentedControlHeight,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SettingsSubGroupLabel(text = stringResource(Res.string.settings_display_mode_label))
+        AnimatedSegmentedControl(
+            options = themeLabels,
+            selectedIndex = themeOptions.indexOf(selectedTheme).coerceAtLeast(0),
+            onSelect = { index -> onSelectTheme(themeOptions[index]) },
+            height = SegmentedControlHeight,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 
-        HorizontalDivider(thickness = 1.dp, color = palette.border)
+    HorizontalDivider(thickness = 1.dp, color = palette.border)
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SettingsSubGroupLabel(text = stringResource(Res.string.settings_color_theme_label))
-            ColorThemeSwatchGrid(
-                selectedColorTheme = selectedColorTheme,
-                onSelectColorTheme = onSelectColorTheme,
-            )
-        }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SettingsSubGroupLabel(text = stringResource(Res.string.settings_color_theme_label))
+        ColorThemeSwatchGrid(
+            selectedColorTheme = selectedColorTheme,
+            onSelectColorTheme = onSelectColorTheme,
+            singleRow = singleRowSwatches,
+        )
     }
 }
 
@@ -188,11 +205,12 @@ private fun SettingsSubGroupLabel(text: String) {
 private fun ColorThemeSwatchGrid(
     selectedColorTheme: ColorThemePreference,
     onSelectColorTheme: (ColorThemePreference) -> Unit,
+    singleRow: Boolean = false,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    if (singleRow) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             ColorThemeSwatchTile(
                 theme = ColorThemePreference.MEADOW,
@@ -208,11 +226,6 @@ private fun ColorThemeSwatchGrid(
                 onClick = { onSelectColorTheme(ColorThemePreference.TERRACOTTA) },
                 modifier = Modifier.weight(1f),
             )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
             ColorThemeSwatchTile(
                 theme = ColorThemePreference.COASTAL,
                 label = stringResource(Res.string.settings_color_theme_coastal),
@@ -227,6 +240,47 @@ private fun ColorThemeSwatchGrid(
                 onClick = { onSelectColorTheme(ColorThemePreference.LAVENDER) },
                 modifier = Modifier.weight(1f),
             )
+        }
+    } else {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                ColorThemeSwatchTile(
+                    theme = ColorThemePreference.MEADOW,
+                    label = stringResource(Res.string.settings_color_theme_meadow),
+                    isSelected = selectedColorTheme == ColorThemePreference.MEADOW,
+                    onClick = { onSelectColorTheme(ColorThemePreference.MEADOW) },
+                    modifier = Modifier.weight(1f),
+                )
+                ColorThemeSwatchTile(
+                    theme = ColorThemePreference.TERRACOTTA,
+                    label = stringResource(Res.string.settings_color_theme_terracotta),
+                    isSelected = selectedColorTheme == ColorThemePreference.TERRACOTTA,
+                    onClick = { onSelectColorTheme(ColorThemePreference.TERRACOTTA) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                ColorThemeSwatchTile(
+                    theme = ColorThemePreference.COASTAL,
+                    label = stringResource(Res.string.settings_color_theme_coastal),
+                    isSelected = selectedColorTheme == ColorThemePreference.COASTAL,
+                    onClick = { onSelectColorTheme(ColorThemePreference.COASTAL) },
+                    modifier = Modifier.weight(1f),
+                )
+                ColorThemeSwatchTile(
+                    theme = ColorThemePreference.LAVENDER,
+                    label = stringResource(Res.string.settings_color_theme_lavender),
+                    isSelected = selectedColorTheme == ColorThemePreference.LAVENDER,
+                    onClick = { onSelectColorTheme(ColorThemePreference.LAVENDER) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
     }
 }
@@ -443,7 +497,7 @@ private fun SelectionIndicatorDot(isSelected: Boolean) {
 }
 
 @Composable
-private fun SettingsCheckBadge(
+internal fun SettingsCheckBadge(
     containerColor: Color,
     iconColor: Color,
     sizeDp: Int,

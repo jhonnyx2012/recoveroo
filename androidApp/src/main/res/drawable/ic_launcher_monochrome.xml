@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.80"
+        android:scaleY="0.80"
+        android:translateY="2">
+        <!-- Arms -->
+        <path
+            android:pathData="M46,77 C31,79 24.5,70.5 26.5,50.0"
+            android:strokeColor="#000000"
+            android:strokeWidth="7.8"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M62,77 C77,79 83.5,70.5 81.5,50.0"
+            android:strokeColor="#000000"
+            android:strokeWidth="7.8"
+            android:strokeLineCap="round" />
+        <!-- Torso with chest cutout -->
+        <path
+            android:fillColor="#000000"
+            android:fillType="evenOdd"
+            android:pathData="M38,90 C36.5,75 43.5,66.5 54,66.5 C64.5,66.5 71.5,75 70,90 Q54,93 38,90 Z M45,89 C44.5,80 48,75.5 54,75.5 C60,75.5 63.5,80 63,89 Q54,91 45,89 Z" />
+        <!-- Roo Head with evenOdd cutouts for inner ears, eyes, and muzzle -->
+        <group
+            android:translateX="54"
+            android:translateY="56"
+            android:scaleX="0.89"
+            android:scaleY="0.89">
+            <group android:translateX="-9" android:translateY="-10" android:rotation="-19.5">
+                <path
+                    android:fillColor="#000000"
+                    android:fillType="evenOdd"
+                    android:pathData="M-4.6,2 C-8.8,-8 -6.8,-21 0,-25 C6.8,-21 8.8,-8 4.6,2 Z M-2.3,0 C-5.0,-7 -3.6,-15 0,-18.5 C3.6,-15 5.0,-7 2.3,0 Z" />
+            </group>
+            <group android:translateX="9" android:translateY="-10" android:rotation="19.5">
+                <path
+                    android:fillColor="#000000"
+                    android:fillType="evenOdd"
+                    android:pathData="M-4.6,2 C-8.8,-8 -6.8,-21 0,-25 C6.8,-21 8.8,-8 4.6,2 Z M-2.3,0 C-5.0,-7 -3.6,-15 0,-18.5 C3.6,-15 5.0,-7 2.3,0 Z" />
+            </group>
+            <path
+                android:fillColor="#000000"
+                android:fillType="evenOdd"
+                android:pathData="M0,-15 C13.5,-15 16.2,-5 13.8,4.8 C12.2,12.8 6.8,16.5 0,16.5 C-6.8,16.5 -12.2,12.8 -13.8,4.8 C-16.2,-5 -13.5,-15 0,-15 Z M0,-1 C7.8,-1 10.2,5.5 8.4,11.6 Q0,16 -8.4,11.6 C-10.2,5.5 -7.8,-1 0,-1 Z M-9.65,-2.8 A2.15,2.15 0 1,0 -5.35,-2.8 A2.15,2.15 0 1,0 -9.65,-2.8 Z M5.35,-2.8 A2.15,2.15 0 1,0 9.65,-2.8 A2.15,2.15 0 1,0 5.35,-2.8 Z" />
+            <path
+                android:fillColor="#000000"
+                android:pathData="M-3.4,3.2 Q0,1.8 3.4,3.2 Q2.4,6.2 0,6.6 Q-2.4,6.2 -3.4,3.2 Z" />
+            <path
+                android:pathData="M0,6.5 L0,8.7 M-3.5,9.2 Q0,11.5 3.5,9.2"
+                android:strokeColor="#000000"
+                android:strokeWidth="1.65"
+                android:strokeLineCap="round"
+                android:strokeLineJoin="round" />
+        </group>
+        <!-- Left & Right Dumbbells -->
+        <group android:translateX="26.5" android:translateY="48.2" android:scaleX="0.74" android:scaleY="0.74">
+            <path android:fillColor="#000000" android:pathData="M-9.60,-2.10 L9.60,-2.10 A1.90,1.90 0 0,1 11.50,-0.20 L11.50,0.20 A1.90,1.90 0 0,1 9.60,2.10 L-9.60,2.10 A1.90,1.90 0 0,1 -11.50,0.20 L-11.50,-0.20 A1.90,1.90 0 0,1 -9.60,-2.10 Z" />
+            <path android:fillColor="#000000" android:pathData="M-12.20,-7.00 L-11.80,-7.00 A2.20,2.20 0 0,1 -9.60,-4.80 L-9.60,4.80 A2.20,2.20 0 0,1 -11.80,7.00 L-12.20,7.00 A2.20,2.20 0 0,1 -14.40,4.80 L-14.40,-4.80 A2.20,2.20 0 0,1 -12.20,-7.00 Z" />
+            <path android:fillColor="#000000" android:pathData="M11.80,-7.00 L12.20,-7.00 A2.20,2.20 0 0,1 14.40,-4.80 L14.40,4.80 A2.20,2.20 0 0,1 12.20,7.00 L11.80,7.00 A2.20,2.20 0 0,1 9.60,4.80 L9.60,-4.80 A2.20,2.20 0 0,1 11.80,-7.00 Z" />
+        </group>
+        <group android:translateX="81.5" android:translateY="48.2" android:scaleX="0.74" android:scaleY="0.74">
+            <path android:fillColor="#000000" android:pathData="M-9.60,-2.10 L9.60,-2.10 A1.90,1.90 0 0,1 11.50,-0.20 L11.50,0.20 A1.90,1.90 0 0,1 9.60,2.10 L-9.60,2.10 A1.90,1.90 0 0,1 -11.50,0.20 L-11.50,-0.20 A1.90,1.90 0 0,1 -9.60,-2.10 Z" />
+            <path android:fillColor="#000000" android:pathData="M-12.20,-7.00 L-11.80,-7.00 A2.20,2.20 0 0,1 -9.60,-4.80 L-9.60,4.80 A2.20,2.20 0 0,1 -11.80,7.00 L-12.20,7.00 A2.20,2.20 0 0,1 -14.40,4.80 L-14.40,-4.80 A2.20,2.20 0 0,1 -12.20,-7.00 Z" />
+            <path android:fillColor="#000000" android:pathData="M11.80,-7.00 L12.20,-7.00 A2.20,2.20 0 0,1 14.40,-4.80 L14.40,4.80 A2.20,2.20 0 0,1 12.20,7.00 L11.80,7.00 A2.20,2.20 0 0,1 9.60,4.80 L9.60,-4.80 A2.20,2.20 0 0,1 11.80,-7.00 Z" />
+        </group>
+    </group>
+</vector>

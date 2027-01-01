@@ -11,12 +11,29 @@
     <!-- Welcome & Safety Onboarding -->
     <string name="welcome_title">Welcome to Recoveroo</string>
     <string name="welcome_subtitle">Your daily companion for bouncing back and staying consistent with your practitioner's plan.</string>
+    <string name="welcome_cue_plan_title">Follow your practitioner's plan</string>
+    <string name="welcome_cue_plan_desc">Build your routines with clear demos, rep pacing, and timed holds.</string>
+    <string name="welcome_cue_voice_title">Hands-free voice guidance</string>
+    <string name="welcome_cue_voice_desc">Listen to exercise and rest cues without staring at your screen.</string>
+    <string name="welcome_cue_private_title">Private and offline on your device</string>
+    <string name="welcome_cue_private_desc">No account required — your recovery stays completely yours.</string>
+    <string name="welcome_theme_title">Make it yours</string>
+    <string name="welcome_theme_subtitle">Choose the look that feels most comfortable for your sessions.</string>
+    <string name="welcome_voice_title">Choose your exercise voice</string>
+    <string name="welcome_voice_subtitle">Tap any voice to hear how your cues will sound.</string>
+    <string name="welcome_voice_speaking">Speaking sample…</string>
+    <string name="welcome_voice_more_action">Download more voices in system settings</string>
+    <string name="welcome_safety_title">Before you start</string>
+    <string name="welcome_safety_subtitle">A quick note so your recovery stays safe and grounded.</string>
     <string name="welcome_disclaimer_heading">BEFORE YOU START</string>
-    <string name="welcome_disclaimer_point_no_prescription">• Recoveroo doesn't prescribe exercises or replace your practitioner.</string>
-    <string name="welcome_disclaimer_point_clinician_plan">• Add only the plan your physiotherapist, chiropractor, or clinician gave you.</string>
-    <string name="welcome_disclaimer_point_stop_on_pain">• Stop right away if you feel sharp or worsening pain.</string>
-    <string name="welcome_accept_button">I Understand · Build My Routine</string>
+    <string name="welcome_disclaimer_point_no_prescription">Recoveroo doesn't prescribe exercises or replace your practitioner.</string>
+    <string name="welcome_disclaimer_point_clinician_plan">Add only the routine your physiotherapist, chiropractor, or clinician gave you.</string>
+    <string name="welcome_disclaimer_point_stop_on_pain">Stop right away if you feel sharp or worsening pain.</string>
+    <string name="welcome_cta_get_started">Get Started</string>
+    <string name="welcome_cta_next">Next</string>
+    <string name="welcome_accept_button">I Understand · Let's Go</string>
     <string name="welcome_privacy_note">All recovery data stays private on your device.</string>
+    <string name="welcome_step_indicator_cd">Step %1$d of %2$d</string>
 
     <!-- Today Home -->
     <string name="today_greeting">Good morning</string>

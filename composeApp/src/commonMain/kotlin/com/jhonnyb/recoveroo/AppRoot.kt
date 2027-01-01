@@ -1,6 +1,7 @@
 package com.jhonnyb.recoveroo
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -14,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
@@ -22,6 +24,7 @@ import com.jhonnyb.recoveroo.domain.model.ThemePreference
 import com.jhonnyb.recoveroo.navigation.AppDestination
 import com.jhonnyb.recoveroo.navigation.AppNavigationHost
 import com.jhonnyb.recoveroo.platform.ProvideAppLocale
+import com.jhonnyb.recoveroo.platform.SyncAppIconEffect
 import com.jhonnyb.recoveroo.presentation.shell.ApplicationShellEffect
 import com.jhonnyb.recoveroo.presentation.shell.ApplicationShellIntent
 import com.jhonnyb.recoveroo.presentation.shell.ApplicationShellViewModel
@@ -54,6 +57,11 @@ fun AppRoot() {
         ColorThemePreference.LAVENDER -> AppColorTheme.LAVENDER
     }
 
+    SyncAppIconEffect(
+        colorThemePreference = shellState.colorThemePreference,
+        isPreferencesLoaded = shellState.isPreferencesLoaded,
+    )
+
     ProvideAppLocale(appLanguage = shellState.appLanguage) {
         AppTheme(
             darkTheme = isDarkTheme,
@@ -82,8 +90,8 @@ fun AppRoot() {
                 mutableStateOf(!isColdBootSplashVisible)
             }
 
-            LaunchedEffect(isColdBootSplashVisible) {
-                if (isColdBootSplashVisible && !hasMinimumSplashElapsed) {
+            LaunchedEffect(isColdBootSplashVisible, shellState.isPreferencesLoaded) {
+                if (isColdBootSplashVisible && shellState.isPreferencesLoaded && !hasMinimumSplashElapsed) {
                     delay(COLD_BOOT_SPLASH_MINIMUM_DURATION_MS)
                     hasMinimumSplashElapsed = true
                 }
@@ -98,10 +106,10 @@ fun AppRoot() {
 
             Surface(
                 modifier = Modifier.fillMaxSize(),
-                color = palette.canvas,
+                color = if (shellState.isPreferencesLoaded) palette.canvas else Color.Transparent,
             ) {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    ProvideAdaptiveWindowLayout {
+                ProvideAdaptiveWindowLayout {
+                    Box(modifier = Modifier.fillMaxSize()) {
                         if (shellState.isPreferencesLoaded) {
                             AppNavigationHost(
                                 navigationController = navigationController,
@@ -109,13 +117,14 @@ fun AppRoot() {
                                 onShellIntent = shellViewModel::onIntent,
                             )
                         }
-                    }
 
-                    AnimatedVisibility(
-                        visible = isColdBootSplashVisible,
-                        exit = fadeOut(animationSpec = tween(durationMillis = COLD_BOOT_SPLASH_FADE_OUT_MS)),
-                    ) {
-                        ColdBootSplashOverlay()
+                        AnimatedVisibility(
+                            visible = isColdBootSplashVisible && shellState.isPreferencesLoaded,
+                            enter = EnterTransition.None,
+                            exit = fadeOut(animationSpec = tween(durationMillis = COLD_BOOT_SPLASH_FADE_OUT_MS)),
+                        ) {
+                            ColdBootSplashOverlay()
+                        }
                     }
                 }
             }

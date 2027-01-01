@@ -11,12 +11,29 @@
     <!-- Welcome & Safety Onboarding -->
     <string name="welcome_title">Bienvenido a Recoveroo</string>
     <string name="welcome_subtitle">Tu compañero diario para recuperarte y mantener la constancia con el plan de tu especialista.</string>
+    <string name="welcome_cue_plan_title">Sigue el plan de tu especialista</string>
+    <string name="welcome_cue_plan_desc">Crea tus rutinas con guías visuales claras, repeticiones y tiempos.</string>
+    <string name="welcome_cue_voice_title">Guía de voz manos libres</string>
+    <string name="welcome_cue_voice_desc">Escucha ejercicios y descansos sin tener que mirar la pantalla.</string>
+    <string name="welcome_cue_private_title">Privado y sin conexión</string>
+    <string name="welcome_cue_private_desc">Sin cuentas: tu progreso se queda siempre en tu dispositivo.</string>
+    <string name="welcome_theme_title">Hazlo a tu medida</string>
+    <string name="welcome_theme_subtitle">Elige el estilo que te resulte más cómodo para tus sesiones.</string>
+    <string name="welcome_voice_title">Elige la voz para tus ejercicios</string>
+    <string name="welcome_voice_subtitle">Toca cualquier voz para escuchar cómo sonarán tus guías.</string>
+    <string name="welcome_voice_speaking">Reproduciendo muestra…</string>
+    <string name="welcome_voice_more_action">Descargar más voces en ajustes del sistema</string>
+    <string name="welcome_safety_title">Antes de comenzar</string>
+    <string name="welcome_safety_subtitle">Una nota breve para que tu recuperación sea siempre segura.</string>
     <string name="welcome_disclaimer_heading">ANTES DE COMENZAR</string>
-    <string name="welcome_disclaimer_point_no_prescription">• Recoveroo no prescribe ejercicios ni reemplaza a tu especialista.</string>
-    <string name="welcome_disclaimer_point_clinician_plan">• Agrega únicamente el plan que te indicó tu fisioterapeuta, quiropráctico o especialista.</string>
-    <string name="welcome_disclaimer_point_stop_on_pain">• Detente de inmediato si sientes un dolor agudo o que empeora.</string>
+    <string name="welcome_disclaimer_point_no_prescription">Recoveroo no prescribe ejercicios ni reemplaza a tu especialista.</string>
+    <string name="welcome_disclaimer_point_clinician_plan">Agrega únicamente la rutina que te indicó tu fisioterapeuta, quiropráctico o especialista.</string>
+    <string name="welcome_disclaimer_point_stop_on_pain">Detente de inmediato si sientes un dolor agudo o que empeora.</string>
+    <string name="welcome_cta_get_started">Comenzar</string>
+    <string name="welcome_cta_next">Siguiente</string>
     <string name="welcome_accept_button">Entendido · Empezar</string>
     <string name="welcome_privacy_note">Todos tus datos de recuperación se mantienen privados en tu dispositivo.</string>
+    <string name="welcome_step_indicator_cd">Paso %1$d de %2$d</string>
 
     <!-- Today Home -->
     <string name="today_greeting">Buenos días</string>

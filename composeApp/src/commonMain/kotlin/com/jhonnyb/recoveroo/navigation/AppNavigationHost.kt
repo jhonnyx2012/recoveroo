@@ -68,13 +68,8 @@ import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerViewModel
 import com.jhonnyb.recoveroo.presentation.player.GuidedSessionPlayerEffect
 import com.jhonnyb.recoveroo.presentation.player.GuidedSessionPlayerIntent
 import com.jhonnyb.recoveroo.presentation.player.GuidedSessionPlayerViewModel
-import com.jhonnyb.recoveroo.presentation.progress.ProgressEffect
-import com.jhonnyb.recoveroo.presentation.progress.ProgressIntent
-import com.jhonnyb.recoveroo.presentation.progress.ProgressViewModel
 import com.jhonnyb.recoveroo.presentation.routines.RoutinesEffect
 import com.jhonnyb.recoveroo.presentation.routines.RoutinesViewModel
-import com.jhonnyb.recoveroo.presentation.settings.SettingsEffect
-import com.jhonnyb.recoveroo.presentation.settings.SettingsViewModel
 import com.jhonnyb.recoveroo.presentation.shell.ApplicationShellIntent
 import com.jhonnyb.recoveroo.presentation.shell.ApplicationShellState
 import com.jhonnyb.recoveroo.presentation.today.TodayEffect
@@ -87,11 +82,8 @@ import com.jhonnyb.recoveroo.ui.screens.checkin.PostSessionCheckInScreen
 import com.jhonnyb.recoveroo.ui.screens.editor.RoutineEditorScreen
 import com.jhonnyb.recoveroo.ui.screens.picker.ExerciseLibraryPickerScreen
 import com.jhonnyb.recoveroo.ui.screens.player.GuidedSessionPlayerScreen
-import com.jhonnyb.recoveroo.ui.screens.progress.ProgressScreen
 import com.jhonnyb.recoveroo.ui.screens.routines.RoutinesScreen
-import com.jhonnyb.recoveroo.ui.screens.settings.SettingsScreen
 import com.jhonnyb.recoveroo.ui.screens.today.TodayHomeScreen
-import com.jhonnyb.recoveroo.ui.screens.welcome.WelcomeDisclaimerScreen
 import com.jhonnyb.recoveroo.ui.theme.LocalAdaptiveWindowLayout
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -170,7 +162,7 @@ fun AppNavigationHost(
                 },
             ) {
                 ElevatedModalLayer {
-                    WelcomeDisclaimerScreen(
+                    WelcomeRoute(
                         onAccept = { onShellIntent(ApplicationShellIntent.AcceptDisclaimer) },
                     )
                 }
@@ -651,47 +643,4 @@ private fun MainTabsRoute(
             }
         }
     }
-}
-
-@Composable
-private fun SettingsRoute(
-    scrollToTopTrigger: Int,
-    onOpenSafetyNotice: () -> Unit,
-) {
-    val viewModel: SettingsViewModel = koinViewModel()
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(viewModel) {
-        viewModel.effects.collect { effect ->
-            when (effect) {
-                SettingsEffect.OpenSafetyNotice -> onOpenSafetyNotice()
-            }
-        }
-    }
-    SettingsScreen(
-        state = state,
-        onIntent = viewModel::onIntent,
-        scrollToTopTrigger = scrollToTopTrigger,
-    )
-}
-
-@Composable
-private fun ProgressRoute(
-    scrollToTopTrigger: Int,
-    onGoToToday: () -> Unit,
-) {
-    val viewModel: ProgressViewModel = koinViewModel()
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onIntent(ProgressIntent.Refresh) }
-    LaunchedEffect(viewModel) {
-        viewModel.effects.collect { effect ->
-            when (effect) {
-                ProgressEffect.NavigateToToday -> onGoToToday()
-            }
-        }
-    }
-    ProgressScreen(
-        state = state,
-        onIntent = viewModel::onIntent,
-        scrollToTopTrigger = scrollToTopTrigger,
-    )
 }
