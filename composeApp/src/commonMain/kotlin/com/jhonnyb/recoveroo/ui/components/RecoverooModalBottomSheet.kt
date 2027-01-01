@@ -17,15 +17,19 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,6 +66,13 @@ private val CancelUpwardFlingVelocityThreshold = 600.dp
 private const val SHEET_HEIGHT_DISMISS_FRACTION = 0.28f
 
 /**
+ * Optional vertical drag modifier provided by [RecoverooModalBottomSheet] so a sheet's
+ * own top bar can participate in dragging the sheet down cleanly without conflicting
+ * with scrollable body content.
+ */
+val LocalSheetTopBarDragModifier = compositionLocalOf<Modifier> { Modifier }
+
+/**
  * Pure dismissal policy evaluated strictly on gesture release (never mid-drag).
  */
 internal fun shouldDismissBottomSheetOnRelease(
@@ -96,15 +107,21 @@ fun RecoverooModalBottomSheet(
     scrimColor: Color = BottomSheetDefaults.ScrimColor,
     sheetMaxWidth: Dp = BottomSheetDefaults.SheetMaxWidth,
     sheetHeightFraction: Float? = null,
+    canDismiss: () -> Boolean = { true },
+    allowContentScrollDismiss: Boolean = true,
+    onHandleDismissBlocked: () -> Unit = {},
     content: @Composable ColumnScope.(dismissAnimated: (afterDismiss: () -> Unit) -> Unit) -> Unit,
 ) {
-    if (useReleaseGatedBottomSheetDrag) {
+    if (useReleaseGatedBottomSheetDrag || !allowContentScrollDismiss) {
         ReleaseGatedModalBottomSheet(
             onDismissRequest = onDismissRequest,
             modifier = modifier,
             scrimColor = scrimColor,
             sheetMaxWidth = sheetMaxWidth,
             sheetHeightFraction = sheetHeightFraction,
+            canDismiss = canDismiss,
+            allowContentScrollDismiss = allowContentScrollDismiss,
+            onHandleDismissBlocked = onHandleDismissBlocked,
             content = content,
         )
     } else {
@@ -114,8 +131,29 @@ fun RecoverooModalBottomSheet(
             scrimColor = scrimColor,
             sheetMaxWidth = sheetMaxWidth,
             sheetHeightFraction = sheetHeightFraction,
+            canDismiss = canDismiss,
             content = content,
         )
+    }
+}
+
+/**
+ * Builds the sheet-state gate that silently blocks user-initiated hides (swipe-down or outside tap)
+ * while [canDismiss] is false. Programmatic animated dismissal always passes because [isDismissing]
+ * is set before hiding.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun rememberDismissGate(
+    canDismiss: () -> Boolean,
+    isDismissing: () -> Boolean,
+): (SheetValue) -> Boolean {
+    val currentCanDismiss by rememberUpdatedState(canDismiss)
+    val currentIsDismissing by rememberUpdatedState(isDismissing)
+    return remember {
+        { targetValue ->
+            targetValue != SheetValue.Hidden || currentIsDismissing() || currentCanDismiss()
+        }
     }
 }
 
@@ -127,12 +165,21 @@ private fun StandardModalBottomSheet(
     scrimColor: Color = BottomSheetDefaults.ScrimColor,
     sheetMaxWidth: Dp = BottomSheetDefaults.SheetMaxWidth,
     sheetHeightFraction: Float? = null,
+    canDismiss: () -> Boolean = { true },
     content: @Composable ColumnScope.(dismissAnimated: (afterDismiss: () -> Unit) -> Unit) -> Unit,
 ) {
     val palette = LocalAppPalette.current
     val coroutineScope = rememberCoroutineScope()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var isDismissing by remember { mutableStateOf(false) }
+    val currentCanDismiss by rememberUpdatedState(canDismiss)
+    val dismissGate = rememberDismissGate(
+        canDismiss = canDismiss,
+        isDismissing = { isDismissing },
+    )
+    val sheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true,
+        confirmValueChange = dismissGate,
+    )
 
     val dismissAnimated: (() -> Unit) -> Unit = { afterDismiss ->
         if (!isDismissing) {
@@ -149,13 +196,14 @@ private fun StandardModalBottomSheet(
 
     ModalBottomSheet(
         onDismissRequest = {
-            if (!isDismissing) {
+            if (!isDismissing && currentCanDismiss()) {
                 isDismissing = true
                 onDismissRequest()
             }
         },
         sheetState = sheetState,
         sheetMaxWidth = sheetMaxWidth,
+        sheetGesturesEnabled = canDismiss(),
         shape = RoundedCornerShape(topStart = SheetCornerRadius, topEnd = SheetCornerRadius),
         containerColor = palette.canvas,
         scrimColor = scrimColor,
@@ -185,16 +233,29 @@ private fun ReleaseGatedModalBottomSheet(
     scrimColor: Color = BottomSheetDefaults.ScrimColor,
     sheetMaxWidth: Dp = BottomSheetDefaults.SheetMaxWidth,
     sheetHeightFraction: Float? = null,
+    canDismiss: () -> Boolean = { true },
+    allowContentScrollDismiss: Boolean = true,
+    onHandleDismissBlocked: () -> Unit = {},
     content: @Composable ColumnScope.(dismissAnimated: (afterDismiss: () -> Unit) -> Unit) -> Unit,
 ) {
     val palette = LocalAppPalette.current
     val density = LocalDensity.current
     val coroutineScope = rememberCoroutineScope()
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var isDismissing by remember { mutableStateOf(false) }
+    val currentCanDismiss by rememberUpdatedState(canDismiss)
+    val currentAllowContentScrollDismiss by rememberUpdatedState(allowContentScrollDismiss)
+    val currentOnHandleDismissBlocked by rememberUpdatedState(onHandleDismissBlocked)
+    val dismissGate = rememberDismissGate(
+        canDismiss = canDismiss,
+        isDismissing = { isDismissing },
+    )
+    val sheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true,
+        confirmValueChange = dismissGate,
+    )
 
     val dragOffsetPx = remember { Animatable(0f) }
     var sheetHeightPx by remember { mutableFloatStateOf(0f) }
-    var isDismissing by remember { mutableStateOf(false) }
 
     val minDismissDistancePx = with(density) { MinimumDismissDragDistance.toPx() }
     val minFlingDistancePx = with(density) { MinimumFlingDragDistance.toPx() }
@@ -214,7 +275,7 @@ private fun ReleaseGatedModalBottomSheet(
         }
     }
 
-    val settleAfterRelease: (Float) -> Unit = { velocityY ->
+    val settleAfterRelease: (Float, Boolean) -> Unit = { velocityY, fromHandleBar ->
         val shouldDismiss = shouldDismissBottomSheetOnRelease(
             dragOffsetPx = dragOffsetPx.value,
             sheetHeightPx = sheetHeightPx,
@@ -224,9 +285,12 @@ private fun ReleaseGatedModalBottomSheet(
             dismissVelocityThresholdPxPerSec = dismissVelocityThresholdPx,
             cancelUpwardVelocityThresholdPxPerSec = cancelUpwardVelocityThresholdPx,
         )
-        if (shouldDismiss) {
+        if (shouldDismiss && currentCanDismiss()) {
             dismissAnimated(onDismissRequest)
         } else {
+            if (shouldDismiss && fromHandleBar) {
+                currentOnHandleDismissBlocked()
+            }
             coroutineScope.launch {
                 dragOffsetPx.animateTo(
                     targetValue = 0f,
@@ -247,7 +311,13 @@ private fun ReleaseGatedModalBottomSheet(
     ) {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (source != NestedScrollSource.UserInput || isDismissing) return Offset.Zero
+                if (source != NestedScrollSource.UserInput ||
+                    isDismissing ||
+                    !currentAllowContentScrollDismiss ||
+                    !currentCanDismiss()
+                ) {
+                    return Offset.Zero
+                }
                 val currentOffset = dragOffsetPx.value
                 if (available.y < 0f && currentOffset > 0f) {
                     val newOffset = (currentOffset + available.y).coerceAtLeast(0f)
@@ -263,7 +333,13 @@ private fun ReleaseGatedModalBottomSheet(
                 available: Offset,
                 source: NestedScrollSource,
             ): Offset {
-                if (source != NestedScrollSource.UserInput || isDismissing) return Offset.Zero
+                if (source != NestedScrollSource.UserInput ||
+                    isDismissing ||
+                    !currentAllowContentScrollDismiss ||
+                    !currentCanDismiss()
+                ) {
+                    return Offset.Zero
+                }
                 if (available.y > 0f) {
                     val newOffset = (dragOffsetPx.value + available.y).coerceAtLeast(0f)
                     coroutineScope.launch { dragOffsetPx.snapTo(newOffset) }
@@ -275,7 +351,7 @@ private fun ReleaseGatedModalBottomSheet(
             override suspend fun onPreFling(available: Velocity): Velocity {
                 if (isDismissing) return available
                 if (dragOffsetPx.value > 0f) {
-                    settleAfterRelease(available.y)
+                    settleAfterRelease(available.y, false)
                     return available
                 }
                 return Velocity.Zero
@@ -285,7 +361,7 @@ private fun ReleaseGatedModalBottomSheet(
 
     ModalBottomSheet(
         onDismissRequest = {
-            if (!isDismissing) {
+            if (!isDismissing && currentCanDismiss()) {
                 isDismissing = true
                 onDismissRequest()
             }
@@ -314,6 +390,29 @@ private fun ReleaseGatedModalBottomSheet(
                 .onSizeChanged { size -> sheetHeightPx = size.height.toFloat() }
                 .nestedScroll(sheetNestedScrollConnection),
         ) {
+            val topBarVelocityTracker = remember { VelocityTracker() }
+            val topBarDragModifier = Modifier.pointerInput(Unit) {
+                detectVerticalDragGestures(
+                    onDragStart = { topBarVelocityTracker.resetTracking() },
+                    onVerticalDrag = { change, dragAmount ->
+                        if (!isDismissing) {
+                            change.consume()
+                            topBarVelocityTracker.addPosition(change.uptimeMillis, change.position)
+                            val nextOffset = (dragOffsetPx.value + dragAmount).coerceAtLeast(0f)
+                            coroutineScope.launch { dragOffsetPx.snapTo(nextOffset) }
+                        }
+                    },
+                    onDragEnd = {
+                        val velocityY = topBarVelocityTracker.calculateVelocity().y
+                        topBarVelocityTracker.resetTracking()
+                        settleAfterRelease(velocityY, true)
+                    },
+                    onDragCancel = {
+                        topBarVelocityTracker.resetTracking()
+                        settleAfterRelease(0f, true)
+                    },
+                )
+            }
             SheetDragHandleBar(
                 onDragDelta = { deltaY ->
                     if (!isDismissing) {
@@ -321,9 +420,11 @@ private fun ReleaseGatedModalBottomSheet(
                         coroutineScope.launch { dragOffsetPx.snapTo(nextOffset) }
                     }
                 },
-                onDragEnd = settleAfterRelease,
+                onDragEnd = { velocityY -> settleAfterRelease(velocityY, true) },
             )
-            content(dismissAnimated)
+            CompositionLocalProvider(LocalSheetTopBarDragModifier provides topBarDragModifier) {
+                content(dismissAnimated)
+            }
         }
     }
 }

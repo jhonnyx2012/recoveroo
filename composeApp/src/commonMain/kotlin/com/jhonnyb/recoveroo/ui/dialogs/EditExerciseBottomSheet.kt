@@ -77,6 +77,7 @@ import com.jhonnyb.recoveroo.presentation.editor.ExerciseVariantOptionUiModel
 import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorState
 import com.jhonnyb.recoveroo.ui.animation.ExerciseCopyCatalog
 import com.jhonnyb.recoveroo.ui.animation.ExerciseMediaKeys
+import com.jhonnyb.recoveroo.ui.animation.exercisePreviewTiming
 import com.jhonnyb.recoveroo.ui.animation.localizedExerciseTitle
 import com.jhonnyb.recoveroo.ui.components.CompactFormMaxContentWidth
 import com.jhonnyb.recoveroo.ui.components.ExerciseAnimationStage
@@ -90,11 +91,6 @@ import com.jhonnyb.recoveroo.ui.theme.AppTheme
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
 import com.jhonnyb.recoveroo.ui.theme.labelResource
 import org.jetbrains.compose.resources.stringResource
-
-private const val TIMED_HOLD_PREVIEW_CYCLE_MS = 4_800
-private const val TIMED_HOLD_PREVIEW_PEAK_RATIO = 0.58f
-private const val MIN_PREVIEW_CYCLE_MS = 3_200
-private const val MAX_PREVIEW_CYCLE_MS = 6_500
 
 @Composable
 fun EditExerciseBottomSheet(
@@ -230,28 +226,19 @@ private fun ExerciseAnimationPreviewCard(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalAppPalette.current
-    val cycleDurationMs = remember(draft.mode, draft.repetitionPaceSeconds) {
-        if (draft.mode == ExerciseExecutionMode.TIMED_HOLD) {
-            TIMED_HOLD_PREVIEW_CYCLE_MS
-        } else {
-            (draft.repetitionPaceSeconds * 1_000)
-                .coerceIn(MIN_PREVIEW_CYCLE_MS, MAX_PREVIEW_CYCLE_MS)
-        }
-    }
-    val peakHoldRatio = remember(draft.mode, draft.holdSeconds, draft.repetitionPaceSeconds) {
-        if (draft.mode == ExerciseExecutionMode.TIMED_HOLD) {
-            TIMED_HOLD_PREVIEW_PEAK_RATIO
-        } else {
-            val pace = draft.repetitionPaceSeconds.coerceAtLeast(1).toFloat()
-            (draft.holdSeconds.toFloat() / pace).coerceIn(0f, 0.65f)
-        }
+    val timing = remember(draft.mode, draft.holdSeconds, draft.repetitionPaceSeconds) {
+        exercisePreviewTiming(
+            mode = draft.mode,
+            holdSeconds = draft.holdSeconds,
+            repetitionPaceSeconds = draft.repetitionPaceSeconds,
+        )
     }
     val infiniteTransition = rememberInfiniteTransition(label = "exercisePreviewCycle")
     val cycleProgress by infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = cycleDurationMs, easing = LinearEasing),
+            animation = tween(durationMillis = timing.cycleDurationMs, easing = LinearEasing),
             repeatMode = RepeatMode.Restart,
         ),
         label = "exercisePreviewProgress",
@@ -267,7 +254,7 @@ private fun ExerciseAnimationPreviewCard(
     ) {
         ExerciseAnimationStage(
             mediaKey = draft.mediaKey,
-            peakHoldRatio = peakHoldRatio,
+            peakHoldRatio = timing.peakHoldRatio,
             activeSide = ExerciseSide.LEFT,
             cycleProgressProvider = { cycleProgress },
         )

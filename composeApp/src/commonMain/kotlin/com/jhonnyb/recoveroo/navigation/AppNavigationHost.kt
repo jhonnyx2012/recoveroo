@@ -242,6 +242,11 @@ fun AppNavigationHost(
                     scrimColor = Color.Transparent,
                     sheetMaxWidth = adaptiveLayout.modalSheetMaxWidth,
                     sheetHeightFraction = adaptiveLayout.modalSheetHeightFraction,
+                    canDismiss = { !editorState.hasUnsavedChanges },
+                    allowContentScrollDismiss = false,
+                    onHandleDismissBlocked = {
+                        editorViewModel.onIntent(RoutineEditorIntent.NavigateBack)
+                    },
                 ) { dismissAnimated ->
                     LaunchedEffect(editorViewModel) {
                         editorViewModel.effects.collect { effect ->

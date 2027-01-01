@@ -1,7 +1,5 @@
 package com.jhonnyb.recoveroo.ui.components
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -26,7 +24,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -36,7 +33,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -62,7 +58,6 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.sin
 
-private const val ENTRANCE_DURATION_MS = 480
 private const val BREATHING_CYCLE_DURATION_MS = 1_300
 private const val BREATHING_DOT_COUNT = 3
 private const val BREATHING_PHASE_STEP_RADIANS = 1.05f
@@ -136,19 +131,6 @@ fun ColdBootSplashOverlay(
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val isAnimationActive = !isInspection && lifecycleState.isAtLeast(Lifecycle.State.RESUMED)
 
-    val entranceProgress = remember { Animatable(if (isInspection) 1f else 0f) }
-    LaunchedEffect(isInspection) {
-        if (!isInspection) {
-            entranceProgress.animateTo(
-                targetValue = 1f,
-                animationSpec = tween(
-                    durationMillis = ENTRANCE_DURATION_MS,
-                    easing = FastOutSlowInEasing,
-                ),
-            )
-        }
-    }
-
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -177,7 +159,6 @@ fun ColdBootSplashOverlay(
             SplashBrandContent(
                 layoutSpec = layoutSpec,
                 splashPalette = splashPalette,
-                entranceProgressProvider = { entranceProgress.value },
                 animateDots = isAnimationActive,
             )
         }
@@ -227,24 +208,8 @@ private fun SplashHorizonBackdrop(
 private fun SplashBrandContent(
     layoutSpec: SplashLayoutSpec,
     splashPalette: SplashBackdropPalette,
-    entranceProgressProvider: () -> Float,
     animateDots: Boolean,
 ) {
-    val riseOffsetPx = with(LocalDensity.current) { 14.dp.toPx() }
-    val heroModifier = Modifier.graphicsLayer {
-        val progress = entranceProgressProvider()
-        alpha = progress
-        translationY = (1f - progress) * riseOffsetPx
-        val scale = 0.96f + 0.04f * progress
-        scaleX = scale
-        scaleY = scale
-    }
-    val textModifier = Modifier.graphicsLayer {
-        val progress = entranceProgressProvider()
-        alpha = progress
-        translationY = (1f - progress) * (riseOffsetPx * 0.72f)
-    }
-
     if (layoutSpec.isLandscapeCompact) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(layoutSpec.contentSpacing),
@@ -252,7 +217,7 @@ private fun SplashBrandContent(
         ) {
             CompanionFigure(
                 pose = CompanionPose.Welcome,
-                modifier = heroModifier.size(layoutSpec.rooSize),
+                modifier = Modifier.size(layoutSpec.rooSize),
             )
             SplashWordmarkBlock(
                 layoutSpec = layoutSpec,
@@ -260,7 +225,6 @@ private fun SplashBrandContent(
                 horizontalAlignment = Alignment.Start,
                 textAlign = TextAlign.Start,
                 animateDots = animateDots,
-                modifier = textModifier,
             )
         }
     } else {
@@ -270,7 +234,7 @@ private fun SplashBrandContent(
         ) {
             CompanionFigure(
                 pose = CompanionPose.Welcome,
-                modifier = heroModifier.size(layoutSpec.rooSize),
+                modifier = Modifier.size(layoutSpec.rooSize),
             )
             SplashWordmarkBlock(
                 layoutSpec = layoutSpec,
@@ -278,7 +242,6 @@ private fun SplashBrandContent(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 textAlign = TextAlign.Center,
                 animateDots = animateDots,
-                modifier = textModifier,
             )
         }
     }

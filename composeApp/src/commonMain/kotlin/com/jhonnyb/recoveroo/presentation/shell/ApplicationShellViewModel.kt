@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.jhonnyb.recoveroo.domain.repository.ExerciseCatalogRepository
 import com.jhonnyb.recoveroo.domain.repository.UserPreferencesRepository
 import com.jhonnyb.recoveroo.domain.service.AudioCueService
+import com.jhonnyb.recoveroo.ui.animation.ExerciseChoreographyCatalog
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,6 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class ApplicationShellViewModel(
     private val userPreferencesRepository: UserPreferencesRepository,
@@ -29,6 +32,11 @@ class ApplicationShellViewModel(
     init {
         viewModelScope.launch {
             exerciseCatalogRepository.seedCatalogIfNeeded()
+        }
+        viewModelScope.launch {
+            withContext(Dispatchers.Default) {
+                ExerciseChoreographyCatalog.warmUp()
+            }
         }
         viewModelScope.launch {
             userPreferencesRepository.preferences.collect { preferences ->

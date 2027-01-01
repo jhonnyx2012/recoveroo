@@ -2,11 +2,16 @@ package com.jhonnyb.recoveroo.presentation.editor
 
 import androidx.compose.runtime.Immutable
 import com.jhonnyb.recoveroo.domain.model.BodyArea
+import com.jhonnyb.recoveroo.domain.model.Exercise
 import com.jhonnyb.recoveroo.domain.model.ExerciseEquipment
 import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
+import com.jhonnyb.recoveroo.domain.model.GuidedExerciseItem
+import com.jhonnyb.recoveroo.domain.model.RoutineExerciseDetail
+import com.jhonnyb.recoveroo.domain.model.RoutineWithExercises
 import com.jhonnyb.recoveroo.domain.model.aggregateRequiredEquipment
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlin.math.roundToInt
 
 @Immutable
 @Serializable
@@ -73,7 +78,28 @@ data class EditableRoutineExerciseUiModel(
     val mediaKey: String = "",
     val familyId: String = exerciseId,
     val requiredEquipment: List<ExerciseEquipment> = emptyList(),
-)
+) {
+    val singleSideDurationSeconds: Int
+        get() = when (mode) {
+            ExerciseExecutionMode.TIMED_HOLD -> holdSeconds.coerceAtLeast(1)
+            ExerciseExecutionMode.REPETITIONS ->
+                (targetRepetitions.coerceAtLeast(1) * repetitionPaceSeconds.coerceAtLeast(1))
+                    .coerceAtLeast(1)
+        }
+
+    val singleSetDurationSeconds: Int
+        get() = if (isBilateral) {
+            singleSideDurationSeconds * 2 + GuidedExerciseItem.SWITCH_SIDES_TRANSITION_SECONDS
+        } else {
+            singleSideDurationSeconds
+        }
+
+    fun totalDurationSeconds(betweenSetBreakSeconds: Int = 0): Int {
+        val safeSets = sets.coerceAtLeast(1)
+        val safeBreakSeconds = betweenSetBreakSeconds.coerceAtLeast(0)
+        return singleSetDurationSeconds * safeSets + (safeSets - 1) * safeBreakSeconds
+    }
+}
 
 @Immutable
 data class ExerciseEditDraft(
@@ -103,16 +129,45 @@ data class RoutineEditorState(
     val breakDurationSeconds: Int = DEFAULT_BREAK_DURATION_SECONDS,
     val exercises: List<EditableRoutineExerciseUiModel> = emptyList(),
     val editingExerciseDraft: ExerciseEditDraft? = null,
+    val playingPreviewItemId: String? = null,
+    val pendingRemoveExerciseId: String? = null,
+    val hasUnsavedChanges: Boolean = false,
+    val isDiscardConfirmationVisible: Boolean = false,
     val isDeleteConfirmationVisible: Boolean = false,
     val isSaving: Boolean = false,
 ) {
+    val pendingRemoveExercise: EditableRoutineExerciseUiModel?
+        get() = pendingRemoveExerciseId?.let { targetId ->
+            exercises.firstOrNull { it.id == targetId }
+        }
+
     val canSave: Boolean
         get() = !isSaving && exercises.isNotEmpty()
 
     val requiredEquipment: List<ExerciseEquipment>
         get() = aggregateRequiredEquipment(exercises.map { it.requiredEquipment })
 
+    val estimatedDurationSeconds: Int
+        get() {
+            if (exercises.isEmpty()) return 0
+            val safeBreakSeconds = breakDurationSeconds.coerceAtLeast(0)
+            val initialBreakSeconds = RoutineWithExercises.initialBreakDurationSeconds(safeBreakSeconds)
+            val subsequentBreaksSeconds = (exercises.size - 1).coerceAtLeast(0) * safeBreakSeconds
+            return exercises.sumOf { it.totalDurationSeconds(safeBreakSeconds) } +
+                initialBreakSeconds +
+                subsequentBreaksSeconds
+        }
+
+    val estimatedDurationMinutes: Int
+        get() {
+            if (exercises.isEmpty()) return 0
+            return ((estimatedDurationSeconds + SECONDS_PER_HALF_MINUTE) / SECONDS_PER_MINUTE)
+                .coerceAtLeast(1)
+        }
+
     companion object {
+        private const val SECONDS_PER_MINUTE: Int = 60
+        private const val SECONDS_PER_HALF_MINUTE: Int = 30
         const val MAX_ROUTINE_NAME_LENGTH: Int = 40
         const val DEFAULT_ROUTINE_NAME: String = "Daily Recovery"
         const val DEFAULT_DAILY_TARGET_COUNT: Int = 2
@@ -187,6 +242,11 @@ sealed interface RoutineEditorIntent {
         val selectedExerciseIds: List<String>,
         val configurations: List<PickedExerciseConfiguration> = emptyList(),
     ) : RoutineEditorIntent
+    data class ReorderExercise(val fromIndex: Int, val toIndex: Int) : RoutineEditorIntent
+    data class ToggleExercisePreview(val itemId: String) : RoutineEditorIntent
+    data class RequestRemoveExercise(val itemId: String) : RoutineEditorIntent
+    data object DismissRemoveExerciseConfirmation : RoutineEditorIntent
+    data object ConfirmRemoveExercise : RoutineEditorIntent
     data class OpenExerciseEditor(val itemId: String) : RoutineEditorIntent
     data object DismissExerciseEditor : RoutineEditorIntent
     data class SelectDraftVariation(val exerciseId: String) : RoutineEditorIntent
@@ -203,6 +263,8 @@ sealed interface RoutineEditorIntent {
     data object RequestDeleteRoutine : RoutineEditorIntent
     data object DismissDeleteConfirmation : RoutineEditorIntent
     data object ConfirmDeleteRoutine : RoutineEditorIntent
+    data object DismissDiscardConfirmation : RoutineEditorIntent
+    data object ConfirmDiscardChanges : RoutineEditorIntent
     data object NavigateBack : RoutineEditorIntent
 }
 
@@ -213,3 +275,43 @@ sealed interface RoutineEditorEffect {
     ) : RoutineEditorEffect
     data object NavigateBack : RoutineEditorEffect
 }
+
+internal data class RoutineEditorBaselineSnapshot(
+    val trimmedName: String = "",
+    val dailyTargetCount: Int = RoutineEditorState.DEFAULT_DAILY_TARGET_COUNT,
+    val breakDurationSeconds: Int = RoutineEditorState.DEFAULT_BREAK_DURATION_SECONDS,
+    val exercises: List<EditableRoutineExerciseUiModel> = emptyList(),
+)
+
+internal fun RoutineExerciseDetail.toEditableUiModel(): EditableRoutineExerciseUiModel =
+    EditableRoutineExerciseUiModel(
+        id = routineExercise.id,
+        exerciseId = exercise.id,
+        name = exercise.name,
+        bodyArea = exercise.bodyArea,
+        isBilateral = exercise.isBilateral,
+        mode = routineExercise.mode,
+        targetRepetitions = routineExercise.targetRepetitions,
+        sets = routineExercise.sets,
+        holdSeconds = routineExercise.holdSeconds,
+        repetitionPaceSeconds = effectiveRepetitionPaceSeconds
+            .roundToInt()
+            .coerceIn(
+                RoutineEditorState.MIN_REPETITION_PACE_SECONDS,
+                RoutineEditorState.MAX_REPETITION_PACE_SECONDS,
+            ),
+        practitionerNote = routineExercise.practitionerNote.orEmpty(),
+        mediaKey = exercise.mediaKey,
+        familyId = exercise.familyId,
+        requiredEquipment = exercise.requiredEquipment,
+    )
+
+internal fun List<Exercise>.toVariantOptionUiModels(): List<ExerciseVariantOptionUiModel> =
+    map { variant ->
+        ExerciseVariantOptionUiModel(
+            exerciseId = variant.id,
+            mediaKey = variant.mediaKey,
+            fallbackName = variant.name,
+            variantLabel = variant.variantLabel,
+        )
+    }

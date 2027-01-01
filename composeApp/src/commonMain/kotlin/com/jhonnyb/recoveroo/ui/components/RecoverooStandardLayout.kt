@@ -2,6 +2,7 @@ package com.jhonnyb.recoveroo.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +27,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -182,20 +185,49 @@ fun RecoverooSheetHeader(
         }
         when {
             trailingAction != null -> trailingAction()
-            onDismiss != null -> Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(palette.surfaceVariant)
-                    .clickable(onClick = onDismiss),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(Res.string.edit_exercise_close_action),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = palette.textPrimary,
-                )
-            }
+            onDismiss != null -> RecoverooSheetCloseButton(onClick = onDismiss)
+        }
+    }
+}
+
+/**
+ * Shared circular close (×) control for modal sheets with a full 48.dp touch target.
+ */
+@Composable
+fun RecoverooSheetCloseButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    contentDescription: String? = null,
+) {
+    val palette = LocalAppPalette.current
+
+    Box(
+        modifier = modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .then(
+                if (contentDescription != null) {
+                    Modifier.semantics { this.contentDescription = contentDescription }
+                } else {
+                    Modifier
+                },
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .clip(CircleShape)
+                .background(palette.surfaceVariant)
+                .border(1.5.dp, palette.border, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = stringResource(Res.string.edit_exercise_close_action),
+                style = MaterialTheme.typography.titleMedium,
+                color = palette.textPrimary,
+            )
         }
     }
 }

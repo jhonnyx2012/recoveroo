@@ -482,6 +482,186 @@ class RoutineEditorViewModelTest {
         assertEquals("Stop on pinch", draft.practitionerNote)
     }
 
+    @Test
+    fun reorderingExercisesUpdatesEstimatedDurationMarksUnsavedAndPersistsNewOrder() = runTest {
+        val routineRepository = FakeRoutineRepository(exercisesById = catalog.associateBy { it.id })
+        val viewModel = RoutineEditorViewModel(
+            routineRepository = routineRepository,
+            exerciseCatalogRepository = FakeExerciseCatalogRepository(catalog),
+            routineId = null,
+            currentTimeMillisProvider = { 12_000L },
+        )
+
+        viewModel.onIntent(
+            RoutineEditorIntent.ApplyPickedExercises(
+                selectedExerciseIds = listOf("ex-cat-cow", "ex-bird-dog", "ex-childs-pose"),
+            ),
+        )
+        assertTrue(viewModel.state.value.hasUnsavedChanges)
+        assertTrue(viewModel.state.value.estimatedDurationMinutes >= 1)
+
+        // Move Child's Pose (index 2) to the front (index 0)
+        viewModel.onIntent(RoutineEditorIntent.ReorderExercise(fromIndex = 2, toIndex = 0))
+        assertEquals(
+            listOf("ex-childs-pose", "ex-cat-cow", "ex-bird-dog"),
+            viewModel.state.value.exercises.map { it.exerciseId },
+        )
+
+        // Out-of-bounds reorder is safely ignored
+        viewModel.onIntent(RoutineEditorIntent.ReorderExercise(fromIndex = -1, toIndex = 5))
+        assertEquals(
+            listOf("ex-childs-pose", "ex-cat-cow", "ex-bird-dog"),
+            viewModel.state.value.exercises.map { it.exerciseId },
+        )
+
+        viewModel.onIntent(RoutineEditorIntent.SaveRoutine())
+        val saved = routineRepository.getRoutineById("routine-12000")
+        assertNotNull(saved)
+        assertEquals(
+            listOf("ex-childs-pose", "ex-cat-cow", "ex-bird-dog"),
+            saved.exercises.map { it.exercise.id },
+        )
+        assertEquals(listOf(0, 1, 2), saved.exercises.map { it.routineExercise.orderIndex })
+        assertEquals(saved.estimatedDurationMinutes, viewModel.state.value.estimatedDurationMinutes)
+        assertFalse(viewModel.state.value.hasUnsavedChanges)
+    }
+
+    @Test
+    fun toggleExercisePreviewEnforcesSingleActivePlaybackAndClearsWhenEditedOrRemoved() = runTest {
+        val viewModel = RoutineEditorViewModel(
+            routineRepository = FakeRoutineRepository(exercisesById = catalog.associateBy { it.id }),
+            exerciseCatalogRepository = FakeExerciseCatalogRepository(catalog),
+            routineId = null,
+        )
+        viewModel.onIntent(RoutineEditorIntent.ApplyPickedExercises(listOf("ex-cat-cow", "ex-bird-dog")))
+        val firstId = viewModel.state.value.exercises[0].id
+        val secondId = viewModel.state.value.exercises[1].id
+
+        assertNull(viewModel.state.value.playingPreviewItemId)
+
+        viewModel.onIntent(RoutineEditorIntent.ToggleExercisePreview(firstId))
+        assertEquals(firstId, viewModel.state.value.playingPreviewItemId)
+
+        // Tapping another exercise switches active playback to it
+        viewModel.onIntent(RoutineEditorIntent.ToggleExercisePreview(secondId))
+        assertEquals(secondId, viewModel.state.value.playingPreviewItemId)
+
+        // Tapping the same exercise again pauses it
+        viewModel.onIntent(RoutineEditorIntent.ToggleExercisePreview(secondId))
+        assertNull(viewModel.state.value.playingPreviewItemId)
+
+        // Opening the full exercise editor pauses any active preview
+        viewModel.onIntent(RoutineEditorIntent.ToggleExercisePreview(firstId))
+        viewModel.onIntent(RoutineEditorIntent.OpenExerciseEditor(firstId))
+        assertNull(viewModel.state.value.playingPreviewItemId)
+
+        // Requesting exercise removal requires confirmation, clears preview, and marks unsaved
+        viewModel.onIntent(RoutineEditorIntent.DismissExerciseEditor)
+        viewModel.onIntent(RoutineEditorIntent.ToggleExercisePreview(secondId))
+        assertEquals(secondId, viewModel.state.value.playingPreviewItemId)
+        viewModel.onIntent(RoutineEditorIntent.RequestRemoveExercise(secondId))
+        assertNull(viewModel.state.value.playingPreviewItemId)
+        assertEquals(secondId, viewModel.state.value.pendingRemoveExerciseId)
+        assertEquals(2, viewModel.state.value.exercises.size)
+
+        viewModel.onIntent(RoutineEditorIntent.DismissRemoveExerciseConfirmation)
+        assertNull(viewModel.state.value.pendingRemoveExerciseId)
+        assertEquals(2, viewModel.state.value.exercises.size)
+
+        viewModel.onIntent(RoutineEditorIntent.RequestRemoveExercise(secondId))
+        viewModel.onIntent(RoutineEditorIntent.ConfirmRemoveExercise)
+        assertNull(viewModel.state.value.pendingRemoveExerciseId)
+        assertEquals(listOf("ex-cat-cow"), viewModel.state.value.exercises.map { it.exerciseId })
+        assertTrue(viewModel.state.value.hasUnsavedChanges)
+    }
+
+    @Test
+    fun unsavedChangesBlocksNavigateBackUntilConfirmedAndResetsWhenRevertedToBaseline() = runTest {
+        val existingRoutine = RoutineWithExercises(
+            routine = Routine(
+                id = "routine-guard",
+                name = "Evening Mobility",
+                dailyTargetCount = 2,
+                breakDurationSeconds = 8,
+                createdAtEpochMilliseconds = 1_000L,
+            ),
+            exercises = listOf(
+                RoutineExerciseDetail(
+                    routineExercise = RoutineExercise(
+                        id = "re-cat",
+                        routineId = "routine-guard",
+                        exerciseId = "ex-cat-cow",
+                        orderIndex = 0,
+                        mode = ExerciseExecutionMode.REPETITIONS,
+                        targetRepetitions = 5,
+                        holdSeconds = 5,
+                        sets = 2,
+                        repetitionPaceSeconds = 8.0f,
+                    ),
+                    exercise = catCow,
+                ),
+                RoutineExerciseDetail(
+                    routineExercise = RoutineExercise(
+                        id = "re-bird",
+                        routineId = "routine-guard",
+                        exerciseId = "ex-bird-dog",
+                        orderIndex = 1,
+                        mode = ExerciseExecutionMode.REPETITIONS,
+                        targetRepetitions = 8,
+                        holdSeconds = 3,
+                        sets = 2,
+                        repetitionPaceSeconds = 6.0f,
+                    ),
+                    exercise = birdDog,
+                ),
+            ),
+        )
+        val viewModel = RoutineEditorViewModel(
+            routineRepository = FakeRoutineRepository(
+                initialRoutines = listOf(existingRoutine),
+                exercisesById = catalog.associateBy { it.id },
+            ),
+            exerciseCatalogRepository = FakeExerciseCatalogRepository(catalog),
+            routineId = "routine-guard",
+        )
+        val emittedEffects = mutableListOf<RoutineEditorEffect>()
+        val collector = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.effects.collect { emittedEffects += it }
+        }
+
+        // Clean state allows immediate back navigation
+        assertFalse(viewModel.state.value.hasUnsavedChanges)
+        viewModel.onIntent(RoutineEditorIntent.NavigateBack)
+        assertEquals<List<RoutineEditorEffect>>(listOf(RoutineEditorEffect.NavigateBack), emittedEffects)
+        emittedEffects.clear()
+
+        // Reordering marks dirty and blocks NavigateBack with discard confirmation
+        viewModel.onIntent(RoutineEditorIntent.ReorderExercise(fromIndex = 1, toIndex = 0))
+        assertTrue(viewModel.state.value.hasUnsavedChanges)
+        viewModel.onIntent(RoutineEditorIntent.NavigateBack)
+        assertTrue(viewModel.state.value.isDiscardConfirmationVisible)
+        assertTrue(emittedEffects.isEmpty())
+
+        // Dismissing confirmation keeps user on screen
+        viewModel.onIntent(RoutineEditorIntent.DismissDiscardConfirmation)
+        assertFalse(viewModel.state.value.isDiscardConfirmationVisible)
+        assertTrue(emittedEffects.isEmpty())
+
+        // Reverting back to original order clears hasUnsavedChanges automatically
+        viewModel.onIntent(RoutineEditorIntent.ReorderExercise(fromIndex = 1, toIndex = 0))
+        assertFalse(viewModel.state.value.hasUnsavedChanges)
+
+        // Making another edit and confirming discard emits NavigateBack
+        viewModel.onIntent(RoutineEditorIntent.SelectBreakDuration(10))
+        assertTrue(viewModel.state.value.hasUnsavedChanges)
+        viewModel.onIntent(RoutineEditorIntent.NavigateBack)
+        assertTrue(viewModel.state.value.isDiscardConfirmationVisible)
+        viewModel.onIntent(RoutineEditorIntent.ConfirmDiscardChanges)
+        assertFalse(viewModel.state.value.isDiscardConfirmationVisible)
+        assertEquals<List<RoutineEditorEffect>>(listOf(RoutineEditorEffect.NavigateBack), emittedEffects)
+        collector.cancel()
+    }
+
     private fun sampleExercise(
         id: String,
         name: String,

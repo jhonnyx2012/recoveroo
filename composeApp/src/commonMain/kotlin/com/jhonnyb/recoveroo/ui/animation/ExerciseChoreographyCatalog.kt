@@ -267,6 +267,16 @@ object ExerciseChoreographyCatalog {
     val unifiedGroupDimensions: Map<ExerciseScaleGroup, Pair<Float, Float>> =
         ExercisePoseEvaluator.computeUnifiedGroupDimensions(allSpecs)
 
+    /**
+     * Triggers lazy static initialization of all choreography specs, sampled bounds, and
+     * unified scale dimensions. Safe to call from a background dispatcher on cold boot so
+     * opening RoutineEditor or GuidedSessionPlayer never stalls the UI thread.
+     */
+    fun warmUp() {
+        sampledBoundsByMediaKey.size
+        unifiedGroupDimensions.size
+    }
+
     fun resolveSpec(mediaKey: String): ExerciseAnimationSpec =
         specsByMediaKey[mediaKey] ?: specsByMediaKey.getValue(ExerciseMediaKeys.BIRD_DOG)
 

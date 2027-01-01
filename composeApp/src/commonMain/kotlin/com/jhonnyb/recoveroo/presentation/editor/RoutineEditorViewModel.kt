@@ -6,10 +6,11 @@ import com.jhonnyb.recoveroo.domain.model.Exercise
 import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
 import com.jhonnyb.recoveroo.domain.model.Routine
 import com.jhonnyb.recoveroo.domain.model.RoutineExercise
-import com.jhonnyb.recoveroo.domain.model.RoutineExerciseDetail
 import com.jhonnyb.recoveroo.domain.repository.ExerciseCatalogRepository
 import com.jhonnyb.recoveroo.domain.repository.RoutineRepository
+import com.jhonnyb.recoveroo.ui.animation.ExerciseChoreographyCatalog
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,6 +35,7 @@ class RoutineEditorViewModel(
     private var existingCreatedAtEpochMilliseconds: Long? = null
     private var nextLocalExerciseCounter: Int = 0
     private val familyVariantsCache: MutableMap<String, List<Exercise>> = mutableMapOf()
+    private var baselineSnapshot: RoutineEditorBaselineSnapshot = RoutineEditorBaselineSnapshot()
 
     private val mutableState = MutableStateFlow(
         RoutineEditorState(
@@ -56,22 +58,23 @@ class RoutineEditorViewModel(
         when (intent) {
             is RoutineEditorIntent.UpdateName -> {
                 val clampedName = intent.name.take(RoutineEditorState.MAX_ROUTINE_NAME_LENGTH)
-                mutableState.update { it.copy(routineName = clampedName) }
+                updateEditorState { it.copy(routineName = clampedName) }
             }
 
             is RoutineEditorIntent.SelectDailyGoal -> {
                 if (intent.dailyTargetCount in RoutineEditorState.DAILY_GOAL_OPTIONS) {
-                    mutableState.update { it.copy(dailyTargetCount = intent.dailyTargetCount) }
+                    updateEditorState { it.copy(dailyTargetCount = intent.dailyTargetCount) }
                 }
             }
 
             is RoutineEditorIntent.SelectBreakDuration -> {
                 if (intent.breakDurationSeconds in RoutineEditorState.BREAK_DURATION_OPTIONS) {
-                    mutableState.update { it.copy(breakDurationSeconds = intent.breakDurationSeconds) }
+                    updateEditorState { it.copy(breakDurationSeconds = intent.breakDurationSeconds) }
                 }
             }
 
             RoutineEditorIntent.OpenExercisePicker -> {
+                mutableState.update { it.copy(playingPreviewItemId = null) }
                 val currentExercises = mutableState.value.exercises
                 val selectedIds = currentExercises.map { it.exerciseId }
                 val initialConfigurations = currentExercises.map { item ->
@@ -97,6 +100,33 @@ class RoutineEditorViewModel(
                     selectedExerciseIds = intent.selectedExerciseIds,
                     configurations = intent.configurations,
                 )
+            }
+
+            is RoutineEditorIntent.ReorderExercise -> {
+                handleReorderExercise(fromIndex = intent.fromIndex, toIndex = intent.toIndex)
+            }
+
+            is RoutineEditorIntent.ToggleExercisePreview -> {
+                handleToggleExercisePreview(intent.itemId)
+            }
+
+            is RoutineEditorIntent.RequestRemoveExercise -> {
+                if (mutableState.value.exercises.any { it.id == intent.itemId }) {
+                    mutableState.update {
+                        it.copy(pendingRemoveExerciseId = intent.itemId, playingPreviewItemId = null)
+                    }
+                }
+            }
+
+            RoutineEditorIntent.DismissRemoveExerciseConfirmation -> {
+                mutableState.update { it.copy(pendingRemoveExerciseId = null) }
+            }
+
+            RoutineEditorIntent.ConfirmRemoveExercise -> {
+                val targetId = mutableState.value.pendingRemoveExerciseId
+                if (targetId != null) {
+                    handleRemoveExercise(targetId)
+                }
             }
 
             is RoutineEditorIntent.OpenExerciseEditor -> {
@@ -180,22 +210,52 @@ class RoutineEditorViewModel(
 
             RoutineEditorIntent.ConfirmDeleteRoutine -> handleConfirmDeleteRoutine()
 
-            RoutineEditorIntent.NavigateBack -> {
+            RoutineEditorIntent.DismissDiscardConfirmation -> {
+                mutableState.update { it.copy(isDiscardConfirmationVisible = false) }
+            }
+
+            RoutineEditorIntent.ConfirmDiscardChanges -> {
+                mutableState.update {
+                    it.copy(isDiscardConfirmationVisible = false, playingPreviewItemId = null)
+                }
                 effectChannel.trySend(RoutineEditorEffect.NavigateBack)
+            }
+
+            RoutineEditorIntent.NavigateBack -> {
+                val current = mutableState.value
+                if (current.isSaving) return
+                if (current.hasUnsavedChanges) {
+                    mutableState.update {
+                        it.copy(isDiscardConfirmationVisible = true, playingPreviewItemId = null)
+                    }
+                } else {
+                    effectChannel.trySend(RoutineEditorEffect.NavigateBack)
+                }
             }
         }
     }
 
     private fun loadExistingRoutine(targetRoutineId: String) {
+        viewModelScope.launch(Dispatchers.Default) {
+            ExerciseChoreographyCatalog.warmUp()
+        }
         viewModelScope.launch {
             val loaded = routineRepository.getRoutineById(targetRoutineId)
             if (loaded == null) {
+                baselineSnapshot = RoutineEditorBaselineSnapshot()
                 mutableState.update {
-                    it.copy(isLoading = false, isNewRoutine = true)
+                    it.copy(isLoading = false, isNewRoutine = true, hasUnsavedChanges = false)
                 }
                 return@launch
             }
             existingCreatedAtEpochMilliseconds = loaded.routine.createdAtEpochMilliseconds
+            val loadedExercises = loaded.exercises.map { detail -> detail.toEditableUiModel() }
+            baselineSnapshot = RoutineEditorBaselineSnapshot(
+                trimmedName = loaded.routine.name.trim(),
+                dailyTargetCount = loaded.routine.dailyTargetCount,
+                breakDurationSeconds = loaded.routine.breakDurationSeconds,
+                exercises = loadedExercises,
+            )
             mutableState.update {
                 it.copy(
                     isLoading = false,
@@ -203,7 +263,8 @@ class RoutineEditorViewModel(
                     routineName = loaded.routine.name,
                     dailyTargetCount = loaded.routine.dailyTargetCount,
                     breakDurationSeconds = loaded.routine.breakDurationSeconds,
-                    exercises = loaded.exercises.map { detail -> detail.toEditableUiModel() },
+                    exercises = loadedExercises,
+                    hasUnsavedChanges = false,
                 )
             }
         }
@@ -222,13 +283,20 @@ class RoutineEditorViewModel(
             val reorderedExisting = distinctSelectedIds.mapNotNull { exerciseId ->
                 existingByExerciseId[exerciseId]?.applyConfiguration(configByExerciseId[exerciseId])
             }
-            mutableState.update { it.copy(exercises = reorderedExisting) }
+            updateEditorState { currentState ->
+                val validPlayingId = currentState.playingPreviewItemId
+                    ?.takeIf { playingId -> reorderedExisting.any { it.id == playingId } }
+                currentState.copy(
+                    exercises = reorderedExisting,
+                    playingPreviewItemId = validPlayingId,
+                )
+            }
             return
         }
 
         viewModelScope.launch {
             val catalogById = exerciseCatalogRepository.getAllExercises().associateBy { it.id }
-            mutableState.update { currentState ->
+            updateEditorState { currentState ->
                 val currentByExerciseId = currentState.exercises.associateBy { it.exerciseId }
                 val updatedList = distinctSelectedIds.mapNotNull { exerciseId ->
                     val configuration = configByExerciseId[exerciseId]
@@ -236,8 +304,51 @@ class RoutineEditorViewModel(
                         ?: catalogById[exerciseId]?.toNewEditableUiModel()
                     baseModel?.applyConfiguration(configuration)
                 }
-                currentState.copy(exercises = updatedList)
+                val validPlayingId = currentState.playingPreviewItemId
+                    ?.takeIf { playingId -> updatedList.any { it.id == playingId } }
+                currentState.copy(
+                    exercises = updatedList,
+                    playingPreviewItemId = validPlayingId,
+                )
             }
+        }
+    }
+
+    private fun handleReorderExercise(fromIndex: Int, toIndex: Int) {
+        updateEditorState { currentState ->
+            val currentList = currentState.exercises
+            if (fromIndex !in currentList.indices || toIndex !in currentList.indices || fromIndex == toIndex) {
+                return@updateEditorState currentState
+            }
+            val reordered = currentList.toMutableList()
+            val movedItem = reordered.removeAt(fromIndex)
+            reordered.add(toIndex, movedItem)
+            currentState.copy(exercises = reordered)
+        }
+    }
+
+    private fun handleToggleExercisePreview(itemId: String) {
+        mutableState.update { currentState ->
+            if (currentState.exercises.none { it.id == itemId }) return@update currentState
+            val nextPlayingId = if (currentState.playingPreviewItemId == itemId) null else itemId
+            currentState.copy(playingPreviewItemId = nextPlayingId)
+        }
+    }
+
+    private fun handleRemoveExercise(itemId: String) {
+        updateEditorState { currentState ->
+            val remaining = currentState.exercises.filterNot { it.id == itemId }
+            if (remaining.size == currentState.exercises.size) return@updateEditorState currentState
+            val validPlayingId = currentState.playingPreviewItemId
+                ?.takeIf { playingId -> remaining.any { it.id == playingId } }
+            val validEditingDraft = currentState.editingExerciseDraft
+                ?.takeIf { draft -> draft.itemId != itemId }
+            currentState.copy(
+                exercises = remaining,
+                playingPreviewItemId = validPlayingId,
+                pendingRemoveExerciseId = null,
+                editingExerciseDraft = validEditingDraft,
+            )
         }
     }
 
@@ -278,6 +389,7 @@ class RoutineEditorViewModel(
         val cachedVariants = familyVariantsCache[target.familyId].orEmpty()
         mutableState.update {
             it.copy(
+                playingPreviewItemId = null,
                 editingExerciseDraft = ExerciseEditDraft(
                     itemId = target.id,
                     exerciseId = target.exerciseId,
@@ -386,7 +498,7 @@ class RoutineEditorViewModel(
 
     private fun handleSaveExerciseDraft() {
         val draft = mutableState.value.editingExerciseDraft ?: return
-        mutableState.update { currentState ->
+        updateEditorState { currentState ->
             val updatedExercises = currentState.exercises.map { item ->
                 if (item.id == draft.itemId) {
                     item.copy(
@@ -417,10 +529,14 @@ class RoutineEditorViewModel(
 
     private fun handleRemoveEditingExercise() {
         val draft = mutableState.value.editingExerciseDraft ?: return
-        mutableState.update { currentState ->
+        updateEditorState { currentState ->
+            val remaining = currentState.exercises.filterNot { it.id == draft.itemId }
+            val validPlayingId = currentState.playingPreviewItemId
+                ?.takeIf { playingId -> remaining.any { it.id == playingId } }
             currentState.copy(
-                exercises = currentState.exercises.filterNot { it.id == draft.itemId },
+                exercises = remaining,
                 editingExerciseDraft = null,
+                playingPreviewItemId = validPlayingId,
             )
         }
     }
@@ -473,9 +589,12 @@ class RoutineEditorViewModel(
             } catch (_: Exception) {
                 false
             }
-            mutableState.update { it.copy(isSaving = false) }
             if (saved) {
+                baselineSnapshot = mutableState.value.toBaselineSnapshot()
+                mutableState.update { it.copy(isSaving = false, hasUnsavedChanges = false) }
                 effectChannel.trySend(RoutineEditorEffect.NavigateBack)
+            } else {
+                mutableState.update { it.copy(isSaving = false) }
             }
         }
     }
@@ -499,35 +618,27 @@ class RoutineEditorViewModel(
         }
     }
 
+    private fun updateEditorState(transform: (RoutineEditorState) -> RoutineEditorState) {
+        mutableState.update { currentState ->
+            val nextState = transform(currentState)
+            nextState.copy(hasUnsavedChanges = nextState.toBaselineSnapshot() != baselineSnapshot)
+        }
+    }
+
+    private fun RoutineEditorState.toBaselineSnapshot(): RoutineEditorBaselineSnapshot =
+        RoutineEditorBaselineSnapshot(
+            trimmedName = routineName.trim(),
+            dailyTargetCount = dailyTargetCount,
+            breakDurationSeconds = breakDurationSeconds,
+            exercises = exercises,
+        )
+
     private fun updateDraft(transform: (ExerciseEditDraft) -> ExerciseEditDraft) {
         mutableState.update { currentState ->
             val currentDraft = currentState.editingExerciseDraft ?: return@update currentState
             currentState.copy(editingExerciseDraft = transform(currentDraft))
         }
     }
-
-    private fun RoutineExerciseDetail.toEditableUiModel(): EditableRoutineExerciseUiModel =
-        EditableRoutineExerciseUiModel(
-            id = routineExercise.id,
-            exerciseId = exercise.id,
-            name = exercise.name,
-            bodyArea = exercise.bodyArea,
-            isBilateral = exercise.isBilateral,
-            mode = routineExercise.mode,
-            targetRepetitions = routineExercise.targetRepetitions,
-            sets = routineExercise.sets,
-            holdSeconds = routineExercise.holdSeconds,
-            repetitionPaceSeconds = effectiveRepetitionPaceSeconds
-                .roundToInt()
-                .coerceIn(
-                    RoutineEditorState.MIN_REPETITION_PACE_SECONDS,
-                    RoutineEditorState.MAX_REPETITION_PACE_SECONDS,
-                ),
-            practitionerNote = routineExercise.practitionerNote.orEmpty(),
-            mediaKey = exercise.mediaKey,
-            familyId = exercise.familyId,
-            requiredEquipment = exercise.requiredEquipment,
-        )
 
     private fun Exercise.toNewEditableUiModel(): EditableRoutineExerciseUiModel {
         nextLocalExerciseCounter += 1
@@ -552,14 +663,4 @@ class RoutineEditorViewModel(
             requiredEquipment = requiredEquipment,
         )
     }
-
-    private fun List<Exercise>.toVariantOptionUiModels(): List<ExerciseVariantOptionUiModel> =
-        map { variant ->
-            ExerciseVariantOptionUiModel(
-                exerciseId = variant.id,
-                mediaKey = variant.mediaKey,
-                fallbackName = variant.name,
-                variantLabel = variant.variantLabel,
-            )
-        }
 }
