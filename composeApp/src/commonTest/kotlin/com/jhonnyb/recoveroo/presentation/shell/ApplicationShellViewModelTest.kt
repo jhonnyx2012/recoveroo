@@ -1,15 +1,20 @@
 package com.jhonnyb.recoveroo.presentation.shell
 
+import androidx.lifecycle.viewModelScope
 import com.jhonnyb.recoveroo.domain.model.AppLanguage
 import com.jhonnyb.recoveroo.domain.model.ColorThemePreference
 import com.jhonnyb.recoveroo.domain.model.ThemePreference
 import com.jhonnyb.recoveroo.domain.model.UserPreferences
+import com.jhonnyb.recoveroo.domain.repository.ExerciseCatalogRepository
+import com.jhonnyb.recoveroo.domain.repository.UserPreferencesRepository
+import com.jhonnyb.recoveroo.domain.service.AudioCueService
 import com.jhonnyb.recoveroo.fakes.FakeAudioCueService
 import com.jhonnyb.recoveroo.fakes.FakeExerciseCatalogRepository
 import com.jhonnyb.recoveroo.fakes.FakeUserPreferencesRepository
 import com.jhonnyb.recoveroo.navigation.TopLevelDestination
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -26,6 +31,7 @@ import kotlin.test.assertTrue
 class ApplicationShellViewModelTest {
 
     private val testDispatcher = UnconfinedTestDispatcher()
+    private val createdViewModels = mutableListOf<ApplicationShellViewModel>()
 
     @BeforeTest
     fun setUp() {
@@ -34,14 +40,26 @@ class ApplicationShellViewModelTest {
 
     @AfterTest
     fun tearDown() {
+        createdViewModels.forEach { it.viewModelScope.cancel() }
+        createdViewModels.clear()
         Dispatchers.resetMain()
     }
+
+    private fun createViewModel(
+        userPreferencesRepository: UserPreferencesRepository = FakeUserPreferencesRepository(),
+        exerciseCatalogRepository: ExerciseCatalogRepository = FakeExerciseCatalogRepository(),
+        audioCueService: AudioCueService? = null,
+    ): ApplicationShellViewModel = ApplicationShellViewModel(
+        userPreferencesRepository = userPreferencesRepository,
+        exerciseCatalogRepository = exerciseCatalogRepository,
+        audioCueService = audioCueService,
+        backgroundDispatcher = testDispatcher,
+    ).also { createdViewModels += it }
 
     @Test
     fun firstLaunchLoadsUnacceptedDisclaimerSystemThemeAndSeedsCatalog() {
         val exerciseCatalogRepository = FakeExerciseCatalogRepository()
-        val viewModel = ApplicationShellViewModel(
-            userPreferencesRepository = FakeUserPreferencesRepository(),
+        val viewModel = createViewModel(
             exerciseCatalogRepository = exerciseCatalogRepository,
         )
 
@@ -63,9 +81,8 @@ class ApplicationShellViewModelTest {
             ),
         )
 
-        val viewModel = ApplicationShellViewModel(
+        val viewModel = createViewModel(
             userPreferencesRepository = preferencesRepository,
-            exerciseCatalogRepository = FakeExerciseCatalogRepository(),
         )
 
         assertTrue(viewModel.state.value.isPreferencesLoaded)
@@ -76,9 +93,8 @@ class ApplicationShellViewModelTest {
     @Test
     fun themePreferenceUpdatesPropagateReactivelyToShellState() = runTest {
         val preferencesRepository = FakeUserPreferencesRepository()
-        val viewModel = ApplicationShellViewModel(
+        val viewModel = createViewModel(
             userPreferencesRepository = preferencesRepository,
-            exerciseCatalogRepository = FakeExerciseCatalogRepository(),
         )
 
         preferencesRepository.updateThemePreference(ThemePreference.LIGHT)
@@ -92,9 +108,8 @@ class ApplicationShellViewModelTest {
     fun appLanguageUpdatesPropagateToShellStateAndAudioCueService() = runTest {
         val preferencesRepository = FakeUserPreferencesRepository()
         val audioCueService = FakeAudioCueService()
-        val viewModel = ApplicationShellViewModel(
+        val viewModel = createViewModel(
             userPreferencesRepository = preferencesRepository,
-            exerciseCatalogRepository = FakeExerciseCatalogRepository(),
             audioCueService = audioCueService,
         )
 
@@ -110,9 +125,8 @@ class ApplicationShellViewModelTest {
     @Test
     fun acceptingDisclaimerPersistsChoiceAndEmitsOnboardingNavigationEffect() = runTest {
         val preferencesRepository = FakeUserPreferencesRepository()
-        val viewModel = ApplicationShellViewModel(
+        val viewModel = createViewModel(
             userPreferencesRepository = preferencesRepository,
-            exerciseCatalogRepository = FakeExerciseCatalogRepository(),
         )
         val emittedEffects = mutableListOf<ApplicationShellEffect>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
@@ -131,10 +145,7 @@ class ApplicationShellViewModelTest {
 
     @Test
     fun selectingTopLevelDestinationsUpdatesStateDirectlyWithoutBuildingNavStackEffects() = runTest {
-        val viewModel = ApplicationShellViewModel(
-            userPreferencesRepository = FakeUserPreferencesRepository(),
-            exerciseCatalogRepository = FakeExerciseCatalogRepository(),
-        )
+        val viewModel = createViewModel()
         val emittedEffects = mutableListOf<ApplicationShellEffect>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.effects.collect { emittedEffects += it }
@@ -165,10 +176,7 @@ class ApplicationShellViewModelTest {
 
     @Test
     fun openingAndDismissingSafetyDialogUpdatesVisibilityWithoutEmittingNavigation() = runTest {
-        val viewModel = ApplicationShellViewModel(
-            userPreferencesRepository = FakeUserPreferencesRepository(),
-            exerciseCatalogRepository = FakeExerciseCatalogRepository(),
-        )
+        val viewModel = createViewModel()
         val emittedEffects = mutableListOf<ApplicationShellEffect>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.effects.collect { emittedEffects += it }
@@ -184,10 +192,7 @@ class ApplicationShellViewModelTest {
 
     @Test
     fun startingSessionEmitsGuidedPlayerNavigationForRoutine() = runTest {
-        val viewModel = ApplicationShellViewModel(
-            userPreferencesRepository = FakeUserPreferencesRepository(),
-            exerciseCatalogRepository = FakeExerciseCatalogRepository(),
-        )
+        val viewModel = createViewModel()
         val emittedEffects = mutableListOf<ApplicationShellEffect>()
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
             viewModel.effects.collect { emittedEffects += it }

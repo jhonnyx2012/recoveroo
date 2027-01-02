@@ -75,30 +75,30 @@ class DependencyInjectionGraphTest {
         assertNotNull(koin.get<AudioCueService>())
         assertNotNull(koin.get<SessionAudioCueScriptResolver>())
         assertNotNull(koin.get<MediaAssetLocator>())
-        assertNotNull(koin.get<ApplicationShellViewModel>())
-        assertNotNull(koin.get<TodayViewModel>())
-        assertNotNull(koin.get<RoutinesViewModel>())
+        assertNotNull(koin.get<ApplicationShellViewModel>()).viewModelScope.cancel()
+        assertNotNull(koin.get<TodayViewModel>()).viewModelScope.cancel()
+        assertNotNull(koin.get<RoutinesViewModel>()).viewModelScope.cancel()
         assertNotNull(koin.get<ProgressViewModel>()).viewModelScope.cancel()
         assertNotNull(koin.get<SettingsViewModel>()).viewModelScope.cancel()
         assertNotNull(
             koin.get<RoutineEditorViewModel> {
                 parametersOf(null)
             },
-        )
+        ).viewModelScope.cancel()
         assertNotNull(
             koin.get<ExerciseLibraryPickerViewModel> {
                 parametersOf(listOf("ex-cat-cow"))
             },
-        )
+        ).viewModelScope.cancel()
         assertNotNull(
             koin.get<GuidedSessionPlayerViewModel> {
                 parametersOf("routine-1")
             },
-        )
+        ).viewModelScope.cancel()
         assertNotNull(
             koin.get<PostSessionCheckInViewModel> {
                 parametersOf("completed-session")
             },
-        )
+        ).viewModelScope.cancel()
     }
 }

@@ -4,6 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import com.jhonnyb.recoveroo.domain.model.ColorThemePreference
 import platform.UIKit.UIApplication
+import platform.UIKit.alternateIconName
+import platform.UIKit.setAlternateIconName
+import platform.UIKit.supportsAlternateIcons
 
 @Composable
 actual fun SyncAppIconEffect(
@@ -16,7 +19,10 @@ actual fun SyncAppIconEffect(
         if (!application.supportsAlternateIcons) return@LaunchedEffect
         val targetIconName = resolveIosAlternateIconName(colorThemePreference)
         if (application.alternateIconName != targetIconName) {
-            application.setAlternateIconName(targetIconName) { _ -> }
+            application.setAlternateIconName(
+                alternateIconName = targetIconName,
+                completionHandler = null,
+            )
         }
     }
 }

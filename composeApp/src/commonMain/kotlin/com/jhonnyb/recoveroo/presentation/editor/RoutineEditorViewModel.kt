@@ -12,6 +12,7 @@ import com.jhonnyb.recoveroo.domain.repository.UserPreferencesRepository
 import com.jhonnyb.recoveroo.domain.service.AudioCueService
 import com.jhonnyb.recoveroo.ui.animation.ExerciseChoreographyCatalog
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -32,9 +33,8 @@ class RoutineEditorViewModel(
     private val routineId: String? = null,
     private val userPreferencesRepository: UserPreferencesRepository? = null,
     private val audioCueService: AudioCueService? = null,
-    private val currentTimeMillisProvider: () -> Long = {
-        Clock.System.now().toEpochMilliseconds()
-    },
+    private val currentTimeMillisProvider: () -> Long = { Clock.System.now().toEpochMilliseconds() },
+    private val backgroundDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
 
     private var existingCreatedAtEpochMilliseconds: Long? = null
@@ -269,9 +269,7 @@ class RoutineEditorViewModel(
     }
 
     private fun loadExistingRoutine(targetRoutineId: String) {
-        viewModelScope.launch(Dispatchers.Default) {
-            ExerciseChoreographyCatalog.warmUp()
-        }
+        viewModelScope.launch(backgroundDispatcher) { ExerciseChoreographyCatalog.warmUp() }
         viewModelScope.launch {
             val loaded = routineRepository.getRoutineById(targetRoutineId)
             if (loaded == null) {
