@@ -134,7 +134,12 @@ class ComposeResourceAudioCueScriptResolver : SessionAudioCueScriptResolver {
                 }
             }
         }
-        return "$intro\n$dosage"
+        val setup = resolveExerciseSetup(exercise)
+        return if (setup != null) {
+            "$intro\n$dosage\n$setup"
+        } else {
+            "$intro\n$dosage"
+        }
     }
 
     private suspend fun resolveExerciseTitle(exercise: GuidedExerciseItem): String {
@@ -147,17 +152,22 @@ class ComposeResourceAudioCueScriptResolver : SessionAudioCueScriptResolver {
             ?: exercise.mediaKey
     }
 
-    private suspend fun resolveExerciseInstruction(exercise: GuidedExerciseItem): String {
+    private suspend fun resolveExerciseSetup(exercise: GuidedExerciseItem): String? {
         val copy = ExerciseCopyCatalog.resolve(exercise.mediaKey)
-        val setup = runCatching { getString(copy.setupInstruction) }
+        return runCatching { getString(copy.setupInstruction) }
             .getOrNull()
             ?.trim()
             ?.takeIf { it.isNotEmpty() }
-        if (setup != null) return setup
+    }
 
-        return runCatching { getString(copy.steadyFormCue) }
+    private suspend fun resolveExerciseInstruction(exercise: GuidedExerciseItem): String {
+        val copy = ExerciseCopyCatalog.resolve(exercise.mediaKey)
+        val formCue = runCatching { getString(copy.steadyFormCue) }
             .getOrNull()
             ?.trim()
-            .orEmpty()
+            ?.takeIf { it.isNotEmpty() }
+        if (formCue != null) return formCue
+
+        return resolveExerciseSetup(exercise).orEmpty()
     }
 }

@@ -2,7 +2,7 @@
     <!-- Lower Back Exercises -->
     <string name="exercise_cat_cow_title">Gato-Vaca</string>
     <string name="exercise_cat_cow_steady_cue">Arquea suavemente la espalda media, sostén y redondea con fluidez</string>
-    <string name="exercise_cat_cow_setup">Colócate en cuatro apoyos con la espalda neutra. Arquea elevando el pecho y luego redondea la espalda.</string>
+    <string name="exercise_cat_cow_setup">Colócate en cuatro apoyos con muñecas bajo hombros y espalda neutra.</string>
     <string name="exercise_cat_cow_breathing">Inhala suavemente al elevar el pecho. Exhala con calma al meter el abdomen y redondear la espalda.</string>
     <string name="exercise_cat_cow_phase_extend">Arquea · Vaca</string>
     <string name="exercise_cat_cow_phase_hold">Sostén</string>
@@ -66,7 +66,7 @@
 
     <string name="exercise_childs_pose_lat_reach_title">Niño con Alcance Lateral</string>
     <string name="exercise_childs_pose_lat_reach_steady_cue">Camina ambas manos hacia un lado y respira hacia el costado abierto</string>
-    <string name="exercise_childs_pose_lat_reach_setup">Lleva la cadera a los talones en postura del niño y alcanza suave hacia un lado.</string>
+    <string name="exercise_childs_pose_lat_reach_setup">Arrodíllate en el tapete y lleva la cadera suave hacia los talones.</string>
     <string name="exercise_childs_pose_lat_reach_breathing">Inhala lento hacia el lado estirado de tu espalda y suelta tensión al exhalar.</string>
     <string name="exercise_childs_pose_lat_reach_phase_extend">Alcanza al lado</string>
     <string name="exercise_childs_pose_lat_reach_phase_hold">Respira amplio</string>

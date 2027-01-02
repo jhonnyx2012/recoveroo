@@ -2,7 +2,7 @@
     <!-- Lower Back Exercises -->
     <string name="exercise_cat_cow_title">Cat-Cow</string>
     <string name="exercise_cat_cow_steady_cue">Arch gently through your mid-back, hold, then round smoothly</string>
-    <string name="exercise_cat_cow_setup">Start on hands and knees in neutral. Arch and lift your chest, then tuck and round your back.</string>
+    <string name="exercise_cat_cow_setup">Start on hands and knees with wrists under shoulders and spine neutral.</string>
     <string name="exercise_cat_cow_breathing">Inhale gently as chest lifts; exhale smoothly as belly draws in and back rounds.</string>
     <string name="exercise_cat_cow_phase_extend">Arch · Cow</string>
     <string name="exercise_cat_cow_phase_hold">Hold</string>
@@ -66,7 +66,7 @@
 
     <string name="exercise_childs_pose_lat_reach_title">Child's Pose Side Reach</string>
     <string name="exercise_childs_pose_lat_reach_steady_cue">Walk both hands to one side and breathe into your open side ribs</string>
-    <string name="exercise_childs_pose_lat_reach_setup">Sink hips back toward heels in child's pose, then reach hands softly to one side.</string>
+    <string name="exercise_childs_pose_lat_reach_setup">Kneel on the mat and sit hips gently back toward your heels.</string>
     <string name="exercise_childs_pose_lat_reach_breathing">Inhale slowly into the stretched side of your back and exhale tension away.</string>
     <string name="exercise_childs_pose_lat_reach_phase_extend">Reach across</string>
     <string name="exercise_childs_pose_lat_reach_phase_hold">Breathe wide</string>

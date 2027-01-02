@@ -8,6 +8,8 @@ import com.jhonnyb.recoveroo.domain.model.Routine
 import com.jhonnyb.recoveroo.domain.model.RoutineExercise
 import com.jhonnyb.recoveroo.domain.repository.ExerciseCatalogRepository
 import com.jhonnyb.recoveroo.domain.repository.RoutineRepository
+import com.jhonnyb.recoveroo.domain.repository.UserPreferencesRepository
+import com.jhonnyb.recoveroo.domain.service.AudioCueService
 import com.jhonnyb.recoveroo.ui.animation.ExerciseChoreographyCatalog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -17,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -27,6 +30,8 @@ class RoutineEditorViewModel(
     private val routineRepository: RoutineRepository,
     private val exerciseCatalogRepository: ExerciseCatalogRepository,
     private val routineId: String? = null,
+    private val userPreferencesRepository: UserPreferencesRepository? = null,
+    private val audioCueService: AudioCueService? = null,
     private val currentTimeMillisProvider: () -> Long = {
         Clock.System.now().toEpochMilliseconds()
     },
@@ -194,7 +199,16 @@ class RoutineEditorViewModel(
                 updateDraft { draft -> draft.copy(practitionerNote = intent.note) }
             }
 
-            RoutineEditorIntent.SaveExerciseDraft -> handleSaveExerciseDraft()
+            is RoutineEditorIntent.SpeakExercisePreviewCue -> handleSpeakExercisePreviewCue(intent.text)
+
+            RoutineEditorIntent.StopExercisePreviewCue -> {
+                audioCueService?.stopVoicePreview()
+            }
+
+            RoutineEditorIntent.SaveExerciseDraft -> {
+                audioCueService?.stopVoicePreview()
+                handleSaveExerciseDraft()
+            }
             RoutineEditorIntent.RemoveEditingExercise -> handleRemoveEditingExercise()
             is RoutineEditorIntent.SaveRoutine -> handleSaveRoutine(intent.defaultRoutineName)
 
@@ -233,6 +247,25 @@ class RoutineEditorViewModel(
                 }
             }
         }
+    }
+
+    private fun handleSpeakExercisePreviewCue(text: String) {
+        val service = audioCueService ?: return
+        val trimmed = text.trim()
+        if (trimmed.isEmpty()) return
+        viewModelScope.launch {
+            val preferences = userPreferencesRepository?.preferences?.firstOrNull()
+            service.setPreferredLanguageTag(preferences?.appLanguage?.languageTag)
+            service.previewVoice(
+                voiceId = preferences?.selectedVoiceId,
+                sampleText = trimmed,
+            )
+        }
+    }
+
+    override fun onCleared() {
+        audioCueService?.stopVoicePreview()
+        super.onCleared()
     }
 
     private fun loadExistingRoutine(targetRoutineId: String) {

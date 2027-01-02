@@ -156,6 +156,11 @@ private fun ExercisePickerModals(
         EditExerciseBottomSheet(
             draft = previewDraft,
             isAlreadyInRoutine = state.isPreviewingExerciseSelected,
+            isVoiceGuideAvailable = true,
+            onSpeakVoiceCue = { cueText ->
+                onIntent(ExerciseLibraryPickerIntent.SpeakExercisePreviewCue(cueText))
+            },
+            onStopVoiceCue = { onIntent(ExerciseLibraryPickerIntent.StopExercisePreviewCue) },
             onSelectVariant = { exerciseId ->
                 onIntent(ExerciseLibraryPickerIntent.SelectPreviewVariation(exerciseId))
             },

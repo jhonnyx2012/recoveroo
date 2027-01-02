@@ -168,6 +168,11 @@ private fun RoutineEditorModals(
         EditExerciseBottomSheet(
             draft = draft,
             isAlreadyInRoutine = true,
+            isVoiceGuideAvailable = true,
+            onSpeakVoiceCue = { cueText ->
+                onIntent(RoutineEditorIntent.SpeakExercisePreviewCue(cueText))
+            },
+            onStopVoiceCue = { onIntent(RoutineEditorIntent.StopExercisePreviewCue) },
             onSelectVariant = { exerciseId ->
                 onIntent(RoutineEditorIntent.SelectDraftVariation(exerciseId))
             },

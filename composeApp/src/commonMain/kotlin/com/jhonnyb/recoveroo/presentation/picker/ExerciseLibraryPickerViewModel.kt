@@ -8,6 +8,8 @@ import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
 import com.jhonnyb.recoveroo.domain.model.ExerciseFamily
 import com.jhonnyb.recoveroo.domain.model.groupIntoExerciseFamilies
 import com.jhonnyb.recoveroo.domain.repository.ExerciseCatalogRepository
+import com.jhonnyb.recoveroo.domain.repository.UserPreferencesRepository
+import com.jhonnyb.recoveroo.domain.service.AudioCueService
 import com.jhonnyb.recoveroo.presentation.editor.ExerciseEditDraft
 import com.jhonnyb.recoveroo.presentation.editor.ExerciseVariantOptionUiModel
 import com.jhonnyb.recoveroo.presentation.editor.PickedExerciseConfiguration
@@ -19,6 +21,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -29,6 +32,8 @@ class ExerciseLibraryPickerViewModel(
     private val exerciseCatalogRepository: ExerciseCatalogRepository,
     initialSelectedExerciseIds: List<String> = emptyList(),
     initialConfigurations: List<PickedExerciseConfiguration> = emptyList(),
+    private val userPreferencesRepository: UserPreferencesRepository? = null,
+    private val audioCueService: AudioCueService? = null,
     private val localizedTitleResolver: suspend (String) -> String? = { mediaKey ->
         ExerciseCopyCatalog.resolveOrNull(mediaKey)?.let { copy ->
             runCatching { getString(copy.title) }.getOrNull()
@@ -214,7 +219,16 @@ class ExerciseLibraryPickerViewModel(
                 updatePreviewDraft { draft -> draft.copy(practitionerNote = intent.note) }
             }
 
-            ExerciseLibraryPickerIntent.SavePreviewDraft -> handleSavePreviewDraft()
+            is ExerciseLibraryPickerIntent.SpeakExercisePreviewCue -> handleSpeakExercisePreviewCue(intent.text)
+
+            ExerciseLibraryPickerIntent.StopExercisePreviewCue -> {
+                audioCueService?.stopVoicePreview()
+            }
+
+            ExerciseLibraryPickerIntent.SavePreviewDraft -> {
+                audioCueService?.stopVoicePreview()
+                handleSavePreviewDraft()
+            }
 
             ExerciseLibraryPickerIntent.RemovePreviewExercise -> handleRemovePreviewExercise()
 
@@ -250,6 +264,25 @@ class ExerciseLibraryPickerViewModel(
                 )
             }
         }
+    }
+
+    private fun handleSpeakExercisePreviewCue(text: String) {
+        val service = audioCueService ?: return
+        val trimmed = text.trim()
+        if (trimmed.isEmpty()) return
+        viewModelScope.launch {
+            val preferences = userPreferencesRepository?.preferences?.firstOrNull()
+            service.setPreferredLanguageTag(preferences?.appLanguage?.languageTag)
+            service.previewVoice(
+                voiceId = preferences?.selectedVoiceId,
+                sampleText = trimmed,
+            )
+        }
+    }
+
+    override fun onCleared() {
+        audioCueService?.stopVoicePreview()
+        super.onCleared()
     }
 
     private fun updateFilters(

@@ -8,7 +8,7 @@
 ## 1. Product Philosophy & Safety Boundaries
 
 ### Core User Loop
-`Pick exercises (single tap, sensible defaults)` → `Press Start Session` → `Hands-free looping video + automatic repetition pacer + 5–10s "Up Next" breaks` → `5-second pain and feeling check-in` → `Track consistency and recovery over time`
+`Pick exercises (single tap, sensible defaults)` → `Press Start Session` → `Hands-free looping video + automatic repetition pacer + 8–15s "Up Next" breaks` → `5-second pain and feeling check-in` → `Track consistency and recovery over time`
 
 ### Playback & Simplicity Rules
 - **Simplicity by Default, Editable When Needed:** Curated exercises ship with sensible defaults (`defaultMode`, `defaultRepetitions`, `defaultSets`, `defaultHoldSeconds`, `defaultRepetitionPaceSeconds`). Adding an exercise takes a single tap in the visual catalog picker (which supports inline single-active motion previews, `BodyArea` + `Selected (N)` filters, and offline tokenized/synonym/equipment/typo-tolerant search via `ExerciseCatalogSearchEngine`); selecting `Customize` edits repetitions, sets, hold duration, variations, or practitioner notes.
@@ -155,7 +155,7 @@ stateDiagram-v2
     PlayingExercise --> SwitchSides: Bilateral Left done (3s cue)
     SwitchSides --> PlayingExercise: Start Right side
     PlayingExercise --> BreakTransition: Exercise done or Skip (more remaining)
-    BreakTransition --> PlayingExercise: 5-10s ends or Skip Break
+    BreakTransition --> PlayingExercise: 8-15s break ends or Skip Break (speaks movement form cue)
     PlayingExercise --> SessionComplete: Last exercise done
     SessionComplete --> CheckInSaved: Save feedback on the logged session
     SessionComplete --> [*]: Dismiss Check-In with system Back and keep the session log

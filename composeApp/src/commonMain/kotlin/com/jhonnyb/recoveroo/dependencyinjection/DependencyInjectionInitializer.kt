@@ -42,6 +42,8 @@ val applicationModule = module {
             routineRepository = get(),
             exerciseCatalogRepository = get(),
             routineId = parameters.getOrNull<String>(),
+            userPreferencesRepository = get(),
+            audioCueService = get(),
         )
     }
     viewModel { parameters ->
@@ -52,6 +54,8 @@ val applicationModule = module {
             exerciseCatalogRepository = get(),
             initialSelectedExerciseIds = parameters.getOrNull<List<String>>().orEmpty(),
             initialConfigurations = initialConfigurations,
+            userPreferencesRepository = get(),
+            audioCueService = get(),
         )
     }
     viewModel { parameters ->

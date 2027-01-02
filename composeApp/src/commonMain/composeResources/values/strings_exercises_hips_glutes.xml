@@ -2,7 +2,7 @@
     <!-- Hips & Glutes Exercises -->
     <string name="exercise_glute_bridge_title">Glute Bridge</string>
     <string name="exercise_glute_bridge_steady_cue">Tilt pelvis to flatten low back, peel up into bridge, and roll down slowly</string>
-    <string name="exercise_glute_bridge_setup">Lie on your back with knees bent, tilt pelvis to flatten low back, then peel spine up into bridge.</string>
+    <string name="exercise_glute_bridge_setup">Lie on your back with knees bent and feet flat, hip-width apart.</string>
     <string name="exercise_glute_bridge_breathing">Exhale as you tilt and lift; inhale slowly as you lower one vertebra at a time.</string>
     <string name="exercise_glute_bridge_phase_extend">Tilt &amp; lift</string>
     <string name="exercise_glute_bridge_phase_hold">Hold bridge</string>

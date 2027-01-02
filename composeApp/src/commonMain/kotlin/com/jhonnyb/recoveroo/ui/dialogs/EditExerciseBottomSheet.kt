@@ -1,12 +1,5 @@
 package com.jhonnyb.recoveroo.ui.dialogs
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -30,72 +24,73 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jhonnyb.recoveroo.domain.model.BodyArea
 import com.jhonnyb.recoveroo.domain.model.ExerciseEquipment
 import com.jhonnyb.recoveroo.domain.model.ExerciseExecutionMode
-import com.jhonnyb.recoveroo.domain.model.ExerciseSide
 import com.jhonnyb.recoveroo.generated.resources.Res
-import com.jhonnyb.recoveroo.generated.resources.edit_exercise_decrement_action
-import com.jhonnyb.recoveroo.generated.resources.edit_exercise_hold_duration_bilateral_subtitle
-import com.jhonnyb.recoveroo.generated.resources.edit_exercise_hold_duration_subtitle
-import com.jhonnyb.recoveroo.generated.resources.edit_exercise_hold_duration_title
-import com.jhonnyb.recoveroo.generated.resources.edit_exercise_hold_peak_subtitle
-import com.jhonnyb.recoveroo.generated.resources.edit_exercise_hold_peak_title
-import com.jhonnyb.recoveroo.generated.resources.edit_exercise_increment_action
-import com.jhonnyb.recoveroo.generated.resources.edit_exercise_note_label
+import com.jhonnyb.recoveroo.generated.resources.edit_exercise_add_short_action
+import com.jhonnyb.recoveroo.generated.resources.edit_exercise_close_content_description
+import com.jhonnyb.recoveroo.generated.resources.edit_exercise_how_to_title
+import com.jhonnyb.recoveroo.generated.resources.edit_exercise_movement_label
+import com.jhonnyb.recoveroo.generated.resources.edit_exercise_note_optional_badge
 import com.jhonnyb.recoveroo.generated.resources.edit_exercise_note_placeholder
+import com.jhonnyb.recoveroo.generated.resources.edit_exercise_note_title
 import com.jhonnyb.recoveroo.generated.resources.edit_exercise_remove_action
-import com.jhonnyb.recoveroo.generated.resources.edit_exercise_rep_pace_subtitle
-import com.jhonnyb.recoveroo.generated.resources.edit_exercise_rep_pace_title
-import com.jhonnyb.recoveroo.generated.resources.edit_exercise_reps_bilateral_subtitle
-import com.jhonnyb.recoveroo.generated.resources.edit_exercise_reps_bilateral_title
-import com.jhonnyb.recoveroo.generated.resources.edit_exercise_reps_subtitle
-import com.jhonnyb.recoveroo.generated.resources.edit_exercise_reps_title
-import com.jhonnyb.recoveroo.generated.resources.edit_exercise_save_changes
-import com.jhonnyb.recoveroo.generated.resources.edit_exercise_seconds_value
-import com.jhonnyb.recoveroo.generated.resources.edit_exercise_sets_subtitle
-import com.jhonnyb.recoveroo.generated.resources.edit_exercise_sets_title
+import com.jhonnyb.recoveroo.generated.resources.edit_exercise_remove_short_action
+import com.jhonnyb.recoveroo.generated.resources.edit_exercise_save_short_action
+import com.jhonnyb.recoveroo.generated.resources.edit_exercise_starting_position_label
 import com.jhonnyb.recoveroo.generated.resources.edit_exercise_subtitle_bilateral
 import com.jhonnyb.recoveroo.generated.resources.edit_exercise_subtitle_unilateral
-import com.jhonnyb.recoveroo.generated.resources.exercise_preview_add_action
 import com.jhonnyb.recoveroo.generated.resources.exercise_preview_breathing_label
-import com.jhonnyb.recoveroo.generated.resources.exercise_preview_setup_label
 import com.jhonnyb.recoveroo.presentation.editor.ExerciseEditDraft
 import com.jhonnyb.recoveroo.presentation.editor.ExerciseVariantOptionUiModel
-import com.jhonnyb.recoveroo.presentation.editor.RoutineEditorState
 import com.jhonnyb.recoveroo.ui.animation.ExerciseCopyCatalog
 import com.jhonnyb.recoveroo.ui.animation.ExerciseMediaKeys
-import com.jhonnyb.recoveroo.ui.animation.exercisePreviewTiming
 import com.jhonnyb.recoveroo.ui.animation.localizedExerciseTitle
-import com.jhonnyb.recoveroo.ui.components.CompactFormMaxContentWidth
-import com.jhonnyb.recoveroo.ui.components.ExerciseAnimationStage
-import com.jhonnyb.recoveroo.ui.components.ExerciseVariationChipRow
-import com.jhonnyb.recoveroo.ui.components.RecoverooDestructiveButton
+import com.jhonnyb.recoveroo.ui.components.EditExerciseDosageCard
+import com.jhonnyb.recoveroo.ui.components.EditExercisePreviewCard
+import com.jhonnyb.recoveroo.ui.components.LocalSheetTopBarDragModifier
 import com.jhonnyb.recoveroo.ui.components.RecoverooModalBottomSheet
-import com.jhonnyb.recoveroo.ui.components.RecoverooPrimaryButton
-import com.jhonnyb.recoveroo.ui.components.RecoverooSheetHeader
-import com.jhonnyb.recoveroo.ui.components.RoutineEquipmentRow
+import com.jhonnyb.recoveroo.ui.components.RecoverooSheetCloseButton
+import com.jhonnyb.recoveroo.ui.components.RecoverooSurfaceCard
+import com.jhonnyb.recoveroo.ui.components.RecoverooTopBarPrimaryPill
+import com.jhonnyb.recoveroo.ui.components.RecoverooTrashIcon
+import com.jhonnyb.recoveroo.ui.theme.AdaptiveWindowLayout
 import com.jhonnyb.recoveroo.ui.theme.AppTheme
+import com.jhonnyb.recoveroo.ui.theme.LocalAdaptiveWindowLayout
 import com.jhonnyb.recoveroo.ui.theme.LocalAppPalette
+import com.jhonnyb.recoveroo.ui.theme.ProvideAdaptiveWindowLayout
+import com.jhonnyb.recoveroo.ui.theme.WindowWidthTier
 import com.jhonnyb.recoveroo.ui.theme.labelResource
 import org.jetbrains.compose.resources.stringResource
+
+private val SheetContentMaxWidth = 1140.dp
+private val SingleColumnMaxWidth = 560.dp
+private val PillShape = RoundedCornerShape(999.dp)
+private val RecessedWellShape = RoundedCornerShape(16.dp)
+private const val REMOVE_BORDER_ALPHA = 0.35f
 
 @Composable
 fun EditExerciseBottomSheet(
     draft: ExerciseEditDraft,
     isAlreadyInRoutine: Boolean,
+    isVoiceGuideAvailable: Boolean = false,
+    onSpeakVoiceCue: (String) -> Unit = {},
+    onStopVoiceCue: () -> Unit = {},
     onSelectVariant: (String) -> Unit = {},
     onAdjustRepetitions: (Int) -> Unit,
     onAdjustSets: (Int) -> Unit,
@@ -106,21 +101,42 @@ fun EditExerciseBottomSheet(
     onRemove: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val adaptiveLayout = LocalAdaptiveWindowLayout.current
+
     RecoverooModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = {
+            onStopVoiceCue()
+            onDismiss()
+        },
+        sheetMaxWidth = adaptiveLayout.modalSheetMaxWidth,
+        sheetHeightFraction = adaptiveLayout.modalSheetHeightFraction,
+        allowContentScrollDismiss = false,
     ) { dismissAnimated ->
         EditExerciseSheetContent(
             draft = draft,
             isAlreadyInRoutine = isAlreadyInRoutine,
+            isVoiceGuideAvailable = isVoiceGuideAvailable,
+            onSpeakVoiceCue = onSpeakVoiceCue,
+            onStopVoiceCue = onStopVoiceCue,
             onSelectVariant = onSelectVariant,
             onAdjustRepetitions = onAdjustRepetitions,
             onAdjustSets = onAdjustSets,
             onAdjustHoldSeconds = onAdjustHoldSeconds,
             onAdjustRepetitionPaceSeconds = onAdjustRepetitionPaceSeconds,
             onUpdatePractitionerNote = onUpdatePractitionerNote,
-            onDismiss = { dismissAnimated(onDismiss) },
-            onSave = { dismissAnimated(onSave) },
-            onRemove = { dismissAnimated(onRemove) },
+            onDismiss = {
+                onStopVoiceCue()
+                dismissAnimated(onDismiss)
+            },
+            onSave = {
+                onStopVoiceCue()
+                dismissAnimated(onSave)
+            },
+            onRemove = {
+                onStopVoiceCue()
+                dismissAnimated(onRemove)
+            },
+            modifier = Modifier.fillMaxSize(),
         )
     }
 }
@@ -129,6 +145,9 @@ fun EditExerciseBottomSheet(
 internal fun EditExerciseSheetContent(
     draft: ExerciseEditDraft,
     isAlreadyInRoutine: Boolean = true,
+    isVoiceGuideAvailable: Boolean = false,
+    onSpeakVoiceCue: (String) -> Unit = {},
+    onStopVoiceCue: () -> Unit = {},
     onSelectVariant: (String) -> Unit = {},
     onAdjustRepetitions: (Int) -> Unit = {},
     onAdjustSets: (Int) -> Unit = {},
@@ -140,180 +159,58 @@ internal fun EditExerciseSheetContent(
     onRemove: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    val adaptiveLayout = LocalAdaptiveWindowLayout.current
     val palette = LocalAppPalette.current
     val copy = remember(draft.mediaKey) { ExerciseCopyCatalog.resolveOrNull(draft.mediaKey) }
-    val requiredEquipment = draft.requiredEquipment
 
-    Box(
-        modifier = modifier.fillMaxWidth(),
-        contentAlignment = Alignment.TopCenter,
-    ) {
-        Column(
-            modifier = Modifier
-                .widthIn(max = CompactFormMaxContentWidth)
-                .fillMaxWidth()
-                .navigationBarsPadding(),
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f, fill = false)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                EditExerciseSheetHeader(
-                    draft = draft,
-                    onDismiss = onDismiss,
-                )
-                if (draft.mediaKey.isNotBlank()) {
-                    ExerciseAnimationPreviewCard(draft = draft)
-                }
-                if (draft.availableVariants.size > 1) {
-                    ExerciseVariationChipRow(
-                        selectedExerciseId = draft.exerciseId,
-                        variants = draft.availableVariants,
-                        onSelectVariant = onSelectVariant,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                if (requiredEquipment.isNotEmpty()) {
-                    RoutineEquipmentRow(
-                        equipment = requiredEquipment,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                EditExerciseStepperList(
-                    draft = draft,
-                    onAdjustRepetitions = onAdjustRepetitions,
-                    onAdjustSets = onAdjustSets,
-                    onAdjustHoldSeconds = onAdjustHoldSeconds,
-                    onAdjustRepetitionPaceSeconds = onAdjustRepetitionPaceSeconds,
-                )
-                PractitionerNoteCard(
-                    note = draft.practitionerNote,
-                    onNoteChange = onUpdatePractitionerNote,
-                )
-                if (copy != null) {
-                    ExerciseSetupGuidanceCard(
-                        setupText = stringResource(copy.setupInstruction),
-                        breathingText = stringResource(copy.breathingCue),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                if (isAlreadyInRoutine) {
-                    RecoverooDestructiveButton(
-                        text = stringResource(Res.string.edit_exercise_remove_action),
-                        onClick = onRemove,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 4.dp),
-                    )
-                }
-            }
-            HorizontalDivider(color = palette.border, thickness = 1.dp)
-            EditExerciseStickyPrimaryAction(
-                isAlreadyInRoutine = isAlreadyInRoutine,
-                onSave = onSave,
-            )
-        }
-    }
-}
-
-@Composable
-private fun ExerciseAnimationPreviewCard(
-    draft: ExerciseEditDraft,
-    modifier: Modifier = Modifier,
-) {
-    val palette = LocalAppPalette.current
-    val timing = remember(draft.mode, draft.holdSeconds, draft.repetitionPaceSeconds) {
-        exercisePreviewTiming(
-            mode = draft.mode,
-            holdSeconds = draft.holdSeconds,
-            repetitionPaceSeconds = draft.repetitionPaceSeconds,
-        )
-    }
-    val infiniteTransition = rememberInfiniteTransition(label = "exercisePreviewCycle")
-    val cycleProgress by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = timing.cycleDurationMs, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "exercisePreviewProgress",
-    )
-
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = palette.surfaceVariant,
-        border = BorderStroke(1.dp, palette.border),
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .height(204.dp),
+            .navigationBarsPadding(),
     ) {
-        ExerciseAnimationStage(
-            mediaKey = draft.mediaKey,
-            peakHoldRatio = timing.peakHoldRatio,
-            activeSide = ExerciseSide.LEFT,
-            cycleProgressProvider = { cycleProgress },
+        EditExercisePinnedTopBar(
+            draft = draft,
+            isAlreadyInRoutine = isAlreadyInRoutine,
+            adaptiveLayout = adaptiveLayout,
+            onClose = onDismiss,
+            onRemove = onRemove,
+            onSave = onSave,
+        )
+        HorizontalDivider(thickness = 1.5.dp, color = palette.border)
+        EditExerciseScrollBody(
+            draft = draft,
+            copy = copy,
+            adaptiveLayout = adaptiveLayout,
+            isVoiceGuideAvailable = isVoiceGuideAvailable,
+            onSpeakVoiceCue = onSpeakVoiceCue,
+            onStopVoiceCue = onStopVoiceCue,
+            onSelectVariant = onSelectVariant,
+            onAdjustRepetitions = onAdjustRepetitions,
+            onAdjustSets = onAdjustSets,
+            onAdjustHoldSeconds = onAdjustHoldSeconds,
+            onAdjustRepetitionPaceSeconds = onAdjustRepetitionPaceSeconds,
+            onUpdatePractitionerNote = onUpdatePractitionerNote,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
         )
     }
 }
 
 @Composable
-private fun ExerciseSetupGuidanceCard(
-    setupText: String,
-    breathingText: String,
-    modifier: Modifier = Modifier,
+private fun EditExercisePinnedTopBar(
+    draft: ExerciseEditDraft,
+    isAlreadyInRoutine: Boolean,
+    adaptiveLayout: AdaptiveWindowLayout,
+    onClose: () -> Unit,
+    onRemove: () -> Unit,
+    onSave: () -> Unit,
 ) {
     val palette = LocalAppPalette.current
-
-    Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = palette.surfaceVariant,
-        border = BorderStroke(1.dp, palette.border),
-        modifier = modifier,
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = stringResource(Res.string.exercise_preview_setup_label),
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                    color = palette.primary,
-                )
-                Text(
-                    text = setupText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = palette.textPrimary,
-                )
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = stringResource(Res.string.exercise_preview_breathing_label),
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                    color = palette.textMuted,
-                )
-                Text(
-                    text = breathingText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = palette.textMuted,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun EditExerciseSheetHeader(
-    draft: ExerciseEditDraft,
-    onDismiss: () -> Unit,
-) {
+    val isCompactWidth = adaptiveLayout.widthTier == WindowWidthTier.COMPACT
+    val isCompactHeight = adaptiveLayout.isCompactHeight
+    val horizontalPadding = if (isCompactWidth) 14.dp else 22.dp
+    val verticalPadding = if (isCompactHeight) 6.dp else 8.dp
     val areaLabel = stringResource(draft.bodyArea.labelResource())
     val subtitleText = stringResource(
         if (draft.isBilateral) {
@@ -323,235 +220,299 @@ private fun EditExerciseSheetHeader(
         },
         areaLabel,
     )
+    val topBarDragModifier = LocalSheetTopBarDragModifier.current
 
-    RecoverooSheetHeader(
-        title = localizedExerciseTitle(
-            mediaKey = draft.mediaKey,
-            fallbackName = draft.name,
-        ),
-        subtitle = subtitleText,
-        onDismiss = onDismiss,
-        modifier = Modifier.padding(bottom = 4.dp),
-    )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(topBarDragModifier)
+            .background(palette.canvas)
+            .padding(horizontal = horizontalPadding, vertical = verticalPadding),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RecoverooSheetCloseButton(
+            onClick = onClose,
+            contentDescription = stringResource(Res.string.edit_exercise_close_content_description),
+        )
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = localizedExerciseTitle(
+                    mediaKey = draft.mediaKey,
+                    fallbackName = draft.name,
+                ),
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontSize = if (isCompactHeight) 17.sp else if (isCompactWidth) 19.sp else 21.sp,
+                    fontWeight = FontWeight.Black,
+                    lineHeight = if (isCompactHeight) 20.sp else 23.sp,
+                ),
+                color = palette.textPrimary,
+                maxLines = if (isCompactHeight) 1 else 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                text = subtitleText,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontSize = if (isCompactHeight) 13.sp else 14.sp,
+                    fontWeight = FontWeight.Bold,
+                ),
+                color = palette.textMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (isAlreadyInRoutine) {
+                QuietRemoveButton(
+                    showLabel = !isCompactWidth,
+                    onClick = onRemove,
+                )
+            }
+            RecoverooTopBarPrimaryPill(
+                text = stringResource(
+                    if (isAlreadyInRoutine) {
+                        Res.string.edit_exercise_save_short_action
+                    } else {
+                        Res.string.edit_exercise_add_short_action
+                    },
+                ),
+                onClick = onSave,
+            )
+        }
+    }
 }
 
 @Composable
-private fun EditExerciseStepperList(
+private fun QuietRemoveButton(
+    showLabel: Boolean,
+    onClick: () -> Unit,
+) {
+    val palette = LocalAppPalette.current
+    val removeDescription = stringResource(Res.string.edit_exercise_remove_action)
+
+    Box(
+        modifier = Modifier
+            .height(48.dp)
+            .clip(PillShape)
+            .semantics { contentDescription = removeDescription }
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            modifier = Modifier
+                .height(40.dp)
+                .clip(PillShape)
+                .background(palette.secondarySoft)
+                .border(1.5.dp, palette.secondary.copy(alpha = REMOVE_BORDER_ALPHA), PillShape)
+                .padding(horizontal = if (showLabel) 14.dp else 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            RecoverooTrashIcon(color = palette.secondary)
+            if (showLabel) {
+                Text(
+                    text = stringResource(Res.string.edit_exercise_remove_short_action),
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                    ),
+                    color = palette.secondary,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun EditExerciseScrollBody(
     draft: ExerciseEditDraft,
+    copy: com.jhonnyb.recoveroo.ui.animation.ExerciseCopyResources?,
+    adaptiveLayout: AdaptiveWindowLayout,
+    isVoiceGuideAvailable: Boolean,
+    onSpeakVoiceCue: (String) -> Unit,
+    onStopVoiceCue: () -> Unit,
+    onSelectVariant: (String) -> Unit,
     onAdjustRepetitions: (Int) -> Unit,
     onAdjustSets: (Int) -> Unit,
     onAdjustHoldSeconds: (Int) -> Unit,
     onAdjustRepetitionPaceSeconds: (Int) -> Unit,
+    onUpdatePractitionerNote: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (draft.mode == ExerciseExecutionMode.REPETITIONS) {
-            NumericStepperRow(
-                title = stringResource(
-                    if (draft.isBilateral) {
-                        Res.string.edit_exercise_reps_bilateral_title
-                    } else {
-                        Res.string.edit_exercise_reps_title
-                    },
-                ),
-                subtitle = stringResource(
-                    if (draft.isBilateral) {
-                        Res.string.edit_exercise_reps_bilateral_subtitle
-                    } else {
-                        Res.string.edit_exercise_reps_subtitle
-                    },
-                ),
-                valueLabel = draft.targetRepetitions.toString(),
-                canDecrement = draft.targetRepetitions > RoutineEditorState.MIN_REPETITIONS,
-                canIncrement = draft.targetRepetitions < RoutineEditorState.MAX_REPETITIONS,
-                onDecrement = { onAdjustRepetitions(-1) },
-                onIncrement = { onAdjustRepetitions(1) },
-            )
-            NumericStepperRow(
-                title = stringResource(Res.string.edit_exercise_sets_title),
-                subtitle = stringResource(Res.string.edit_exercise_sets_subtitle),
-                valueLabel = draft.sets.toString(),
-                canDecrement = draft.sets > RoutineEditorState.MIN_SETS,
-                canIncrement = draft.sets < RoutineEditorState.MAX_SETS,
-                onDecrement = { onAdjustSets(-1) },
-                onIncrement = { onAdjustSets(1) },
-            )
-            NumericStepperRow(
-                title = stringResource(Res.string.edit_exercise_hold_peak_title),
-                subtitle = stringResource(Res.string.edit_exercise_hold_peak_subtitle),
-                valueLabel = stringResource(Res.string.edit_exercise_seconds_value, draft.holdSeconds),
-                canDecrement = draft.holdSeconds > RoutineEditorState.MIN_PEAK_HOLD_SECONDS,
-                canIncrement = draft.holdSeconds < RoutineEditorState.MAX_PEAK_HOLD_SECONDS,
-                onDecrement = { onAdjustHoldSeconds(-1) },
-                onIncrement = { onAdjustHoldSeconds(1) },
-            )
-            NumericStepperRow(
-                title = stringResource(Res.string.edit_exercise_rep_pace_title),
-                subtitle = stringResource(Res.string.edit_exercise_rep_pace_subtitle),
-                valueLabel = stringResource(
-                    Res.string.edit_exercise_seconds_value,
-                    draft.repetitionPaceSeconds,
-                ),
-                canDecrement = draft.repetitionPaceSeconds > RoutineEditorState.MIN_REPETITION_PACE_SECONDS,
-                canIncrement = draft.repetitionPaceSeconds < RoutineEditorState.MAX_REPETITION_PACE_SECONDS,
-                onDecrement = { onAdjustRepetitionPaceSeconds(-1) },
-                onIncrement = { onAdjustRepetitionPaceSeconds(1) },
-            )
-        } else {
-            NumericStepperRow(
-                title = stringResource(Res.string.edit_exercise_hold_duration_title),
-                subtitle = stringResource(
-                    if (draft.isBilateral) {
-                        Res.string.edit_exercise_hold_duration_bilateral_subtitle
-                    } else {
-                        Res.string.edit_exercise_hold_duration_subtitle
-                    },
-                ),
-                valueLabel = stringResource(Res.string.edit_exercise_seconds_value, draft.holdSeconds),
-                canDecrement = draft.holdSeconds > RoutineEditorState.MIN_TIMED_HOLD_SECONDS,
-                canIncrement = draft.holdSeconds < RoutineEditorState.MAX_TIMED_HOLD_SECONDS,
-                onDecrement = { onAdjustHoldSeconds(-RoutineEditorState.TIMED_HOLD_STEP_SECONDS) },
-                onIncrement = { onAdjustHoldSeconds(RoutineEditorState.TIMED_HOLD_STEP_SECONDS) },
-            )
-            NumericStepperRow(
-                title = stringResource(Res.string.edit_exercise_sets_title),
-                subtitle = stringResource(Res.string.edit_exercise_sets_subtitle),
-                valueLabel = draft.sets.toString(),
-                canDecrement = draft.sets > RoutineEditorState.MIN_SETS,
-                canIncrement = draft.sets < RoutineEditorState.MAX_SETS,
-                onDecrement = { onAdjustSets(-1) },
-                onIncrement = { onAdjustSets(1) },
-            )
-        }
+    val isCompactWidth = adaptiveLayout.widthTier == WindowWidthTier.COMPACT
+    val isCompactHeight = adaptiveLayout.isCompactHeight
+    val useTwoColumns = adaptiveLayout.useTwoPaneLayout && !isCompactHeight
+    val horizontalPadding = if (isCompactWidth) 14.dp else 22.dp
+    val verticalPadding = if (isCompactHeight) 10.dp else 14.dp
+    val cardSpacing = if (isCompactHeight) 12.dp else 14.dp
+    val stageHeight = when {
+        isCompactHeight -> 150.dp
+        useTwoColumns -> 224.dp
+        else -> 192.dp
     }
-}
-
-@Composable
-private fun NumericStepperRow(
-    title: String,
-    subtitle: String,
-    valueLabel: String,
-    canDecrement: Boolean,
-    canIncrement: Boolean,
-    onDecrement: () -> Unit,
-    onIncrement: () -> Unit,
-) {
-    val palette = LocalAppPalette.current
-
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = palette.surface,
-        border = BorderStroke(1.dp, palette.border),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(end = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp),
-                    color = palette.textPrimary,
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                    color = palette.textMuted,
-                )
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                StepperCircleButton(
-                    symbol = stringResource(Res.string.edit_exercise_decrement_action),
-                    enabled = canDecrement,
-                    onClick = onDecrement,
-                )
-                Text(
-                    text = valueLabel,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                    ),
-                    color = palette.textPrimary,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.widthIn(min = 36.dp),
-                )
-                StepperCircleButton(
-                    symbol = stringResource(Res.string.edit_exercise_increment_action),
-                    enabled = canIncrement,
-                    onClick = onIncrement,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun StepperCircleButton(
-    symbol: String,
-    enabled: Boolean,
-    onClick: () -> Unit,
-) {
-    val palette = LocalAppPalette.current
 
     Box(
-        modifier = Modifier
-            .size(36.dp)
-            .alpha(if (enabled) 1f else 0.4f)
-            .clip(CircleShape)
-            .background(palette.surfaceVariant)
-            .border(1.dp, palette.border, CircleShape)
-            .clickable(enabled = enabled, onClick = onClick),
-        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = horizontalPadding, vertical = verticalPadding),
+        contentAlignment = Alignment.TopCenter,
     ) {
-        Text(
-            text = symbol,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            color = palette.textPrimary,
-        )
+        if (useTwoColumns) {
+            Row(
+                modifier = Modifier
+                    .widthIn(max = SheetContentMaxWidth)
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(18.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                Column(
+                    modifier = Modifier.weight(1.05f),
+                    verticalArrangement = Arrangement.spacedBy(cardSpacing),
+                ) {
+                    EditExercisePreviewCard(
+                        draft = draft,
+                        copy = copy,
+                        stageHeight = stageHeight,
+                        isCompactHeight = false,
+                        isVoiceGuideAvailable = isVoiceGuideAvailable,
+                        onSpeakVoiceCue = onSpeakVoiceCue,
+                        onStopVoiceCue = onStopVoiceCue,
+                        onSelectVariant = onSelectVariant,
+                    )
+                    if (copy != null) {
+                        ExerciseHowToCard(
+                            setupText = stringResource(copy.setupInstruction),
+                            movementText = stringResource(copy.steadyFormCue),
+                            breathingText = stringResource(copy.breathingCue),
+                            isCompactHeight = false,
+                        )
+                    }
+                }
+                Column(
+                    modifier = Modifier.weight(0.95f),
+                    verticalArrangement = Arrangement.spacedBy(cardSpacing),
+                ) {
+                    EditExerciseDosageCard(
+                        draft = draft,
+                        isCompactHeight = false,
+                        onAdjustRepetitions = onAdjustRepetitions,
+                        onAdjustSets = onAdjustSets,
+                        onAdjustHoldSeconds = onAdjustHoldSeconds,
+                        onAdjustRepetitionPaceSeconds = onAdjustRepetitionPaceSeconds,
+                    )
+                    PractitionerNoteCard(
+                        note = draft.practitionerNote,
+                        isCompactHeight = false,
+                        onNoteChange = onUpdatePractitionerNote,
+                    )
+                }
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = SingleColumnMaxWidth)
+                    .fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(cardSpacing),
+            ) {
+                EditExercisePreviewCard(
+                    draft = draft,
+                    copy = copy,
+                    stageHeight = stageHeight,
+                    isCompactHeight = isCompactHeight,
+                    isVoiceGuideAvailable = isVoiceGuideAvailable,
+                    onSpeakVoiceCue = onSpeakVoiceCue,
+                    onStopVoiceCue = onStopVoiceCue,
+                    onSelectVariant = onSelectVariant,
+                )
+                EditExerciseDosageCard(
+                    draft = draft,
+                    isCompactHeight = isCompactHeight,
+                    onAdjustRepetitions = onAdjustRepetitions,
+                    onAdjustSets = onAdjustSets,
+                    onAdjustHoldSeconds = onAdjustHoldSeconds,
+                    onAdjustRepetitionPaceSeconds = onAdjustRepetitionPaceSeconds,
+                )
+                PractitionerNoteCard(
+                    note = draft.practitionerNote,
+                    isCompactHeight = isCompactHeight,
+                    onNoteChange = onUpdatePractitionerNote,
+                )
+                if (copy != null) {
+                    ExerciseHowToCard(
+                        setupText = stringResource(copy.setupInstruction),
+                        movementText = stringResource(copy.steadyFormCue),
+                        breathingText = stringResource(copy.breathingCue),
+                        isCompactHeight = isCompactHeight,
+                    )
+                }
+            }
+        }
     }
 }
 
 @Composable
 private fun PractitionerNoteCard(
     note: String,
+    isCompactHeight: Boolean,
     onNoteChange: (String) -> Unit,
 ) {
     val palette = LocalAppPalette.current
 
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = palette.surface,
-        border = BorderStroke(1.dp, palette.border),
+    RecoverooSurfaceCard(
+        cornerRadius = if (isCompactHeight) 20.dp else 24.dp,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(if (isCompactHeight) 12.dp else 15.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text(
-                text = stringResource(Res.string.edit_exercise_note_label),
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                ),
-                color = palette.primary,
-            )
-            Box(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(Res.string.edit_exercise_note_title),
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                    ),
+                    color = palette.textPrimary,
+                )
+                Text(
+                    text = stringResource(Res.string.edit_exercise_note_optional_badge),
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                    ),
+                    color = palette.textMuted,
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RecessedWellShape)
+                    .background(palette.surfaceVariant)
+                    .border(1.5.dp, palette.border, RecessedWellShape)
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+            ) {
                 if (note.isEmpty()) {
                     Text(
                         text = stringResource(Res.string.edit_exercise_note_placeholder),
-                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        ),
                         color = palette.textHint,
                     )
                 }
@@ -562,6 +523,7 @@ private fun PractitionerNoteCard(
                     maxLines = 4,
                     textStyle = MaterialTheme.typography.bodyMedium.copy(
                         fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
                         color = palette.textPrimary,
                     ),
                     cursorBrush = SolidColor(palette.primary),
@@ -573,70 +535,147 @@ private fun PractitionerNoteCard(
 }
 
 @Composable
-private fun EditExerciseStickyPrimaryAction(
-    isAlreadyInRoutine: Boolean,
-    onSave: () -> Unit,
+private fun ExerciseHowToCard(
+    setupText: String,
+    movementText: String,
+    breathingText: String,
+    isCompactHeight: Boolean,
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+    val palette = LocalAppPalette.current
+
+    RecoverooSurfaceCard(
+        cornerRadius = if (isCompactHeight) 20.dp else 24.dp,
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        RecoverooPrimaryButton(
-            text = stringResource(
-                if (isAlreadyInRoutine) {
-                    Res.string.edit_exercise_save_changes
-                } else {
-                    Res.string.exercise_preview_add_action
-                },
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(if (isCompactHeight) 12.dp else 15.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                text = stringResource(Res.string.edit_exercise_how_to_title),
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                ),
+                color = palette.textPrimary,
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RecessedWellShape)
+                    .background(palette.surfaceVariant)
+                    .border(1.dp, palette.border, RecessedWellShape)
+                    .padding(horizontal = 14.dp, vertical = 13.dp),
+                verticalArrangement = Arrangement.spacedBy(11.dp),
+            ) {
+                GuidanceRow(
+                    label = stringResource(Res.string.edit_exercise_starting_position_label),
+                    body = setupText,
+                    accent = true,
+                )
+                HorizontalDivider(thickness = 1.dp, color = palette.border)
+                GuidanceRow(
+                    label = stringResource(Res.string.edit_exercise_movement_label),
+                    body = movementText,
+                    accent = true,
+                )
+                HorizontalDivider(thickness = 1.dp, color = palette.border)
+                GuidanceRow(
+                    label = stringResource(Res.string.exercise_preview_breathing_label),
+                    body = breathingText,
+                    accent = false,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun GuidanceRow(
+    label: String,
+    body: String,
+    accent: Boolean,
+) {
+    val palette = LocalAppPalette.current
+
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(8.dp)
+                    .clip(CircleShape)
+                    .background(if (accent) palette.primary else palette.textHint),
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                ),
+                color = if (accent) palette.accentText else palette.textMuted,
+            )
+        }
+        Text(
+            text = body,
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontSize = 14.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                lineHeight = 20.sp,
             ),
-            onClick = onSave,
-            modifier = Modifier.fillMaxWidth(),
+            color = if (accent) palette.textPrimary else palette.textMuted,
         )
     }
 }
 
-@Preview(widthDp = 402, heightDp = 820)
+@Preview(widthDp = 412, heightDp = 860)
 @Composable
 private fun EditExerciseBottomSheetPreview() {
     AppTheme {
         Surface(
-            shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp),
+            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
             color = LocalAppPalette.current.canvas,
         ) {
-            EditExerciseSheetContent(
-                draft = ExerciseEditDraft(
-                    itemId = "preview-1",
-                    exerciseId = "ex-glute-bridge",
-                    name = "Glute Bridge",
-                    bodyArea = BodyArea.HIPS_GLUTES,
-                    isBilateral = false,
-                    mode = ExerciseExecutionMode.REPETITIONS,
-                    targetRepetitions = 6,
-                    sets = 1,
-                    holdSeconds = 3,
-                    repetitionPaceSeconds = 6,
-                    practitionerNote = "Press gently through heels.",
-                    mediaKey = ExerciseMediaKeys.GLUTE_BRIDGE,
-                    familyId = "fam-glute-bridge",
-                    requiredEquipment = listOf(ExerciseEquipment.FLOOR_MAT),
-                    availableVariants = listOf(
-                        ExerciseVariantOptionUiModel(
-                            exerciseId = "ex-glute-bridge",
-                            mediaKey = ExerciseMediaKeys.GLUTE_BRIDGE,
-                            fallbackName = "Glute Bridge",
-                            variantLabel = "Standard",
-                        ),
-                        ExerciseVariantOptionUiModel(
-                            exerciseId = "ex-hamstring-bridge",
-                            mediaKey = ExerciseMediaKeys.HAMSTRING_BRIDGE,
-                            fallbackName = "Hamstring Bridge",
-                            variantLabel = "Hamstring",
+            ProvideAdaptiveWindowLayout {
+                EditExerciseSheetContent(
+                    draft = ExerciseEditDraft(
+                        itemId = "preview-1",
+                        exerciseId = "ex-glute-bridge",
+                        name = "Glute Bridge",
+                        bodyArea = BodyArea.HIPS_GLUTES,
+                        isBilateral = false,
+                        mode = ExerciseExecutionMode.REPETITIONS,
+                        targetRepetitions = 10,
+                        sets = 2,
+                        holdSeconds = 3,
+                        repetitionPaceSeconds = 5,
+                        practitionerNote = "Press gently through heels.",
+                        mediaKey = ExerciseMediaKeys.GLUTE_BRIDGE,
+                        familyId = "fam-glute-bridge",
+                        requiredEquipment = listOf(ExerciseEquipment.FLOOR_MAT),
+                        availableVariants = listOf(
+                            ExerciseVariantOptionUiModel(
+                                exerciseId = "ex-glute-bridge",
+                                mediaKey = ExerciseMediaKeys.GLUTE_BRIDGE,
+                                fallbackName = "Glute Bridge",
+                                variantLabel = "Standard",
+                            ),
+                            ExerciseVariantOptionUiModel(
+                                exerciseId = "ex-hamstring-bridge",
+                                mediaKey = ExerciseMediaKeys.HAMSTRING_BRIDGE,
+                                fallbackName = "Hamstring Bridge",
+                                variantLabel = "Hamstring",
+                            ),
                         ),
                     ),
-                ),
-                isAlreadyInRoutine = true,
-            )
+                    isAlreadyInRoutine = true,
+                    isVoiceGuideAvailable = true,
+                )
+            }
         }
     }
 }

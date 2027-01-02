@@ -118,7 +118,24 @@ data class ExerciseEditDraft(
     val familyId: String = exerciseId,
     val requiredEquipment: List<ExerciseEquipment> = emptyList(),
     val availableVariants: List<ExerciseVariantOptionUiModel> = emptyList(),
-)
+) {
+    fun estimatedDurationSeconds(betweenSetBreakSeconds: Int = RoutineEditorState.DEFAULT_BREAK_DURATION_SECONDS): Int {
+        val singleSideSeconds = when (mode) {
+            ExerciseExecutionMode.TIMED_HOLD -> holdSeconds.coerceAtLeast(1)
+            ExerciseExecutionMode.REPETITIONS ->
+                (targetRepetitions.coerceAtLeast(1) * repetitionPaceSeconds.coerceAtLeast(1))
+                    .coerceAtLeast(1)
+        }
+        val singleSetSeconds = if (isBilateral) {
+            singleSideSeconds * 2 + GuidedExerciseItem.SWITCH_SIDES_TRANSITION_SECONDS
+        } else {
+            singleSideSeconds
+        }
+        val safeSets = sets.coerceAtLeast(1)
+        val safeBreakSeconds = betweenSetBreakSeconds.coerceAtLeast(0)
+        return singleSetSeconds * safeSets + (safeSets - 1) * safeBreakSeconds
+    }
+}
 
 @Immutable
 data class RoutineEditorState(
@@ -173,7 +190,7 @@ data class RoutineEditorState(
         const val DEFAULT_DAILY_TARGET_COUNT: Int = 2
         const val DEFAULT_BREAK_DURATION_SECONDS: Int = 8
         val DAILY_GOAL_OPTIONS: List<Int> = listOf(1, 2, 3)
-        val BREAK_DURATION_OPTIONS: List<Int> = listOf(5, 8, 10)
+        val BREAK_DURATION_OPTIONS: List<Int> = listOf(8, 10, 15)
 
         fun resolveRoutineNameForSave(
             rawName: String,
@@ -255,6 +272,8 @@ sealed interface RoutineEditorIntent {
     data class AdjustDraftHoldSeconds(val delta: Int) : RoutineEditorIntent
     data class AdjustDraftRepetitionPaceSeconds(val delta: Int) : RoutineEditorIntent
     data class UpdateDraftPractitionerNote(val note: String) : RoutineEditorIntent
+    data class SpeakExercisePreviewCue(val text: String) : RoutineEditorIntent
+    data object StopExercisePreviewCue : RoutineEditorIntent
     data object SaveExerciseDraft : RoutineEditorIntent
     data object RemoveEditingExercise : RoutineEditorIntent
     data class SaveRoutine(

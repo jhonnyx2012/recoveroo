@@ -28,7 +28,7 @@ Author `requiredEquipment` as an explicit JSON array of zero or more values (use
 * Keep `requiredEquipment` in sync with the exercise's visual `stageSurface` and `equipmentProps` so both the Routine "Needs:" chip row and offline catalog search (`ExerciseCatalogSearchEngine`, which indexes bilingual `requiredEquipment` keywords, `BodyArea` clinical/everyday synonyms, localized titles, and `variantLabel`s) stay accurate.
 
 ### C. Movement Families (`familyId`, `variantLabel`, `isDefaultFamilyVariant`)
-The Exercise Library groups exercises by `familyId` into one calm card per movement family, with a `N variations` pill and an inline `FlowRow` of variation chips inside the preview/edit sheet.
+The Exercise Library groups exercises by `familyId` into one calm card per movement family, with a `N variations` pill and visual mini-pose variation tiles (`ExerciseVariationChipRow`) directly below the live preview inside `EditExerciseBottomSheet`.
 * **Same Core Movement Rule (No Catch-All Buckets):** Only group exercises that are genuine variations of the **same core movement pattern** (e.g., *Floor / Incline / Wall / Bear Hover* under `fam-front-plank`, or *Standard / Banded* under `fam-clamshell`). Never bundle unrelated exercises into one bucket (e.g., keep *Biceps Curl*, *Triceps Pressdown*, and *Gravity Elbow Stretch* separate; keep *Donkey Kick* and *Fire Hydrant* separate).
 * **Standalone exercise (singleton):**
   * `"familyId": "<same as id>"` (e.g., `"ex-cat-cow"`)
@@ -175,7 +175,11 @@ All exercise copy is modularized by `BodyArea` so the catalog scales cleanly to 
 ### B. Copy & TTS Quality Invariants (Enforced by `LocalizationParityTest`)
 * **Zero Escaped Quotes/Apostrophes (`\'`, `\"`):** Compose Multiplatform XML renders `\'` and `\"` literally on screen. Always use plain apostrophes (`Child's Pose`) and typographic quotes (`“...”`) or `&quot;`.
 * **Zero Duplicate Keys & 1:1 File Parity:** `values/` and `values-es/` must contain identical XML filenames with zero duplicate `<string>` or `<plurals>` keys across files.
-* **TTS-Safe Spoken Units (`exercise_*_setup` & `audio_cue_*`):** Because `setup` is read aloud by TTS in both EN and ES, spell out degrees and units (`90 degrees` / `90 grados`, `centimeters` / `centímetros`) — **never** write raw `°`, numeric slash ratios like `90/90`, or abbreviated `cm`/`mm`. Prefer periods `.` and commas `,` over semicolons `;`.
+* **TTS-Safe Spoken Units & Strict `setup` vs. `steady_cue` Separation (`exercise_*_setup`, `exercise_*_steady_cue`, `audio_cue_*`):**
+  * **Player & Detail Timing Contract:** During the **Up-Next break** (minimum `8s` preset via `8s / 10s / 15s`), TTS speaks **title + dosage + `setup`** (`AudioCueSpeech.UpNext`), and when the exercise **actually begins**, TTS speaks **`steady_cue`** (`AudioCueSpeech.ExerciseInstruction`). Inside `EditExerciseBottomSheet`, both appear under *How to do it* (*Starting position* + *The movement* + *Breathing*) and can be previewed aloud with the animation.
+  * **`setup` = Strictly Starting Position (`≤ 14 words`):** Describe only how to get into position — **never** mix movement steps into `setup` (otherwise Up-Next and Exercise Start repeat the movement twice and overflow an 8s break).
+  * **`steady_cue` = Strictly The Movement & Form Cue (`≤ 15 words`, ~45–75 chars):** Describe the actual motion and key form focus cleanly so it both reads at 2 meters in Distance Mode and sounds natural when spoken at exercise start.
+  * **Spoken Units:** Spell out degrees and units (`90 degrees` / `90 grados`, `centimeters` / `centímetros`) — **never** write raw `°`, numeric slash ratios like `90/90`, or abbreviated `cm`/`mm`. Prefer periods `.` and commas `,` over semicolons `;`.
 * **Plain Everyday EN/ES Movement Names:** Avoid obscure clinical jargon users must look up (e.g., `Talón a Una Pierna` over `Sóleo`, `Mentón Atrás` over `Retracción Cervical`). Keep natural universal terms (`Mat`, `Core`, `Bird Dog`, `Dead Bug`).
 * **Distance-Mode Copy Budget:**
   * `title`: Clear, standard name (e.g., `Bulgarian Split Squat`).

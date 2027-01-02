@@ -61,6 +61,8 @@ sealed interface ExerciseLibraryPickerIntent {
     data class AdjustPreviewHoldSeconds(val delta: Int) : ExerciseLibraryPickerIntent
     data class AdjustPreviewRepetitionPaceSeconds(val delta: Int) : ExerciseLibraryPickerIntent
     data class UpdatePreviewPractitionerNote(val note: String) : ExerciseLibraryPickerIntent
+    data class SpeakExercisePreviewCue(val text: String) : ExerciseLibraryPickerIntent
+    data object StopExercisePreviewCue : ExerciseLibraryPickerIntent
     data object SavePreviewDraft : ExerciseLibraryPickerIntent
     data object RemovePreviewExercise : ExerciseLibraryPickerIntent
     data object ClearFilters : ExerciseLibraryPickerIntent

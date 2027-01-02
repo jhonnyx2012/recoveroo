@@ -2,7 +2,7 @@
     <!-- Hips & Glutes Exercises -->
     <string name="exercise_glute_bridge_title">Puente de Glúteos</string>
     <string name="exercise_glute_bridge_steady_cue">Inclina la pelvis para apoyar la zona lumbar, eleva a puente y baja vértebra por vértebra</string>
-    <string name="exercise_glute_bridge_setup">Acuéstate boca arriba con rodillas flexionadas, apoya la zona lumbar y eleva la cadera en puente.</string>
+    <string name="exercise_glute_bridge_setup">Acuéstate boca arriba con rodillas flexionadas y pies planos al ancho de caderas.</string>
     <string name="exercise_glute_bridge_breathing">Exhala al inclinar y elevar; inhala lento al bajar vértebra por vértebra.</string>
     <string name="exercise_glute_bridge_phase_extend">Inclina y sube</string>
     <string name="exercise_glute_bridge_phase_hold">Sostén arriba</string>
