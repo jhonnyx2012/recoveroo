@@ -376,6 +376,191 @@ class ExerciseLibraryPickerViewModelTest {
         assertEquals(2, viewModel.state.value.exercises.single().selectedVariantCount)
     }
 
+    @Test
+    fun closeWithoutChangesDismissesImmediatelyAndDirtyStateGuardsWithDiscardDialog() = runTest {
+        val viewModel = ExerciseLibraryPickerViewModel(
+            exerciseCatalogRepository = FakeExerciseCatalogRepository(catalog),
+            initialSelectedExerciseIds = listOf("ex-cat-cow"),
+        )
+        val emittedEffects = mutableListOf<ExerciseLibraryPickerEffect>()
+        val collector = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            viewModel.effects.collect { emittedEffects += it }
+        }
+
+        // Clean baseline closes immediately without showing confirmation dialog
+        assertFalse(viewModel.state.value.hasUnsavedChanges)
+        viewModel.onIntent(ExerciseLibraryPickerIntent.RequestClose)
+        assertFalse(viewModel.state.value.isDiscardConfirmationVisible)
+        assertEquals<List<ExerciseLibraryPickerEffect>>(
+            listOf(ExerciseLibraryPickerEffect.DismissWithoutSaving),
+            emittedEffects,
+        )
+        emittedEffects.clear()
+
+        // Selecting an exercise marks state dirty -> RequestClose opens confirmation dialog
+        viewModel.onIntent(ExerciseLibraryPickerIntent.ToggleExerciseSelection("ex-bird-dog"))
+        assertTrue(viewModel.state.value.hasUnsavedChanges)
+        viewModel.onIntent(ExerciseLibraryPickerIntent.RequestClose)
+        assertTrue(viewModel.state.value.isDiscardConfirmationVisible)
+        assertTrue(emittedEffects.isEmpty())
+
+        // Dismissing confirmation keeps picker open
+        viewModel.onIntent(ExerciseLibraryPickerIntent.DismissDiscardConfirmation)
+        assertFalse(viewModel.state.value.isDiscardConfirmationVisible)
+
+        // Reverting back to baseline auto-clears hasUnsavedChanges
+        viewModel.onIntent(ExerciseLibraryPickerIntent.ToggleExerciseSelection("ex-bird-dog"))
+        assertFalse(viewModel.state.value.hasUnsavedChanges)
+
+        // Making dirty again and confirming discard emits DismissWithoutSaving
+        viewModel.onIntent(ExerciseLibraryPickerIntent.ToggleExerciseSelection("ex-glute-bridge"))
+        viewModel.onIntent(ExerciseLibraryPickerIntent.RequestClose)
+        assertTrue(viewModel.state.value.isDiscardConfirmationVisible)
+        viewModel.onIntent(ExerciseLibraryPickerIntent.ConfirmDiscardChanges)
+        assertFalse(viewModel.state.value.isDiscardConfirmationVisible)
+        assertEquals<List<ExerciseLibraryPickerEffect>>(
+            listOf(ExerciseLibraryPickerEffect.DismissWithoutSaving),
+            emittedEffects,
+        )
+        collector.cancel()
+    }
+
+    @Test
+    fun inlinePreviewIsSingleActivePausesOnDetailOpenAndSelectedOnlyFilterAutoClearsWhenEmpty() = runTest {
+        val viewModel = ExerciseLibraryPickerViewModel(
+            exerciseCatalogRepository = FakeExerciseCatalogRepository(catalog),
+            initialSelectedExerciseIds = listOf("ex-cat-cow"),
+        )
+
+        // Single-active inline preview toggle
+        viewModel.onIntent(ExerciseLibraryPickerIntent.ToggleInlinePreview("ex-cat-cow"))
+        assertEquals("ex-cat-cow", viewModel.state.value.playingPreviewExerciseId)
+        viewModel.onIntent(ExerciseLibraryPickerIntent.ToggleInlinePreview("ex-bird-dog"))
+        assertEquals("ex-bird-dog", viewModel.state.value.playingPreviewExerciseId)
+        viewModel.onIntent(ExerciseLibraryPickerIntent.ToggleInlinePreview("ex-bird-dog"))
+        assertNull(viewModel.state.value.playingPreviewExerciseId)
+
+        // Opening detail sheet pauses inline grid preview
+        viewModel.onIntent(ExerciseLibraryPickerIntent.ToggleInlinePreview("ex-cat-cow"))
+        viewModel.onIntent(ExerciseLibraryPickerIntent.OpenExercisePreview("ex-cat-cow"))
+        assertNull(viewModel.state.value.playingPreviewExerciseId)
+        viewModel.onIntent(ExerciseLibraryPickerIntent.DismissExercisePreview)
+
+        // Selected-only filter narrows list and auto-clears when last item is deselected
+        viewModel.onIntent(ExerciseLibraryPickerIntent.ToggleSelectedOnlyFilter)
+        assertTrue(viewModel.state.value.showSelectedOnly)
+        assertEquals(listOf("ex-cat-cow"), viewModel.state.value.exercises.map { it.id })
+
+        viewModel.onIntent(ExerciseLibraryPickerIntent.ToggleExerciseSelection("ex-cat-cow"))
+        assertFalse(viewModel.state.value.showSelectedOnly)
+        assertEquals(4, viewModel.state.value.exercises.size)
+    }
+
+    @Test
+    fun searchSupportsMultiWordPunctuationEquipmentSynonymsRelevanceRankingAndTypoTolerance() = runTest {
+        val richCatalog = listOf(
+            sampleExercise(
+                id = "ex-cat-cow",
+                name = "Cat-Cow",
+                bodyArea = BodyArea.LOWER_BACK,
+                mediaKey = "cat_cow",
+                requiredEquipment = listOf(ExerciseEquipment.FLOOR_MAT),
+            ),
+            sampleExercise(
+                id = "ex-childs-pose",
+                name = "Child's Pose",
+                bodyArea = BodyArea.LOWER_BACK,
+                mediaKey = "childs_pose",
+                requiredEquipment = listOf(ExerciseEquipment.FLOOR_MAT),
+            ),
+            sampleExercise(
+                id = "ex-piriformis",
+                name = "Piriformis Cross-Body Stretch",
+                bodyArea = BodyArea.HIPS_GLUTES,
+                mediaKey = "piriformis",
+                requiredEquipment = listOf(ExerciseEquipment.FLOOR_MAT),
+            ),
+            sampleExercise(
+                id = "ex-banded-hip",
+                name = "Standing Banded Hip Abduction",
+                bodyArea = BodyArea.HIPS_GLUTES,
+                mediaKey = "banded_hip",
+                requiredEquipment = listOf(ExerciseEquipment.RESISTANCE_BAND),
+            ),
+            sampleExercise(
+                id = "ex-heel-raise",
+                name = "Single-Leg Heel Raise",
+                bodyArea = BodyArea.CALVES_ANKLES,
+                mediaKey = "heel_raise",
+                requiredEquipment = listOf(ExerciseEquipment.STEP_OR_STAIRS),
+            ),
+            sampleExercise(
+                id = "ex-wall-slide",
+                name = "Wall Slide",
+                bodyArea = BodyArea.UPPER_BACK_SHOULDERS,
+                mediaKey = "wall_slide",
+                requiredEquipment = listOf(ExerciseEquipment.WALL),
+            ),
+        )
+        val spanishTitles = mapOf(
+            "cat_cow" to "Gato-Vaca",
+            "childs_pose" to "Postura del niño",
+            "piriformis" to "Estiramiento de glúteo",
+            "banded_hip" to "Abducción con banda",
+            "heel_raise" to "Talón a una pierna",
+            "wall_slide" to "Deslizamiento en pared",
+        )
+        val viewModel = ExerciseLibraryPickerViewModel(
+            exerciseCatalogRepository = FakeExerciseCatalogRepository(richCatalog),
+            localizedTitleResolver = { spanishTitles[it] },
+        )
+
+        // Default order sorts alphabetically by localized Spanish title
+        assertEquals(
+            listOf(
+                "ex-banded-hip",
+                "ex-wall-slide",
+                "ex-piriformis",
+                "ex-cat-cow",
+                "ex-childs-pose",
+                "ex-heel-raise",
+            ),
+            viewModel.state.value.exercises.map { it.id },
+        )
+
+        // Punctuation-normalized & multi-word queries
+        viewModel.onIntent(ExerciseLibraryPickerIntent.UpdateSearchQuery("cat cow"))
+        assertEquals(listOf("ex-cat-cow"), viewModel.state.value.exercises.map { it.id })
+
+        viewModel.onIntent(ExerciseLibraryPickerIntent.UpdateSearchQuery("childs pose"))
+        assertEquals(listOf("ex-childs-pose"), viewModel.state.value.exercises.map { it.id })
+
+        viewModel.onIntent(ExerciseLibraryPickerIntent.UpdateSearchQuery("band hip"))
+        assertEquals(listOf("ex-banded-hip"), viewModel.state.value.exercises.map { it.id })
+
+        // Bilingual equipment & clinical synonyms
+        viewModel.onIntent(ExerciseLibraryPickerIntent.UpdateSearchQuery("pared"))
+        assertEquals(listOf("ex-wall-slide"), viewModel.state.value.exercises.map { it.id })
+
+        viewModel.onIntent(ExerciseLibraryPickerIntent.UpdateSearchQuery("achilles"))
+        assertEquals(listOf("ex-heel-raise"), viewModel.state.value.exercises.map { it.id })
+
+        // Typo tolerance: missing letter & adjacent transposition (title match ranks #1)
+        viewModel.onIntent(ExerciseLibraryPickerIntent.UpdateSearchQuery("pirformis"))
+        assertEquals("ex-piriformis", viewModel.state.value.exercises.first().id)
+
+        viewModel.onIntent(ExerciseLibraryPickerIntent.UpdateSearchQuery("gluet"))
+        assertTrue(viewModel.state.value.exercises.any { it.id == "ex-piriformis" })
+
+        // Relevance ranking: title match ranks ahead of body-area-only match
+        viewModel.onIntent(ExerciseLibraryPickerIntent.UpdateSearchQuery("hip"))
+        assertEquals("ex-banded-hip", viewModel.state.value.exercises.first().id)
+
+        // Short nonsense query does not produce fuzzy false positives
+        viewModel.onIntent(ExerciseLibraryPickerIntent.UpdateSearchQuery("xyz"))
+        assertTrue(viewModel.state.value.exercises.isEmpty())
+    }
+
     private fun sampleExercise(
         id: String,
         name: String,

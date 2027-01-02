@@ -47,6 +47,8 @@ class ExerciseLibraryPickerViewModel(
     private var localizedVariantLabelsByExerciseId: Map<String, String> = emptyMap()
     private val configurationsByExerciseId: MutableMap<String, PickedExerciseConfiguration> =
         initialConfigurations.associateBy { it.exerciseId }.toMutableMap()
+    private var baselineSelectionIds: List<String> = emptyList()
+    private var baselineConfigurationsById: Map<String, PickedExerciseConfiguration> = emptyMap()
 
     private val mutableState = MutableStateFlow(
         ExerciseLibraryPickerState(
@@ -80,12 +82,18 @@ class ExerciseLibraryPickerViewModel(
             mutableState.update { currentState ->
                 val sanitizedSelection = currentState.selectedExerciseIds
                     .filter { it in validExerciseIds }
+                baselineSelectionIds = sanitizedSelection
+                baselineConfigurationsById = sanitizedSelection
+                    .mapNotNull { id -> configurationsByExerciseId[id]?.let { id to it } }
+                    .toMap()
                 currentState.copy(
                     isLoading = false,
                     selectedExerciseIds = sanitizedSelection,
+                    hasUnsavedChanges = false,
                     exercises = buildVisibleExercises(
                         searchQuery = currentState.searchQuery,
                         selectedBodyArea = currentState.selectedBodyArea,
+                        showSelectedOnly = currentState.showSelectedOnly,
                         selectedExerciseIds = sanitizedSelection,
                     ),
                 )
@@ -99,6 +107,7 @@ class ExerciseLibraryPickerViewModel(
                 updateFilters(
                     searchQuery = intent.query,
                     selectedBodyArea = mutableState.value.selectedBodyArea,
+                    showSelectedOnly = mutableState.value.showSelectedOnly,
                 )
             }
 
@@ -106,7 +115,29 @@ class ExerciseLibraryPickerViewModel(
                 updateFilters(
                     searchQuery = mutableState.value.searchQuery,
                     selectedBodyArea = intent.bodyArea,
+                    showSelectedOnly = false,
                 )
+            }
+
+            ExerciseLibraryPickerIntent.ToggleSelectedOnlyFilter -> {
+                val currentState = mutableState.value
+                val nextShowSelectedOnly = !currentState.showSelectedOnly && currentState.selectedExerciseIds.isNotEmpty()
+                updateFilters(
+                    searchQuery = currentState.searchQuery,
+                    selectedBodyArea = if (nextShowSelectedOnly) null else currentState.selectedBodyArea,
+                    showSelectedOnly = nextShowSelectedOnly,
+                )
+            }
+
+            is ExerciseLibraryPickerIntent.ToggleInlinePreview -> {
+                mutableState.update { currentState ->
+                    val nextPlayingId = if (currentState.playingPreviewExerciseId == intent.exerciseId) {
+                        null
+                    } else {
+                        intent.exerciseId
+                    }
+                    currentState.copy(playingPreviewExerciseId = nextPlayingId)
+                }
             }
 
             is ExerciseLibraryPickerIntent.ToggleExerciseSelection -> {
@@ -188,7 +219,24 @@ class ExerciseLibraryPickerViewModel(
             ExerciseLibraryPickerIntent.RemovePreviewExercise -> handleRemovePreviewExercise()
 
             ExerciseLibraryPickerIntent.ClearFilters -> {
-                updateFilters(searchQuery = "", selectedBodyArea = null)
+                updateFilters(searchQuery = "", selectedBodyArea = null, showSelectedOnly = false)
+            }
+
+            ExerciseLibraryPickerIntent.RequestClose -> {
+                if (mutableState.value.hasUnsavedChanges) {
+                    mutableState.update { it.copy(isDiscardConfirmationVisible = true) }
+                } else {
+                    effectChannel.trySend(ExerciseLibraryPickerEffect.DismissWithoutSaving)
+                }
+            }
+
+            ExerciseLibraryPickerIntent.ConfirmDiscardChanges -> {
+                mutableState.update { it.copy(isDiscardConfirmationVisible = false) }
+                effectChannel.trySend(ExerciseLibraryPickerEffect.DismissWithoutSaving)
+            }
+
+            ExerciseLibraryPickerIntent.DismissDiscardConfirmation -> {
+                mutableState.update { it.copy(isDiscardConfirmationVisible = false) }
             }
 
             ExerciseLibraryPickerIntent.ConfirmSelection -> {
@@ -207,16 +255,24 @@ class ExerciseLibraryPickerViewModel(
     private fun updateFilters(
         searchQuery: String,
         selectedBodyArea: BodyArea?,
+        showSelectedOnly: Boolean,
     ) {
         mutableState.update { currentState ->
+            val visibleExercises = buildVisibleExercises(
+                searchQuery = searchQuery,
+                selectedBodyArea = selectedBodyArea,
+                showSelectedOnly = showSelectedOnly,
+                selectedExerciseIds = currentState.selectedExerciseIds,
+            )
+            val playingStillVisible = currentState.playingPreviewExerciseId?.let { playingId ->
+                visibleExercises.any { it.id == playingId }
+            } ?: false
             currentState.copy(
                 searchQuery = searchQuery,
                 selectedBodyArea = selectedBodyArea,
-                exercises = buildVisibleExercises(
-                    searchQuery = searchQuery,
-                    selectedBodyArea = selectedBodyArea,
-                    selectedExerciseIds = currentState.selectedExerciseIds,
-                ),
+                showSelectedOnly = showSelectedOnly,
+                playingPreviewExerciseId = if (playingStillVisible) currentState.playingPreviewExerciseId else null,
+                exercises = visibleExercises,
             )
         }
     }
@@ -236,12 +292,16 @@ class ExerciseLibraryPickerViewModel(
             } else {
                 currentState.isPreviewingExerciseSelected
             }
+            val updatedShowSelectedOnly = currentState.showSelectedOnly && updatedSelection.isNotEmpty()
             currentState.copy(
                 selectedExerciseIds = updatedSelection,
+                showSelectedOnly = updatedShowSelectedOnly,
                 isPreviewingExerciseSelected = updatedPreviewSelected,
+                hasUnsavedChanges = computeHasUnsavedChanges(updatedSelection),
                 exercises = buildVisibleExercises(
                     searchQuery = currentState.searchQuery,
                     selectedBodyArea = currentState.selectedBodyArea,
+                    showSelectedOnly = updatedShowSelectedOnly,
                     selectedExerciseIds = updatedSelection,
                 ),
             )
@@ -253,6 +313,7 @@ class ExerciseLibraryPickerViewModel(
         val draft = buildPreviewDraft(targetExercise = targetExercise, fallbackNote = "")
         mutableState.update { currentState ->
             currentState.copy(
+                playingPreviewExerciseId = null,
                 previewingExerciseDraft = draft,
                 isPreviewingExerciseSelected = exerciseId in currentState.selectedExerciseIds,
             )
@@ -338,9 +399,11 @@ class ExerciseLibraryPickerViewModel(
                 selectedExerciseIds = updatedSelection,
                 previewingExerciseDraft = null,
                 isPreviewingExerciseSelected = false,
+                hasUnsavedChanges = computeHasUnsavedChanges(updatedSelection),
                 exercises = buildVisibleExercises(
                     searchQuery = currentState.searchQuery,
                     selectedBodyArea = currentState.selectedBodyArea,
+                    showSelectedOnly = currentState.showSelectedOnly,
                     selectedExerciseIds = updatedSelection,
                 ),
             )
@@ -352,17 +415,29 @@ class ExerciseLibraryPickerViewModel(
         configurationsByExerciseId.remove(draft.exerciseId)
         mutableState.update { currentState ->
             val updatedSelection = currentState.selectedExerciseIds.filterNot { it == draft.exerciseId }
+            val updatedShowSelectedOnly = currentState.showSelectedOnly && updatedSelection.isNotEmpty()
             currentState.copy(
                 selectedExerciseIds = updatedSelection,
+                showSelectedOnly = updatedShowSelectedOnly,
                 previewingExerciseDraft = null,
                 isPreviewingExerciseSelected = false,
+                hasUnsavedChanges = computeHasUnsavedChanges(updatedSelection),
                 exercises = buildVisibleExercises(
                     searchQuery = currentState.searchQuery,
                     selectedBodyArea = currentState.selectedBodyArea,
+                    showSelectedOnly = updatedShowSelectedOnly,
                     selectedExerciseIds = updatedSelection,
                 ),
             )
         }
+    }
+
+    private fun computeHasUnsavedChanges(currentSelectionIds: List<String>): Boolean {
+        if (currentSelectionIds != baselineSelectionIds) return true
+        val currentConfigs = currentSelectionIds
+            .mapNotNull { id -> configurationsByExerciseId[id]?.let { id to it } }
+            .toMap()
+        return currentConfigs != baselineConfigurationsById
     }
 
     private fun updatePreviewDraft(transform: (ExerciseEditDraft) -> ExerciseEditDraft) {
@@ -375,11 +450,14 @@ class ExerciseLibraryPickerViewModel(
     private fun buildVisibleExercises(
         searchQuery: String,
         selectedBodyArea: BodyArea?,
+        showSelectedOnly: Boolean,
         selectedExerciseIds: List<String>,
     ): List<ExercisePickerItemUiModel> {
-        val normalizedQuery = normalizeForSearch(searchQuery)
+        val normalizedQuery = ExerciseCatalogSearchEngine.normalize(searchQuery)
+        val queryTokens = ExerciseCatalogSearchEngine.tokenize(normalizedQuery)
         val selectedIdSet = selectedExerciseIds.toSet()
-        return exerciseFamilies.mapNotNull { family ->
+
+        val rankedFamilies = exerciseFamilies.mapNotNull { family ->
             val areaVariants = if (selectedBodyArea == null) {
                 family.variants
             } else {
@@ -387,53 +465,81 @@ class ExerciseLibraryPickerViewModel(
             }
             if (areaVariants.isEmpty()) return@mapNotNull null
 
-            val matchingVariants = if (normalizedQuery.isEmpty()) {
-                areaVariants
-            } else {
-                areaVariants.filter { variant ->
-                    matchesExerciseText(variant, normalizedQuery) ||
-                        normalizeForSearch(variant.bodyArea.searchableLabel()).contains(normalizedQuery)
-                }
-            }
-            if (matchingVariants.isEmpty()) return@mapNotNull null
-
-            val focusedExercise = if (normalizedQuery.isNotEmpty()) {
-                val textMatches = matchingVariants.filter { variant ->
-                    matchesExerciseText(variant, normalizedQuery)
-                }
-                val defaultMatchesText = matchesExerciseText(family.defaultVariant, normalizedQuery)
-                textMatches.firstOrNull { !it.isDefaultFamilyVariant }
-                    ?.takeIf { !defaultMatchesText }
-                    ?: textMatches.firstOrNull()
-                    ?: matchingVariants.firstOrNull { it.id in selectedIdSet }
-                    ?: matchingVariants.first()
-            } else {
-                matchingVariants.firstOrNull { it.id in selectedIdSet }
-                    ?: matchingVariants.firstOrNull { it.isDefaultFamilyVariant }
-                    ?: matchingVariants.first()
-            }
-
             val selectedVariantCount = family.variants.count { it.id in selectedIdSet }
-            focusedExercise.toPickerItemUiModel(
-                familyId = family.familyId,
-                variantCount = family.variants.size,
-                selectedVariantCount = selectedVariantCount,
+            if (showSelectedOnly && selectedVariantCount == 0) return@mapNotNull null
+
+            if (queryTokens.isEmpty()) {
+                val focusedExercise = areaVariants.firstOrNull { it.id in selectedIdSet }
+                    ?: areaVariants.firstOrNull { it.isDefaultFamilyVariant }
+                    ?: areaVariants.first()
+                return@mapNotNull RankedPickerCandidate(
+                    score = 0,
+                    sortKey = localizedSortKey(focusedExercise),
+                    item = focusedExercise.toPickerItemUiModel(
+                        familyId = family.familyId,
+                        variantCount = family.variants.size,
+                        selectedVariantCount = selectedVariantCount,
+                    ),
+                )
+            }
+
+            val scoredVariants = areaVariants.mapNotNull { variant ->
+                val match = ExerciseCatalogSearchEngine.evaluate(
+                    exercise = variant,
+                    localizedTitle = localizedTitlesByExerciseId[variant.id].orEmpty(),
+                    localizedVariantLabel = localizedVariantLabelsByExerciseId[variant.id].orEmpty(),
+                    normalizedQuery = normalizedQuery,
+                    queryTokens = queryTokens,
+                ) ?: return@mapNotNull null
+                variant to match
+            }
+            if (scoredVariants.isEmpty()) return@mapNotNull null
+
+            val defaultMatch = scoredVariants.firstOrNull { (variant, _) -> variant.isDefaultFamilyVariant }?.second
+            val textMatches = scoredVariants.filter { (_, match) -> match.matchedTextField }
+            val focusedPair = textMatches
+                .filter { (variant, _) -> !variant.isDefaultFamilyVariant }
+                .maxByOrNull { (_, match) -> match.score }
+                ?.takeIf { (_, match) ->
+                    defaultMatch == null || !defaultMatch.matchedTextField || match.score > defaultMatch.score
+                }
+                ?: textMatches.maxByOrNull { (_, match) -> match.score }
+                ?: scoredVariants.firstOrNull { (variant, _) -> variant.id in selectedIdSet }
+                ?: scoredVariants.maxByOrNull { (_, match) -> match.score }
+                ?: scoredVariants.first()
+
+            val bestScore = scoredVariants.maxOf { (_, match) -> match.score }
+            val focusedExercise = focusedPair.first
+            RankedPickerCandidate(
+                score = bestScore,
+                sortKey = localizedSortKey(focusedExercise),
+                item = focusedExercise.toPickerItemUiModel(
+                    familyId = family.familyId,
+                    variantCount = family.variants.size,
+                    selectedVariantCount = selectedVariantCount,
+                ),
             )
         }
+
+        return rankedFamilies
+            .sortedWith(
+                compareByDescending<RankedPickerCandidate> { it.score }
+                    .thenBy { it.sortKey }
+                    .thenBy { it.item.familyId },
+            )
+            .map { it.item }
     }
 
-    private fun matchesExerciseText(
-        exercise: Exercise,
-        normalizedQuery: String,
-    ): Boolean {
-        val localizedTitle = localizedTitlesByExerciseId[exercise.id].orEmpty()
-        val rawVariant = exercise.variantLabel.orEmpty()
-        val localizedVariant = localizedVariantLabelsByExerciseId[exercise.id].orEmpty()
-        return normalizeForSearch(exercise.name).contains(normalizedQuery) ||
-            normalizeForSearch(localizedTitle).contains(normalizedQuery) ||
-            normalizeForSearch(rawVariant).contains(normalizedQuery) ||
-            normalizeForSearch(localizedVariant).contains(normalizedQuery)
-    }
+    private fun localizedSortKey(exercise: Exercise): String =
+        ExerciseCatalogSearchEngine.normalize(
+            localizedTitlesByExerciseId[exercise.id] ?: exercise.name,
+        )
+
+    private data class RankedPickerCandidate(
+        val score: Int,
+        val sortKey: String,
+        val item: ExercisePickerItemUiModel,
+    )
 
     private fun Exercise.toPickerItemUiModel(
         familyId: String,
@@ -459,36 +565,5 @@ class ExerciseLibraryPickerViewModel(
             variantCount = variantCount,
             selectedVariantCount = selectedVariantCount,
         )
-    }
-
-    private fun BodyArea.searchableLabel(): String = when (this) {
-        BodyArea.LOWER_BACK -> "lower back espalda baja lumbar"
-        BodyArea.HIPS_GLUTES -> "hips glutes cadera caderas gluteos"
-        BodyArea.KNEES -> "knees rodilla rodillas"
-        BodyArea.CALVES_ANKLES -> "calves ankles pantorrilla pantorrillas gemelos tobillo tobillos"
-        BodyArea.CORE -> "core abdomen centro"
-        BodyArea.UPPER_BACK_SHOULDERS -> "upper back shoulders espalda alta hombros"
-        BodyArea.NECK -> "neck cuello cervical"
-        BodyArea.ELBOW_WRIST_HAND -> "elbow wrist hand forearm codo muneca mano antebrazo"
-    }
-
-    private fun normalizeForSearch(raw: String): String {
-        val trimmed = raw.trim().lowercase()
-        if (trimmed.isEmpty()) return ""
-        val builder = StringBuilder(trimmed.length)
-        for (ch in trimmed) {
-            builder.append(
-                when (ch) {
-                    'á', 'à', 'ä', 'â' -> 'a'
-                    'é', 'è', 'ë', 'ê' -> 'e'
-                    'í', 'ì', 'ï', 'î' -> 'i'
-                    'ó', 'ò', 'ö', 'ô' -> 'o'
-                    'ú', 'ù', 'ü', 'û' -> 'u'
-                    'ñ' -> 'n'
-                    else -> ch
-                },
-            )
-        }
-        return builder.toString()
     }
 }

@@ -381,12 +381,14 @@
     <string name="edit_exercise_save_changes">Save Changes</string>
     <string name="edit_exercise_remove_action">Remove from Routine</string>
     <string name="exercise_picker_title">Add Exercises</string>
-    <string name="exercise_picker_subtitle">Add only exercises recommended by your practitioner.</string>
+    <string name="exercise_picker_subtitle">Only add exercises from your practitioner.</string>
+    <string name="exercise_picker_close_content_description">Close exercise picker</string>
     <string name="exercise_picker_done_count">Done (%1$d)</string>
     <string name="exercise_picker_done">Done</string>
     <string name="exercise_picker_search_placeholder">Search back, hips, shoulders…</string>
     <string name="exercise_picker_clear_search">×</string>
     <string name="exercise_picker_filter_all">All</string>
+    <string name="exercise_picker_filter_selected">✓ Selected (%1$d)</string>
     <string name="body_area_lower_back">Lower Back</string>
     <string name="body_area_hips_glutes">Hips</string>
     <string name="body_area_knees">Knees</string>
@@ -398,11 +400,21 @@
     <string name="exercise_picker_add_action">+ Add</string>
     <string name="exercise_picker_added_action">✓ Added</string>
     <string name="exercise_picker_added_count">✓ %1$d Added</string>
+    <string name="exercise_picker_customize_action">Customize</string>
+    <string name="exercise_picker_tap_customize_hint">Tap a card to customize reps or variations</string>
     <string name="exercise_picker_preview_hint">Tap to preview</string>
+    <plurals name="exercise_picker_results_count">
+        <item quantity="one">%1$d exercise</item>
+        <item quantity="other">%1$d exercises</item>
+    </plurals>
     <plurals name="exercise_picker_variations_count">
         <item quantity="one">%1$d variation</item>
         <item quantity="other">%1$d variations</item>
     </plurals>
+    <string name="exercise_picker_discard_dialog_title">Discard changes?</string>
+    <string name="exercise_picker_discard_dialog_body">Your exercise selection changes have not been applied yet. Leave without applying them?</string>
+    <string name="exercise_picker_discard_dialog_confirm">Discard</string>
+    <string name="exercise_picker_discard_dialog_keep">Keep choosing</string>
     <string name="edit_exercise_variation_label">Variation</string>
     <string name="variant_label_standard">Standard</string>
     <string name="variant_label_hamstring">Hamstring</string>

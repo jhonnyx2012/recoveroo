@@ -1,6 +1,5 @@
 package com.jhonnyb.recoveroo.ui.screens.editor
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,12 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.Role
@@ -86,6 +78,7 @@ import com.jhonnyb.recoveroo.ui.animation.localizedRoutineName
 import com.jhonnyb.recoveroo.ui.components.CalmLoadingPlaceholder
 import com.jhonnyb.recoveroo.ui.components.LocalSheetTopBarDragModifier
 import com.jhonnyb.recoveroo.ui.components.RecoverooSheetCloseButton
+import com.jhonnyb.recoveroo.ui.components.RecoverooTopBarPrimaryPill
 import com.jhonnyb.recoveroo.ui.components.RecoverooTrashIcon
 import com.jhonnyb.recoveroo.ui.components.RoutineEditorExercisesCard
 import com.jhonnyb.recoveroo.ui.components.RoutineSetupCard
@@ -102,10 +95,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private val EditorContentMaxWidth = 1240.dp
 private val PillShape = RoundedCornerShape(999.dp)
-private val TopSaveButtonHeight = 44.dp
 private const val DELETE_BORDER_ALPHA = 0.35f
-private const val SAVE_DISC_ENABLED_ALPHA = 0.96f
-private const val SAVE_DISC_DISABLED_ALPHA = 0.55f
 
 @Composable
 fun RoutineEditorScreen(
@@ -322,85 +312,10 @@ private fun RoutineEditorTopBar(
                     onClick = onRequestDelete,
                 )
             }
-            TopBarSavePillButton(
+            RecoverooTopBarPrimaryPill(
+                text = stringResource(Res.string.routine_editor_save_action),
                 enabled = state.canSave,
                 onClick = onSave,
-            )
-        }
-    }
-}
-
-@Composable
-private fun TopBarSavePillButton(
-    enabled: Boolean,
-    onClick: () -> Unit,
-) {
-    val palette = LocalAppPalette.current
-    val faceGradient = remember(palette.primaryBright, palette.primary) {
-        Brush.verticalGradient(listOf(palette.primaryBright, palette.primary))
-    }
-    val checkPath = remember { Path() }
-    val lipColor = if (enabled) palette.primaryDeep else palette.border
-    val discColor = Color.White.copy(
-        alpha = if (enabled) SAVE_DISC_ENABLED_ALPHA else SAVE_DISC_DISABLED_ALPHA,
-    )
-    val iconTint = if (enabled) palette.primary else palette.textMuted
-    val textColor = if (enabled) palette.onPrimary else palette.textMuted
-
-    Box(
-        modifier = Modifier
-            .height(TopSaveButtonHeight)
-            .clip(PillShape)
-            .background(lipColor)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(bottom = if (enabled) 3.dp else 0.dp),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxHeight()
-                .clip(PillShape)
-                .then(
-                    if (enabled) {
-                        Modifier.background(faceGradient)
-                    } else {
-                        Modifier.background(palette.surfaceVariant)
-                    },
-                )
-                .padding(start = 6.dp, end = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(28.dp)
-                    .clip(CircleShape)
-                    .background(discColor),
-                contentAlignment = Alignment.Center,
-            ) {
-                Canvas(modifier = Modifier.size(14.dp)) {
-                    checkPath.reset()
-                    checkPath.moveTo(size.width * 0.16f, size.height * 0.54f)
-                    checkPath.lineTo(size.width * 0.42f, size.height * 0.78f)
-                    checkPath.lineTo(size.width * 0.86f, size.height * 0.24f)
-                    drawPath(
-                        path = checkPath,
-                        color = iconTint,
-                        style = Stroke(
-                            width = 2.3.dp.toPx(),
-                            cap = StrokeCap.Round,
-                            join = StrokeJoin.Round,
-                        ),
-                    )
-                }
-            }
-            Text(
-                text = stringResource(Res.string.routine_editor_save_action),
-                style = MaterialTheme.typography.labelLarge.copy(
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                ),
-                color = textColor,
-                maxLines = 1,
             )
         }
     }

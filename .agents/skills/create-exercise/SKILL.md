@@ -25,7 +25,7 @@ Every catalog exercise lives in `composeApp/src/commonMain/composeResources/file
 Author `requiredEquipment` as an explicit JSON array of zero or more values (use `[]` only for true equipment-free standing/seated mobility that needs no mat, chair, wall, or prop):
 `FLOOR_MAT` · `CHAIR_OR_BENCH` · `WALL` · `MOBILITY_BALL` · `DUMBBELLS` · `RESISTANCE_BAND` · `FOAM_ROLLER` · `TOWEL_OR_STRAP` · `STEP_OR_STAIRS` · `DOWEL_OR_CANE`
 
-* Keep `requiredEquipment` in sync with the exercise's visual `stageSurface` and `equipmentProps` so the Routine "Needs:" chip row matches what the user sees on stage.
+* Keep `requiredEquipment` in sync with the exercise's visual `stageSurface` and `equipmentProps` so both the Routine "Needs:" chip row and offline catalog search (`ExerciseCatalogSearchEngine`, which indexes bilingual `requiredEquipment` keywords, `BodyArea` clinical/everyday synonyms, localized titles, and `variantLabel`s) stay accurate.
 
 ### C. Movement Families (`familyId`, `variantLabel`, `isDefaultFamilyVariant`)
 The Exercise Library groups exercises by `familyId` into one calm card per movement family, with a `N variations` pill and an inline `FlowRow` of variation chips inside the preview/edit sheet.

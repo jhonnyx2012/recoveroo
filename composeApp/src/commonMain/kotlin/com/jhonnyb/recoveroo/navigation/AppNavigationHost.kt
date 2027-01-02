@@ -64,6 +64,7 @@ import com.jhonnyb.recoveroo.presentation.editor.decodePickedExercisesResult
 import com.jhonnyb.recoveroo.presentation.editor.encodePickedExerciseConfigurations
 import com.jhonnyb.recoveroo.presentation.editor.encodePickedExercisesResult
 import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerEffect
+import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerIntent
 import com.jhonnyb.recoveroo.presentation.picker.ExerciseLibraryPickerViewModel
 import com.jhonnyb.recoveroo.presentation.player.GuidedSessionPlayerEffect
 import com.jhonnyb.recoveroo.presentation.player.GuidedSessionPlayerIntent
@@ -297,6 +298,11 @@ fun AppNavigationHost(
                     scrimColor = Color.Transparent,
                     sheetMaxWidth = adaptiveLayout.modalSheetMaxWidth,
                     sheetHeightFraction = adaptiveLayout.modalSheetHeightFraction,
+                    canDismiss = { !pickerState.hasUnsavedChanges },
+                    allowContentScrollDismiss = false,
+                    onHandleDismissBlocked = {
+                        pickerViewModel.onIntent(ExerciseLibraryPickerIntent.RequestClose)
+                    },
                 ) { dismissAnimated ->
                     LaunchedEffect(pickerViewModel) {
                         pickerViewModel.effects.collect { effect ->
@@ -311,6 +317,10 @@ fun AppNavigationHost(
                                     navigationController.previousBackStackEntry
                                         ?.savedStateHandle
                                         ?.set(SELECTED_EXERCISES_RESULT_KEY, encodedResult)
+                                    dismissAnimated { navigationController.popBackStackAnimated() }
+                                }
+
+                                ExerciseLibraryPickerEffect.DismissWithoutSaving -> {
                                     dismissAnimated { navigationController.popBackStackAnimated() }
                                 }
                             }

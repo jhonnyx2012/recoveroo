@@ -381,12 +381,14 @@
     <string name="edit_exercise_save_changes">Guardar cambios</string>
     <string name="edit_exercise_remove_action">Quitar de la rutina</string>
     <string name="exercise_picker_title">Agregar ejercicios</string>
-    <string name="exercise_picker_subtitle">Agrega solo los ejercicios recomendados por tu especialista.</string>
+    <string name="exercise_picker_subtitle">Solo ejercicios de tu especialista.</string>
+    <string name="exercise_picker_close_content_description">Cerrar selector de ejercicios</string>
     <string name="exercise_picker_done_count">Listo (%1$d)</string>
     <string name="exercise_picker_done">Listo</string>
     <string name="exercise_picker_search_placeholder">Buscar espalda, cadera, hombros…</string>
     <string name="exercise_picker_clear_search">×</string>
     <string name="exercise_picker_filter_all">Todos</string>
+    <string name="exercise_picker_filter_selected">✓ Seleccionados (%1$d)</string>
     <string name="body_area_lower_back">Espalda baja</string>
     <string name="body_area_hips_glutes">Cadera</string>
     <string name="body_area_knees">Rodillas</string>
@@ -398,11 +400,21 @@
     <string name="exercise_picker_add_action">+ Agregar</string>
     <string name="exercise_picker_added_action">✓ Agregado</string>
     <string name="exercise_picker_added_count">✓ %1$d agregados</string>
+    <string name="exercise_picker_customize_action">Ajustar</string>
+    <string name="exercise_picker_tap_customize_hint">Toca una tarjeta para ajustar series o variantes</string>
     <string name="exercise_picker_preview_hint">Toca para previsualizar</string>
+    <plurals name="exercise_picker_results_count">
+        <item quantity="one">%1$d ejercicio</item>
+        <item quantity="other">%1$d ejercicios</item>
+    </plurals>
     <plurals name="exercise_picker_variations_count">
         <item quantity="one">%1$d variación</item>
         <item quantity="other">%1$d variaciones</item>
     </plurals>
+    <string name="exercise_picker_discard_dialog_title">¿Descartar los cambios?</string>
+    <string name="exercise_picker_discard_dialog_body">Los cambios en tu selección aún no se aplicaron. ¿Salir sin aplicarlos?</string>
+    <string name="exercise_picker_discard_dialog_confirm">Descartar</string>
+    <string name="exercise_picker_discard_dialog_keep">Seguir eligiendo</string>
     <string name="edit_exercise_variation_label">Variación</string>
     <string name="variant_label_standard">Estándar</string>
     <string name="variant_label_hamstring">Isquiotibiales</string>

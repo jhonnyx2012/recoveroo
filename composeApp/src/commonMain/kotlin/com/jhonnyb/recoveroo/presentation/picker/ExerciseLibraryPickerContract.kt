@@ -31,21 +31,27 @@ data class ExerciseLibraryPickerState(
     val isLoading: Boolean = true,
     val searchQuery: String = "",
     val selectedBodyArea: BodyArea? = null,
+    val showSelectedOnly: Boolean = false,
     val exercises: List<ExercisePickerItemUiModel> = emptyList(),
     val selectedExerciseIds: List<String> = emptyList(),
+    val playingPreviewExerciseId: String? = null,
     val previewingExerciseDraft: ExerciseEditDraft? = null,
     val isPreviewingExerciseSelected: Boolean = false,
+    val hasUnsavedChanges: Boolean = false,
+    val isDiscardConfirmationVisible: Boolean = false,
 ) {
     val selectedCount: Int
         get() = selectedExerciseIds.size
 
     val hasActiveFilters: Boolean
-        get() = searchQuery.isNotBlank() || selectedBodyArea != null
+        get() = searchQuery.isNotBlank() || selectedBodyArea != null || showSelectedOnly
 }
 
 sealed interface ExerciseLibraryPickerIntent {
     data class UpdateSearchQuery(val query: String) : ExerciseLibraryPickerIntent
     data class SelectBodyArea(val bodyArea: BodyArea?) : ExerciseLibraryPickerIntent
+    data object ToggleSelectedOnlyFilter : ExerciseLibraryPickerIntent
+    data class ToggleInlinePreview(val exerciseId: String) : ExerciseLibraryPickerIntent
     data class ToggleExerciseSelection(val exerciseId: String) : ExerciseLibraryPickerIntent
     data class OpenExercisePreview(val exerciseId: String) : ExerciseLibraryPickerIntent
     data object DismissExercisePreview : ExerciseLibraryPickerIntent
@@ -58,6 +64,9 @@ sealed interface ExerciseLibraryPickerIntent {
     data object SavePreviewDraft : ExerciseLibraryPickerIntent
     data object RemovePreviewExercise : ExerciseLibraryPickerIntent
     data object ClearFilters : ExerciseLibraryPickerIntent
+    data object RequestClose : ExerciseLibraryPickerIntent
+    data object ConfirmDiscardChanges : ExerciseLibraryPickerIntent
+    data object DismissDiscardConfirmation : ExerciseLibraryPickerIntent
     data object ConfirmSelection : ExerciseLibraryPickerIntent
 }
 
@@ -66,4 +75,6 @@ sealed interface ExerciseLibraryPickerEffect {
         val selectedExerciseIds: List<String>,
         val configurations: List<PickedExerciseConfiguration> = emptyList(),
     ) : ExerciseLibraryPickerEffect
+
+    data object DismissWithoutSaving : ExerciseLibraryPickerEffect
 }

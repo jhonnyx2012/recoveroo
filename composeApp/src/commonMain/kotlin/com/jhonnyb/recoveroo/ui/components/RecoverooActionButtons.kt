@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -77,6 +78,9 @@ private const val CHECK_END_Y = 0.24f
 private const val SECONDARY_BORDER_ALPHA = 0.35f
 private const val DISABLED_DISC_ALPHA = 0.65f
 private const val PRIMARY_DISC_ALPHA = 0.98f
+private const val TOP_BAR_PILL_DISC_ENABLED_ALPHA = 0.96f
+private const val TOP_BAR_PILL_DISC_DISABLED_ALPHA = 0.55f
+private val TopBarPrimaryPillHeight: Dp = 44.dp
 
 enum class ActionPillIcon {
     PLAY,
@@ -438,6 +442,85 @@ fun RecoverooTopBarActionButton(
             ),
             maxLines = 1,
         )
+    }
+}
+
+@Composable
+fun RecoverooTopBarPrimaryPill(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val palette = LocalAppPalette.current
+    val faceGradient = remember(palette.primaryBright, palette.primary) {
+        Brush.verticalGradient(listOf(palette.primaryBright, palette.primary))
+    }
+    val checkPath = remember { Path() }
+    val lipColor = if (enabled) palette.primaryDeep else palette.border
+    val discColor = Color.White.copy(
+        alpha = if (enabled) TOP_BAR_PILL_DISC_ENABLED_ALPHA else TOP_BAR_PILL_DISC_DISABLED_ALPHA,
+    )
+    val iconTint = if (enabled) palette.primary else palette.textMuted
+    val textColor = if (enabled) palette.onPrimary else palette.textMuted
+
+    Box(
+        modifier = modifier
+            .height(TopBarPrimaryPillHeight)
+            .clip(ActionPillShape)
+            .background(lipColor)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(bottom = if (enabled) 3.dp else 0.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxHeight()
+                .clip(ActionPillShape)
+                .then(
+                    if (enabled) {
+                        Modifier.background(faceGradient)
+                    } else {
+                        Modifier.background(palette.surfaceVariant)
+                    },
+                )
+                .padding(start = 6.dp, end = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .background(discColor),
+                contentAlignment = Alignment.Center,
+            ) {
+                Canvas(modifier = Modifier.size(14.dp)) {
+                    checkPath.reset()
+                    checkPath.moveTo(size.width * CHECK_START_X, size.height * CHECK_START_Y)
+                    checkPath.lineTo(size.width * CHECK_MID_X, size.height * CHECK_MID_Y)
+                    checkPath.lineTo(size.width * CHECK_END_X, size.height * CHECK_END_Y)
+                    drawPath(
+                        path = checkPath,
+                        color = iconTint,
+                        style = Stroke(
+                            width = 2.3.dp.toPx(),
+                            cap = StrokeCap.Round,
+                            join = StrokeJoin.Round,
+                        ),
+                    )
+                }
+            }
+            Text(
+                text = text,
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontFeatureSettings = "tnum",
+                ),
+                color = textColor,
+                maxLines = 1,
+            )
+        }
     }
 }
 
